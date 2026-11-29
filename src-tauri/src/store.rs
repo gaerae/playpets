@@ -47,14 +47,16 @@ impl Store {
     /// Writes `name` beside its last good copy and puts it in place, giving the error as the system
     /// gave it (the state's save tells a full disk from a file held open, app.rs Unsaved).
     pub fn put(&self, name: &str, value: &Value, private: bool) -> std::io::Result<()> {
-        fs::create_dir_all(&self.dir)?;
+        fs::create_dir_all(&self.dir).inspect_err(|e| self.note_failure(name, "folder", e, 1))?;
         #[cfg(unix)]
         if private {
             use std::os::unix::fs::PermissionsExt;
             let _ = fs::set_permissions(&self.dir, fs::Permissions::from_mode(0o700));
         }
         let tmp = self.dir.join(format!("{name}.tmp"));
-        let text = serde_json::to_string_pretty(value).map_err(std::io::Error::other)?;
+        let text = serde_json::to_string_pretty(value)
+            .map_err(std::io::Error::other)
+            .inspect_err(|e| self.note_failure(name, "encode", e, 1))?;
         let mut tries = 0;
         retried(|| {
             tries += 1;
@@ -90,20 +92,33 @@ fn failure_text(name: &str, step: &str, error: &std::io::Error, tries: usize) ->
 const RETRIES: usize = 5;
 const RETRY_WAIT: std::time::Duration = std::time::Duration::from_millis(80);
 
-/// Runs `op`, trying again a few times while it fails for a reason that passes: on Windows another
-/// program (an antivirus scan, the search indexer, a sync client) may hold the file open for a
-/// moment, and replacing it is refused meanwhile. A full or read-only disk does not pass.
+/// Runs `op`, trying again a few times while it fails for a reason that passes (`passes_in`).
 fn retried<T>(mut op: impl FnMut() -> std::io::Result<T>) -> std::io::Result<T> {
-    use std::io::ErrorKind::{NotFound, QuotaExceeded, ReadOnlyFilesystem, StorageFull};
     let mut left = RETRIES;
     loop {
         match op() {
-            Err(e) if left > 0 && !matches!(e.kind(), StorageFull | QuotaExceeded | ReadOnlyFilesystem | NotFound) => {
+            Err(e) if left > 0 && passes_in(e.kind(), cfg!(windows)) => {
                 left -= 1;
                 std::thread::sleep(RETRY_WAIT);
             }
             done => return done,
         }
+    }
+}
+
+/// Whether a write that failed with `kind` may go through a moment later. On Windows another
+/// program (an antivirus scan, the search indexer, a sync client) may hold the file open, and
+/// replacing it is refused meanwhile, as access denied or a sharing violation; a full or read-only
+/// disk does not pass. Elsewhere a refusal stays (a folder owned by root, a privacy protection), and
+/// only a busy or interrupted call is worth another try.
+fn passes_in(kind: std::io::ErrorKind, windows: bool) -> bool {
+    use std::io::ErrorKind::{
+        Interrupted, NotFound, QuotaExceeded, ReadOnlyFilesystem, ResourceBusy, StorageFull, TimedOut, WouldBlock,
+    };
+    if windows {
+        !matches!(kind, StorageFull | QuotaExceeded | ReadOnlyFilesystem | NotFound)
+    } else {
+        matches!(kind, ResourceBusy | Interrupted | WouldBlock | TimedOut)
     }
 }
 
@@ -149,32 +164,60 @@ mod tests {
     }
 
     // Windows refuses to replace a file another program has open a moment (an antivirus scan, the
-    // search indexer, a sync client): the write tries again before it counts as failed.
+    // search indexer, a sync client): the write tries again before it counts as failed. Elsewhere a
+    // refused write stays refused (a folder owned by root, a privacy protection), so it fails at once,
+    // and only a busy file is waited for.
     #[test]
     fn a_file_held_a_moment_by_another_program_is_tried_again() {
+        use std::io::ErrorKind::{PermissionDenied, ResourceBusy, StorageFull};
+        assert!(passes_in(PermissionDenied, true));
+        assert!(
+            !passes_in(PermissionDenied, false),
+            "a refusal on macOS or Linux does not pass"
+        );
+        assert!(passes_in(ResourceBusy, false) && passes_in(ResourceBusy, true));
+        assert!(!passes_in(StorageFull, true) && !passes_in(StorageFull, false));
         let mut tries = 0;
-        let denied = || std::io::Error::from(std::io::ErrorKind::PermissionDenied);
+        let busy = || std::io::Error::from(ResourceBusy);
         let held_twice = retried(|| {
             tries += 1;
-            if tries < 3 { Err(denied()) } else { Ok(()) }
+            if tries < 3 { Err(busy()) } else { Ok(()) }
         });
         assert!(held_twice.is_ok());
         assert_eq!(tries, 3);
         let mut tries = 0;
         let held_on = retried(|| {
             tries += 1;
-            Err::<(), _>(denied())
+            Err::<(), _>(busy())
         });
-        assert_eq!(held_on.unwrap_err().kind(), std::io::ErrorKind::PermissionDenied);
+        assert_eq!(held_on.unwrap_err().kind(), ResourceBusy);
         assert_eq!(tries, RETRIES + 1, "not forever");
         // A full disk stays full: no point waiting for it.
         let mut tries = 0;
         let full = retried(|| {
             tries += 1;
-            Err::<(), _>(std::io::Error::from(std::io::ErrorKind::StorageFull))
+            Err::<(), _>(std::io::Error::from(StorageFull))
         });
         assert!(full.is_err());
         assert_eq!(tries, 1);
+    }
+
+    // Every way a write can fail reaches the problem report the notice points to, a folder that
+    // cannot be made too (a data folder on a volume not mounted, a parent that is a file).
+    #[test]
+    fn a_folder_that_cannot_be_made_is_noted_for_the_problem_report() {
+        let dir = std::env::temp_dir().join(format!("pp-store-folder-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let blocker = dir.join("not-a-folder");
+        fs::write(&blocker, "x").unwrap();
+        let store = Store {
+            dir: blocker.join("data"),
+        };
+        assert!(store.put("folder-check.json", &json!({}), false).is_err());
+        let report = crate::problems::report("test");
+        assert!(report.contains("folder-check.json folder:"), "{report}");
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

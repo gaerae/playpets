@@ -104,13 +104,56 @@ fn one_line(text: &str) -> String {
 
 /// `text` with the home folder written `~`: a path there names the person.
 fn without_home(text: &str) -> String {
-    let home = std::env::var("HOME")
-        .or_else(|_| std::env::var("USERPROFILE"))
-        .unwrap_or_default();
-    if home.len() < 2 {
-        return text.to_string();
+    let homes: Vec<String> = ["HOME", "USERPROFILE"]
+        .iter()
+        .filter_map(|name| std::env::var(name).ok())
+        .collect();
+    let homes: Vec<&str> = homes.iter().map(String::as_str).collect();
+    without_home_in(text, &homes, cfg!(windows))
+}
+
+/// `text` with each of `homes` written `~`, the longest first. On Windows (`windows`) a path is
+/// matched in any case and with either slash, as programs there write it both ways; a match must
+/// end the folder's name, so another folder that starts the same stays.
+fn without_home_in(text: &str, homes: &[&str], windows: bool) -> String {
+    let fold = |s: &str| -> Vec<char> {
+        s.chars()
+            .map(|c| {
+                if windows {
+                    if c == '\\' { '/' } else { c.to_ascii_lowercase() }
+                } else {
+                    c
+                }
+            })
+            .collect()
+    };
+    let mut homes: Vec<Vec<char>> = homes
+        .iter()
+        .map(|h| h.trim_end_matches(['/', '\\']))
+        .filter(|h| h.chars().count() >= 2)
+        .map(fold)
+        .collect();
+    homes.sort_by_key(|h| std::cmp::Reverse(h.len()));
+    let chars: Vec<char> = text.chars().collect();
+    let folded = fold(text);
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0;
+    'next: while i < chars.len() {
+        for home in &homes {
+            let end = i + home.len();
+            let ends_name = folded
+                .get(end)
+                .is_none_or(|c| !(c.is_alphanumeric() || matches!(c, '_' | '-' | '.')));
+            if folded.get(i..end) == Some(home.as_slice()) && ends_name {
+                out.push('~');
+                i = end;
+                continue 'next;
+            }
+        }
+        out.push(chars[i]);
+        i += 1;
     }
-    text.replace(&home, "~")
+    out
 }
 
 fn unix_secs() -> u64 {
@@ -207,5 +250,23 @@ mod tests {
         assert_eq!(one_line(&"x".repeat(LONGEST + 10)).chars().count(), LONGEST + 1);
         let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap();
         assert_eq!(without_home(&format!("{home}/pets/a.json")), "~/pets/a.json");
+    }
+
+    // On Windows the home folder is hidden however a program wrote it: USERPROFILE beside a HOME
+    // that Git for Windows or MSYS set elsewhere, either slash, any case.
+    #[test]
+    fn a_windows_home_is_hidden_however_it_is_written() {
+        let homes = ["/c/Users/Name", r"C:\Users\Name"];
+        let hide = |text: &str| without_home_in(text, &homes, true);
+        assert_eq!(hide(r"C:\Users\Name\.codex\config.toml"), r"~\.codex\config.toml");
+        assert_eq!(hide(r"c:\users\name\x"), r"~\x");
+        assert_eq!(hide("C:/Users/Name/x"), "~/x");
+        assert_eq!(hide("/c/Users/Name/x and /c/users/name/y"), "~/x and ~/y");
+        assert_eq!(hide("C:/Users/Named/x"), "C:/Users/Named/x", "only the folder itself");
+        // Elsewhere the case of a path is its own.
+        assert_eq!(
+            without_home_in("/Users/Name/x /users/name/y", &["/Users/Name"], false),
+            "~/x /users/name/y"
+        );
     }
 }

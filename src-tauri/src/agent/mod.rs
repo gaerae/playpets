@@ -89,13 +89,15 @@ pub fn start(app: &tauri::App) {
     });
     let started = bridge::start(token.clone(), list, event);
     let state = app.state::<Shared>();
-    let mut d = lock(&state);
     match started {
+        // Written without the state's lock: a write held a moment by another program is tried again
+        // (store.rs), and nothing else should wait for it.
         Ok(b) => {
-            let _ = d
-                .store
-                .write_private("bridge.json", &json!({"port": b.port, "token": token}));
+            let store = crate::store::Store {
+                dir: lock(&state).store.dir.clone(),
+            };
+            let _ = store.write_private("bridge.json", &json!({"port": b.port, "token": token}));
         }
-        Err(_) => d.warnings.push(i18n::t("bridge.failed")),
+        Err(_) => lock(&state).warnings.push(i18n::t("bridge.failed")),
     }
 }

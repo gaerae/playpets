@@ -59,6 +59,7 @@
     - Held while `state.json` is written, so two writes never share the temporary file and an older save never replaces a newer one.
     - Never taken under `Shared`. Every save (`commit`, `show_and_save`, `show_for_save`, a delayed save in `app::flush`) reads the state under `Shared`, releases it, then takes `WRITTEN` to write.
   - `SAVE_LATER` (`app.rs`, the save put off): taken briefly to ask for a save or take it, under `Shared` or alone; no other lock is taken while it is held.
+  - `BOOK` (`problems.rs`, the problems kept for a report): taken briefly to note or read one, alone, under `WRITTEN` (a failed write) or under `Shared`; no other lock is taken while it is held.
   - `SIZE_LIMIT` and `NORMAL_RECT` (`window.rs`): read or written briefly on the main thread; never held across a window call.
   - `GROUPS` (`chat/cli/launch.rs`): taken alone and briefly, to add, remove or stop the process groups of the CLIs the app started.
   - The update's `Found`:
@@ -100,3 +101,4 @@ Follow these when you can. When you cannot, say why in the PR.
 - 2026-10-10 `app::lock` for the state and `app::hold` for every other mutex, both recovering from a poisoned lock; where the CLI sessions, the tray, the mini window and the update lock sit relative to `Shared`; the Claude Code stderr tail and the CLIs' private folder
 - 2026-11-14 No state write under `Shared`: `save_and_show` gave way to `show_and_save` and `show_for_save`; `WRITTEN` is never taken under `Shared`; the menu switches that save run on a worker thread; small frequent changes are written together within 250 ms
 - 2026-11-14 A failed put-off write is tried again less often and shown once; `app::flush` waits for a write under way; `SAVE_LATER`
+- 2026-11-29 `BOOK`; a command's save that failed is wanted again like a put-off one; the bridge file is written without `Shared`
