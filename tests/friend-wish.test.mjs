@@ -192,6 +192,9 @@ test('a wish told on the desktop is told there once, not again in the yard', () 
   const wish = source('yard/wish.js'),
     thank = wish.slice(wish.indexOf('function thank('), wish.indexOf('\n}\n', wish.indexOf('function thank(')));
   assert.match(thank, /if \(answer\.desktop\) return;/, 'the yard leaves it to the desktop');
+  // The thanks is a hop where the friend stands: a stroll stops first, and a friend held only says it.
+  assert.match(thank, /if \(strolling\(v\)\) release\(v\);/);
+  assert.match(thank, /if \(!v\.drag\) pose\(v, 'jump', 1300\);/);
   const overlay = source('overlay/overlay.js');
   assert.match(overlay, /event\.type === 'wished'\) wished\(v, event\)/, 'the desktop hears it');
   const told = overlay.slice(

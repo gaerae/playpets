@@ -122,3 +122,14 @@ test('a pat on the desktop counts with its day, and a level it reaches is cheere
   assert.ok(page.list('bond.up_line').includes(page.bubbleOf('a').textContent), page.bubbleOf('a').textContent);
   assert.ok(page.hearts('a') > 0);
 });
+
+// A level reached on the desktop rings as one in the yard does (bond.js celebrate cues 'level').
+test('a level cheered on the desktop rings the level chime', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/overlay/overlay.js', import.meta.url), 'utf8'),
+    body = source.slice(
+      source.indexOf('function celebrate('),
+      source.indexOf('\n}\n', source.indexOf('function celebrate(')),
+    );
+  assert.match(body, /ring\(sound, 'level'\)/);
+});

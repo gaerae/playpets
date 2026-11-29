@@ -19,7 +19,7 @@ import { bugSvg, fishSvg } from './creatures.js';
 import { giftSpot, showBrought } from './decor.js';
 import { localDay } from './growth.js';
 import { cue } from './sound.js';
-import { isFree } from './trips.js';
+import { isFree, release, rest, strolling } from './trips.js';
 import { bubble, effect, pose } from './views.js';
 import { answers, dayEnds, mayWish, pickWish, wishChoices, wishLine, wishOpen } from './wish-rules.js';
 import { scene } from './world.js';
@@ -123,7 +123,10 @@ function thank(answer, received) {
   if (answer.desktop) return;
   const v = views.get(answer.friend);
   if (!v) return;
-  pose(v, 'jump', 1300);
+  // A hop where it stands: a stroll stops first and waits a while; a friend held only says it.
+  if (strolling(v)) release(v);
+  rest(v);
+  if (!v.drag) pose(v, 'jump', 1300);
   effect(v, 'heart');
   cue('level');
   bubble(v, pick(list('wish.thanks')), 3500);

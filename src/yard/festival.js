@@ -10,9 +10,22 @@ import { artSvg } from './art.js';
 import { showCard } from './card.js';
 import { eventGifts, giftKind } from './catalog.js';
 import { byDate } from './events.js';
+import { isFree, release, rest, strolling } from './trips.js';
 import { bubble, cheer } from './views.js';
 import { scene } from './world.js';
 import { worldAllows } from './worlds.js';
+
+/** The friend who says something of the news among `friends`: one standing free, else one out on a
+ * stroll, which stops to hop where it stands; never one held, away or busy with what the person
+ * started. It rests before wandering on, so the line is said standing. Null when nobody is free. */
+export function newsTeller(friends, rng = Math.random) {
+  const free = friends.filter(isFree),
+    v = free.length ? pick(free, rng) : pick(friends.filter(strolling), rng);
+  if (!v) return null;
+  if (v.target) release(v);
+  rest(v);
+  return v;
+}
 
 // The event whose card waits for the window to be shown.
 let waiting = null,
@@ -53,7 +66,7 @@ export function eventChanged(event) {
     remember(seen, '1');
     const art = event.art || giftKind(eventGifts(event.id)[0])?.art;
     showCard(art ? artSvg(art, 'class="decor-art"') : '', t('event.started', { name }), about, false);
-    const friend = pick([...views.values()]);
+    const friend = newsTeller([...views.values()]);
     if (friend) bubble(friend, pick(list(`event.${event.id}.lines`)), 4000);
   }, 1800);
 }
@@ -101,7 +114,7 @@ export function seasonCame(season, { chosen = false } = {}) {
       // What the season brings is the news, so it stays in view.
       { keep: true },
     );
-    const friend = pick([...views.values()]);
+    const friend = newsTeller([...views.values()]);
     if (friend) cheer(friend, `season.${season}.lines`, { say: 4000 });
   }, 2400);
 }

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import './support/content.mjs';
 import { seenNow } from '../src/core/seen.js';
-import { seasonCame, seasonKey } from '../src/yard/festival.js';
+import { newsTeller, seasonCame, seasonKey } from '../src/yard/festival.js';
 import { scene } from '../src/yard/world.js';
 import { element, installStorage, keepGlobals } from './support/dom.mjs';
 
@@ -78,4 +78,25 @@ test('a minimized window keeps the card until the yard is seen', t => {
   seenNow();
   t.mock.timers.tick(2400);
   assert.equal(card.hidden, false, 'it shows once the window is seen');
+});
+
+test('the news is told by a friend standing free, or one strolling, which stops first', () => {
+  const held = { id: 'held', drag: true },
+    away = { id: 'away', away: true },
+    working = { id: 'working', target: { x: 0.5, y: 0.5 }, trip: { arrive() {} } },
+    free = { id: 'free' };
+  assert.equal(
+    newsTeller([held, away, working, free], () => 0),
+    free,
+    'never one held, away or busy',
+  );
+  const stroller = { id: 'stroller', target: { x: 0.2, y: 0.5 }, trip: { slow: true } };
+  assert.equal(
+    newsTeller([held, working, stroller], () => 0),
+    stroller,
+    'a stroll is let go of',
+  );
+  assert.equal(stroller.target, null, 'it stops to hop where it stands');
+  assert.ok(stroller.nextWander > 0, 'and rests before wandering on');
+  assert.equal(newsTeller([held, away, working]), null, 'nobody free: nobody tells it');
 });

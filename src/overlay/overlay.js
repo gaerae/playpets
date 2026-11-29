@@ -525,6 +525,7 @@ function settle(v) {
 function celebrate(v) {
   hop(v);
   hearts(v);
+  ring(sound, 'level');
   tell(v, lineFor(v.pet, 'bond.up_line'));
 }
 // Gifts a friend here told of that have not arrived yet: they pop up with no other remark.
