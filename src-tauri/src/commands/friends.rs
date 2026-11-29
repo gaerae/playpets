@@ -102,7 +102,7 @@ fn brought_out(d: &mut AppData, given: &crate::pets::garden::Given, from: &str, 
     if !given.boxed && crate::desktop::items::set(pets, garden, id, true).is_ok() {
         let spot = crate::desktop::items::one(pets, garden, id).and_then(|item| (out.spot)(&item));
         if let Some((x, y)) = spot {
-            crate::desktop::items::place(pets, garden, id, x.round() as i64, y.round() as i64);
+            crate::desktop::items::place(pets, garden, id, x.round() as i64, y.round() as i64, None);
         }
     }
     true
