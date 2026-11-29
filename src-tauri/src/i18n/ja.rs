@@ -246,4 +246,15 @@ const TABLE: &[(&str, &str)] = &[
     ("guide.words.desktop", "デスクトップ"),
     ("guide.words.scene", "天気|季節|背景"),
     ("guide.words.ai", "AI接続|AIの接続|モデル|APIキー"),
+    // What happened in the yard lately, in a friend's own words (chat/today.rs).
+    ("today.first_fish", "{name}、はじめて釣れたよ！"),
+    ("today.first_bug", "{name}、はじめて捕まえたよ！"),
+    ("today.first_flower", "{name}、庭ではじめて咲いたよ！"),
+    ("today.first_tree", "{name}、はじめて大きく育ったよ！"),
+    ("today.first_treasure", "{name}、はじめて掘り出したよ！"),
+    ("today.first_track", "{name}の足あと、はじめて最後までたどったよ！"),
+    ("today.first_shoot", "{name}、はじめて摘んだよ！"),
+    ("today.gift", "{name}、プレゼントに持ってきたよ！"),
+    ("today.memento", "{name}、思い出のプレゼントに持ってきたよ！"),
+    ("today.closeness", "いまのなかよし度：{level}"),
 ];

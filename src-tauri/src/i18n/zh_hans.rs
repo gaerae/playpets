@@ -246,4 +246,15 @@ const TABLE: &[(&str, &str)] = &[
     ("guide.words.desktop", "桌面"),
     ("guide.words.scene", "天气|季节|背景"),
     ("guide.words.ai", "AI连接|连接AI|模型|API密钥"),
+    // What happened in the yard lately, in a friend's own words (chat/today.rs).
+    ("today.first_fish", "{name}，第一次钓到啦！"),
+    ("today.first_bug", "{name}，第一次捉到啦！"),
+    ("today.first_flower", "{name}，花园里第一次开花啦！"),
+    ("today.first_tree", "{name}，第一次长成大树啦！"),
+    ("today.first_treasure", "{name}，第一次挖出来啦！"),
+    ("today.first_track", "第一次把{name}的脚印一路跟到了头！"),
+    ("today.first_shoot", "{name}，第一次采到啦！"),
+    ("today.gift", "{name}，是我带来的礼物！"),
+    ("today.memento", "{name}，是我送你的纪念礼物！"),
+    ("today.closeness", "我们现在的亲密度：{level}"),
 ];

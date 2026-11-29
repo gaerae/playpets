@@ -248,4 +248,15 @@ const TABLE: &[(&str, &str)] = &[
     ("guide.words.desktop", "바탕화면|바탕 화면|데스크톱|데스크탑"),
     ("guide.words.scene", "날씨|계절|배경|장소 바꾸"),
     ("guide.words.ai", "인공지능|AI 연결|ai 연결|모델|올라마|API 키|api 키"),
+    // What happened in the yard lately, in a friend's own words (chat/today.rs).
+    ("today.first_fish", "{name}, 처음으로 낚았어!"),
+    ("today.first_bug", "{name}, 처음으로 잡았어!"),
+    ("today.first_flower", "{name}, 정원에서 처음으로 피었어!"),
+    ("today.first_tree", "{name}, 처음으로 다 자랐어!"),
+    ("today.first_treasure", "{name}, 땅을 파서 처음으로 찾았어!"),
+    ("today.first_track", "{name} 발자국, 처음으로 끝까지 따라갔어!"),
+    ("today.first_shoot", "{name}, 처음으로 캤어!"),
+    ("today.gift", "{name}, 내가 선물로 가져왔어!"),
+    ("today.memento", "{name}, 내 추억의 선물로 가져왔어!"),
+    ("today.closeness", "지금 우리 친밀도: {level}"),
 ];

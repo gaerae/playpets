@@ -161,6 +161,11 @@ Format:
   - one line always in its identity: where it lives, and not to invent features
   - facts on a topic go with the owner's message only when it asks about one (words in `guide.words.*` of every language's table), as that turn's notes
   - friends chatting among themselves get none
+- What happened in the yard lately is in `today.rs`, in every turn's notes, alone or together:
+  - the album's first finds and this friend's gifts from the last 24 hours, newest first, then its closeness; four facts at most
+  - fixed `today.*` sentences in the friends' language, filled only with catalogue names from the page's string tables
+  - a kind with no name there is left out, and no friend is named, so the note carries nothing a pet file or an edited `state.json` wrote
+  - gathered under the state lock, sent after it is let go
 
 ### Pets
 - Unpacks the starter pets bundled with the app.

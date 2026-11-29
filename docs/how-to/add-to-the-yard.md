@@ -42,7 +42,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
 | Keepsakes | `treasures` | `treasure.<id>` | `src/art/collection.json` | `rarity`, and `length` in cm, which sizes it out of the album; the drawing stands on the bottom of its box |
 | Footprints, Spring shoots | `tracks`, `shoots` | `track.<id>`, `shoot.<id>` | their own SVGs | [Footprints](#add-an-animal-s-footprints), [Spring shoots](#planted-trees-and-discoveries) |
 
-1. Add the entry to its list, and its name to all four string tables (ko, en, ja, zh-hans).
+1. Add the entry to its list, and its name to all four string tables (ko, en, ja, zh-hans). Friends read the same names when they talk about the yard (`src-tauri/src/chat/today.rs`); its test fails while one is missing.
 2. Keep the painted sheet in `assets/art/` with its prompt and provenance (`assets/sources/<date>/accepted-art.json`), record its crop, then run `pnpm run art:pack`. It makes the wrappers, trims the sheets, and makes the shipped WebP and the album card previews. Packing again with nothing new changes nothing.
 3. Update the words that count the album. `tests/album-copy.test.mjs` lists each sentence that holds a number (the README, the guide in every language, `src-tauri/src/chat/guide.rs`), and fails until it matches the catalogue. Add the new kind's name to any list the guide gives, such as the flowers by season or the trees you can plant.
 4. Add a line under `## [Unreleased]` in `CHANGELOG.md`.

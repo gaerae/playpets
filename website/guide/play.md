@@ -115,7 +115,7 @@ You can pet friends, chat, grow flowers, decorate the Christmas tree and play th
 
 ## Let them chat <Since v="0.1.0" />
 
-Press **Play → Group games → Let them chat**, and up to three friends with an AI have a short talk about the time of day and the weather, as speech bubbles in the yard.
+Press **Play → Group games → Let them chat**, and up to three friends with an AI have a short talk about the time of day and the weather, as speech bubbles in the yard. They may bring up what happened in the yard over the last day too, such as a first catch or a gift one of them brought you.
 
 - Fewer than two friends with an AI: the button looks switched off. Press it or point at it to see why.
 - To join in yourself, use [group chat in the Friends panel](./chat.md#together).

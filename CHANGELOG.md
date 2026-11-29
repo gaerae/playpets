@@ -17,6 +17,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - A gift or a find set out in the yard answers a press as it does on the desktop: a pinwheel spins, a wind chime swings, a lamp switches, and a fish swims, a bug flutters or a treasure twinkles. As it moves, each album book's finds let out their own bits: bubbles, glints, sparkles or hearts.
 - Now and then a friend standing near what you pressed says something about it, in the yard and on the desktop.
 - Something sent to the desktop while PlayPets runs arrives: a friend drops in from above, lands in a puff of dust and waves, and a gift, a flower or a tree pops up from its foot while the nearest friend hops over to greet it. Nothing moves with reduced motion.
+- Friends with an AI know what happened in the yard over the last day, in a chat with you and when they chat among themselves: the album's first catches and finds, a first tree of its kind grown up, a gift they brought you, and how close you two are. They bring it up now and then, in your language.
 
 ### Changed
 
@@ -60,6 +61,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 ### Website and docs
 
 - The website's and the README's pictures of the yard show it as it is played, without the painted hand that points at a friend until it has been patted.
+- The guide's chat and play pages say that friends know what happened in the yard over the last day.
 
 ## [1.10.0] - 2026-11-27
 

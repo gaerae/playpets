@@ -246,4 +246,15 @@ const TABLE: &[(&str, &str)] = &[
     ("guide.words.desktop", "desktop|tray"),
     ("guide.words.scene", "weather|season|seasons|background|backgrounds"),
     ("guide.words.ai", "ollama|api key|model|models|connect an ai|ai connection"),
+    // What happened in the yard lately, in a friend's own words (chat/today.rs).
+    ("today.first_fish", "{name}: we caught our first one at the lake!"),
+    ("today.first_bug", "{name}: we caught our first one in the yard!"),
+    ("today.first_flower", "{name}: our first one bloomed in the garden!"),
+    ("today.first_tree", "{name}: our first one grew all the way up!"),
+    ("today.first_treasure", "{name}: we dug up our first one!"),
+    ("today.first_track", "{name}: we followed its tracks all the way for the first time!"),
+    ("today.first_shoot", "{name}: we gathered our first one!"),
+    ("today.gift", "{name}: I brought it as a gift!"),
+    ("today.memento", "{name}: I brought it as my memento!"),
+    ("today.closeness", "Our closeness right now: {level}"),
 ];
