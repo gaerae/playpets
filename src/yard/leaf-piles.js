@@ -10,7 +10,7 @@
 // - Nothing is saved: no counts, no rewards, as for a tree visit.
 import { animationSpec } from '../core/animation.js';
 import { list, t } from '../core/i18n.js';
-import { between, pick } from '../core/math.js';
+import { between, pick, seeded } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
 import { aiming, data, game, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
@@ -19,7 +19,7 @@ import { errands, friendFor } from './errands.js';
 import { depthAt, fieldToYard, footTarget } from './field.js';
 import { groundProfile } from './ground.js';
 import { localDay } from './growth.js';
-import { JUMP_CHANCE, JUMP_EVERY, LEAF_BITS, pileSeed, pileSpots, pilesHere, seeded } from './leaf-pile-rules.js';
+import { JUMP_CHANCE, JUMP_EVERY, LEAF_BITS, pileSeed, pileSpots, pilesHere } from './leaf-pile-rules.js';
 import { propButton, propScale, reconcile, setDown } from './props.js';
 import { cue } from './sound.js';
 import { release, rest, sendTo } from './trips.js';

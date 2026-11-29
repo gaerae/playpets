@@ -6,6 +6,7 @@
 // - Laid with the state and once a minute (overlay.js); the same piles all day.
 // - A friend is looked at only when its stroll stops (overlay.js settle), never in the frame loop.
 // - The leaves fly only while the jump plays (fly), never with reduced motion.
+import { seeded } from '../core/math.js';
 import { artHref, loadArt } from '../yard/art.js';
 import { pilesOf } from '../yard/events.js';
 import {
@@ -15,7 +16,6 @@ import {
   LEAF_BITS,
   pileSeed,
   pileUnder,
-  seeded,
 } from '../yard/leaf-pile-rules.js';
 
 const NS = 'http://www.w3.org/2000/svg';

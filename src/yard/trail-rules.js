@@ -4,7 +4,7 @@
 // the trail was laid, so a passing flurry leaves the prints alone. Weather the person fixed by hand
 // is the same in every block, so it never has a block where snow begins: it covers no trail and
 // makes no snowy morning, and only the yard's own weather draw can.
-import { distance, seeded } from '../core/math.js';
+import { distance, fnv1a, seeded } from '../core/math.js';
 import { groundAllows, tileOf } from './discovery-rules.js';
 
 // One weather block, as `autoWeather` draws it from epoch 0.
@@ -67,14 +67,7 @@ export function laidAt(n, date, seen) {
 }
 
 /** FNV-1a of `${day}#${n}` as an unsigned 32-bit number. */
-export function seedOf(day, n) {
-  let h = 0x811c9dc5;
-  for (const c of `${day}#${n}`) {
-    h ^= c.codePointAt(0);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h >>> 0;
-}
+export const seedOf = (day, n) => fnv1a(`${day}#${n}`);
 
 /** The friend that leaves trail n of a day; a second trail is always another friend. */
 export function trailAnimal(day, n, ids) {

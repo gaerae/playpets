@@ -21,6 +21,13 @@ export function shuffle(list, rng = Math.random) {
 /** A share of a layer (0 to 1) as the percentage a style takes, to a tenth (or `places`): `0.29` is `29%`. */
 export const percent = (share, places = 1) => `${+(share * 100).toFixed(places)}%`;
 
+/** FNV-1a of `text` as an unsigned 32-bit number: a seed that is the same for the same words on
+ * every page (the day's leaf piles and trails, a wish's line). */
+export function fnv1a(text) {
+  let h = 0x811c9dc5;
+  for (const c of text) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0;
+  return h;
+}
 /** Chance from a seed: the same seed gives the same numbers (mulberry32). */
 export function seeded(seed) {
   let s = seed >>> 0;

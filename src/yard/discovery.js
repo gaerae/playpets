@@ -15,7 +15,7 @@ import { onAimingChange, setAimingMode } from './care.js';
 import { treeArt, TREES, treasureKind } from './catalog.js';
 import { toolGivesWay } from './catch.js';
 import { groundAllows } from './discovery-rules.js';
-import { EDGE, field, fieldToYard, petHeight, sizeOf, topAt, yardToDecor, yardToField } from './field.js';
+import { EDGE, field, fieldToYard, inYard, petHeight, sizeOf, topAt, yardToDecor, yardToField } from './field.js';
 import { noRoomForSeed, onSpareSeeds, seedLook, seedSpot, spareSeeds } from './garden.js';
 import { groundProfile } from './ground.js';
 import { saplingPreview } from './planted-trees.js';
@@ -203,9 +203,8 @@ const reach = action => ({ planting: action === 'tree' });
 function positionAt(event) {
   const tree = intent?.action === 'tree';
   if (tree && !spare(intent.kind)) return null;
-  const r = $('yard').getBoundingClientRect(),
-    x = event.clientX - r.left,
-    y = event.clientY - r.top,
+  // The yard as last measured (field.js inYard): a move reads no layout.
+  const [x, y] = inYard(event),
     f = field();
   if (x < f.left + EDGE || x > f.right - EDGE || y < topAt(x)) return null;
   if (!tree && y > f.bottom) return null;
@@ -225,8 +224,8 @@ function showMarker(event) {
     marker.hidden = true;
     return;
   }
-  const r = $('yard').getBoundingClientRect(),
-    at = { x: event.clientX - r.left, y: event.clientY - r.top },
+  const [x, y] = inYard(event),
+    at = { x, y },
     valid =
       tool === 'seed'
         ? spareSeeds() > 0 && !noRoomForSeed() && !!seedSpot(at.x, at.y)

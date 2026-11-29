@@ -6,6 +6,7 @@
 // - They lie on open ground the way a spring shoot does (shoot-rules.js), never behind or under
 //   what stands in front, and apart from each other.
 
+import { fnv1a } from '../core/math.js';
 import { behind, freeSpot } from './discovery-rules.js';
 import { pilesOf } from './events.js';
 import { underBody } from './shoot-rules.js';
@@ -32,21 +33,7 @@ export const LEAF_BITS = Object.freeze([
 export const pilesHere = scene => pilesOf(scene?.event);
 
 /** A whole number made of a day (YYYY-MM-DD) and a place, the same each time. */
-export function pileSeed(day, world) {
-  let h = 2166136261;
-  for (const c of `${day}|${world}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return h >>> 0;
-}
-/** Numbers in [0, 1), the same run for the same seed. */
-export function seeded(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), a | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export const pileSeed = (day, world) => fnv1a(`${day}|${world}`);
 
 /** Up to `count` spots on open ground (`ground`, ground.js) for piles `width` drawing pixels wide,
  * `PILE_APART` from each other, each with its id (`pile-0`…); fewer where the ground has no room. */

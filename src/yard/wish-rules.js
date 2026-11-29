@@ -5,6 +5,7 @@
 // Design: docs/design/2026-11-24-the-yard-plays-like-a-game.md (follow-up: a friend's wish).
 
 import { lines, t } from '../core/i18n.js';
+import { fnv1a } from '../core/math.js';
 import { bugChances, fishHere, fishWeight, nameKey, weighted } from './catalog.js';
 import { stageOf, untilBloom } from './growth.js';
 
@@ -67,10 +68,9 @@ export const dayEnds = date => new Date(date.getFullYear(), date.getMonth(), dat
 /** The name of what `wish` is for, as its album book calls it. */
 export const wishName = wish => t(nameKey(LISTS[wish.book], wish.kind));
 
-// FNV-1a, so the same wish picks the same line on every page that says it.
-const hash = text => [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0, 0x811c9dc5);
 /** The line a friend says its wish with: the same in the yard and on the desktop. */
 export function wishLine(wish) {
+  // FNV-1a, so the same wish picks the same line on every page that says it.
   const said = lines(LINES[wish.book], { kind: wishName(wish) });
-  return said.length ? said[hash(`${wish.friend}|${wish.day}`) % said.length] : '';
+  return said.length ? said[fnv1a(`${wish.friend}|${wish.day}`) % said.length] : '';
 }

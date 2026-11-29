@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import './support/content.mjs';
+import { seeded } from '../src/core/math.js';
 import { pilesOf } from '../src/yard/events.js';
 import {
   DESK_JUMP_REST,
@@ -18,7 +19,6 @@ import {
   pileSpots,
   pilesHere,
   pileUnder,
-  seeded,
 } from '../src/yard/leaf-pile-rules.js';
 
 const open = {

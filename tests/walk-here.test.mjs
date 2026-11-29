@@ -198,6 +198,16 @@ test('the mark is a small pin pointing at the spot, not a ring on the ground', a
   assert.match(css, /\.walk-pin \{[^}]*url\("\.\.\/art\/ambient\/walk-pin\.webp"\)/);
   assert.match(css, /\.walk-pin \{[^}]*animation:[^;]*walk-pin-bob/);
   assert.doesNotMatch(css, /walk-mark\.webp/);
+  // The pin bobs on the compositor: its keyframes are in plain pixels, and the whole mark is scaled
+  // to the friend instead (a var() in a keyframe is worked out again on the main thread each frame).
+  for (const name of ['walk-pin-drop', 'walk-pin-bob']) {
+    const frames = css.slice(
+      css.indexOf(`@keyframes ${name}`),
+      css.indexOf('\n}\n', css.indexOf(`@keyframes ${name}`)),
+    );
+    assert.doesNotMatch(frames, /var\(/, name);
+  }
+  assert.match(css, /\.walk-mark \{[^}]*scale: var\(--zoom, 1\)/);
   const document = yard(t);
   friend('daisy', 380);
   walkHere(420, 420);
