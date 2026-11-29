@@ -7,6 +7,9 @@
 
 // The lists, filled in place from the catalogue once at start (content.js) or by a test, so the
 // modules that read them keep one list each.
+/** Yard pixels per catalogue unit at full size: a plant's or a tree's drawing in the yard and on the
+ * desktop page; the backend places desktop ones by the same (desktop/items.rs UNIT). */
+export const UNIT = 1.25;
 export const FISH = [];
 export const BUGS = [];
 export const FLOWERS = [];

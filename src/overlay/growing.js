@@ -5,12 +5,11 @@
 
 import { t } from '../core/i18n.js';
 import { artSize, artSvg, colorStyle } from '../yard/art.js';
-import { flowerKind, STAGES, treeArt, treeKind, treeSize } from '../yard/catalog.js';
+import { flowerKind, STAGES, treeArt, treeKind, treeSize, UNIT } from '../yard/catalog.js';
 import { plantLook, stageOf } from '../yard/growth.js';
 
-// Yard pixels per unit of a plant's drawing (garden.js UNIT): a friend's sprite on the desktop is
-// its size in pixels, as in a yard at full size.
-const UNIT = 1.25;
+// A plant's drawing here is as many pixels a unit (catalog.js UNIT) as in a yard at full size, as a
+// friend's sprite on the desktop is its size in pixels.
 
 /** What the desktop thing `id` is in `garden`: a flower ({ what: 'plant', item }), a planted tree
  * ({ what: 'tree', item }), or null for a gift. */

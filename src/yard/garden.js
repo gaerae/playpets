@@ -19,7 +19,7 @@ import { artHref, artSize, artSvg, colorStyle } from './art.js';
 import { befriend } from './bond.js';
 import { showCard } from './card.js';
 import { setAimingMode } from './care.js';
-import { flowerKind, STAGES } from './catalog.js';
+import { flowerKind, STAGES, UNIT } from './catalog.js';
 import { flowerSvg } from './creatures.js';
 import { depthAt, field, fieldToYard, footTarget, petHeight, sizeOf, standAt, topAt, yardToDecor } from './field.js';
 import { flowerFor, hoursMinutes, offersPatch, plantBreadth, plantLook, stageOf, untilBloom } from './growth.js';
@@ -34,8 +34,6 @@ import { holdAtWork, sendToWork, stopWork } from './work.js';
 import { scene } from './world.js';
 import { worldHasSoil } from './worlds.js';
 
-// Yard pixels per unit of a plant's drawing at full size; it shrinks with the yard as friends do.
-const UNIT = 1.25;
 const shown = new Map();
 const RETRY_MS = 15 * 1000;
 

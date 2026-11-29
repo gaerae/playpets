@@ -13,10 +13,10 @@ use crate::pets::model::Pet;
 pub const DECOR_SCALE: f64 = 1.05;
 
 /// A flower's drawing on the desktop (40 × 60 at every stage) at the yard's 1.25 pixels a unit
-/// (src/yard/garden.js UNIT).
+/// (src/yard/catalog.js UNIT).
 const PLANT_BOX: (f64, f64) = (50.0, 75.0);
 
-/// Yard pixels a catalogue unit at full size (src/yard/garden.js UNIT).
+/// Yard pixels a catalogue unit at full size (src/yard/catalog.js UNIT).
 const UNIT: f64 = 1.25;
 
 /// A flower's planted patch, when it is drawn as one at `now`: in bloom, of a kind that has one, and
