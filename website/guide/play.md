@@ -263,7 +263,7 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 - With the season on **Auto**, only the dates bring an event. The calendar's own event comes first: the winter lights stay whatever scene you pick.
 - Event fish and bugs, such as the golden firefly and the moonlight carp, come whenever the event is on, either way.
 - An event's gifts come the first times a gift is due during its dates, one each time, in a fixed order, and only then. A gift you have stays for good; the album shows when each one comes.
-- South of the equator (by your computer's time zone), the cherry blossom festival, rainy season, firefly nights, harvest moon and falling leaves come six months later. The winter lights and New Year keep their dates and come first, so there the rainy season shows on its own only from January 8 to 10.
+- South of the equator (by your computer's time zone), the cherry blossom festival, rainy season, firefly nights, harvest moon and falling leaves come six months later. The winter lights and New Year keep their dates, so there the rainy season has its own: January 8 to 19, between New Year and the firefly nights.
 
 ### Christmas
 

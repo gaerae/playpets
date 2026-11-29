@@ -1,7 +1,8 @@
 // Seasonal events: a cherry blossom festival, the rainy season, firefly nights, the harvest moon,
 // falling leaves, winter lights and the new year. What there is, when, and what each brings comes
 // from src/content/events.json: its dates (month-day, north of the equator; south of it they come
-// six months later, except the ones fixed to the calendar), the scene that calls it up on any day
+// six months later, except the ones fixed to the calendar and the ones with "south" dates of their
+// own, where six months on would fall under a fixed one), the scene that calls it up on any day
 // when the season is picked by hand ("scene": seasons, and periods and weathers when it names
 // them), its gifts (the decorations marked with it in catalog.json "event", brought in catalogue
 // order), what it adds to the scenery ("boost": more petals, butterflies or fireflies), how it looks
@@ -35,19 +36,24 @@ const later = (md, last) => {
   return month * 100 + Math.min(md % 100, days);
 };
 
+// An event's first and last month-day, north or (`south`) south of the equator: its "south" dates
+// when it has them, else six months on unless it is fixed to the calendar.
+function datesOf(event, south) {
+  if (south && event.south) return [day(event.south.from), day(event.south.to)];
+  const from = day(event.from),
+    to = day(event.to);
+  return south && !event.fixed ? [later(from, false), later(to, true)] : [from, to];
+}
+
 /** Whether a month-day (MM-DD) falls in an event's dates, north or (`south`) south of the equator. */
 export function inEvent(event, monthDay, south = false) {
-  let from = day(event.from),
-    to = day(event.to);
-  if (south && !event.fixed) [from, to] = [later(from, false), later(to, true)];
+  const [from, to] = datesOf(event, south);
   const md = day(monthDay);
   return from <= to ? md >= from && md <= to : md >= from || md <= to;
 }
 /** Midnight on the first day of the time round of an event that `date` falls in. */
 export function eventStart(event, date, south = false) {
-  let from = day(event.from),
-    to = day(event.to);
-  if (south && !event.fixed) [from, to] = [later(from, false), later(to, true)];
+  const [from, to] = datesOf(event, south);
   const md = (date.getMonth() + 1) * 100 + date.getDate(),
     // dates that cross the end of the year began the year before
     year = date.getFullYear() - (from > to && md < from ? 1 : 0);
@@ -58,9 +64,7 @@ export function eventStart(event, date, south = false) {
 export function eventDates(id, south = false) {
   const event = EVENTS.find(e => e.id === id);
   if (!event) return '';
-  let from = day(event.from),
-    to = day(event.to);
-  if (south && !event.fixed) [from, to] = [later(from, false), later(to, true)];
+  const [from, to] = datesOf(event, south);
   // A leap year holds the south's February 29.
   const format = new Intl.DateTimeFormat(language(), { month: 'short', day: 'numeric' }),
     date = md => format.format(new Date(2004, Math.floor(md / 100) - 1, md % 100));

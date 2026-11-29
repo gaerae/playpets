@@ -45,6 +45,7 @@
       "id": "rainy",
       "from": "06-10",
       "to": "07-10",
+      "south": { "from": "01-08", "to": "01-19" },
       "scene": { "seasons": ["summer"], "weathers": ["rain"] },
       "rain": 0.55
     },

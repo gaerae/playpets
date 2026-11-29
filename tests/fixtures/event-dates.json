@@ -424,7 +424,7 @@
     {
       "day": "2027-01-11",
       "south": true,
-      "event": null
+      "event": "rainy"
     },
     {
       "day": "2026-10-19",
@@ -455,6 +455,16 @@
       "day": "2026-05-13",
       "south": true,
       "event": null
+    },
+    {
+      "day": "2027-01-19",
+      "south": true,
+      "event": "rainy"
+    },
+    {
+      "day": "2027-01-21",
+      "south": true,
+      "event": "fireflies"
     }
   ]
 }

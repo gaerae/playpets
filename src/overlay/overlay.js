@@ -26,6 +26,7 @@ import { applyStatus, fadedBetween, stateOf } from '../core/status.js';
 import { plain } from '../core/text.js';
 import { every, everyMinute, halt, moveTo } from '../core/ticker.js';
 import { useCatalog } from '../yard/catalog.js';
+import { eventOn, useEvents } from '../yard/events.js';
 import { findOutKind, visitLines } from '../yard/find-out.js';
 import { localDay } from '../yard/growth.js';
 import { poke, showLamp } from '../yard/poke.js';
@@ -57,6 +58,14 @@ const lawn = setupGround({ api, displayId, reduced });
 const catalogue = fetch('content/catalog.json')
   .then(r => r.json())
   .then(useCatalog)
+  .catch(() => {});
+// The calendar's events, for the leaf piles the falling leaves lay on the grass (piles.js).
+fetch('content/events.json')
+  .then(r => r.json())
+  .then(json => {
+    useEvents(json);
+    layPiles();
+  })
   .catch(() => {});
 // A look lasts this long after the last pointer move: the window gets no pointerleave once
 // the cursor is off the friend and the window is click-through again.
@@ -414,6 +423,9 @@ function render() {
     // (legs.js; positions stream in via layout events).
     stepDesktop(v, position, performance.now());
     v.mid = position.x + position.width / 2;
+    // Where its feet are on this window's page (FOOT under the sprite), to tell it is on the grass.
+    v.feet = position.y - position.origin.y + position.height - FOOT;
+    settle(v);
     if (arrivalOf(position, arrivals)) friendArrives(v, position);
     if (drawing(v) !== was) drawNow();
     const height = cellHeight(pet.size);
@@ -488,6 +500,26 @@ function hop(v) {
   v.until = v.since + 1400;
   enliven(v);
 }
+// The day's leaf piles on the grass, in the falling leaves event by the calendar (piles.js).
+function layPiles() {
+  const now = new Date();
+  lawn.piles.lay(eventOn(now, south)?.id ?? null, localDay(now));
+}
+// A friend whose stroll stops on a leaf pile, its feet in the grass, jumps in once it has stood a
+// moment, as a free friend does in the yard: the leaves fly up and it says so as it lands. Looked at
+// when a step comes, never in the frame loop; a step that follows puts it off.
+const SETTLE_MS = 700;
+function settle(v) {
+  clearTimeout(v.settling);
+  v.settling = setTimeout(() => {
+    if (v.drag || views.get(v.pet.id) !== v || performance.now() < (v.until || 0)) return;
+    const i = lawn.piles.under(v.mid);
+    if (i < 0 || !lawn.onGrass(v.feet) || !lawn.piles.jump(i)) return;
+    hop(v);
+    drawNow();
+    setTimeout(() => views.get(v.pet.id) === v && !telling(v) && say(v, pick(list('leaves.jump'))), 700);
+  }, SETTLE_MS);
+}
 // A friend grew closer out here (a pat, or a gift it brought): it hops, hearts float up and it says
 // so in its own voice. The yard cheers only what it saw (yard/bond.js celebrate).
 function celebrate(v) {
@@ -517,6 +549,20 @@ function bringGift(v, event) {
 // A friend's wish (yard/wish.js), made or come true while this window is open: a friend out here
 // says it as in the yard, with the same line. What the first state holds was said before.
 let wishHeard;
+// A wish that came true while the yard was not seen and its friend is out here (commands/friends.rs
+// wish_granted), told before the state that holds it: the friend hops and thanks the person, its
+// gift pops up beside it (thingArrives) with its own line, and a level the wish reached comes last,
+// each after the one before has been read. The state that follows says nothing more of it.
+function wished(v, event) {
+  wishHeard = `${localDay(new Date())}|${v.pet.id}|true`;
+  if (event.decorId) brought.add(event.decorId);
+  hop(v);
+  hearts(v);
+  tell(v, pick(list('wish.thanks')));
+  const later = (n, fn) => setTimeout(() => views.get(v.pet.id) === v && fn(), n * TELL_MS);
+  if (event.decorId) later(1, () => tell(v, pick(list('wish.gift'))));
+  if (event.level) later(event.decorId ? 2 : 1, () => celebrate(v));
+}
 function hearWish() {
   const wish = data.garden?.wish,
     key = wish ? `${wish.day}|${wish.friend}|${wish.granted}` : '';
@@ -578,6 +624,7 @@ api.onEvent(event => {
     }
     if (event.type === 'say') say(v, event.message);
     if (event.type === 'brought') bringGift(v, event);
+    if (event.type === 'wished') wished(v, event);
     if (event.type === 'play') {
       v.pose = event.action === 'wave' ? 'wave' : 'jump';
       v.until = performance.now() + 1400;
@@ -649,6 +696,7 @@ if (result.ok) {
   everyMinute(at => {
     keepPeriod(at);
     redress();
+    layPiles();
     const now = Date.now();
     if (fadedBetween(data, looked, now)) render();
     looked = now;

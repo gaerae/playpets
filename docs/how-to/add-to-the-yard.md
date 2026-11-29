@@ -235,6 +235,7 @@ To make a new effect:
    - `from`, `to`: month-day (`"04-01"`), as seen north of the equator.
    - South of the equator, the event comes six months later unless `"fixed": true` (as for the winter lights and the new year).
    - `fixed` also means the event's gift is asked for whatever season the yard shows, in every place.
+   - `"south": {"from": "MM-DD", "to": "MM-DD"}` gives an event dates of its own south of the equator, for when six months on would fall under a fixed event (the rainy season: January 8 to 19). The page (`events.js`) and the backend (`content.rs`) both read it; add its boundaries to `tests/fixtures/event-dates.json`.
    - An event's gifts are the catalogue kinds with its `event`, in catalogue order. Add them to `catalog.json` with `"event": "<id>"`; they are not everyday gifts.
 
    | Field | What it brings |

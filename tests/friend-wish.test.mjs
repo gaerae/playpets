@@ -183,3 +183,22 @@ test('the friend who wished wears a picture and one word until it comes true or 
     'gone once granted',
   );
 });
+
+// A wish that comes true while the yard is not seen and its friend is out on the desktop is told
+// there (commands/friends.rs wish_granted): the desktop thanks, sets its gift out and cheers a level,
+// and the yard, unseen, does none of it again.
+test('a wish told on the desktop is told there once, not again in the yard', () => {
+  const source = name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
+  const wish = source('yard/wish.js'),
+    thank = wish.slice(wish.indexOf('function thank('), wish.indexOf('\n}\n', wish.indexOf('function thank(')));
+  assert.match(thank, /if \(answer\.desktop\) return;/, 'the yard leaves it to the desktop');
+  const overlay = source('overlay/overlay.js');
+  assert.match(overlay, /event\.type === 'wished'\) wished\(v, event\)/, 'the desktop hears it');
+  const told = overlay.slice(
+    overlay.indexOf('function wished('),
+    overlay.indexOf('\n}\n', overlay.indexOf('function wished(')),
+  );
+  assert.match(told, /wishHeard = /, 'and does not say it twice when the state comes');
+  assert.match(told, /brought\.add\(event\.decorId\)/, 'its gift pops up beside it');
+  assert.match(told, /celebrate\(v\)/, 'a level it reached is cheered');
+});

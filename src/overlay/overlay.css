@@ -243,6 +243,42 @@ canvas {
 .ground[data-season="winter"] .ground-turf {
   background-image: url(../art/ambient/desktop-grass-winter.webp);
 }
+/* A leaf pile in the falling leaves event (piles.js), its drawing's foot on the floor line friends
+   stand on (grass.rs FLOOR_GAP, 8px), in the grass behind them, on a soft shade as in the yard
+   (garden.css .leaf-pile). Its leaves (the top row of the weather's falling leaves) wait unseen
+   until a friend jumps in; piles.js flies them. */
+.desk-pile {
+  position: absolute;
+  z-index: 1;
+  bottom: 8px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.desk-pile::before {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -8%;
+  height: 34%;
+  z-index: -1;
+  background: radial-gradient(closest-side, #2a1c0c66, #2a1c0c2a 55%, transparent);
+}
+.desk-pile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.desk-pile .leaf-bit {
+  position: absolute;
+  left: 39%;
+  top: 30%;
+  width: 22%;
+  aspect-ratio: 1;
+  opacity: 0;
+  background: url("../art/weather/seasonal.webp") calc(var(--cell) * 50%) 0 / 300% 200% no-repeat;
+}
 .ground[data-season="winter"] .ground-grip::after {
   background-image: url(../art/ambient/desktop-pebble-winter.webp);
 }

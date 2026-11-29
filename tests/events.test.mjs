@@ -35,8 +35,11 @@ test('south of the equator the seasons come six months later, the new year and t
   assert.equal(on('2027-01-03', true), 'newyear');
   assert.equal(on('2026-06-20', true), null, 'no winter lights in June');
   assert.equal(on('2026-12-20', true), 'lights', 'the winter lights keep December');
-  // The rainy season comes in December there, but the winter lights and the new year come first.
-  assert.equal(on('2027-01-09', true), 'rainy');
+  // Six months on, the rainy season would fall under the winter lights and the new year, which come
+  // first, so there it keeps dates of its own: between the new year and the firefly nights.
+  assert.equal(on('2027-01-08', true), 'rainy');
+  assert.equal(on('2027-01-19', true), 'rainy');
+  assert.equal(on('2027-01-20', true), 'fireflies');
   assert.equal(on('2026-05-01', true), 'leaves', 'falling leaves in May');
   // Dates that cross the end of the year.
   assert.ok(inEvent({ from: '12-20', to: '01-05' }, '1-2'));
@@ -89,6 +92,7 @@ test('an event names its dates in the person language, six months on in the sout
   assert.equal(eventDates('harvest', true), 'Mar 8 – Apr 15');
   assert.equal(eventDates('newyear', true), 'Jan 1 – Jan 7', 'the new year keeps its date');
   assert.equal(eventDates('lights', true), 'Nov 15 – Dec 31');
+  assert.equal(eventDates('rainy', true), 'Jan 8 – Jan 19', 'the rainy season has dates of its own there');
   setLanguageForTests('ja');
   assert.equal(eventDates('lights'), '11月15日～12月31日');
   setLanguageForTests('ko');

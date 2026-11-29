@@ -66,3 +66,32 @@ export function pileSpots(rng, ground, count, width = 0) {
   }
   return spots;
 }
+
+// The desktop's grass (overlay/piles.js): the same day's piles lie along the strip, as fractions of
+// its width, so they stay put on the grass when its ends are dragged.
+/** How far apart two piles on the desktop lie, at least, in pixels. */
+export const DESK_PILE_ROOM = 220;
+/** A pile is drawn at the desktop's gift scale (desktop/items.rs DECOR_SCALE). */
+export const DESK_PILE_SCALE = 1.05;
+/** After a friend jumps into a pile on the desktop, that pile rests this long. */
+export const DESK_JUMP_REST = 3 * 60_000;
+
+/** Up to `count` spots, each a fraction of a strip `width` pixels wide, clear of its ends and
+ * DESK_PILE_ROOM apart; a pile needs twice that of grass, room for the friends too, so a short strip
+ * holds fewer and a stub none. */
+export function deskPileSpots(rng, count, width) {
+  const fits = Math.min(count, Math.floor(width / (2 * DESK_PILE_ROOM)));
+  const spots = [];
+  for (let tries = 0; spots.length < fits && tries < 40; tries++) {
+    const at = 0.12 + rng() * 0.76;
+    if (spots.every(s => Math.abs(s - at) * width >= DESK_PILE_ROOM)) spots.push(at);
+  }
+  return spots;
+}
+
+/** The index of the pile in `spots` that a friend whose middle is at `mid` stands in, on a strip
+ * from `view.left` to `view.right` (desktop pixels), or -1. */
+export function pileUnder(spots, mid, { left, right }) {
+  const half = (64 * DESK_PILE_SCALE) / 2;
+  return spots.findIndex(at => Math.abs(left + at * (right - left) - mid) <= half);
+}

@@ -483,10 +483,11 @@ fn hears(label: &str, kind: &str) -> bool {
 }
 /// The events an overlay window acts on; it hears `layout` and `hover` too, each window its own
 /// (overlay.rs sync_windows). tests/overlay-slice.test.mjs holds this list to overlay.js.
-const OVERLAY_EVENTS: [&str; 5] = ["status", "say", "play", "visit", "brought"];
+const OVERLAY_EVENTS: [&str; 6] = ["status", "say", "play", "visit", "brought", "wished"];
 /// The events only an overlay acts on: the yard window is not sent them. `brought` tells of a gift a
-/// friend out on the desktop brought while the yard was not seen (commands/friends.rs told).
-const OVERLAY_ONLY_EVENTS: [&str; 2] = ["visit", "brought"];
+/// friend out on the desktop brought while the yard was not seen (commands/friends.rs told), and
+/// `wished` a wish come true then (wish_granted).
+const OVERLAY_ONLY_EVENTS: [&str; 3] = ["visit", "brought", "wished"];
 
 /// Runs a script in the main window and in every overlay.
 fn eval_all(app: &AppHandle, script: &str) {
@@ -1381,6 +1382,10 @@ pub(crate) mod tests {
         assert!(
             hears("overlay0", "brought") && !hears("main", "brought"),
             "a gift brought on the desktop is told there only"
+        );
+        assert!(
+            hears("overlay0", "wished") && !hears("main", "wished"),
+            "a wish come true on the desktop is told there only"
         );
         for kind in [
             "busy",

@@ -118,6 +118,8 @@ function offer(now) {
 
 // The friend whose wish came true thanks the person; a gift and a new level follow in turn.
 function thank(answer, received) {
+  // Told on the desktop, where its friend is (overlay.js wished); the yard is not seen.
+  if (answer.desktop) return;
   const v = views.get(answer.friend);
   if (!v) return;
   pose(v, 'jump', 1300);

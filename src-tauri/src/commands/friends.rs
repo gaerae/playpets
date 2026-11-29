@@ -13,7 +13,7 @@ pub(super) fn receive_gift(c: &Ctx) -> Result<Value, String> {
         return Err(i18n::t("error.bad_request"));
     }
     let desk = c.app.state::<crate::app::OverlayHandle>().0.clone();
-    let spot = |item: &overlay::Item| desk.beside(from, item);
+    let spot = |friend: &str, item: &overlay::Item| desk.beside(friend, item);
     let out = Out {
         seen: window::is_shown(),
         spot: &spot,
@@ -37,8 +37,10 @@ pub(super) fn receive_gift(c: &Ctx) -> Result<Value, String> {
 #[derive(Clone, Copy)]
 pub(super) struct Out<'a> {
     pub seen: bool,
-    pub spot: &'a dyn Fn(&overlay::Item) -> Option<(f64, f64)>,
+    pub spot: &'a Beside<'a>,
 }
+/// The place beside the friend `from` on the desktop for an item (overlay.rs beside).
+pub(super) type Beside<'a> = dyn Fn(&str, &overlay::Item) -> Option<(f64, f64)> + 'a;
 
 /// An everyday gift from `from` set down at `at` in the yard (garden.rs gift), with the closeness it
 /// brings counted in the same change, so a level it brings is cheered where the gift came: the
@@ -100,7 +102,7 @@ fn brought_out(d: &mut AppData, given: &crate::pets::garden::Given, from: &str, 
     let AppData { pets, garden, .. } = d;
     let id = &given.decor.id;
     if !given.boxed && crate::desktop::items::set(pets, garden, id, true).is_ok() {
-        let spot = crate::desktop::items::one(pets, garden, id).and_then(|item| (out.spot)(&item));
+        let spot = crate::desktop::items::one(pets, garden, id).and_then(|item| (out.spot)(from, &item));
         if let Some((x, y)) = spot {
             crate::desktop::items::place(pets, garden, id, x.round() as i64, y.round() as i64, None);
         }
@@ -178,7 +180,7 @@ pub(super) fn thanks_gift(c: &Ctx) -> Result<Value, String> {
         return Err(i18n::t("error.bad_request"));
     }
     let desk = c.app.state::<crate::app::OverlayHandle>().0.clone();
-    let spot = |item: &overlay::Item| desk.beside(from, item);
+    let spot = |friend: &str, item: &overlay::Item| desk.beside(friend, item);
     let out = Out {
         seen: window::is_shown(),
         spot: &spot,
@@ -291,9 +293,32 @@ pub(super) fn grant_wish(c: &Ctx) -> Result<Value, String> {
     // The first UUID bytes carry no fixed version or variant bits (as the dig's roll).
     let entropy = uuid::Uuid::new_v4();
     let roll = (u32::from_le_bytes(entropy.as_bytes()[..4].try_into().unwrap()) % 100) as u8;
-    commit(c.app, &c.state, |d| wish_granted(d, day, x, y, now, roll))
+    let desk = c.app.state::<crate::app::OverlayHandle>().0.clone();
+    let spot = |friend: &str, item: &overlay::Item| desk.beside(friend, item);
+    let out = Out {
+        seen: window::is_shown(),
+        spot: &spot,
+    };
+    commit(c.app, &c.state, |d| {
+        let (answer, told) = wish_granted(d, day, (x, y), now, roll, out)?;
+        // Before the change is shown: the desktop hears of it before the gift arrives.
+        if let Some(told) = told {
+            push_event(c.app, &told);
+        }
+        Ok(answer)
+    })
 }
-fn wish_granted(d: &mut AppData, day: &str, x: f64, y: f64, now: u64, roll: u8) -> Result<Value, String> {
+/// The day's wish come true (garden.rs grant_wish): its friend grows closer, and sometimes brings a
+/// gift, set down at `at` in the yard or out on the desktop as an everyday gift is (brought_out).
+/// The answer for the page says whether the desktop told it; what the desktop is told goes with it.
+fn wish_granted(
+    d: &mut AppData,
+    day: &str,
+    (x, y): (f64, f64),
+    now: u64,
+    roll: u8,
+    out: Out,
+) -> Result<(Value, Option<Value>), String> {
     let AppData {
         garden, album, bonds, ..
     } = d;
@@ -304,7 +329,22 @@ fn wish_granted(d: &mut AppData, day: &str, x: f64, y: f64, now: u64, roll: u8) 
     let gift = (roll < crate::pets::wish::GIFT_ODDS)
         .then(|| garden.wish_gift(&friend, x, y, now).ok())
         .flatten();
-    Ok(json!({"friend": friend, "points": points, "level": level, "up": up, "gift": gift}))
+    // Told on the desktop while the yard is not seen and the friend is out there, gift or not.
+    let desktop = !out.seen && d.pets.iter().any(|p| p.id == friend && p.on_desktop);
+    if let Some(given) = gift.as_ref().filter(|_| desktop) {
+        brought_out(d, given, &friend, out);
+    }
+    let told = desktop.then(|| {
+        json!({
+            "type": "wished",
+            "petId": friend,
+            "decorId": gift.as_ref().filter(|g| !g.boxed).map(|g| &g.decor.id),
+            "level": up.then_some(level),
+        })
+    });
+    let answer =
+        json!({"friend": friend, "points": points, "level": level, "up": up, "gift": gift, "desktop": desktop});
+    Ok((answer, told))
 }
 
 /// The realistic look is a choice only for a pet file that has one (catalog::realistic_appearance).
@@ -548,12 +588,13 @@ mod tests {
             (Some("pip"), Some(false))
         );
         assert!(
-            wish_granted(&mut d, day, 0.5, 0.7, 1, 0).is_err(),
+            wish_granted(&mut d, day, (0.5, 0.7), 1, 0, SEEN).is_err(),
             "nothing caught since the wish"
         );
         d.album.catch("fish", "carp", 20.0, 1).unwrap();
         // A roll at or over the odds brings no gift.
-        let granted = wish_granted(&mut d, day, 0.5, 0.7, 1, crate::pets::wish::GIFT_ODDS).unwrap();
+        let (granted, told) = wish_granted(&mut d, day, (0.5, 0.7), 1, crate::pets::wish::GIFT_ODDS, SEEN).unwrap();
+        assert!(told.is_none(), "the yard seen tells it");
         assert_eq!(
             (
                 granted["friend"].as_str(),
@@ -567,16 +608,66 @@ mod tests {
             "the wish counts as something done together"
         );
         d.album.catch("fish", "carp", 21.0, 2).unwrap();
-        assert!(wish_granted(&mut d, day, 0.5, 0.7, 2, 0).is_err(), "granted once");
+        assert!(
+            wish_granted(&mut d, day, (0.5, 0.7), 2, 0, SEEN).is_err(),
+            "granted once"
+        );
         assert_eq!(d.bonds.get("pip").map(|b| b.points), Some(4), "and grows the bond once");
         // The next day: a roll under the odds sets the next gift down beside the friend.
         let next = "2026-11-30";
         wish_made(&mut d, "miso", "bug", "firefly", next).unwrap();
         d.album.catch("bug", "firefly", 0.0, 3).unwrap();
-        let gifted = wish_granted(&mut d, next, 0.4, 0.7, 3, 0).unwrap();
+        let (gifted, _) = wish_granted(&mut d, next, (0.4, 0.7), 3, 0, SEEN).unwrap();
         assert_eq!(gifted["gift"]["from"].as_str(), Some("miso"));
         assert!(d.garden.decor.iter().any(|g| g.from.as_deref() == Some("miso")));
         assert_eq!(d.garden.gift_day, "", "the everyday gift keeps its own day");
+    }
+
+    // The yard can be seen, with no desktop spot: what the wish tests above ask of a wish.
+    const SEEN: Out = Out {
+        seen: true,
+        spot: &|_, _| None,
+    };
+
+    // A wish that comes true while the yard is not seen and its friend is out on the desktop is told
+    // there, as a gift it brings is: the friend thanks the person, its gift comes out beside it, and a
+    // level the wish reached is cheered.
+    #[test]
+    fn a_wish_come_true_is_told_on_the_desktop_while_its_friend_is_out_there() {
+        let day = "2026-11-29";
+        let spot = |_: &str, _: &crate::desktop::overlay::Item| Some((300.0, 640.0));
+        let away = Out {
+            seen: false,
+            spot: &spot,
+        };
+        let mut d = yard(json!([friend_out("pip", true)]));
+        wish_made(&mut d, "pip", "fish", "carp", day).unwrap();
+        d.album.catch("fish", "carp", 20.0, 1).unwrap();
+        d.bonds.0.entry("pip".into()).or_default().points = 58;
+        let (answer, told) = wish_granted(&mut d, day, (0.5, 0.7), NOW, 0, away).unwrap();
+        let told = told.expect("the desktop is told");
+        let gift = answer["gift"]["id"].as_str().unwrap().to_string();
+        assert_eq!(answer["desktop"].as_bool(), Some(true));
+        assert_eq!(
+            (
+                told["type"].as_str(),
+                told["petId"].as_str(),
+                told["decorId"].as_str(),
+                told["level"].as_u64()
+            ),
+            (Some("wished"), Some("pip"), Some(gift.as_str()), Some(2))
+        );
+        assert!(
+            d.garden.decor.iter().any(|g| g.id == gift && g.on_desktop),
+            "its gift is out there"
+        );
+
+        // A friend in the yard only: the yard tells it, even with the yard unseen.
+        let mut d = yard(json!([friend_out("miso", false)]));
+        wish_made(&mut d, "miso", "fish", "carp", day).unwrap();
+        d.album.catch("fish", "carp", 20.0, 1).unwrap();
+        let (answer, told) = wish_granted(&mut d, day, (0.5, 0.7), NOW, 0, away).unwrap();
+        assert_eq!((answer["desktop"].as_bool(), told), (Some(false), None));
     }
 
     #[test]
@@ -629,7 +720,7 @@ mod tests {
     #[test]
     fn a_gift_comes_out_on_the_desktop_only_while_the_yard_is_not_seen_and_its_friend_is_out_there() {
         let day = "2026-10-10";
-        let spot = |_: &crate::desktop::overlay::Item| Some((300.4, 640.0));
+        let spot = |_: &str, _: &crate::desktop::overlay::Item| Some((300.4, 640.0));
         let fresh = |out: bool| {
             let mut d = yard(json!([friend_out("a", out)]));
             d.bonds.befriend("a", "pat", day, 0).unwrap();
@@ -726,7 +817,7 @@ mod tests {
     #[test]
     fn a_thanks_gift_goes_out_to_its_friend_on_the_desktop_too() {
         let day = "2026-10-10";
-        let spot = |_: &crate::desktop::overlay::Item| None;
+        let spot = |_: &str, _: &crate::desktop::overlay::Item| None;
         let away = Out {
             seen: false,
             spot: &spot,

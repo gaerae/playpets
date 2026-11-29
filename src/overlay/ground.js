@@ -7,6 +7,7 @@ import { t } from '../core/i18n.js';
 import { clamp } from '../core/math.js';
 import { remember } from '../core/state.js';
 import { setupFlurry } from './flurry.js';
+import { setupDeskPiles } from './piles.js';
 
 /** A drag still going is told to the backend this often, so it keeps the pointer (grass.rs DRAG_STALE). */
 const TELL_MS = 400;
@@ -27,7 +28,8 @@ function stored(key) {
 /**
  * Builds the strip on this window's page. `show(view)` draws the backend's view (null hides it),
  * `see(over)` thins it while the pointer is over the bare grass, `season(name)` dresses it, and
- * `fall(x)` lets the season's petals, leaves or flakes fall around a friend standing at `x`.
+ * `fall(x)` lets the season's petals, leaves or flakes fall around a friend standing at `x`, and
+ * `piles` lays an event's leaf piles on it and finds the one a friend stands in (piles.js).
  */
 export function setupGround({ api, displayId, reduced }) {
   const ground = document.createElement('div');
@@ -66,6 +68,10 @@ export function setupGround({ api, displayId, reduced }) {
     sending = false;
   }
   const flurry = setupFlurry({ host: ground, reduced });
+  const heaps = setupDeskPiles({ host: ground, reduced });
+  // The event and day the piles were laid for, laid again when the strip's width changes.
+  let laidFor = null;
+  const relay = () => laidFor && heaps.lay(laidFor.event, laidFor.day, view ? view.right - view.left : 0);
   const grips = [...ground.querySelectorAll('.ground-grip')];
 
   // The pebbles say nothing until the pointer rests on one, so when the grass comes a painted hand
@@ -100,6 +106,7 @@ export function setupGround({ api, displayId, reduced }) {
     placed = key;
     ground.style.left = `${left - view.areaLeft}px`;
     ground.style.width = `${right - left}px`;
+    relay();
     // Across the whole floor an end runs off the screen with no fade.
     ground.classList.toggle('ground-edge-left', left <= view.areaLeft + 1);
     ground.classList.toggle('ground-edge-right', right >= view.areaRight - 1);
@@ -204,5 +211,20 @@ export function setupGround({ api, displayId, reduced }) {
     // Ends in logical pixels on the whole desktop, as the layout gives a friend's.
     fall: x =>
       !!view && !drag && x >= view.left && x <= view.right && flurry.fall(x - view.left, view.right - view.left),
+    // Whether feet at `y` on this page stand in the grass (its height at the window's foot).
+    onGrass: y =>
+      !!view &&
+      Number.isFinite(y) &&
+      y <= innerHeight + 2 &&
+      y >= innerHeight - (Number.isFinite(view.height) ? view.height : 56),
+    piles: {
+      lay(event, day) {
+        laidFor = { event, day };
+        relay();
+      },
+      // Only on the grass as it lies, not while an end is being pulled.
+      under: mid => (view && !drag ? heaps.under(mid, view) : -1),
+      jump: i => heaps.jump(i),
+    },
   };
 }

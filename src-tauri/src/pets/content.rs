@@ -95,6 +95,13 @@ struct Event {
     /// Fixed to the calendar (the new year): not six months later south of the equator.
     #[serde(default)]
     fixed: bool,
+    /// Dates of its own south of the equator, where six months on would fall under a fixed event.
+    south: Option<SouthDates>,
+}
+#[derive(Deserialize)]
+struct SouthDates {
+    from: String,
+    to: String,
 }
 #[derive(Deserialize)]
 struct Events {
@@ -276,7 +283,11 @@ pub fn event_gifts(event: &str, day: &str) -> Vec<&'static str> {
     let on = || {
         let e = events().events.iter().find(|e| e.id == event)?;
         let (md, from, to) = (month_day(day)?, month_day(&e.from)?, month_day(&e.to)?);
-        Some(within(md, from, to) || (!e.fixed && within(md, later(from, false), later(to, true))))
+        let south = match &e.south {
+            Some(s) => within(md, month_day(&s.from)?, month_day(&s.to)?),
+            None => !e.fixed && within(md, later(from, false), later(to, true)),
+        };
+        Some(within(md, from, to) || south)
     };
     if on() == Some(true) {
         catalog().event_gifts(event)
@@ -888,6 +899,16 @@ mod tests {
             "spring in the south"
         );
         assert!(event_gifts("blossom", "2026-06-05").is_empty());
+        // The rainy season keeps dates of its own in the south (January 8 to 19), not six months on
+        // under the winter lights.
+        assert!(
+            !event_gifts("rainy", "2027-01-15").is_empty(),
+            "the south's rainy season"
+        );
+        assert!(
+            event_gifts("rainy", "2026-12-15").is_empty(),
+            "not under the winter lights"
+        );
         assert_eq!(event_gifts("newyear", "2027-01-02"), ["kite"]);
         assert!(event_gifts("bogus", "2026-04-05").is_empty());
         // The dates the page is checked against too (tests/fixtures/event-dates.json): on every day

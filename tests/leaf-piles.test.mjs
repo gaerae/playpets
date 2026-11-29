@@ -6,6 +6,10 @@ import test from 'node:test';
 import './support/content.mjs';
 import { pilesOf } from '../src/yard/events.js';
 import {
+  DESK_JUMP_REST,
+  DESK_PILE_ROOM,
+  DESK_PILE_SCALE,
+  deskPileSpots,
   JUMP_CHANCE,
   JUMP_EVERY,
   LEAF_BITS,
@@ -13,6 +17,7 @@ import {
   pileSeed,
   pileSpots,
   pilesHere,
+  pileUnder,
   seeded,
 } from '../src/yard/leaf-pile-rules.js';
 
@@ -64,4 +69,33 @@ test('a jump now and then, sending up a handful of leaves of the falling ones', 
     assert.ok(Math.abs(bit.dx) <= 1.2, 'within about a pile on either side');
   }
   assert.ok(LEAF_BITS.some(bit => bit.dx < 0) && LEAF_BITS.some(bit => bit.dx > 0), 'both ways');
+});
+
+// On the desktop the piles lie along the grass strip (overlay/piles.js): a day keeps the same ones,
+// they keep apart and inside the strip, a short strip holds fewer, and a friend that stops on one
+// jumps in, though not into the same pile again for a while.
+test('the desktop grass holds the day’s piles apart along it, fewer on a short strip', () => {
+  const day = '2026-10-25',
+    seed = pileSeed(day, 'desktop');
+  const spots = deskPileSpots(seeded(seed), 3, 1500);
+  assert.equal(spots.length, 3);
+  assert.deepEqual(deskPileSpots(seeded(seed), 3, 1500), spots, 'the same all day');
+  for (const at of spots) assert.ok(at >= 0.12 && at <= 0.88, 'inside the strip, clear of its ends');
+  const px = spots.map(at => at * 1500).sort((a, b) => a - b);
+  for (let i = 1; i < px.length; i++) assert.ok(px[i] - px[i - 1] >= DESK_PILE_ROOM, 'apart');
+  assert.ok(deskPileSpots(seeded(seed), 3, 400).length <= 1, 'a short strip holds one at most');
+  assert.equal(deskPileSpots(seeded(seed), 3, 100).length, 0, 'and a stub none');
+});
+
+test('a friend standing on a desktop pile is in it, and the pile rests after a jump', () => {
+  const view = { left: 100, right: 1100 },
+    spots = [0.25, 0.7];
+  // A pile is drawn 64 x 26 at the desktop's gift scale, centred on its spot.
+  const half = (64 * DESK_PILE_SCALE) / 2;
+  assert.equal(pileUnder(spots, 350, view), 0);
+  assert.equal(pileUnder(spots, 350 + half - 1, view), 0);
+  assert.equal(pileUnder(spots, 350 + half + 2, view), -1, 'beside it is not in it');
+  assert.equal(pileUnder(spots, 800, view), 1);
+  assert.equal(pileUnder(spots, 600, view), -1);
+  assert.ok(DESK_JUMP_REST >= 60_000, 'not again at once');
 });
