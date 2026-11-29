@@ -30,7 +30,8 @@ body.compact .compact-launcher {
    right-click opens the same menu, and Settings shows the update too. A screen with no hover keeps them,
    and the launcher stays while it carries the album's dot. */
 @media (hover: hover) {
-  body.compact:not(:hover) :is(.compact-launcher, .update-compact):not(:focus-visible, [aria-expanded="true"], .has-new) {
+  body.compact:not(:hover)
+    :is(.compact-launcher, .update-compact):not(:focus-visible, [aria-expanded="true"], .has-new) {
     opacity: 0;
   }
 }
