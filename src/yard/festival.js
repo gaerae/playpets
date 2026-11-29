@@ -3,7 +3,7 @@
 // season is met the same way, once each time it comes (seasonCame).
 import { joinSentences, list, t } from '../core/i18n.js';
 import { pick } from '../core/math.js';
-import { systemSouth } from '../core/season.js';
+import { seasonYear, systemSouth } from '../core/season.js';
 import { $, recall, remember, views } from '../core/state.js';
 import { artSvg } from './art.js';
 import { showCard } from './card.js';
@@ -58,12 +58,9 @@ export function eventChanged(event) {
 
 // The season last told (seasonKey), so each comes with its card once.
 const SEASON_TOLD = 'season-told';
-/** Names one coming of `season` around `date`: a northern winter that runs past New Year is the
- * one that began the year before. */
-export function seasonKey(season, date, south = false) {
-  const turned = season === 'winter' && !south && date.getMonth() < 6 ? 1 : 0;
-  return `${season}-${date.getFullYear() - turned}`;
-}
+/** Names one coming of `season` around `date`, by the year its run began (core/season.js
+ * seasonYear): a northern winter or a southern summer past New Year is the one from the year before. */
+export const seasonKey = (season, date, south = false) => `${season}-${seasonYear(date, south)}`;
 let seasonTimer,
   seasonWaiting = false;
 /** The yard's season is `season` (sky.js, as it changes and once at start): a card says what it

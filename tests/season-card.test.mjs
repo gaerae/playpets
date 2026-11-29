@@ -13,6 +13,9 @@ test('a winter is one season across New Year, in the north', () => {
   assert.notEqual(seasonKey('spring', new Date(2026, 3, 1)), seasonKey('spring', new Date(2027, 3, 1)));
   // South of the equator winter is mid-year and needs no turn of the year.
   assert.equal(seasonKey('winter', new Date(2026, 5, 10), true), seasonKey('winter', new Date(2026, 7, 10), true));
+  // ...and its summer runs across New Year instead: one summer, told once.
+  assert.equal(seasonKey('summer', new Date(2026, 11, 20), true), seasonKey('summer', new Date(2027, 1, 10), true));
+  assert.notEqual(seasonKey('summer', new Date(2026, 11, 20), true), seasonKey('summer', new Date(2027, 11, 20), true));
 });
 
 function page(t, told = null) {
