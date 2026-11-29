@@ -178,7 +178,10 @@ test('one yard fills the freely resized window without mode-specific scene rules
 test('a small window shows a find in one line: its name, a short New and its book, without Close', async () => {
   const css = await styles();
   // The short New is a paper tag beside the name at every size (card.js), the sentence read aloud.
-  assert.match(css, /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record\)\{display:inline-flex;/);
+  assert.match(
+    css,
+    /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record,\.catch-stamp\)\{display:inline-flex;/,
+  );
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\{display:flex;[^}]*align-items:baseline/);
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\.catch-new\{display:none;/);
   assert.match(css, /body\.compact \.catch-card \.catch-new-short\{display:block;/);

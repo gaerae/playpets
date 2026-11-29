@@ -56,6 +56,8 @@ function markOf(wish, key) {
   mark.dataset.kind = wish.kind;
   art.innerHTML = picture(wish);
   word.textContent = t('wish.mark');
+  // The friend's own words for it, on hover, for whoever missed the bubble.
+  mark.title = wishLine(wish);
   mark.append(art, word);
   return mark;
 }

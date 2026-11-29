@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { element, installDom, installStorage } from './support/dom.mjs';
 
-const { cardSound, rareKind, setupCard, showCard } = await import('../src/yard/card.js');
+const { cardSound, rareKind, setupCard, showCard, stampOf } = await import('../src/yard/card.js');
 
 function card(t) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -109,4 +109,24 @@ test('a card rings by what it marks', () => {
   assert.equal(cardSound({ record: true }, false), 'level');
   assert.equal(cardSound({}, true), 'first');
   assert.equal(cardSound({}, false), null);
+});
+
+// The 10th and the 50th of a bug earn the album's stamp (stampOf); the card that brings it wears it,
+// so the moment is seen when it comes, not only on the album's page later.
+test('a catch that earns a stamp wears it on its card; the next one does not', async t => {
+  const { node, parts, next } = card(t);
+  showCard('<svg></svg>', 'Ladybug', 'Caught 10 times', false, 'bug', null, { stamp: 10, keep: true });
+  assert.match(node.innerHTML, /class="catch-stamp"/);
+  assert.equal(parts.get('.catch-stamp').textContent, '10 times!');
+  next();
+  showCard('<svg></svg>', 'Ladybug', 'Caught 11 times', false, 'bug', null, { keep: true });
+  assert.doesNotMatch(node.innerHTML, /catch-stamp/);
+  const { readFile } = await import('node:fs/promises');
+  const catchJs = await readFile(new URL('../src/yard/catch.js', import.meta.url), 'utf8');
+  assert.match(
+    catchJs,
+    /stamp: stampOf\('bug', entry\) === entry\.count \? entry\.count : 0/,
+    'only the catch that reaches it',
+  );
+  assert.equal(stampOf('bug', { count: 10 }), 10);
 });

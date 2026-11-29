@@ -8,7 +8,8 @@ import { installDom } from './support/dom.mjs';
 
 const state = await import('../src/core/state.js');
 const { language, t } = await import('../src/core/i18n.js');
-const { openAlbum, setupAlbum, stampOf } = await import('../src/panel/album.js');
+const { openAlbum, setupAlbum } = await import('../src/panel/album.js');
+const { stampOf } = await import('../src/yard/card.js');
 const { FLOWERS } = await import('../src/yard/catalog.js');
 
 function album(ctx, found) {

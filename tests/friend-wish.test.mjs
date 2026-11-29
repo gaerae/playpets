@@ -170,6 +170,7 @@ test('the friend who wished wears a picture and one word until it comes true or 
   assert.ok(mark, 'the tag is on the friend who wished');
   assert.equal(mark.textContent, t('wish.mark'), 'one word beside the picture, no sentence');
   assert.equal(mark.dataset.kind, 'carp');
+  assert.equal(mark.title, rules.wishLine(wish), "the friend's own words for it, on hover");
   assert.ok(!other.children.some(node => node.classList?.contains('wish-mark')), 'and on nobody else');
   renderWish('2026-07-15');
   assert.equal(label.children.filter(node => node.classList?.contains('wish-mark')).length, 1, 'drawn once');

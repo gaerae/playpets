@@ -19,7 +19,7 @@ import { reduced } from '../core/sprites.js';
 import { $, aiming, call, data, game, guard, remember, selected, toast, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
 import { befriend, levelOf } from './bond.js';
-import { rareKind, showCard } from './card.js';
+import { rareKind, showCard, stampOf } from './card.js';
 import { setAimingMode } from './care.js';
 import { bite, kindOf } from './catalog.js';
 import { bugSvg, fishSvg } from './creatures.js';
@@ -367,6 +367,8 @@ const catchBug = guard(async (caught, chosen = null) => {
   showCard(bugSvg(bug), t(`catch.bug_${bug.id}`), t('catch.count', { count: entry.count }), first, 'bug', null, {
     keep: true,
     rare: rareKind('bug', bug),
+    // The catch that reaches a stamp wears it (card.js stampOf), as the album's page will.
+    stamp: stampOf('bug', entry) === entry.count ? entry.count : 0,
   });
   wishAnswered('bug', bug.id);
 });

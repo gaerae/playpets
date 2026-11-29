@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import './support/content.mjs';
-import { element, installDom } from './support/dom.mjs';
+import { element, installDom, installStorage } from './support/dom.mjs';
 
 const calls = [];
 const events = [];
@@ -456,6 +456,9 @@ test("a gift's closeness comes with it, not in a call of its own", async t => {
 test('while the yard is not seen, a due gift comes only through a friend out on the desktop', async t => {
   const clock = fixture(t);
   clock.together();
+  // Never one of these yet: the first that comes is new.
+  state.data.garden.received = [];
+  installStorage(t);
   const decor = await fresh();
   const v = state.views.get(pet.id);
   let frame = 0;
@@ -486,6 +489,9 @@ test('while the yard is not seen, a due gift comes only through a friend out on 
   assert.equal(aways.at(-1), true, 'the backend hears the yard is not seen');
   assert.ok(frames > 1 && frames <= 15, `looked for now and then, not every frame (${frames})`);
   assert.equal(v.bubble.textContent, '', 'the yard says nothing of a gift the desktop shows, nor of its level');
+  // A first one of its kind waits in the album as new, as it would after a card in the yard.
+  const { newBooks } = await import('../src/yard/card.js');
+  assert.ok(newBooks().includes('gift'), 'the album marks the gift new');
   await away(60);
   assert.equal(gifts().length, 1, 'once');
 });

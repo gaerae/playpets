@@ -17,7 +17,7 @@ import { reduced } from '../core/sprites.js';
 import { aiming, call, data, game, guard, name, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
 import { celebrate, levelOf } from './bond.js';
-import { rareKind, showCard } from './card.js';
+import { markNew, rareKind, showCard } from './card.js';
 import { GIFTS, eventGifts, giftKind } from './catalog.js';
 import { giftSvg } from './creatures.js';
 import { decorShown, hiddenKinds, yardSeason } from './decor-shown.js';
@@ -601,7 +601,11 @@ function bring(v, ask, said) {
   const seen = new Set(data.garden?.received || []);
   return ask(giftSpot(v))
     .then(d => {
-      if (d.desktop) return d;
+      if (d.desktop) {
+        // No card here to say so: a first of its kind waits in the album marked new instead.
+        if (!seen.has(d.kind)) markNew('gift');
+        return d;
+      }
       showBrought(v, d, said, seen);
       return d;
     })

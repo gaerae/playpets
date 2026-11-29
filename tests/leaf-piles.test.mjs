@@ -99,3 +99,10 @@ test('a friend standing on a desktop pile is in it, and the pile rests after a j
   assert.equal(pileUnder(spots, 600, view), -1);
   assert.ok(DESK_JUMP_REST >= 60_000, 'not again at once');
 });
+
+// A jump into a pile in the yard rustles, softly, as a press on a prop does.
+test('a jump into a leaf pile in the yard makes a sound as it lands', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/yard/leaf-piles.js', import.meta.url), 'utf8');
+  assert.match(source, /pose\(v, 'jump', JUMP_MS\);\n\s+cue\('press'\);/);
+});

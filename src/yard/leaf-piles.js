@@ -21,6 +21,7 @@ import { groundProfile } from './ground.js';
 import { localDay } from './growth.js';
 import { JUMP_CHANCE, JUMP_EVERY, LEAF_BITS, pileSeed, pileSpots, pilesHere, seeded } from './leaf-pile-rules.js';
 import { propButton, propScale, reconcile, setDown } from './props.js';
+import { cue } from './sound.js';
 import { release, rest, sendTo } from './trips.js';
 import { freeFriends, viewing, yardBusy } from './viewing.js';
 import { bubble, pose } from './views.js';
@@ -157,6 +158,7 @@ export function jumpIn(id, asked, friend = null) {
       if (!live()) return end();
       holdAtWork(v, end);
       pose(v, 'jump', JUMP_MS);
+      cue('press');
       const button = shown.get(id)?.button;
       // The leaves fly as it lands, only while that plays, and never with reduced motion.
       if (button && !reduced.matches) {

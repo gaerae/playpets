@@ -393,7 +393,7 @@
   align-items: center;
   gap: 2px 6px;
 }
-.catch-card :is(.catch-new-short, .catch-rare, .catch-record) {
+.catch-card :is(.catch-new-short, .catch-rare, .catch-record, .catch-stamp) {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -435,6 +435,15 @@
     0 0 0 1px var(--catch-gold-foot),
     0 0 18px var(--catch-gold-glow),
     var(--message-shadow);
+}
+/* A stamp earned (the 10th or 50th of a bug) is the album's ink stamp (dialog.css .album-stamp) in
+   small: the accent's ink, a little askew. */
+.catch-card .catch-stamp {
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--accent);
+  rotate: -4deg;
 }
 /* The biggest of its kind yet: a spark twinkles on its tag as the card lands. */
 .catch-card .catch-record {

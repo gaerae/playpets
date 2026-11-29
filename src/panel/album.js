@@ -9,7 +9,7 @@ import { limit } from '../core/limits.js';
 import { systemSouth } from '../core/season.js';
 import { $, call, data, name, recall, remember } from '../core/state.js';
 import { previewSvg, sharpen } from '../yard/art.js';
-import { albumSeen, bookSeen, newBooks, rareKind, showCard } from '../yard/card.js';
+import { albumSeen, bookSeen, newBooks, rareKind, showCard, stampOf } from '../yard/card.js';
 import {
   BUGS,
   bugChances,
@@ -234,13 +234,6 @@ const BOOKS = {
 let book = 'flower';
 // A day as the album writes it: the 5th of April 2026 in the app's language.
 const dayOf = ms => new Date(ms).toLocaleDateString(language(), { year: 'numeric', month: 'long', day: 'numeric' });
-// The counts a bug or a keepsake found again and again earns a stamp at, on its left page.
-const STAMPS = { bug: [10, 50], treasure: [10, 50] };
-/** The stamp a find of book `bookId` has earned by its `entry`'s count (the highest of STAMPS
- * reached), or null. */
-export function stampOf(bookId, entry) {
-  return (STAMPS[bookId] || []).findLast(at => (entry?.count ?? 0) >= at) ?? null;
-}
 // The kind each book shows on its left page, once a card was pressed; until then its first find.
 const chosen = {};
 let rareTimer;

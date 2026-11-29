@@ -20,6 +20,14 @@ function syncNew() {
  * with an event, a treasure seldom dug up. */
 export const rareKind = (book, kind) =>
   book === 'treasure' ? kind?.rarity === 'uncommon' : kind?.rarity === 'rare' || !!kind?.event;
+// The counts a bug or a keepsake found again and again earns a stamp at: on its left page in the
+// album, and on the card of the catch that reaches it.
+const STAMPS = { bug: [10, 50], treasure: [10, 50] };
+/** The stamp a find of book `bookId` has earned by its `entry`'s count (the highest of STAMPS
+ * reached), or null. */
+export function stampOf(bookId, entry) {
+  return (STAMPS[bookId] || []).findLast(at => (entry?.count ?? 0) >= at) ?? null;
+}
 /** The album was opened: Album and Play lose their dot (each book keeps its own, newBooks). */
 export function albumSeen() {
   remember('album-new', '');
@@ -31,7 +39,8 @@ export function albumSeen() {
 const NEW_BOOKS = 'album-new-books';
 /** The books with something new in them, the latest last. */
 export const newBooks = () => (recall(NEW_BOOKS) || '').split(',').filter(Boolean);
-function markNew(book) {
+/** Something new waits in `book`: its tab, Album and Play carry a dot until it is looked at. */
+export function markNew(book) {
   remember(NEW_BOOKS, [...newBooks().filter(id => id !== book), book].join());
   remember('album-new', '1');
   syncNew();
@@ -150,15 +159,16 @@ function draw(args) {
     detail,
     first,
     book,
-    marks: { rare = false, record = false, keep = false },
+    marks: { rare = false, record = false, keep = false, stamp = 0 },
   } = args;
   const card = $('catch-card');
   // A new find wears the short New as a paper tag beside its name, its sentence read aloud only;
-  // news in its own words keeps them on screen. Rare and a record are tags of their own, read.
+  // news in its own words keeps them on screen. Rare, a record and a stamp earned are tags of their own, read.
   const tags = [
     first === true && '<span class="catch-new-short" aria-hidden="true"></span>',
     rare && '<span class="catch-rare"></span>',
     record && '<span class="catch-record"></span>',
+    stamp && '<span class="catch-stamp"></span>',
   ].filter(Boolean);
   const title = tags.length ? `<div class="catch-title"><strong></strong>${tags.join('')}</div>` : '<strong></strong>';
   const news =
@@ -182,6 +192,7 @@ function draw(args) {
   }
   if (rare) card.querySelector('.catch-rare').textContent = t('catch.rare');
   if (record) card.querySelector('.catch-record').textContent = t('catch.record');
+  if (stamp) card.querySelector('.catch-stamp').textContent = t('album.stamp', { count: stamp });
   if (book) {
     const link = document.createElement('button');
     link.type = 'button';
