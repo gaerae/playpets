@@ -20,7 +20,10 @@ test('a find in the album offers one press to its book and marks Play until the 
   assert.equal(nodes.get('catch-card').hidden, true, 'the card makes way for the album');
   assert.equal(nodes.get('album-button').classList.contains('has-new'), true, 'Album carries a dot');
   assert.equal(nodes.get('play-button').classList.contains('has-new'), true, 'and so does Play in the dock');
+  // A small window hides the dock: its corner button, which opens the same tools, carries the dot.
+  assert.equal(nodes.get('compact-launcher').classList.contains('has-new'), true, 'and the corner button');
   albumSeen();
+  assert.equal(nodes.get('compact-launcher').classList.contains('has-new'), false);
   assert.equal(nodes.get('album-button').classList.contains('has-new'), false);
   assert.equal(nodes.get('play-button').classList.contains('has-new'), false);
   const links = () => nodes.get('catch-card').children.filter(child => child.className === 'catch-album').length;

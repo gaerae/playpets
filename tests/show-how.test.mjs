@@ -98,6 +98,14 @@ test('past the lake the hand taps the next tile, by way of Play', () => {
     assert.deepEqual(showHowSpot({ key }, { friend: 'daisy', lake }), { tile, via: 'play-button' }, key);
 });
 
+// A small window hides the dock: the hand taps the corner button, which opens the same tools.
+test('in a small window the hand taps the corner button on the way to a tile', () => {
+  assert.deepEqual(showHowSpot({ key: 'hint.dig' }, { friend: 'daisy', lake, compact: true }), {
+    tile: 'dig-tool',
+    via: 'compact-launcher',
+  });
+});
+
 // Asked after every agent report and every state push, the hand reads no layout when there is nothing
 // to teach: the yard's box is read only for a tool in hand, the lake only for the water's turn.
 test('nothing to teach reads no layout', async t => {

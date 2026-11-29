@@ -274,14 +274,16 @@
 .catch-album:hover {
   background: var(--control-hover);
 }
-/* Album, and Play in the dock, carry a dot while something new waits in the album. */
+/* Album, and Play in the dock (a small window's corner button), carry a dot while something new
+   waits in the album. */
 #album-button.has-new,
 .yard-play-toggle.has-new {
   position: relative;
 }
 /* On the honey or the dock's paper the dot keeps a ring of paper, so it reads in both themes. */
 #album-button.has-new::after,
-.yard-play-toggle.has-new::after {
+.yard-play-toggle.has-new::after,
+#compact-launcher.has-new::after {
   content: "";
   position: absolute;
   top: 2px;

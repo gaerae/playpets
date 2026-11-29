@@ -57,6 +57,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - A bug, a keepsake or an animal left on the desktop before the update stays where it was left, instead of floating up or sinking now that it is sized by what it is.
 - A notice that changes could not be saved shows once, also after the language changes.
 - With a tool in hand, no soil is marked over a creature or the lake, where a click catches or fishes instead. Indoors, the strip no longer offers digging or a tree beside the seeds.
+- In a small window, whose dock is hidden, the corner button carries the dot for something new in the album and stays in sight while it does, and the hand that shows a new tool points at it.
 
 ### Website and docs
 

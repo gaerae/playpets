@@ -14,7 +14,7 @@ let openAlbum = () => {};
 // A dot on Album and on Play in the dock while something new waits there, kept across restarts.
 function syncNew() {
   const waiting = recall('album-new') === '1';
-  for (const id of ['album-button', 'play-button']) $(id)?.classList.toggle('has-new', waiting);
+  for (const id of ['album-button', 'play-button', 'compact-launcher']) $(id)?.classList.toggle('has-new', waiting);
 }
 /** Whether the album marks a find Rare (album.js `rare`): a fish or a bug that is rare or comes only
  * with an event, a treasure seldom dug up. */

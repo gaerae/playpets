@@ -23,10 +23,14 @@ const TILES = { 'hint.dig': 'dig-tool', 'hint.sow': 'plant-tool', 'hint.album': 
 /** Where the hand taps: on the open `ground` while a tool is `aiming` that is not yet `learned`;
  * else, for the hint `line` (hint.js hintKey), `{ friend }` for the first pat, a point on the
  * `lake` (yard pixels) for the first fishing, or a dock `tile` reached `via` Play; or null. */
-export function showHowSpot(line, { friend = null, lake = null, aiming = false, ground = null, learned = () => true }) {
+export function showHowSpot(
+  line,
+  { friend = null, lake = null, aiming = false, ground = null, learned = () => true, compact = false },
+) {
   if (aiming) return TOOLS.has(aiming) && ground && !learned(aiming) ? { ...ground, ground: true } : null;
   if (line?.key === 'hint.pat') return friend ? { friend } : null;
-  if (TILES[line?.key]) return { tile: TILES[line.key], via: 'play-button' };
+  // A small window hides the dock; its corner button opens the same tools.
+  if (TILES[line?.key]) return { tile: TILES[line.key], via: compact ? 'compact-launcher' : 'play-button' };
   if (line?.key !== 'hint.fish' || !lake) return null;
   const x = (lake.ends[0] + lake.ends[1]) / 2,
     y = (lake.shoreAt(x) + lake.ridgeAt(x)) / 2;
@@ -118,6 +122,7 @@ export function showHow(line) {
       aiming,
       ground: box?.width ? openGround(shown, box) : null,
       learned,
+      compact: document.body?.classList.contains('compact') ?? false,
     });
   if (!spot) {
     if (hand) hand.remove();

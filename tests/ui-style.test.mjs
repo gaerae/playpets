@@ -1214,7 +1214,7 @@ test('compact controls hide the dock, offer a corner button and scroll only the 
   // update) come with the pointer, the keyboard or their open panel, and a screen without hover keeps them.
   assert.match(
     css,
-    /@media\(hover:hover\)\{body\.compact:not\(:hover\):is\(\.compact-launcher,\.update-compact\):not\(:focus-visible,\[aria-expanded="true"\]\)\{opacity:0/,
+    /@media\(hover:hover\)\{body\.compact:not\(:hover\):is\(\.compact-launcher,\.update-compact\):not\(:focus-visible,\[aria-expanded="true"\],\.has-new\)\{opacity:0/,
   );
   const html = await readFile('src/index.html', 'utf8');
   assert.match(html, /id="close-controls"/);
@@ -1701,4 +1701,11 @@ test("the album's Now tag is leaf green, apart from the tan of a find's record",
 test("a small window's album card keeps its corner tags out of the words' column", async () => {
   const css = await styles();
   assert.match(css, /\.album-card>:not\(\.album-specimen,\.album-no,\.album-heart\)\{grid-column:2;?\}/);
+});
+
+// The corner button of a small window carries the album's dot, and stays in sight while it does.
+test("a small window's corner button wears the new-find dot and stays in sight with it", async () => {
+  const css = await styles();
+  assert.match(css, /#compact-launcher\.has-new::after/);
+  assert.match(css, /:not\(:focus-visible,\[aria-expanded="true"\],\.has-new\)\{opacity:0/);
 });
