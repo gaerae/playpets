@@ -566,34 +566,42 @@ export function broughtCard(d, detail) {
   return d.boxed ? 'decor.brought_boxed' : detail;
 }
 
+/** Where friend `v` sets a gift down, in the garden's units: beside it, on the side with more room. */
+export function giftSpot(v) {
+  const width = sizeOf(v.pet),
+    right = v.px + width / 2 < field().width / 2;
+  return yardToDecor(v.px + width / 2 + (right ? 1 : -1) * width * 0.9, v.py + petHeight(v.pet));
+}
+/** Gift `d`, which the backend says friend `v` just brought, is shown: the friend says `say`, the
+ * gift pops in (unless it waits in the album) and the card says `detail`, or where it went. `seen`
+ * holds the kinds received before it, so a first one is marked new. */
+export function showBrought(v, d, { say, detail }, seen) {
+  cheer(v, d.memento ? 'decor.gift_memento' : say, { mark: '', say: 3500 });
+  if (!d.boxed) {
+    markFresh(d.id);
+    renderDecor();
+  }
+  cue('gift');
+  effect(v, d.memento ? 'heart' : 'spark');
+  const gift = giftKind(d.kind),
+    said = { name: name(v.pet), kind: kindName(d.kind) };
+  if (gift)
+    showCard(giftSvg(gift), kindName(d.kind), t(broughtCard(d, detail), said), !seen.has(d.kind), 'gift', null, {
+      rare: rareKind('gift', gift),
+    });
+}
 // A friend sets a gift down beside it (`ask` gets the spot and asks the backend) and says `say`;
 // the card says `detail`, or where it went. Resolves to the gift that came, or null. One the backend
 // sent to the desktop (`desktop`) is told and shown there (overlay.js), and the yard, not seen,
 // shows nothing of it: it is just there when the yard opens.
-function bring(v, ask, { say, detail }) {
+function bring(v, ask, said) {
   rest(v);
-  // Set down beside the friend, on the side with more room.
-  const width = sizeOf(v.pet),
-    right = v.px + width / 2 < field().width / 2,
-    at = yardToDecor(v.px + width / 2 + (right ? 1 : -1) * width * 0.9, v.py + petHeight(v.pet));
   bringing = true;
   const seen = new Set(data.garden?.received || []);
-  return ask(at)
+  return ask(giftSpot(v))
     .then(d => {
       if (d.desktop) return d;
-      cheer(v, d.memento ? 'decor.gift_memento' : say, { mark: '', say: 3500 });
-      if (!d.boxed) {
-        markFresh(d.id);
-        renderDecor();
-      }
-      cue('gift');
-      effect(v, d.memento ? 'heart' : 'spark');
-      const gift = giftKind(d.kind),
-        said = { name: name(v.pet), kind: kindName(d.kind) };
-      if (gift)
-        showCard(giftSvg(gift), kindName(d.kind), t(broughtCard(d, detail), said), !seen.has(d.kind), 'gift', null, {
-          rare: rareKind('gift', gift),
-        });
+      showBrought(v, d, said, seen);
       return d;
     })
     .catch(() => null)

@@ -470,6 +470,9 @@ static COMMANDS: &[Command] = &[
         })
     }),
     main("bloomed", bloomed),
+    // A friend's wish of the day: made, then granted once what it wished for is caught or blooms.
+    main("makeWish", make_wish),
+    main("grantWish", grant_wish),
     main("befriend", befriend),
     // (friends, reason, local day): `befriend` for several friends, saved once (time together).
     main("befriendMany", befriend_many),
@@ -1093,6 +1096,9 @@ mod tests {
         assert!(may_call("main", "letterBack") && !may_call("overlay0", "letterBack"));
         assert!(may_call("main", "markViewed") && !may_call("overlay0", "markViewed"));
         assert!(may_call("main", "markWished") && !may_call("overlay0", "markWished"));
+        // A friend's wish is made and granted from the yard, where things are caught and grown.
+        assert!(may_call("main", "makeWish") && !may_call("overlay0", "makeWish"));
+        assert!(may_call("main", "grantWish") && !may_call("overlay0", "grantWish"));
         assert!(may_call("main", "quitApp"));
         assert!(!may_call("overlay1", "quitApp"));
         assert!(!may_call("other", "bootstrap"));

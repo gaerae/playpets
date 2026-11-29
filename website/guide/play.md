@@ -332,6 +332,14 @@ The **Friends** panel shows how close a friend is to you: its level, a bar towar
 - So leaving the window open or a minute of clicking can't rush it, and nothing is lost by being away.
 - Saved as `bonds` in `state.json`.
 
+### Wishes {#wishes}
+
+Now and then, after you have spent a few minutes with the yard, a friend makes a small wish for the day: a fish from the lake, a firefly tonight, a flower that is about to open. It says so once in its bubble and wears a small **Wish** tag with a picture of what it hopes for.
+
+A friend only wishes for something the yard can give right then, by the hour, the weather, the season and the place. Catch that fish or bug, or let that flower bloom, the same day, and the friend jumps for joy, thanks you and grows a little closer. Sometimes it brings you a gift as well.
+
+There is one wish at a time, and it is fine to let it pass: nobody asks twice, and the wish quietly ends with the day. The desktop shows the wish and the thanks too, and it all works without an AI connection.
+
 ## Digging and trees
 
 ### Digging

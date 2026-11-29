@@ -101,6 +101,7 @@ import { bubble, place, setupViews, syncView, syncViews } from './yard/views.js'
 import { setupWalkHere } from './yard/walk-here.js';
 import { drawWelcome, setupWelcome } from './yard/welcome.js';
 import { setupWinter } from './yard/winter.js';
+import { setupWish } from './yard/wish.js';
 import { scene, scenery } from './yard/world.js';
 
 // Whether the yard can be seen. The backend says so in a `window` event as it hides, shows or
@@ -359,6 +360,7 @@ setupCatch({ wish: wishAt });
 setupWalkHere({ busy: fishingNow });
 setupViewing();
 setupPetals();
+setupWish();
 setupAlbum();
 setupDecorating();
 setupCard({ openAlbum });

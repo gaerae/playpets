@@ -300,3 +300,13 @@ Digging, a tree and a seed chose a spot three ways; they are one tool now (`disc
 - **One hand row.** The strip shows what is spent as a picture, a name and a count: the sapling in hand, or the seed packet (a planted seed is a speck at 22 px). Each sapling in the menu has its picture. A dig spends nothing, so it has no row.
 - **Out of stock.** With no seeds the tool stays in hand, as a tree with no sapling, says where seeds come from and offers Dig; a room offers no dig it would refuse. A full field refuses the tool as a full yard of trees does.
 - The seed's flower stays a surprise chosen by the season.
+
+## Follow-up: a friend's wish (2026-11-29)
+A small loop that comes back every day: a friend wishes for one thing the yard can give today, and the person may grant it.
+- **Only what can come.** `wish-rules.js` `wishChoices` asks the rules that already decide a catch: `fishHere` for fish, `bugChances` for bugs (time, weather, season, event), and for flowers only a plant in bud that blooms before local midnight. No water, no wildlife or no bud means no wish of that book.
+- **Rare and quiet.** After three minutes with the yard seen that day, a free friend (no bubble, no game, no aim) may wish, one chance in four a minute (`mayWish`). One open wish across all friends, said once, never repeated.
+- **Picture plus one word.** The friend wears a small tag beside its head (`.wish-mark`): the wished thing's drawing and **Wish**. It steps aside while the friend speaks or a game runs, and goes when the wish comes true or the day ends.
+- **Granted by what already happens.** A fish or bug caught (`catch.js`) and a flower opened (`garden.js` `bloomed`) call `wishAnswered`; nothing joins the frame loop. The wish is looked at once a minute (`everyMinute`).
+- **The backend decides** (`pets/wish.rs`, `makeWish` and `grantWish`). The wish is kept in the garden with the album count at the time it was made; it is granted once, on its own day, only after the album holds one more of that kind. A day ahead is forgotten with the other days.
+- **The reward** uses what exists: the friend jumps with hearts and thanks it, closeness rises by the `wish` reason (4 points, inside the day's cap), and one time in three or so (`GIFT_ODDS`, 35%) it brings the next everyday gift through the gift path.
+- **No AI needed.** The wish and thanks are fixed lines in the string tables; the line is chosen by the friend and the day, so the yard and the desktop say the same one. The desktop says the wish and the thanks in its bubble; granting happens in the yard.

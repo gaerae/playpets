@@ -25,6 +25,7 @@ import { renderSound } from './yard/sound.js';
 import { syncTreeMoments } from './yard/tree-moments.js';
 import { syncViews } from './yard/views.js';
 import { onboardingSteps, renderWelcome } from './yard/welcome.js';
+import { renderWish } from './yard/wish.js';
 import { scene } from './yard/world.js';
 
 // The backend pushes its whole state often with little or nothing changed: a scene echoed back, a
@@ -81,6 +82,7 @@ export function render() {
   renderAlbum();
   renderDecorating();
   renderBonds();
+  renderWish();
   renderSound();
   renderShelf();
   renderNotices(data.warnings, !data.pets.length);

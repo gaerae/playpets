@@ -21,6 +21,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Soft sounds for more of the yard: a find dug up, a seed or a tree planted, a flower or a tree pressed (also on the desktop), a friend found in hide and seek, and a longer one when a book of the album is complete.
 - **Play → Find → Catch a bug**: the selected friend catches the bug nearest to it, or says none is out.
 - Friends on the desktop count and celebrate too: a pat there adds closeness as one in the yard does, a new level is cheered with a hop, hearts and a line, and while the yard window is closed a gift that is due comes to a friend on the desktop, who tells you and sets it down beside it. Opening the yard brings no second gift or celebration.
+- Now and then a friend makes a small wish for the day, such as a fish from the lake, a firefly tonight or a flower about to open, and wears a little **Wish** tag with its picture. Catch, find or grow that thing the same day and the friend thanks you, grows a little closer and sometimes brings a gift. A wish is only ever something the yard can give right then, and it is fine to let it pass.
 
 ### Changed
 

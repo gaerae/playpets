@@ -31,6 +31,7 @@ import { cue } from './sound.js';
 import { forPerson, isFree, nearestFree, release, rest, sendTo, setDoing } from './trips.js';
 import { bubble, cheer, place } from './views.js';
 import { walkHere } from './walk-here.js';
+import { wishAnswered } from './wish.js';
 import { scene, scenery } from './world.js';
 import { worldAllows } from './worlds.js';
 
@@ -236,6 +237,7 @@ const land = guard(async () => {
     rare: rareKind('fish', fish),
     record: !first && best > 0 && size > best,
   });
+  wishAnswered('fish', fish.id);
 });
 // Too soon, the float only bobs (play.css .early); its label says to wait for the dip.
 const EARLY_MS = 300;
@@ -366,6 +368,7 @@ const catchBug = guard(async (caught, chosen = null) => {
     keep: true,
     rare: rareKind('bug', bug),
   });
+  wishAnswered('bug', bug.id);
 });
 
 // What in the yard is not open ground: a friend, its name, what grows or stands there, the float, a

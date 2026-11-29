@@ -29,6 +29,7 @@ import { movable, moveSaved, propButton, propScale, reconcile, removeWithUndo, s
 import { cue } from './sound.js';
 import { forPerson, release, rest, sendTo } from './trips.js';
 import { bubble, cheer } from './views.js';
+import { wishAnswered } from './wish.js';
 import { holdAtWork, sendToWork, stopWork } from './work.js';
 import { scene } from './world.js';
 import { worldHasSoil } from './worlds.js';
@@ -182,6 +183,9 @@ function bloomed(plant, now) {
       bloomRetry.delete(plant.id);
       if (r?.entry?.count === 1)
         showCard(flowerSvg(plant.kind), t(`garden.kind_${plant.kind}`), t('catch.bloomed'), true, 'flower');
+      // A bloom counted just now (the backend answers nothing for one counted before) may be what a
+      // friend wished for.
+      if (r?.entry) wishAnswered('flower', plant.kind);
     })
     .catch(error => {
       // Retried quietly after the first message, so a backend that keeps refusing does not

@@ -260,6 +260,53 @@ pub(super) fn bloomed(c: &Ctx) -> Result<Value, String> {
     Ok(json!({"kind": kind, "entry": entry}))
 }
 
+/// (friend, book, kind, local day): a friend wishes for something the yard can give now (the page
+/// picks it, src/yard/wish-rules.js); one wish a day (pets/wish.rs).
+pub(super) fn make_wish(c: &Ctx) -> Result<Value, String> {
+    let day = c.text(3);
+    let now = now_ms();
+    if !crate::pets::has_come(day, now) {
+        return Err(i18n::t("error.bad_request"));
+    }
+    commit(c.app, &c.state, |d| {
+        crate::pets::forget_days_after(&mut d.bonds, &mut d.garden, &crate::pets::latest_day(now));
+        wish_made(d, c.text(0), c.text(1), c.text(2), day)
+    })
+}
+fn wish_made(d: &mut AppData, friend: &str, book: &str, kind: &str, day: &str) -> Result<Value, String> {
+    require_pet(d, friend)?;
+    let AppData { garden, album, .. } = d;
+    garden.make_wish(album, friend, book, kind, day).map(|w| json!(w))
+}
+
+/// (local day, x, y): the day's wish came true, once the album holds one more of its kind than when
+/// it was made. Its friend grows closer, and now and then sets a gift down at (x, y). Returns
+/// {friend, points, level, up, gift}, the gift null when none came.
+pub(super) fn grant_wish(c: &Ctx) -> Result<Value, String> {
+    let (day, x, y) = (c.text(0), c.float(1), c.float(2));
+    let now = now_ms();
+    if !crate::pets::has_come(day, now) {
+        return Err(i18n::t("error.bad_request"));
+    }
+    // The first UUID bytes carry no fixed version or variant bits (as the dig's roll).
+    let entropy = uuid::Uuid::new_v4();
+    let roll = (u32::from_le_bytes(entropy.as_bytes()[..4].try_into().unwrap()) % 100) as u8;
+    commit(c.app, &c.state, |d| wish_granted(d, day, x, y, now, roll))
+}
+fn wish_granted(d: &mut AppData, day: &str, x: f64, y: f64, now: u64, roll: u8) -> Result<Value, String> {
+    let AppData {
+        garden, album, bonds, ..
+    } = d;
+    let friend = garden.grant_wish(album, day)?;
+    // The day is a date that has come (checked above), so the bond takes it.
+    let (points, level, up) = bonds.befriend(&friend, "wish", day, now)?;
+    // A full yard with every kind out or waiting brings none, and the wish still came true.
+    let gift = (roll < crate::pets::wish::GIFT_ODDS)
+        .then(|| garden.wish_gift(&friend, x, y, now).ok())
+        .flatten();
+    Ok(json!({"friend": friend, "points": points, "level": level, "up": up, "gift": gift}))
+}
+
 /// The realistic look is a choice only for a pet file that has one (catalog::realistic_appearance).
 pub(super) fn has_realistic_art(asset: &catalog::Asset) -> bool {
     asset.realistic_sprite_paths.contains_key("default")
@@ -484,6 +531,52 @@ mod tests {
         assert!(!again, "a tick that counts nothing saves nothing");
         assert!(befriend_all(&mut together, &ids, "nonsense", "2026-10-10", now).is_err());
         assert!(befriend_all(&mut together, &ids, "time", "someday", now).is_err());
+    }
+
+    #[test]
+    fn a_wish_come_true_brings_its_friend_closer_once_and_sometimes_a_gift() {
+        let pet = |id: &str| json!({"id": id, "assetId": "a", "name": id, "size": 96, "x": 0.5, "y": 0.5});
+        let mut d = yard(json!([pet("pip"), pet("miso")]));
+        let day = "2026-11-29";
+        assert!(
+            wish_made(&mut d, "gone", "fish", "carp", day).is_err(),
+            "a friend in the yard makes it"
+        );
+        let made = wish_made(&mut d, "pip", "fish", "carp", day).unwrap();
+        assert_eq!(
+            (made["friend"].as_str(), made["granted"].as_bool()),
+            (Some("pip"), Some(false))
+        );
+        assert!(
+            wish_granted(&mut d, day, 0.5, 0.7, 1, 0).is_err(),
+            "nothing caught since the wish"
+        );
+        d.album.catch("fish", "carp", 20.0, 1).unwrap();
+        // A roll at or over the odds brings no gift.
+        let granted = wish_granted(&mut d, day, 0.5, 0.7, 1, crate::pets::wish::GIFT_ODDS).unwrap();
+        assert_eq!(
+            (
+                granted["friend"].as_str(),
+                granted["points"].as_u64(),
+                granted["gift"].is_null()
+            ),
+            (Some("pip"), Some(4), true)
+        );
+        assert!(
+            d.bonds.together_on("pip", day),
+            "the wish counts as something done together"
+        );
+        d.album.catch("fish", "carp", 21.0, 2).unwrap();
+        assert!(wish_granted(&mut d, day, 0.5, 0.7, 2, 0).is_err(), "granted once");
+        assert_eq!(d.bonds.get("pip").map(|b| b.points), Some(4), "and grows the bond once");
+        // The next day: a roll under the odds sets the next gift down beside the friend.
+        let next = "2026-11-30";
+        wish_made(&mut d, "miso", "bug", "firefly", next).unwrap();
+        d.album.catch("bug", "firefly", 0.0, 3).unwrap();
+        let gifted = wish_granted(&mut d, next, 0.4, 0.7, 3, 0).unwrap();
+        assert_eq!(gifted["gift"]["from"].as_str(), Some("miso"));
+        assert!(d.garden.decor.iter().any(|g| g.from.as_deref() == Some("miso")));
+        assert_eq!(d.garden.gift_day, "", "the everyday gift keeps its own day");
     }
 
     #[test]

@@ -481,6 +481,62 @@
   pointer-events: none;
   z-index: 2;
 }
+/* A friend's open wish (yard/wish.js): a small cream tag beside its head, with the wished thing's
+   picture and one word. It wears the name tag's scene colours, so it reads the same on the grass in
+   either theme. It steps aside while the friend speaks or plays,
+   and settles once when it appears. */
+.wish-mark {
+  position: absolute;
+  top: calc(var(--head, 8px) * var(--depth, 1) - 16px);
+  left: calc(50% + 12px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px 0 3px;
+  border: 1px solid var(--scene-line);
+  border-radius: 10px;
+  background: var(--scene-label);
+  box-shadow: 0 1px 3px var(--scene-shadow);
+  color: var(--scene-ink);
+  font-size: var(--font-xs);
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: wish-mark 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wish-mark i {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.wish-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.yard-bubble:not([hidden]) ~ .wish-mark,
+.pet-label.hiding .wish-mark,
+.yard.playing .wish-mark {
+  visibility: hidden;
+}
+@keyframes wish-mark {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wish-mark {
+    animation: none;
+  }
+}
 .head-petal.landing {
   animation: petal-land 0.6s cubic-bezier(0.3, 0.6, 0.4, 1) both;
 }

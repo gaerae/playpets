@@ -95,6 +95,9 @@ pub struct Garden {
     /// the page decides when.
     #[serde(default)]
     pub wished: String,
+    /// The day's wish of one friend (wish.rs), granted or still open; none before the first.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wish: Option<super::wish::Wish>,
 }
 
 /// A find from the album (`book` and its `id`) hung on hook `hook` of the Christmas tree.
@@ -474,6 +477,7 @@ impl Garden {
             snowman_day,
             viewed: day_at(raw, "viewed"),
             wished: day_at(raw, "wished"),
+            wish: super::wish::restore(raw.get("wish")),
         }
     }
 
@@ -762,6 +766,15 @@ impl Garden {
         Ok(given)
     }
 
+    /// A friend whose wish came true (wish.rs) sets a gift down at (x, y): the next everyday gift,
+    /// by the same path, so with the yard full one already out or waiting is not brought twice.
+    pub fn wish_gift(&mut self, from: &str, x: f64, y: f64, now: u64) -> Result<Given, String> {
+        let Some((x, y)) = decor_place(x, y) else {
+            return Err(i18n::t("error.bad_request"));
+        };
+        self.give(self.next_gift(turn_of(now)), from, false, x, y, now)
+    }
+
     /// Gifts out in the yard: decorations that are not finds out of the album.
     pub fn gifts_out(&self) -> usize {
         self.decor.iter().filter(|d| !is_find(d)).count()
@@ -984,9 +997,12 @@ impl Garden {
         Ok(())
     }
 
-    /// A friend that left: its levels are forgotten with its bond; what it brought stays.
+    /// A friend that left: its levels and its wish are forgotten with its bond; what it brought stays.
     pub fn forget_friend(&mut self, pet: &str) {
         self.thanked.remove(pet);
+        if self.wish.as_ref().is_some_and(|w| w.friend == pet) {
+            self.wish = None;
+        }
     }
 
     /// Moves a decoration to (x, y), held to its place on the field (decor_place);
@@ -1873,6 +1889,32 @@ mod tests {
         assert!(g.has_memento("miso"));
         g.forget_friend("miso");
         assert!(!g.thanked.contains_key("miso"));
+    }
+
+    #[test]
+    fn a_wish_come_true_may_bring_the_next_everyday_gift_and_leaves_the_day_alone() {
+        let mut g = Garden::default();
+        let first = g.wish_gift("pip", 0.4, 0.7, 9).unwrap();
+        assert_eq!(
+            (
+                first.decor.kind.as_str(),
+                first.decor.from.as_deref(),
+                first.decor.memento,
+                first.boxed
+            ),
+            (catalog().gifts()[0], Some("pip"), false, false),
+            "each kind first, in order, as an everyday gift"
+        );
+        assert_eq!((first.decor.came_at, g.received.len()), (9, 1));
+        assert_eq!(g.gift_day, "", "the everyday gift keeps its own day");
+        assert!(
+            g.wish_gift("pip", f64::NAN, 0.7, 9).is_err(),
+            "a place that is no number"
+        );
+        // Every kind has come: one not out or waiting comes again.
+        g.received = catalog().gifts().iter().map(|k| k.to_string()).collect();
+        let again = g.wish_gift("pip", 0.5, 0.7, 10).unwrap();
+        assert_ne!(again.decor.kind, first.decor.kind, "not one already out");
     }
 
     #[test]

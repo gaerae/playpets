@@ -1189,6 +1189,27 @@ export const strings = {
   'viewing.mat_lines': ['A picnic under the blossom is the best!'],
   'viewing.petal_notice': ['Huh? Is there a petal on my head?', 'I’m wearing a petal!'],
   'viewing.wish': ['You caught a petal! Your wish will come true.', 'Make a wish. It’ll come true, I just know it!'],
+  'wish.mark': 'Wish',
+  'wish.fish': [
+    'My wish for today: {kind}, fresh from the lake! Could you catch one?',
+    '{kind}! I really want to see one today. The lake has them!',
+    'Can I make a wish? {kind}, from the lake. Just one!',
+  ],
+  'wish.bug': [
+    'My wish for today: {kind}! Want to catch one together?',
+    '{kind}! I bet there’s one around here right now.',
+    'Can I make a wish? {kind}. I really want to see one!',
+  ],
+  'wish.flower': [
+    'My wish for today: {kind}, in full bloom!',
+    'The {kind} bud is about to open. I want to see it today!',
+  ],
+  'wish.thanks': [
+    'My wish came true! Thank you!',
+    'That’s the one I wanted to see! Thanks so much.',
+    'Hehe, you granted my wish!',
+  ],
+  'wish.gift': ['This is for granting my wish!', 'A little thank-you. It’s for you!'],
   'moment.chestnut_title': 'A chestnut burr. Click to send a friend to pick it up',
   'moment.fruit_no_friend': 'Invite a friend to pick it up',
   'moment.plum_smell': [

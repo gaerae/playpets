@@ -32,6 +32,7 @@ import { poke, showLamp } from '../yard/poke.js';
 import { answer, remarker } from '../yard/press-answer.js';
 import { periodFor } from '../yard/scene.js';
 import { lineFor } from '../yard/voice.js';
+import { wishLine } from '../yard/wish-rules.js';
 import { arriveOnceDrawn, arrivalOf, drawnNow, dropIn, dust, popUp } from './arrive.js';
 import { ring } from './chime.js';
 import { dressDecor, drawDecor, pressLook } from './decor-view.js';
@@ -513,6 +514,23 @@ function bringGift(v, event) {
   tell(v, pick(list(giftLines(event))));
   if (event.level) setTimeout(() => views.get(v.pet.id) === v && celebrate(v), TELL_MS);
 }
+// A friend's wish (yard/wish.js), made or come true while this window is open: a friend out here
+// says it as in the yard, with the same line. What the first state holds was said before.
+let wishHeard;
+function hearWish() {
+  const wish = data.garden?.wish,
+    key = wish ? `${wish.day}|${wish.friend}|${wish.granted}` : '';
+  if (wishHeard === undefined || key === wishHeard) {
+    wishHeard = key;
+    return;
+  }
+  wishHeard = key;
+  const v = wish && wish.day === localDay(new Date()) ? views.get(wish.friend) : null;
+  if (!v) return;
+  if (wish.granted) hearts(v);
+  say(v, wish.granted ? pick(list('wish.thanks')) : wishLine(wish));
+  enliven(v);
+}
 api.onChange(next => {
   pushed.state = pushed.layout = true;
   data = next;
@@ -522,6 +540,7 @@ api.onChange(next => {
   seasonChanged();
   render();
   redress();
+  hearWish();
 });
 api.onEvent(event => {
   if (event.type === 'layout') {
@@ -623,6 +642,7 @@ if (result.ok) {
   reduced.addEventListener?.('change', () => drawNow());
   seasonChanged();
   render();
+  hearWish();
   // A finished agent's state fades after a while, as in the yard; nothing else here may draw the
   // friends again for hours, so the page looks each minute. A flower out here grows by the clock.
   let looked = Date.now();

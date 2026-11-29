@@ -1,5 +1,6 @@
 //! Friendship: how close each friend has grown to the person, from time together in the yard and
-//! what they do together (pats, treats, watering, catching, digging, games, gifts, chats). The page
+//! what they do together (pats, treats, watering, catching, digging, games, gifts, chats, a wish come
+//! true). The page
 //! says what happened; what it is worth, how much a day can bring and the levels are kept here, so
 //! the page cannot hand out points of its own. What each level opens is the page's
 //! (src/yard/bond.js). Design: docs/design/2026-10-09-a-yard-that-grows.md.
@@ -36,6 +37,8 @@ fn worth(reason: &str) -> Option<u32> {
         // A game played to its end (play.js), not one stopped half way.
         "play" => 3,
         "gift" => 5,
+        // A friend's wish come true (wish.rs), once a day at most.
+        "wish" => 4,
         _ => return None,
     })
 }
@@ -302,6 +305,17 @@ mod tests {
             b.befriend("b", "dig", "2026-10-09", 0).unwrap();
         }
         assert_eq!((b.0["a"].points, b.0["b"].points), (DAILY, DAILY));
+    }
+
+    #[test]
+    fn a_wish_come_true_brings_a_friend_closer_within_the_day_s_worth() {
+        let mut b = Bonds::default();
+        assert_eq!(b.befriend("a", "wish", "2026-11-29", 0), Ok((4, 1, false)));
+        assert!(b.together_on("a", "2026-11-29"), "a wish granted is done together");
+        for _ in 0..DAILY {
+            b.befriend("a", "wish", "2026-11-29", 0).unwrap();
+        }
+        assert_eq!(b.0["a"].points, DAILY, "it counts toward the same day's worth");
     }
 
     #[test]
