@@ -81,10 +81,10 @@
   inherits: false;
   initial-value: 1;
 }
-:is(.plant, .shoot, .fallen-fruit, .decor, .planted-tree) {
+:is(.plant, .shoot, .fallen-fruit, .leaf-pile, .decor, .planted-tree) {
   transition: --veil-see 0.25s ease;
 }
-:is(.plant, .shoot, .fallen-fruit, .decor, .planted-tree).veiled {
+:is(.plant, .shoot, .fallen-fruit, .leaf-pile, .decor, .planted-tree).veiled {
   --veil-see: 0.3;
   -webkit-mask-image: radial-gradient(
     ellipse var(--veil-rx) var(--veil-ry) at var(--veil-x) var(--veil-y),
@@ -357,6 +357,105 @@
 }
 .yard.aiming .fallen-fruit,
 .yard.playing .fallen-fruit {
+  pointer-events: none;
+}
+/* A pile of fallen leaves in the falling leaves event (yard/leaf-piles.js), set down at its depth
+   like a gift, on a wide soft shade. When a friend jumps in (.scatter) the pile squashes and springs
+   back while six of the weather's falling leaves (the top row of art/weather/seasonal.webp, --cell)
+   fly up and to the side (--dx in piles' widths, --dy in piles' heights, --spin; leaf-pile-rules.js
+   LEAF_BITS) and drift down, fading: 1.4 s, then the class goes. Each leaf is a fifth of the pile
+   across, so a pile's width is 4.55 of its own and its height (26 of 64 units) 1.85. */
+.leaf-pile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.leaf-pile::before {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -8%;
+  height: 34%;
+  z-index: -1;
+  background: radial-gradient(closest-side, #2a1c0c66, #2a1c0c2a 55%, transparent);
+  pointer-events: none;
+}
+.leaf-pile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0.8px 1.2px 0.8px #2a1c0c70) var(--prop-light,);
+}
+.leaf-pile.picking {
+  cursor: default;
+}
+.leaf-bit {
+  position: absolute;
+  left: 39%;
+  top: 30%;
+  width: 22%;
+  aspect-ratio: 1;
+  opacity: 0;
+  background: url("../art/weather/seasonal.webp") calc(var(--cell) * 50%) 0 / 300% 200% no-repeat;
+  filter: var(--prop-light,);
+  pointer-events: none;
+}
+.leaf-pile.scatter svg {
+  animation: leaf-pile-squash 1.4s ease-out both;
+}
+.leaf-pile.scatter .leaf-bit {
+  animation: leaf-scatter 1.4s both;
+}
+@keyframes leaf-pile-squash {
+  12% {
+    transform: scale(1.12, 0.72);
+  }
+  34% {
+    transform: scale(0.95, 1.05);
+  }
+  60% {
+    transform: scale(1.02, 0.98);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes leaf-scatter {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(calc(var(--dx) * 455%), calc(var(--dy) * 185%)) rotate(calc(var(--spin) * 0.5));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.6);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 570%), calc(var(--dy) * 185% + 150%)) rotate(var(--spin));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaf-pile.scatter svg,
+  .leaf-pile.scatter .leaf-bit {
+    animation: none;
+  }
+}
+.yard.aiming .leaf-pile,
+.yard.playing .leaf-pile {
   pointer-events: none;
 }
 /* Decorations friends bring (yard/decor.js): wood and iron in the yard's light, dragged to move. */

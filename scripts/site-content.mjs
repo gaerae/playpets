@@ -73,6 +73,14 @@ export const YEAR = Object.freeze([
     season: 'summer',
     items: [
       {
+        id: 'rainy',
+        event: true,
+        art: [
+          ['bugs', 'garden_snail'],
+          ['gifts', 'umbrella_stand'],
+        ],
+      },
+      {
         id: 'fireflies',
         event: true,
         art: [
@@ -91,6 +99,14 @@ export const YEAR = Object.freeze([
         art: [
           ['fish', 'moon_carp'],
           ['gifts', 'pumpkin'],
+        ],
+      },
+      {
+        id: 'leaves',
+        event: true,
+        art: [
+          ['trees', 'maple'],
+          ['gifts', 'leaf_rake'],
         ],
       },
     ],

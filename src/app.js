@@ -75,6 +75,7 @@ import { dutyAfresh } from './yard/duty.js';
 import { cancelFruitPicks, fruitMinute, renderFruit, setupFruit } from './yard/fallen-fruit.js';
 import { bloomChoice, pullPlant, renderGarden, setSingleBloom, setupGarden } from './yard/garden.js';
 import { hint } from './yard/hint.js';
+import { cancelLeafJumps, leafPileTick, renderLeafPiles, setupLeafPiles } from './yard/leaf-piles.js';
 import { setupLetterCard } from './yard/letter-card.js';
 import { answered, letterPress, letterReadable, openReadable, setupLetters, syncLetter } from './yard/letter.js';
 import { renderLiving } from './yard/living.js';
@@ -216,22 +217,25 @@ setupTrails({
 setupShoots();
 setupFruit({ visible: () => shown && !document.hidden });
 setupTreeMoments();
+setupLeafPiles();
 // A new window size or land: the work friends were sent to do (a dig, a spring shoot, fallen fruit, a
-// visit to a tree) was worked out in yard pixels, so it ends, and each friend is let go where it is.
+// visit to a tree, a jump into a leaf pile) was worked out in yard pixels, so it ends, and each friend is let go where it is.
 function cancelYardWork() {
   cancelDiscoveryWork();
   cancelShootDigs();
   cancelFruitPicks();
   cancelTreeVisit();
+  cancelLeafJumps();
 }
 // What stands on the ground, drawn again where the yard now puts it: the garden, the gifts, the spring
-// shoots, the trees, and the fruit after the trees it lies under.
+// shoots, the trees, the fruit after the trees it lies under, and the falling leaves' piles.
 function redrawGround() {
   renderGarden();
   renderDecor();
   renderShoots();
   renderTrees();
   renderFruit();
+  renderLeafPiles();
 }
 // The winter lights' question about the winter yard, checked at each repaint of the scene.
 const winterCheck = setupWinter({ choice: chosenSeason, show: showSeason, visible: () => shown && !document.hidden });
@@ -247,6 +251,8 @@ setupSky({
     // plum's visits, and the fruit a fruit tree drops.
     syncTreeMoments();
     fruitMinute();
+    // The falling leaves' piles lie while the yard shows the event.
+    renderLeafPiles();
     winterCheck();
     letterCheck();
     // The winter yard's footprint trails come, soften and go under new snow.
@@ -531,6 +537,7 @@ const YARD_LIFE = [
   viewingTick,
   petalTick,
   treeMomentTick,
+  leafPileTick,
 ];
 let last = 0,
   // The weather canvas moves at the yard's pace, not on a wake only for a sprite cell: when it last

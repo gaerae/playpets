@@ -24,6 +24,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Now and then a friend makes a small wish for the day, such as a fish from the lake, a firefly tonight or a flower about to open, and wears a little **Wish** tag with its picture. Catch, find or grow that thing the same day and the friend thanks you, grows a little closer and sometimes brings a gift. A wish is only ever something the yard can give right then, and it is fine to let it pass.
 - When a new season comes, a card says what it brings and a friend hops and says something about it, once each season. A season picked by hand stays quiet.
 - The album's left page says the day each find was first found, and a bug or a keepsake found 10 or 50 times wears a stamp.
+- Two seasonal events: the rainy season (June 10 to July 10) brings more rain, snails and tree frogs that come out in it, pale chub in the lake, lacecap hydrangeas from seeds planted then and an umbrella stand; falling leaves (October 20 to November 12) lays leaf piles on the grass that friends jump into, and brings a leaf rake.
 
 ### Changed
 

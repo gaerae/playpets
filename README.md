@@ -20,7 +20,7 @@ Site in [English](https://playpets.gaerae.com/), [Korean](https://playpets.gaera
 </div>
 
 ## What makes it special
-- **A painted yard to look around.** Hill garden, Wild garden, Lakeside cottage and Garden workshop change with the season, the time and the weather. Friends dig, plant, fish, play four games (one only in winter) and fill a 213-entry album with you.
+- **A painted yard to look around.** Hill garden, Wild garden, Lakeside cottage and Garden workshop change with the season, the time and the weather. Friends dig, plant, fish, play four games (one only in winter) and fill a 219-entry album with you.
 - **They step out onto your desktop.** Send a friend, a gift, a flower or a tree out from its right-click menu. Friends stroll your screen and visit what you put there, on macOS over full-screen apps too.
 - **Always on, never in the way.** PlayPets waits in the tray, can start at login, and draws only while something moves.
 - **They talk, with you and with each other,** through the AI you pick for each friend: a signed-in Claude Code or Codex CLI, local Ollama, an OpenAI or Grok key, or an OpenAI-compatible server. Up to 12 friends at once.

@@ -332,7 +332,7 @@ function plantAt(cx, cy) {
   const full = noRoomForSeed();
   if (full) return toast(full);
   if (!spareSeeds()) return;
-  const kind = flowerFor(scene.season);
+  const kind = flowerFor(scene.season, Math.random, scene.event);
   const v = forPerson(cx, cy, views.get(selected));
   const clip = v ? prepareCompanionAction(v.asset, 'plant') : null;
   if (clip && companionImage({ clip })) return sendPlanting(v, point, kind, clip);

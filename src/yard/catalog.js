@@ -74,6 +74,8 @@ export function useCatalog(catalog) {
 export function artOf(catalog, events = { events: [] }) {
   return [
     ...events.events,
+    // The leaf piles an event lays on the grass.
+    ...events.events.flatMap(e => (e.piles ? [e.piles] : [])),
     ...catalog.garden.stages,
     ...catalog.flowers,
     // A flower's planted patch, for the kinds that bloom as one.
@@ -174,9 +176,13 @@ export function relativeChances(pool, weight) {
   const total = pool.reduce((sum, kind) => sum + weight(kind), 0);
   return total ? pool.map(kind => ({ ...kind, chance: weight(kind) / total })) : [];
 }
-/** The scenery's current population; day populations mix flying and ground bugs. */
+/** The scenery's current population; day populations mix flying and ground bugs. In rain by day
+ * only the ground kinds that like it come out (catalog.json "rain": the rainy season's snail and
+ * frog), and none when no such kind is out now. */
 export function wildlifeGroup(season, period, weather) {
-  if (weather !== 'clear' || season === 'winter') return null;
+  if (season === 'winter') return null;
+  if (weather === 'rain') return period === 'day' || period === 'morning' ? 'rain' : null;
+  if (weather !== 'clear') return null;
   if (period === 'day' || period === 'morning') return 'day';
   if (season === 'spring' || season === 'summer') return 'firefly';
   return 'cricket';
@@ -189,6 +195,11 @@ export function bugChances(season, period, weather, event = null, kinds = BUGS) 
   const chances = kind =>
     relativeChances(
       eligible.filter(bug => bug.kind === kind),
+      bug => bug.weight,
+    );
+  if (group === 'rain')
+    return relativeChances(
+      eligible.filter(bug => bug.rain),
       bug => bug.weight,
     );
   if (group !== 'day') return chances(group);

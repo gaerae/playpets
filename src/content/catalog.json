@@ -548,6 +548,21 @@
         "heart": "#c4d468"
       },
       "patch": { "art": "flowers/patch-amaryllis.svg", "size": [71.67, 92], "foot": 0.96 }
+    },
+    {
+      "id": "lacecap_hydrangea",
+      "season": "summer",
+      "event": "rainy",
+      "weight": 3,
+      "art": "flowers/lacecap_hydrangea.svg",
+      "foot": 0.991,
+      "colors": {
+        "petal": "#a9c2ef",
+        "petal-hi": "#d4e2fa",
+        "petal-lo": "#5b5fc4",
+        "heart": "#f2ecd2"
+      },
+      "patch": { "art": "flowers/patch-lacecap_hydrangea.svg", "size": [82, 74], "foot": 0.96 }
     }
   ],
   "gifts": [
@@ -829,6 +844,22 @@
       "foot": 0.897,
       "shade": [0.44, 0.07, 0.88, 0.23],
       "event": "newyear"
+    },
+    {
+      "id": "umbrella_stand",
+      "art": "decor/umbrella_stand.svg",
+      "size": [36.3, 62],
+      "foot": 0.992,
+      "shade": [0.8, 0.07, 0.975],
+      "event": "rainy"
+    },
+    {
+      "id": "leaf_rake",
+      "art": "decor/leaf_rake.svg",
+      "size": [48.6, 60],
+      "foot": 0.992,
+      "shade": [0.9, 0.08, 0.975],
+      "event": "leaves"
     },
     {
       "id": "xmas_tree",
@@ -1643,6 +1674,23 @@
         "spots": "#d8d2bc"
       },
       "art": "fish/sturgeon.svg"
+    },
+    {
+      "id": "pale_chub",
+      "size": [10, 15],
+      "seasons": ["summer"],
+      "periods": ["morning", "day", "evening"],
+      "weight": 5,
+      "rain": 3,
+      "event": "rainy",
+      "look": {
+        "body": "#a9b8b0",
+        "belly": "#ef8a5c",
+        "fin": "#f2a27e",
+        "shape": "slender",
+        "stripes": "#4fa596"
+      },
+      "art": "fish/pale_chub.svg"
     }
   ],
   "bugs": [
@@ -1652,7 +1700,7 @@
       "kind": "butterfly",
       "seasons": ["spring", "summer", "autumn"],
       "periods": ["morning", "day"],
-      "weight": 30,
+      "weight": 300,
       "look": {
         "wing": "#f6f4ea",
         "edge": "#4a4a44",
@@ -1666,7 +1714,7 @@
       "kind": "butterfly",
       "seasons": ["spring", "summer", "autumn"],
       "periods": ["morning", "day"],
-      "weight": 24,
+      "weight": 240,
       "look": {
         "wing": "#f4d35e",
         "edge": "#c49a2e"
@@ -1679,7 +1727,7 @@
       "kind": "butterfly",
       "seasons": ["spring", "summer"],
       "periods": ["morning", "day"],
-      "weight": 16,
+      "weight": 160,
       "look": {
         "wing": "#8fb4e8",
         "edge": "#5576ad",
@@ -1693,7 +1741,7 @@
       "kind": "butterfly",
       "seasons": ["summer"],
       "periods": ["morning", "day"],
-      "weight": 10,
+      "weight": 100,
       "look": {
         "wing": "#f2d36b",
         "edge": "#2d2d2d",
@@ -1708,7 +1756,7 @@
       "kind": "butterfly",
       "seasons": ["summer"],
       "periods": ["morning", "day"],
-      "weight": 4,
+      "weight": 40,
       "look": {
         "wing": "#2f3a48",
         "edge": "#1f262e",
@@ -1724,7 +1772,7 @@
       "kind": "butterfly",
       "seasons": ["autumn"],
       "periods": ["morning", "day"],
-      "weight": 8,
+      "weight": 80,
       "look": {
         "wing": "#c8553d",
         "edge": "#4a2a22",
@@ -1738,7 +1786,7 @@
       "kind": "dragonfly",
       "seasons": ["spring", "summer", "autumn"],
       "periods": ["morning", "day"],
-      "weight": 20,
+      "weight": 200,
       "look": {
         "body": "#6f8fb5",
         "wing": "#e8f0f4"
@@ -1751,7 +1799,7 @@
       "kind": "dragonfly",
       "seasons": ["summer", "autumn"],
       "periods": ["morning", "day"],
-      "weight": 24,
+      "weight": 240,
       "look": {
         "body": "#d9442e",
         "wing": "#f4ece6"
@@ -1764,7 +1812,7 @@
       "kind": "firefly",
       "seasons": ["spring", "summer"],
       "periods": ["evening", "night"],
-      "weight": 70,
+      "weight": 700,
       "look": {
         "body": "#3a3a32",
         "glow": "#ecf096"
@@ -1777,7 +1825,7 @@
       "kind": "butterfly",
       "seasons": ["spring"],
       "periods": ["morning", "day"],
-      "weight": 14,
+      "weight": 140,
       "look": {
         "wing": "#f8f4e6",
         "edge": "#5a5a50",
@@ -1791,7 +1839,7 @@
       "kind": "butterfly",
       "seasons": ["summer"],
       "periods": ["morning", "day"],
-      "weight": 4,
+      "weight": 40,
       "look": {
         "wing": "#5b4b8a",
         "edge": "#2e2648",
@@ -1806,7 +1854,7 @@
       "kind": "butterfly",
       "seasons": ["spring", "autumn"],
       "periods": ["morning", "day"],
-      "weight": 12,
+      "weight": 120,
       "look": {
         "wing": "#f2e27a",
         "edge": "#c9b347",
@@ -1820,7 +1868,7 @@
       "kind": "dragonfly",
       "seasons": ["spring", "summer"],
       "periods": ["morning", "day"],
-      "weight": 18,
+      "weight": 180,
       "look": {
         "body": "#4fa6c4",
         "wing": "#eef6f8",
@@ -1834,7 +1882,7 @@
       "kind": "dragonfly",
       "seasons": ["summer"],
       "periods": ["morning", "day"],
-      "weight": 18,
+      "weight": 180,
       "look": {
         "body": "#5f9e4a",
         "wing": "#eef2e6"
@@ -1847,7 +1895,7 @@
       "kind": "firefly",
       "seasons": ["summer"],
       "periods": ["evening", "night"],
-      "weight": 25,
+      "weight": 250,
       "look": {
         "body": "#33302a",
         "glow": "#a8f07e",
@@ -1862,7 +1910,7 @@
       "kind": "firefly",
       "seasons": ["summer"],
       "periods": ["evening", "night"],
-      "weight": 15,
+      "weight": 150,
       "look": {
         "body": "#2e2a24",
         "glow": "#f4e486",
@@ -1877,7 +1925,7 @@
       "kind": "firefly",
       "seasons": ["summer"],
       "periods": ["evening", "night"],
-      "weight": 1,
+      "weight": 10,
       "event": "fireflies",
       "look": {
         "body": "#3a3326",
@@ -1893,7 +1941,7 @@
       "kind": "beetle",
       "seasons": ["spring", "summer", "autumn"],
       "periods": ["morning", "day"],
-      "weight": 10,
+      "weight": 100,
       "rarity": "common",
       "look": {
         "body": "#d45645",
@@ -1908,7 +1956,7 @@
       "kind": "cricket",
       "seasons": ["summer", "autumn"],
       "periods": ["morning", "day"],
-      "weight": 10,
+      "weight": 100,
       "rarity": "common",
       "look": {
         "body": "#2b2421",
@@ -1924,7 +1972,7 @@
       "kind": "beetle",
       "seasons": ["spring"],
       "periods": ["morning", "day"],
-      "weight": 10,
+      "weight": 100,
       "look": {
         "body": "#2f8a6a",
         "wing": "#b5473a",
@@ -1938,7 +1986,7 @@
       "kind": "beetle",
       "seasons": ["summer"],
       "periods": ["morning", "day"],
-      "weight": 14,
+      "weight": 140,
       "look": {
         "body": "#1f2226",
         "wing": "#1f2226",
@@ -1952,7 +2000,7 @@
       "kind": "beetle",
       "seasons": ["summer"],
       "periods": ["morning", "day"],
-      "weight": 2,
+      "weight": 20,
       "rarity": "rare",
       "look": {
         "body": "#5a2f1e",
@@ -1967,7 +2015,7 @@
       "kind": "beetle",
       "seasons": ["autumn"],
       "periods": ["morning", "day"],
-      "weight": 12,
+      "weight": 120,
       "look": {
         "body": "#7fae55",
         "wing": "#93c06a",
@@ -1981,7 +2029,7 @@
       "kind": "cricket",
       "seasons": ["summer"],
       "periods": ["morning", "day"],
-      "weight": 11,
+      "weight": 110,
       "look": {
         "body": "#c2a66e",
         "wing": "#b0955e",
@@ -1995,7 +2043,7 @@
       "kind": "dragonfly",
       "seasons": ["summer"],
       "periods": ["morning", "day"],
-      "weight": 6,
+      "weight": 60,
       "rarity": "rare",
       "look": {
         "body": "#2b2a3a",
@@ -2009,7 +2057,7 @@
       "kind": "butterfly",
       "seasons": ["summer", "autumn"],
       "periods": ["morning", "day"],
-      "weight": 8,
+      "weight": 80,
       "look": {
         "wing": "#7a6e5e",
         "edge": "#4a4038",
@@ -2023,7 +2071,7 @@
       "kind": "cricket",
       "seasons": ["autumn"],
       "periods": ["evening", "night"],
-      "weight": 10,
+      "weight": 100,
       "look": {
         "body": "#3a2c22",
         "wing": "#2e231b",
@@ -2037,13 +2085,37 @@
       "kind": "cricket",
       "seasons": ["autumn"],
       "periods": ["evening", "night"],
-      "weight": 8,
+      "weight": 80,
       "look": {
         "body": "#7fae55",
         "wing": "#93c06a",
         "edge": "#5a4a30"
       },
       "art": "bugs/katydid.svg"
+    },
+    {
+      "id": "garden_snail",
+      "length": 3,
+      "kind": "beetle",
+      "seasons": ["summer"],
+      "periods": ["morning", "day"],
+      "weight": 6,
+      "rain": true,
+      "event": "rainy",
+      "look": { "body": "#c98a4a", "wing": "#b0723a", "edge": "#5a3420", "spots": "#f2dcb0" },
+      "art": "bugs/garden_snail.svg"
+    },
+    {
+      "id": "tree_frog",
+      "length": 3.5,
+      "kind": "cricket",
+      "seasons": ["summer"],
+      "periods": ["morning", "day"],
+      "weight": 6,
+      "rain": true,
+      "event": "rainy",
+      "look": { "body": "#79c247", "wing": "#5fa836", "edge": "#3d2a1c", "spots": "#e6b43a" },
+      "art": "bugs/tree_frog.svg"
     }
   ],
   "treeSizes": [

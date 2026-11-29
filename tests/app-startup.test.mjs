@@ -191,6 +191,7 @@ async function frameLoop({
     'viewing',
     'petalTick',
     'treeMomentTick',
+    'leafPileTick',
     'judge',
     'moveFriends',
     'bondTick',

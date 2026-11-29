@@ -1,12 +1,14 @@
-// Seasonal events: a cherry blossom festival, firefly nights, the harvest moon, winter lights and
-// the new year. What there is, when, and what each brings comes from src/content/events.json: its
-// dates (month-day, north of the equator; south of it they come six months later, except the ones
-// fixed to the calendar), the scene that calls it up on any day when the season is picked by hand
-// ("scene": seasons, and periods and weathers when it names them), its gifts (the decorations marked with it in catalog.json "event",
-// brought in catalogue order), what it adds to the scenery ("boost": more petals, butterflies or
-// fireflies) and how it looks ("looks": a class on the yard whose rules are in scenery.css). Fish
-// and bugs marked with an event come only during it. Rules only, apart from the page; festival.js
-// shows an event, the backend checks its gifts (src-tauri/src/pets/content.rs). How to add one:
+// Seasonal events: a cherry blossom festival, the rainy season, firefly nights, the harvest moon,
+// falling leaves, winter lights and the new year. What there is, when, and what each brings comes
+// from src/content/events.json: its dates (month-day, north of the equator; south of it they come
+// six months later, except the ones fixed to the calendar), the scene that calls it up on any day
+// when the season is picked by hand ("scene": seasons, and periods and weathers when it names
+// them), its gifts (the decorations marked with it in catalog.json "event", brought in catalogue
+// order), what it adds to the scenery ("boost": more petals, butterflies or fireflies), how it looks
+// ("looks": a class on the yard whose rules are in scenery.css), how often Auto's weather rains
+// ("rain") and the leaf piles it lays on the grass ("piles", leaf-piles.js). Fish, bugs and flowers
+// marked with an event come only during it. Rules only, apart from the page; festival.js shows an
+// event, the backend checks its gifts (src-tauri/src/pets/content.rs). How to add one:
 // docs/how-to/add-to-the-yard.md.
 
 import { joinList, language, t } from '../core/i18n.js';
@@ -125,3 +127,8 @@ export function giftSeason(id) {
 export const eventArt = id => eventById(id)?.art ?? null;
 /** How much an event adds to a kind of small life (1 when it adds nothing). */
 export const boostOf = (id, what) => eventById(id)?.boost?.[what] ?? 1;
+/** The share of Auto's weather blocks that rain while an event is on ("rain", the rainy season's),
+ * or null for an event that leaves the weather to its season. */
+export const rainOf = id => eventById(id)?.rain ?? null;
+/** The leaf piles an event lays on the grass ("piles": their drawing, size and how many), or null. */
+export const pilesOf = id => eventById(id)?.piles ?? null;

@@ -9,7 +9,7 @@ import { reduced } from '../core/sprites.js';
 import { $, call, data, forget, ownsWebview, recall, remember, sceneValue } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
 import { createEasel } from './easel.js';
-import { byDate, eventStart, sceneEvent } from './events.js';
+import { byDate, eventStart, rainOf, sceneEvent } from './events.js';
 import { eventChanged, seasonCame } from './festival.js';
 import { clearRainbowEnd, placeMark, placeRainbowEnd } from './rainbow-end.js';
 import { cancelRemarks, momentRemark, remark } from './remarks.js';
@@ -96,9 +96,12 @@ function paintScene() {
     yard = $('yard');
   scene.season = selectedSeason(now, south, seasonChoice);
   scene.period = periodChoice === 'auto' ? periodFor(now.getHours()) : periodChoice;
+  // The calendar's event may ask Auto for more rain (the rainy season), while the yard shows its
+  // season: a scene picked by hand already says its weather.
+  const dated = sceneEvent(now, south, scene.season);
   scene.weather = worldAllows(scene.world, 'weather')
     ? weatherChoice === 'auto'
-      ? autoWeather(now.getTime(), scene.season)
+      ? autoWeather(now.getTime(), scene.season, rainOf(dated?.id))
       : weatherChoice
     : 'clear';
   // A seasonal event (events.js): a class on the yard, and one for each way it looks (scenery.css).

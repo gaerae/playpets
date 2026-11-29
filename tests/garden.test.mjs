@@ -40,13 +40,16 @@ test('a plant goes from seed to flower with time, and says how long until the ne
 
 test("a seed grows into one of its season's flowers, and every flower can grow", () => {
   const grown = new Set();
+  // Every season, without an event and in each event: an event flower comes only in its own.
   for (const season of ['spring', 'summer', 'autumn', 'winter'])
-    for (const [index] of FLOWERS.filter(f => f.season === season).entries()) {
-      const r = (index + 0.5) / FLOWERS.filter(f => f.season === season).length;
-      const id = flowerFor(season, () => r);
-      assert.equal(FLOWERS.find(f => f.id === id).season, season);
-      grown.add(id);
-    }
+    for (const event of [null, ...new Set(FLOWERS.map(f => f.event).filter(Boolean))])
+      for (let i = 0; i < 400; i++) {
+        const id = flowerFor(season, () => (i + 0.5) / 400, event),
+          flower = FLOWERS.find(f => f.id === id);
+        assert.equal(flower.season, season);
+        assert.ok(!flower.event || flower.event === event, `${id} in ${event}`);
+        grown.add(id);
+      }
   assert.deepEqual([...grown].sort(), FLOWERS.map(f => f.id).sort());
   assert.equal(flowerFor('bogus'), FLOWERS[0].id);
 });

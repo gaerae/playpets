@@ -36,9 +36,11 @@ export function sceneCaption(period, weather) {
   return t(`caption.${w}.${p}`);
 }
 // "Auto" lets the sky change on its own: one draw per 20-minute block, mostly clear, and with
-// the season's weather: snow only in winter, which also has the least rain.
+// the season's weather: snow only in winter, which also has the least rain. An event may ask for
+// more rain (`rain`, the share of blocks that rain: the rainy season's, events.js rainOf); the same
+// block keeps the same draw, so a shower it adds comes where a clear spell was.
 const ODDS = { spring: [0.65, 1], summer: [0.62, 1], autumn: [0.7, 1], winter: [0.55, 0.68] };
-export function autoWeather(ms, season = seasonFor(new Date(ms))) {
+export function autoWeather(ms, season = seasonFor(new Date(ms)), rain = null) {
   let x = (Math.floor(ms / 1200000) * 2654435761) % 4294967296;
   x ^= x >>> 16;
   x = Math.imul(x, 0x45d9f3b);
@@ -46,8 +48,9 @@ export function autoWeather(ms, season = seasonFor(new Date(ms))) {
   x = Math.imul(x, 0x45d9f3b);
   x ^= x >>> 16;
   const roll = (x >>> 0) / 4294967296,
-    [clear, rain] = ODDS[season] || ODDS.spring;
-  return roll < clear ? 'clear' : roll < rain ? 'rain' : 'snow';
+    [dry, wet] = ODDS[season] || ODDS.spring,
+    clear = rain === null ? dry : Math.min(dry, 1 - rain);
+  return roll < clear ? 'clear' : roll < wet ? 'rain' : 'snow';
 }
 // What each season does to the yard, as colours for the custom properties in scenery.css: the round
 // trees (--crown, and --maple for the one that turns first), the bushes (--leaf) and by day the

@@ -6,7 +6,8 @@ import test from 'node:test';
 import './support/content.mjs';
 import { setLanguageForTests } from '../src/core/i18n.js';
 import { bite, bugChances } from '../src/yard/catalog.js';
-import { boostOf, eventDates, eventOn, eventStart, giftEvent, inEvent } from '../src/yard/events.js';
+import { boostOf, eventDates, eventOn, eventStart, giftEvent, inEvent, rainOf } from '../src/yard/events.js';
+import { autoWeather } from '../src/yard/scene.js';
 
 const on = (iso, south = false) => eventOn(new Date(`${iso}T12:00:00`), south)?.id ?? null;
 
@@ -20,7 +21,12 @@ test('each event is on from its first day to its last, and not around it', () =>
   assert.equal(on('2026-11-15'), 'lights', 'the lights start in mid-November');
   assert.equal(on('2026-12-31'), 'lights');
   assert.equal(on('2027-01-03'), 'newyear');
-  assert.equal(on('2026-06-15'), null);
+  assert.equal(on('2026-05-15'), null);
+  assert.equal(on('2026-06-15'), 'rainy', 'the rainy season in early summer');
+  assert.equal(on('2026-07-11'), null);
+  assert.equal(on('2026-10-16'), null);
+  assert.equal(on('2026-11-01'), 'leaves', 'falling leaves in late autumn');
+  assert.equal(on('2026-11-13'), null);
 });
 
 test('south of the equator the seasons come six months later, the new year and the winter lights do not', () => {
@@ -29,6 +35,9 @@ test('south of the equator the seasons come six months later, the new year and t
   assert.equal(on('2027-01-03', true), 'newyear');
   assert.equal(on('2026-06-20', true), null, 'no winter lights in June');
   assert.equal(on('2026-12-20', true), 'lights', 'the winter lights keep December');
+  // The rainy season comes in December there, but the winter lights and the new year come first.
+  assert.equal(on('2027-01-09', true), 'rainy');
+  assert.equal(on('2026-05-01', true), 'leaves', 'falling leaves in May');
   // Dates that cross the end of the year.
   assert.ok(inEvent({ from: '12-20', to: '01-05' }, '1-2'));
   assert.ok(!inEvent({ from: '12-20', to: '01-05' }, '6-2'));
@@ -99,4 +108,34 @@ test('a gift during a calendar festival brings its event in any world', () => {
   // them by the day too, src-tauri/src/pets/content.rs).
   assert.equal(giftEvent(at('2026-06-15'), false, 'blossom'), null, 'no cherry sapling in June');
   assert.equal(giftEvent(at('2026-04-05'), false, 'fireflies'), null, 'nor a watermelon in April');
+});
+
+// The rainy season rains more often when the weather is on Auto, and its snails and frogs come out
+// in the rain as well as between showers; nothing else of the bugs comes out in the rain.
+test('the rainy season rains more, and its snails and frogs come out in the rain', () => {
+  assert.ok(rainOf('rainy') > 0.4, 'more rain than a summer day');
+  assert.equal(rainOf('blossom'), null);
+  const blocks = Array.from({ length: 4000 }, (_, i) => i * 1_200_000),
+    share = rain => blocks.filter(ms => autoWeather(ms, 'summer', rain) === 'rain').length / blocks.length;
+  assert.ok(share(rainOf('rainy')) > share(null) + 0.1, `${share(rainOf('rainy'))} > ${share(null)}`);
+  assert.ok(
+    blocks.every(ms => autoWeather(ms, 'summer', rainOf('rainy')) !== 'snow'),
+    'never snow in summer',
+  );
+  const wet = (weather, event) => bugChances('summer', 'day', weather, event).map(b => b.id);
+  assert.deepEqual(wet('rain', null), [], 'no bugs in the rain otherwise');
+  assert.deepEqual(wet('rain', 'rainy').sort(), ['garden_snail', 'tree_frog']);
+  for (const id of ['garden_snail', 'tree_frog']) {
+    assert.ok(wet('clear', 'rainy').includes(id), `${id} between showers`);
+    assert.ok(!wet('clear', null).includes(id), `${id} only in its season`);
+  }
+  assert.ok(Math.abs(bugChances('summer', 'day', 'rain', 'rainy').reduce((sum, b) => sum + b.chance, 0) - 1) < 1e-12);
+  assert.deepEqual(bugChances('summer', 'night', 'rain', 'rainy'), [], 'they sleep at night');
+  // The pale chub bites only in its event, and more in the rain.
+  const chub = weather =>
+    Array.from({ length: 3000 }, () => bite('summer', 'day', weather, Math.random, 'rainy').fish.id).filter(
+      id => id === 'pale_chub',
+    ).length;
+  assert.ok(chub('rain') > chub('clear'), 'likelier in the rain');
+  for (let i = 0; i < 300; i++) assert.notEqual(bite('summer', 'day', 'rain', Math.random).fish.id, 'pale_chub');
 });

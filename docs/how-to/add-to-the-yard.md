@@ -37,7 +37,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
 |---|---|---|---|---|
 | Flowers | `flowers` | `garden.kind_<id>` | `src/art/collection.json` or a flower SVG | Each season grows as many flowers as the others; add one per season ([Add a flower](#add-a-flower)) |
 | Aquatic life, Bugs | `fish`, `bugs` | `catch.fish_<id>`, `catch.bug_<id>` | `src/art/collection.json` | [Add a fish or a bug](#add-a-fish-or-a-bug) |
-| Gifts | `gifts` | `decor.kind_<id>`, `decor.visit_<id>` | a gift SVG or `src/art/collection.json` | Always at the end of the list ([Add a gift](#add-a-gift)) |
+| Gifts | `gifts` | `decor.kind_<id>`, `decor.visit_<id>` | a gift SVG or `src/art/collection.json` | At the end of the list, before the winter lights' gifts ([Add a gift](#add-a-gift)) |
 | Trees | `trees` | `tree.<id>` | `assets/discovery/ART-SOURCES.json` | Three stages and seasonal art ([Planted trees](#planted-trees-and-discoveries)) |
 | Keepsakes | `treasures` | `treasure.<id>` | `src/art/collection.json` | `rarity`, and `length` in cm, which sizes it out of the album; the drawing stands on the bottom of its box |
 | Footprints, Spring shoots | `tracks`, `shoots` | `track.<id>`, `shoot.<id>` | their own SVGs | [Footprints](#add-an-animal-s-footprints), [Spring shoots](#planted-trees-and-discoveries) |
@@ -59,9 +59,10 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
    |---|---|---|
    | `id` | both | Lowercase and `_` |
    | `seasons`, `periods` | both | When it can bite or fly |
-   | `weight` | both | How often, among those that can bite or fly then |
+   | `weight` | both | How often, among those that can bite or fly then; a bug's is a whole number (the backend reads it as one) |
    | `size` | fish | [shortest, longest] in cm; the backend refuses a longer catch |
-   | `rain` | fish | More likely in rain |
+   | `rain` | fish | More likely in rain (a multiplier) |
+   | `rain` | bug | `true` for a ground kind (`beetle` or `cricket`) that also comes out in rain, mornings and middays outside winter; in rain only these come (`wildlifeGroup` in `catalog.js`) |
    | `kind` | bug | `butterfly`, `dragonfly`, `firefly`, `beetle` or `cricket` |
    | `length` | bug | Its length in cm as drawn (a butterfly's or a dragonfly's wingspan); it sizes the bug out of the album ([finds out](#let-an-album-book-s-finds-come-out)) |
    | `look` | both | The colours the drawer paints it with; each drawer's fields are in `creatures.js`. `tests/look-alikes.test.mjs` fails when two bugs of one kind and about one size share every colour and marking |
@@ -82,7 +83,8 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
    | `season` | The season whose seeds grow into it |
    | `art` | `flowers/<id>.svg` |
    | `colors` | `petal`, `petal-hi`, `petal-lo`, `heart`. The drawing paints with `var(--petal)` and so on, so the same drawing can come in other colours |
-   | `weight` (optional) | How often seeds of its season grow it, among that season's flowers; 1 if left out |
+   | `weight` (optional) | How often seeds of its season grow it, among that season's flowers; a whole number, 1 if left out |
+   | `event` (optional) | An event's id: only seeds planted while the yard shows that event grow it (`seasonFlowers` in `growth.js`). It does not count towards its season's everyday flowers, and the album marks it Rare |
    | `stature` (optional) | How much taller than others it stands once grown |
    | `foot` (optional) | Where the stem ends, as a share of the drawing's height from its top, when that is above the drawing's edge; outdoors and on the desktop the flower in bloom stands there. 1 if left out |
    | `patch` (optional) | A patch of the flower drawn as one picture: `art` (`flowers/patch-<id>.svg`), `size` in catalogue units and `foot`. Outdoors and on the desktop the flower blooms as this patch unless the person picks **One bloom** in its menu; in the workshop it stays one bloom in a pot |
@@ -95,7 +97,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
 - The backend accepts only flowers in the catalogue.
 
 ### Add a gift
-1. Add an entry to the end of `gifts`. The first gifts arrive in list order, and a friend's memento is picked from the first 16 everyday gifts (`MEMENTO_KINDS` in `pets/garden.rs`), so a gift added in between would change mementos already given.
+1. Add an entry to the end of `gifts`, or, for an event's gift, just before the winter lights' block, which stays last (`tests/content.test.mjs`). The first gifts arrive in list order, and a friend's memento is picked from the first 16 everyday gifts (`MEMENTO_KINDS` in `pets/garden.rs`), so a gift added in between would change mementos already given.
 
    | Field | Meaning |
    |---|---|
@@ -241,8 +243,10 @@ To make a new effect:
    | `boost` | More small life while it is on: `petals`, `butterflies`, `fireflies` (each a multiplier; fireflies stay at 8 or fewer, `fireflyCount` in `scene.js`) |
    | `looks` | Names of looks; each is a class on the yard (`look-<name>`) whose rules go in `src/styles/scenery.css`. The harvest moon's `fullmoon` makes the moon big and golden on the nights around the event's first real full moon, when `sky.js` also sets `moon-full` |
    | `art` | A drawing for its card, if it has no gift (the new year's sunrise) |
+   | `rain` | The share of Auto's weather blocks that rain while it is on (the rainy season's 0.55); the season's own share otherwise (`autoWeather` in `scene.js`) |
+   | `piles` | Leaf piles on the grass while the yard shows it: `art`, `size` in yard units and `count` (`leaf-piles.js`). A friend jumps into one now and then, or when the person clicks it |
 
-2. A fish or a bug that comes only then: add it to the catalogue with `"event": "<id>"`.
+2. A fish, a bug or a flower that comes only then: add it to the catalogue with `"event": "<id>"`.
 3. Something painted only then: give a layer in `yard.json` `"when": "<id>"` (the winter lights' `fairyLights`).
 4. Add `event.<id>.name`, `event.<id>.about` (the card's words), `event.<id>.gift` (the card's line about its gifts, shown only on its dates) and `event.<id>.lines` (what friends say) to every string table.
 

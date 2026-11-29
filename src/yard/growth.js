@@ -49,12 +49,15 @@ export function plantBreadth(plant, stage, options) {
 }
 /** How long until it flowers (0 once it has). */
 export const untilBloom = (planted, now) => Math.max(0, STAGES.at(-1).at - Math.max(0, now - planted));
-/** The flowers a seed planted in this season may grow into (the album marks them as there now). */
-export const seasonFlowers = season => FLOWERS.filter(f => f.season === season);
-/** What a seed planted in this season grows into: one of the season's flowers, each as likely as its
- * weight (catalog.json "weight", 1 if left out). */
-export function flowerFor(season, rng = Math.random) {
-  const here = seasonFlowers(season);
+/** The flowers a seed planted in this season may grow into (the album marks them as there now): its
+ * everyday ones, and while an event is on (the yard's, scene.event) the season's flowers of it, as
+ * the rainy season's lacecap hydrangea. */
+export const seasonFlowers = (season, event = null) =>
+  FLOWERS.filter(f => f.season === season && (!f.event || f.event === event));
+/** What a seed planted in this season (and event) grows into: one of its flowers, each as likely as
+ * its weight (catalog.json "weight", 1 if left out). */
+export function flowerFor(season, rng = Math.random, event = null) {
+  const here = seasonFlowers(season, event);
   return here.length ? weighted(here, f => f.weight ?? 1, rng).id : FLOWERS[0].id;
 }
 /** A duration said briefly: "1 h 20 min" style parts, for a plant's tooltip. */

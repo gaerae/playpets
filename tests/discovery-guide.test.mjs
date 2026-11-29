@@ -23,7 +23,8 @@ test('wildlife availability follows actual clear-day, warm-evening and autumn-ni
   assert.equal(wildlifeGroup('autumn', 'evening', 'clear'), 'cricket');
   assert.equal(wildlifeGroup('autumn', 'night', 'rain'), null);
   assert.equal(wildlifeGroup('winter', 'day', 'clear'), null);
-  assert.equal(wildlifeGroup('spring', 'day', 'rain'), null);
+  assert.equal(wildlifeGroup('spring', 'day', 'rain'), 'rain', 'only the kinds that like rain');
+  assert.equal(wildlifeGroup('winter', 'day', 'rain'), null);
   assert.equal(wildlifeGroup('spring', 'morning', 'clear'), 'day');
 });
 test('event species only enter their active event pool', () => {
@@ -40,9 +41,10 @@ test('shared wildlife predicate preserves every valid scenery condition', () => 
         const glow = warm && weather === 'clear' && (period === 'night' || period === 'evening');
         const flutter = season !== 'winter' && weather === 'clear' && (period === 'day' || period === 'morning');
         const chirp = season === 'autumn' && weather === 'clear' && (period === 'night' || period === 'evening');
+        const wet = season !== 'winter' && weather === 'rain' && (period === 'day' || period === 'morning');
         assert.equal(
           wildlifeGroup(season, period, weather),
-          glow ? 'firefly' : flutter ? 'day' : chirp ? 'cricket' : null,
+          glow ? 'firefly' : flutter ? 'day' : chirp ? 'cricket' : wet ? 'rain' : null,
         );
       }
     }
@@ -79,6 +81,9 @@ test('guide bug percentages use one actual spawned-individual pool, not two full
   assert.ok(Math.abs(total(rows.filter(item => item.kind === 'butterfly')) - 0.55) < 1e-12);
   assert.ok(Math.abs(total(rows.filter(item => item.kind === 'dragonfly')) - 0.25) < 1e-12);
   assert.deepEqual(discoveryBugChances(catalog, 'summer', 'day', 'rain'), []);
+  const wet = discoveryBugChances(catalog, 'summer', 'day', 'rain', 'rainy');
+  assert.ok(wet.length && wet.every(item => item.rain), 'in the rain only what likes it');
+  assert.ok(Math.abs(total(wet) - 1) < 1e-12);
   assert.deepEqual(discoveryBugChances(catalog, 'summer', 'night', 'snow', 'fireflies'), []);
   const festival = discoveryBugChances(catalog, 'summer', 'night', 'clear', 'fireflies');
   assert.ok(Math.abs(festival.find(item => item.id === 'golden_firefly').chance - 1 / 111) < 1e-12);
@@ -98,7 +103,12 @@ test('every album entry remains reachable and event gifts retain calendar gates'
           if (item.chance > 0) seen.bugs.add(item.id);
       }
     }
-    for (const item of catalog.flowers.filter(item => item.season === season)) seen.flowers.add(item.id);
+    // A flower of an event grows from a seed planted in it, in its season.
+    for (const item of catalog.flowers.filter(item => item.season === season)) {
+      if (item.event)
+        assert.ok(events.some(event => event.id === item.event && event.scene?.seasons?.includes(season)));
+      seen.flowers.add(item.id);
+    }
   }
   for (const item of discoveryFindChances(catalog, LIMITS.digOdds)) {
     assert.ok(item.chance > 0);

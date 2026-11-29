@@ -187,7 +187,7 @@ Friends use what they get. They sit on the bench, the swing and the stump, gathe
 - The yard holds 12 gifts. When it's full, new ones wait in the album, one of each kind. Once there's room, **Set out** on the gift's own card in the Gifts book sets it out.
 - Putting one away keeps its album entry and makes room for the gifts still to come. A memento keeps its friend and its heart, shown on its card too.
 - Any gift that came before can come back out: **Set out** on its card in the album's Gifts book, once there's room, and **Put back** takes it in again. The snowman is the exception: you build it again.
-- The album has 41 gifts, seventeen of them only on their events' dates. The snowman is one of the 41, but you build it ([Snowman](#snowman)). A memento is one of the 41 too, so it adds no new entry.
+- The album has 43 gifts, nineteen of them only on their events' dates. The snowman is one of the 43, but you build it ([Snowman](#snowman)). A memento is one of the 43 too, so it adds no new entry.
 
 ## Fishing and bugs <Since v="0.1.0" />
 
@@ -204,7 +204,7 @@ Friends use what they get. They sit on the bench, the swing and the stump, gathe
 
 ### Bugs
 
-Only outdoors in clear weather; rain and snow stop them. Click one and the nearest friend catches it, or choose **Play → Find → Catch a bug** and the selected friend catches the one nearest to it.
+Only outdoors in clear weather; rain and snow stop them, apart from the rainy season's snails and tree frogs, which come out in the rain. Click one and the nearest friend catches it, or choose **Play → Find → Catch a bug** and the selected friend catches the one nearest to it.
 
 | When | Bugs |
 |---|---|
@@ -242,16 +242,20 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 | Event | On its own | Any day, pick |
 |---|---|---|
 | Cherry blossom festival | April 1 to 20, while the yard shows spring | <SceneChips lang="en" event="blossom" label="Any day, pick" /> |
+| Rainy season | June 10 to July 10, while the yard shows summer | <SceneChips lang="en" event="rainy" label="Any day, pick" /> |
 | Firefly nights | July 20 to August 20, while the yard shows summer | <SceneChips lang="en" event="fireflies" label="Any day, pick" /> |
 | Harvest moon | September 8 to October 15, while the yard shows autumn | <SceneChips lang="en" event="harvest" label="Any day, pick" /> |
+| Falling leaves | October 20 to November 12, while the yard shows autumn | <SceneChips lang="en" event="leaves" label="Any day, pick" /> |
 | Winter lights | November 15 to December 31, in any season | <SceneChips lang="en" event="lights" label="Any day, pick" /> |
 | New Year | January 1 to 7, in any season | <SceneChips lang="en" event="newyear" label="Any day, pick" /> |
 
 | Event | In the yard | Gift, on its dates only |
 |---|---|---|
 | Cherry blossom festival | Petals drift everywhere and more butterflies come out; friends gather for [flower viewing](#flower-viewing) | A cherry sapling |
+| Rainy season | Rain comes more often, and snails and tree frogs come out in it (now and then on a clear morning too). Pale chub come up in the lake, and seeds planted now may grow lacecap hydrangeas | An umbrella stand |
 | Firefly nights | More fireflies at night, and a golden one to catch | A watermelon |
 | Harvest moon | The moonlight carp comes to the lake at night. Called up by hand, the full moon shows. On its own, the moon rises big and golden on the nights around the event's first full moon (two days either side, as at Chuseok and the Mid-Autumn Festival) and keeps its phase on the others | A pumpkin |
+| Falling leaves | Piles of leaves lie on the grass. Now and then a friend jumps into one and the leaves fly; click a pile to send one in | A leaf rake |
 | Winter lights | Little lights along the trees, glowing from evening on | A small Christmas tree, then a baby reindeer, then Santa, then ten more decorations |
 | New Year | Friends greet the new year | A kite |
 
@@ -259,7 +263,7 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 - With the season on **Auto**, only the dates bring an event. The calendar's own event comes first: the winter lights stay whatever scene you pick.
 - Event fish and bugs, such as the golden firefly and the moonlight carp, come whenever the event is on, either way.
 - An event's gifts come the first times a gift is due during its dates, one each time, in a fixed order, and only then. A gift you have stays for good; the album shows when each one comes.
-- South of the equator (by your computer's time zone), the cherry blossom festival, firefly nights and harvest moon come six months later. The winter lights and New Year keep their dates.
+- South of the equator (by your computer's time zone), the cherry blossom festival, rainy season, firefly nights, harvest moon and falling leaves come six months later. The winter lights and New Year keep their dates and come first, so there the rainy season shows on its own only from January 8 to 10.
 
 ### Christmas
 
@@ -474,13 +478,13 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 
 ## Collecting at your own pace
 
-The album has 213 entries across aquatic life, bugs, flowers, gifts, trees, footprints, spring shoots and little finds. Look for Korean aucha perch and mitten crabs, a rare sturgeon on cold nights, mantises in the grass, and katydids and crickets on autumn nights. Grow dandelions, peonies, red spider lilies and poinsettias, plant a lilac or a persimmon tree, dig up a pinecone, a heart locket or, now and then, a four-leaf clover, and make room for a water wheel, a hammock or a crock stand from a friend. Set out on the desktop, a find answers a click: a butterfly flaps its wings, a locket sways and a perfume bottle gives a little spray.
+The album has 219 entries across aquatic life, bugs, flowers, gifts, trees, footprints, spring shoots and little finds. Look for Korean aucha perch and mitten crabs, a rare sturgeon on cold nights, mantises in the grass, and katydids and crickets on autumn nights. Grow dandelions, peonies, red spider lilies and poinsettias, plant a lilac or a persimmon tree, dig up a pinecone, a heart locket or, now and then, a four-leaf clover, and make room for a water wheel, a hammock or a crock stand from a friend. Set out on the desktop, a find answers a click: a butterfly flaps its wings, a locket sways and a perfume bottle gives a little spray.
 
 ### How long it takes
 
 - The full album isn't a one-day or one-week goal, and there's no set finish date.
 - The 23 ordinary gifts arrive on different days.
-- The seventeen event gifts come only on their events' dates, spread across the calendar, so depending on when you start, collecting them all can take months. Picking a season calls up an event's scene, not its gifts.
+- The nineteen event gifts come only on their events' dates, spread across the calendar, so depending on when you start, collecting them all can take months. Picking a season calls up an event's scene, not its gifts.
 - Flowers bloom four hours after planting and trees mature after twelve, counting time with the app closed.
 
 ### Tips

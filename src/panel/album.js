@@ -102,10 +102,16 @@ const BOOKS = {
     found: () => data.album?.flowers || {},
     draw: (k, unknown) => specimen(k.art, unknown),
     unknown: 'catch.unknown_flower',
-    hint: k => t('catch.flower_hint', { season: t(`catch.season_${k.season}`) }),
-    // A seed planted now (garden.js plantAt) grows into one of the season's flowers.
-    now: () => seasonFlowers(scene.season),
+    hint: k =>
+      joinList([
+        ...(k.event ? [eventSceneHint(k)] : []),
+        t('catch.flower_hint', { season: t(`catch.season_${k.season}`) }),
+      ]),
+    // A seed planted now (garden.js plantAt) grows into one of the season's flowers, and its
+    // event's while one is on.
+    now: () => seasonFlowers(scene.season, scene.event),
     record: entry => t('catch.grown', { count: entry.count }),
+    rare: k => rareKind('flower', k),
     action: (k, entry) => growingButtons('flower', k.id, entry),
   },
   fish: {
@@ -136,7 +142,7 @@ const BOOKS = {
       joinList([
         ...(k.event ? [eventSceneHint(k)] : []),
         when(k, ['beetle', 'cricket'].includes(k.kind) ? 'catch.where_ground' : 'catch.where_air'),
-        t('catch.bug_clear'),
+        t(k.rain ? 'catch.bug_rain' : 'catch.bug_clear'),
       ]),
     // What flies or crawls in the yard now (scenery.js spawnLife), where there is wildlife.
     now: () =>

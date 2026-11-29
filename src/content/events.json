@@ -40,6 +40,23 @@
       "fixed": true,
       "scene": { "seasons": ["winter"], "periods": ["morning"] },
       "art": "events/newyear.svg"
+    },
+    {
+      "id": "rainy",
+      "from": "06-10",
+      "to": "07-10",
+      "scene": { "seasons": ["summer"], "weathers": ["rain"] },
+      "rain": 0.55
+    },
+    {
+      "id": "leaves",
+      "from": "10-20",
+      "to": "11-12",
+      "scene": { "seasons": ["autumn"], "periods": ["morning", "day"], "weathers": ["clear"] },
+      "boost": {
+        "petals": 1.8
+      },
+      "piles": { "art": "rain-and-leaves/leaf_pile.svg", "size": [64, 26], "count": 3 }
     }
   ]
 }

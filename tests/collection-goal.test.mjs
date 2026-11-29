@@ -8,15 +8,39 @@ import { catalog } from './support/content.mjs';
 
 const seasons = ['spring', 'summer', 'autumn', 'winter'];
 
-// Each season grows as many flowers as the others, so a flower added to one season comes with
-// one for each of the rest.
-test('every season grows as many flowers as the others, each equally reachable', () => {
-  const each = catalog.flowers.length / seasons.length;
+// Each season grows as many everyday flowers as the others, so a flower added to one season comes
+// with one for each of the rest. A flower of an event (the rainy season's lacecap hydrangea) is not
+// one of them: it grows only from a seed planted while its event is on.
+test('every season grows as many everyday flowers as the others, each equally reachable', () => {
+  const everyday = catalog.flowers.filter(item => !item.event),
+    each = everyday.length / seasons.length;
   for (const season of seasons) {
-    const kinds = catalog.flowers.filter(item => item.season === season);
+    const kinds = everyday.filter(item => item.season === season);
     assert.equal(kinds.length, each, season);
     const found = new Set(Array.from({ length: 400 }, (_, i) => flowerFor(season, () => (i + 0.5) / 400)));
     assert.deepEqual(found, new Set(kinds.map(item => item.id)));
+  }
+});
+
+test('an event flower grows only from a seed planted in its event, in its season', () => {
+  const events = catalog.flowers.filter(item => item.event);
+  assert.ok(events.some(item => item.id === 'lacecap_hydrangea' && item.event === 'rainy'));
+  for (const flower of events) {
+    const grown = event =>
+      new Set(Array.from({ length: 400 }, (_, i) => flowerFor(flower.season, () => (i + 0.5) / 400, event)));
+    assert.ok(grown(flower.event).has(flower.id), `${flower.id} in its event`);
+    assert.ok(!grown(null).has(flower.id), `${flower.id} not without it`);
+    for (const season of seasons.filter(s => s !== flower.season))
+      assert.ok(
+        !new Set(Array.from({ length: 400 }, (_, i) => flowerFor(season, () => (i + 0.5) / 400, flower.event))).has(
+          flower.id,
+        ),
+      );
+    // Likelier than any one everyday flower of its season, never most of them.
+    const share =
+      [...Array(400).keys()].filter(i => flowerFor(flower.season, () => (i + 0.5) / 400, flower.event) === flower.id)
+        .length / 400;
+    assert.ok(share > 0.1 && share < 0.4, `${flower.id}: ${share}`);
   }
 });
 
@@ -197,8 +221,10 @@ test('each book keeps its rare finds to about one in five', () => {
   for (const book of ['fish', 'bugs', 'gifts']) {
     const share = catalog[book].filter(rare).length / catalog[book].length;
     // An event's gifts are dated, not left to chance: each comes on a gift day of its dates, in
-    // order. The winter lights bring thirteen, so the gift book may reach nearly half.
-    assert.ok(share >= 0.1 && share <= (book === 'gifts' ? 0.45 : 0.2), `${book} ${share}`);
+    // order. The winter lights bring thirteen, so the gift book may reach nearly half. The rainy
+    // season's snail and frog take the bugs to seven of thirty.
+    const most = { gifts: 0.45, bugs: 0.25 }[book] ?? 0.2;
+    assert.ok(share >= 0.1 && share <= most, `${book} ${share}`);
   }
   const uncommon = catalog.treasures.filter(item => item.rarity === 'uncommon').length / catalog.treasures.length;
   assert.ok(uncommon >= 0.2 && uncommon <= 0.25, `keepsakes ${uncommon}`);
