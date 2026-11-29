@@ -48,3 +48,20 @@ test('a thing pops up from its foot, and not with reduced motion', () => {
   popUp(still, { reduced: true });
   assert.ok(!still.classList.contains('arrive-pop'));
 });
+
+test('a thing pops up only once its drawing is in', async () => {
+  const { arriveOnceDrawn, drawnNow } = await import('../src/overlay/arrive.js');
+  let popped = 0;
+  const view = { drawn: false };
+  arriveOnceDrawn(view, () => popped++);
+  assert.equal(popped, 0, 'nothing to see yet');
+  drawnNow(view);
+  assert.equal(popped, 0, 'a draw that found nothing to draw yet');
+  view.drawn = true;
+  drawnNow(view);
+  assert.equal(popped, 1, 'pops as its drawing comes in');
+  drawnNow(view);
+  assert.equal(popped, 1, 'once');
+  arriveOnceDrawn(view, () => popped++);
+  assert.equal(popped, 2, 'drawn already: at once');
+});

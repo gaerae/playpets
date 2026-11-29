@@ -30,7 +30,7 @@ import { findOutKind, visitLines } from '../yard/find-out.js';
 import { poke, showLamp } from '../yard/poke.js';
 import { answer, remarker } from '../yard/press-answer.js';
 import { periodFor } from '../yard/scene.js';
-import { arrivalOf, dropIn, dust, popUp } from './arrive.js';
+import { arriveOnceDrawn, arrivalOf, drawnNow, dropIn, dust, popUp } from './arrive.js';
 import { ring } from './chime.js';
 import { dressDecor, drawDecor, pressLook } from './decor-view.js';
 import { glideMs } from './glide.js';
@@ -288,6 +288,8 @@ function renderDecor(local) {
       }
       v.wrap.remove();
       decorations.delete(id);
+      // Taken in: shown again later, it arrives again.
+      arrivals.delete(id);
     }
   for (const position of local) {
     let v = decorations.get(position.id);
@@ -297,20 +299,22 @@ function renderDecor(local) {
     }
     // Drawn once the catalogue says what it is; until then each render asks again (cheap).
     if (!v.drawn)
-      catalogue.then(() =>
-        drawDecor(
-          v,
-          () => data.garden,
-          () => season,
-          night,
-        ),
-      );
+      catalogue
+        .then(() =>
+          drawDecor(
+            v,
+            () => data.garden,
+            () => season,
+            night,
+          ),
+        )
+        .then(() => drawnNow(v));
     v.wrap.style.visibility = 'visible';
     v.wrap.style.width = `${position.width}px`;
     v.wrap.style.height = `${position.height}px`;
     v.wrap.style.transform = `translate(${position.x - position.origin.x}px,${position.y - position.origin.y}px)`;
     v.mid = position.x + position.width / 2;
-    if (arrivalOf(position, arrivals)) thingArrives(v);
+    if (arrivalOf(position, arrivals)) arriveOnceDrawn(v, () => thingArrives(v));
     // A hanging gift at a screen's top hangs from it (yard/poke.js).
     v.button.classList.toggle('hung', !!position.hung);
   }
@@ -366,6 +370,7 @@ function render() {
       clearTimeout(v.timer);
       v.wrap.remove();
       views.delete(id);
+      arrivals.delete(id);
     }
   for (const position of local) {
     const pet = data.pets.find(p => p.id === position.id);

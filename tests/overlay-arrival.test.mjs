@@ -59,3 +59,44 @@ test('a friend sent out while the desktop window is still opening is drawn there
     'the friend that went out is on the desktop',
   );
 });
+
+// Taken in, a thing leaves the window's layout without ever showing as no longer arriving: shown
+// again later, it arrives again (a friend waits for its sheet, then drops in).
+test('a friend taken in and sent out again drops in again', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const { document } = installDom(t, {
+    anyId: true,
+    props: {
+      querySelector(selector) {
+        return this.querySelectorAll(selector)[0] ?? element('span');
+      },
+    },
+  });
+  document.documentElement = element('html');
+  installStorage(t);
+  keepGlobals(t, 'fetch', 'Image');
+  globalThis.fetch = async () => {
+    throw new Error('no catalogue here');
+  };
+  globalThis.Image = class {};
+  let event;
+  window.__DISPLAY = '0';
+  window.playPets = {
+    bootstrap: async () => ({ ok: true, data: state([]) }),
+    onChange() {},
+    onEvent: cb => (event = cb),
+  };
+  await import(`../src/overlay/overlay.js?again=${Date.now()}`);
+  await new Promise(resolve => setImmediate(resolve));
+  const friends = document.getElementById('friends');
+  const waiting = () =>
+    friends.children
+      .filter(node => node.className === 'friend-wrap' && !node.removed)
+      .flatMap(node => node.querySelectorAll('.arrive-wait'));
+  const arriving = [{ ...OUT[0], arriving: true }];
+  event({ type: 'layout', layout: arriving, ground: null });
+  assert.equal(waiting().length, 1, 'it arrives');
+  event({ type: 'layout', layout: [], ground: null });
+  event({ type: 'layout', layout: arriving, ground: null });
+  assert.equal(waiting().length, 1, 'sent out again, it arrives again');
+});

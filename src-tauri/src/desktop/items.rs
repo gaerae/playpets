@@ -157,18 +157,29 @@ fn decoration(d: &crate::pets::garden::Decor) -> Item {
 
 /// How far the top left of a flower's box at `now` is from that of its one bloom (`plant_box` fully
 /// grown and single) standing on the same foot, the middle of where its drawing ends. A flower's
-/// spot is kept as its one bloom's: 1.10.0 kept every flower in bloom so, and a box that changes
-/// while the app is closed (a bud that blooms, a tall one that buds, a patch that blooms) then
-/// still stands where it was left. In whole pixels, so a spot kept and read back is the same spot.
+/// spot is kept as its one bloom's, as 1.10.0 kept a flower in bloom, and a box that changes while
+/// the app is closed (a bud that blooms, a tall one that buds, a patch that blooms) then still
+/// stands where it was left. One that 1.10.0 kept as a sprout comes back a few pixels off, once.
+/// In whole pixels, so a spot kept and read back is the same spot.
 fn from_bloom(p: &crate::pets::garden::Plant, now: u64) -> (i64, i64) {
-    let (bw, bh) = plant_box(&p.kind, 0, true, u64::MAX);
-    let bloom_foot = catalog().bloom_foot(&p.kind);
     let (w, h) = plant_box(&p.kind, p.planted, p.single, now);
-    let foot = plant_foot(&p.kind, p.planted, p.single, now);
+    from_bloom_of(&p.kind, (w, h, plant_foot(&p.kind, p.planted, p.single, now)))
+}
+
+/// `from_bloom` for a box (width, height, foot) of a flower of `kind`.
+fn from_bloom_of(kind: &str, (w, h, foot): (f64, f64, f64)) -> (i64, i64) {
+    let (bw, bh) = plant_box(kind, 0, true, u64::MAX);
+    let bloom_foot = catalog().bloom_foot(kind);
     (
         ((bw - w) / 2.0).round() as i64,
         (bh * bloom_foot - h * foot).round() as i64,
     )
+}
+
+/// `kept` for a flower set down in the box `drawn`, as the overlay drew it.
+fn kept_from(p: &crate::pets::garden::Plant, x: i64, y: i64, drawn: (f64, f64, f64)) -> crate::pets::model::Pos {
+    let (dx, dy) = from_bloom_of(&p.kind, drawn);
+    crate::pets::model::Pos { x: x - dx, y: y - dy }
 }
 
 /// The spot kept for flower `p` left at `x`, `y` (its box's top left at `now`): its one bloom's.
@@ -244,7 +255,9 @@ pub fn set(pets: &mut [Pet], garden: &mut Garden, id: &str, on: bool) -> Result<
 /// Keeps where a friend, decoration, flower or planted tree was left on the desktop (`x`, `y`: its
 /// box's top left); a flower's as its one bloom's (from_bloom), a find's as its kept box's
 /// (from_kept).
-pub fn place(pets: &mut [Pet], garden: &mut Garden, id: &str, x: i64, y: i64) {
+/// `drawn`: the box (width, height, foot) the overlay drew a thing in when it was set down; a
+/// flower's spot is reckoned from it, as its box may have changed since (a bud that bloomed).
+pub fn place(pets: &mut [Pet], garden: &mut Garden, id: &str, x: i64, y: i64, drawn: Option<(f64, f64, f64)>) {
     let at = Some(crate::pets::model::Pos { x, y });
     if let Some(p) = pets.iter_mut().find(|p| p.id == id) {
         p.desktop_position = at;
@@ -252,7 +265,10 @@ pub fn place(pets: &mut [Pet], garden: &mut Garden, id: &str, x: i64, y: i64) {
         let (dx, dy) = from_kept(d);
         d.desktop_position = Some(crate::pets::model::Pos { x: x - dx, y: y - dy });
     } else if let Some(p) = garden.plants.iter_mut().find(|p| p.id == id) {
-        p.desktop_position = Some(kept(p, x, y, crate::app::now_ms()));
+        p.desktop_position = Some(match drawn {
+            Some(seen) => kept_from(p, x, y, seen),
+            None => kept(p, x, y, crate::app::now_ms()),
+        });
     } else if let Some(t) = garden.trees.iter_mut().find(|t| t.id == id) {
         t.desktop_position = at;
     }
@@ -294,7 +310,7 @@ mod tests {
         let (kind, w, h) = out[1].decor.clone().unwrap();
         assert_eq!((kind.as_str(), w, h), ("bench", 151.0, 121.0));
         assert!(w > pets[1].size);
-        place(&mut pets, &mut garden, "bench", 40, 700);
+        place(&mut pets, &mut garden, "bench", 40, 700, None);
         assert_eq!(items(&pets, &garden, Some(&[]))[1].saved, Some((40.0, 700.0)));
         set(&mut pets, &mut garden, "pip", false).unwrap();
         assert_eq!(items(&pets, &garden, Some(&[])).len(), 1);
@@ -430,10 +446,10 @@ mod tests {
         assert!(close(foot_of(&ladybug), stood), "{:?} {stood:?}", foot_of(&ladybug));
         let (x, y) = ladybug.saved.unwrap();
         let mut pets = Vec::new();
-        place(&mut pets, &mut garden, "bug", x as i64, y as i64);
+        place(&mut pets, &mut garden, "bug", x as i64, y as i64, None);
         assert_eq!(decoration(&garden.decor[0]).saved, ladybug.saved, "nothing creeps");
         assert_eq!(decoration(&garden.decor[1]).saved, Some((200.0, 300.0)));
-        place(&mut pets, &mut garden, "fish", 210, 320);
+        place(&mut pets, &mut garden, "fish", 210, 320, None);
         assert_eq!(
             garden.decor[1].desktop_position,
             Some(crate::pets::model::Pos { x: 210, y: 320 })
@@ -547,8 +563,8 @@ mod tests {
         );
         // A tree of another place stays out: the desktop is not any one place.
         assert_eq!(items(&pets, &garden, None).len(), 2);
-        place(&mut pets, &mut garden, "sun", 40, 700);
-        place(&mut pets, &mut garden, "cherry", 300, 500);
+        place(&mut pets, &mut garden, "sun", 40, 700, None);
+        place(&mut pets, &mut garden, "cherry", 300, 500, None);
         let out = items(&pets, &garden, Some(&[]));
         assert_eq!(
             (out[0].saved, out[1].saved),
@@ -619,12 +635,26 @@ mod tests {
         assert!(!flip(&mut pets, &mut garden, Some(&[])) && !tree_out(&garden));
     }
 
+    // A flower is kept by the box the overlay drew it in when it was set down, not the one the clock
+    // gives a moment later: a bud that bloomed within the minute between plant syncs stays put.
+    #[test]
+    fn a_flower_is_kept_by_the_box_it_was_set_down_in() {
+        let (mut pets, mut garden) = garden_with_growing();
+        garden.plants[0].single = true;
+        garden.plants[0].planted = crate::app::now_ms();
+        let bloom = plant_box("sunflower", 0, true, u64::MAX);
+        let drawn = (bloom.0, bloom.1, catalog().bloom_foot("sunflower"));
+        place(&mut pets, &mut garden, "sun", 300, 500, Some(drawn));
+        let kept = garden.plants[0].desktop_position.unwrap();
+        assert_eq!((kept.x, kept.y), (300, 500), "drawn in bloom: kept as its bloom");
+    }
+
     // The yard opens a thing's menu before it goes out: the overlay readies the screen it will land on,
     // so the thing is told as the overlay will draw it, where it was last left.
     #[test]
     fn a_thing_not_out_yet_is_told_as_it_will_go_out() {
         let (mut pets, mut garden) = garden_with_growing();
-        place(&mut pets, &mut garden, "cherry", 300, 500);
+        place(&mut pets, &mut garden, "cherry", 300, 500, None);
         for id in ["pip", "bench", "sun", "cherry"] {
             set(&mut pets, &mut garden, id, true).unwrap();
             let out = items(&pets, &garden, Some(&[]));

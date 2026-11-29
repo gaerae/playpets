@@ -179,7 +179,13 @@ fn sprite_url(id: &str) -> String {
 /// Brings the overlay up to date with what is out on the desktop, how it roams and the grass
 /// under it. Asks nothing of the main thread, so it is called with the state held.
 pub fn sync_overlay(overlay: &overlay::Overlay, d: &AppData) {
-    overlay.sync(desktop_items(d), desktop_on(d), d.prefs.wander, desktop_grass(d));
+    overlay.sync(
+        desktop_items(d),
+        desktop_on(d),
+        d.prefs.wander,
+        desktop_grass(d),
+        d.hidden_decor.is_some(),
+    );
 }
 
 /// What the desktop overlay draws: the friends and decorations out there.

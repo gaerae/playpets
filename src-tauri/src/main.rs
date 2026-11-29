@@ -180,11 +180,11 @@ fn main() {
 /// The desktop overlay, told where friends are set down so it is kept for the next start.
 fn start_overlay(app: &tauri::App) {
     let handle = app.handle().clone();
-    let sink: overlay::PositionFn = Arc::new(move |id, x, y| {
+    let sink: overlay::PositionFn = Arc::new(move |id, x, y, drawn| {
         let state = handle.state::<Shared>();
         let mut d = lock(&state);
         let app::AppData { pets, garden, .. } = &mut *d;
-        desktop::items::place(pets, garden, id, x, y);
+        desktop::items::place(pets, garden, id, x, y, drawn);
         // Only the overlay, which already has it, uses a friend's place on the desktop: saved with
         // the next few, without sending every window the whole state again.
         app::persist_soon(&handle);

@@ -51,3 +51,18 @@ export function popUp(button, { reduced }) {
   button.classList.add('arrive-pop');
   afterOwn(button, () => button.classList.remove('arrive-pop'));
 }
+
+/** Runs `arrive` for a thing's `view` once it is drawn: at once if it is, else when `drawnNow` says
+ * its drawing came in (a pop on an empty button would show nothing, then the drawing appear). */
+export function arriveOnceDrawn(view, arrive) {
+  if (view.drawn) return arrive();
+  view.arriveDrawn = arrive;
+}
+
+/** A thing's drawing came in: the arrival waiting for it runs. */
+export function drawnNow(view) {
+  const arrive = view.arriveDrawn;
+  if (!view.drawn || !arrive) return;
+  view.arriveDrawn = null;
+  arrive();
+}

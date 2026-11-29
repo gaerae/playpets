@@ -13,7 +13,9 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
 /// Called with a friend's id and where it now stands, once a drag or a stroll ends.
-pub type PositionFn = Arc<dyn Fn(&str, i64, i64) + Send + Sync>;
+/// Where a thing was set down (its box's top left), and the box it was drawn in then (width,
+/// height, foot), for a decoration, a flower or a tree.
+pub type PositionFn = Arc<dyn Fn(&str, i64, i64, Option<(f64, f64, f64)>) + Send + Sync>;
 
 /// How often positions are advanced and windows brought in line.
 const TICK: Duration = Duration::from_millis(40);
@@ -300,7 +302,9 @@ impl Overlay {
         self.looper.unpark();
     }
 
-    pub fn sync(&self, pets: Vec<Item>, visible: bool, wander: bool, grass: Option<Span>) {
+    /// `whole`: the yard has said which decorations it hides, so `pets` is all that is out; before
+    /// that the ones that come and go are left out (items.rs `left_out`), and none of it arrives.
+    pub fn sync(&self, pets: Vec<Item>, visible: bool, wander: bool, grass: Option<Span>, whole: bool) {
         let mut d = crate::app::hold(&self.inner);
         let same =
             d.visible == visible && d.pets.len() == pets.len() && d.pets.iter().zip(&pets).all(|(a, b)| a.id == b.id);
@@ -313,7 +317,7 @@ impl Overlay {
             d.news = true;
         }
         // What comes out now arrives: sent out while things are shown, or all of it as desktop
-        // mode comes on; at the first sync, what is out was already there.
+        // mode comes on; at the first whole sync, what is out was already there.
         let now = Instant::now();
         d.arrived.retain(|_, at| now.saturating_duration_since(*at) < ARRIVE);
         if d.synced && visible {
@@ -326,7 +330,7 @@ impl Overlay {
                 d.arrived.insert(id, now);
             }
         }
-        d.synced = true;
+        d.synced |= whole;
         d.visible = visible;
         d.wander = wander;
         if !wander {
@@ -360,6 +364,8 @@ impl Overlay {
         let Some(origin) = d.positions.get(id).copied() else {
             return;
         };
+        // Picked up, it has arrived: carried to another screen's window, it does not drop in again.
+        d.arrived.remove(id);
         d.drag = Some(Drag {
             id: id.into(),
             start: cursor,
@@ -530,7 +536,7 @@ fn tick(app: &AppHandle, inner: &Arc<Mutex<Inner>>, on_position: &PositionFn, dt
     let cursor = cursor_in(app, &mons, primary);
     let mut arrivals: Vec<(String, i64, i64)> = Vec::new();
     let mut visits: Vec<(String, String, String)> = Vec::new();
-    let (moved, busy) = {
+    let (moved, busy, drawn) = {
         let mut d = crate::app::hold(inner);
         if let Some(item) = d.warming.take()
             && let Some(mon) = landing(&item, floor_gap(&d, &mons), &mons)
@@ -548,11 +554,12 @@ fn tick(app: &AppHandle, inner: &Arc<Mutex<Inner>>, on_position: &PositionFn, dt
             || strolled
             || std::mem::take(&mut d.dropped)
             || std::mem::take(&mut d.resend);
-        (moved, pace(&d, &mons, cursor, moved, Instant::now()))
+        let drawn: Vec<_> = arrivals.iter().map(|(id, ..)| drawn_box(&d, id)).collect();
+        (moved, pace(&d, &mons, cursor, moved, Instant::now()), drawn)
     };
     // Saving happens outside the lock: it reaches back into the app state.
-    for (id, x, y) in &arrivals {
-        on_position(id, *x, *y);
+    for ((id, x, y), drawn) in arrivals.iter().zip(drawn) {
+        on_position(id, *x, *y, drawn);
     }
     // A friend that walked over to a decoration says something about it (overlay.js), naming the
     // find a find out holds, which the page looks up by the decoration's id.
@@ -1220,10 +1227,20 @@ fn arrival(id: String, (x, y): (f64, f64)) -> (String, i64, i64) {
 pub fn stop_drag_and_save(overlay: &Overlay, app: &AppHandle, on_position: &PositionFn) {
     let (mons, _) = current_monitors(app, &overlay.inner);
     let mut arrivals = Vec::new();
-    finish_drag(&mut crate::app::hold(&overlay.inner), &mons, &mut arrivals);
-    for (id, x, y) in arrivals {
-        on_position(&id, x, y);
+    let drawn: Vec<_> = {
+        let mut d = crate::app::hold(&overlay.inner);
+        finish_drag(&mut d, &mons, &mut arrivals);
+        arrivals.iter().map(|(id, ..)| drawn_box(&d, id)).collect()
+    };
+    for ((id, x, y), drawn) in arrivals.into_iter().zip(drawn) {
+        on_position(&id, x, y, drawn);
     }
+}
+
+/// The box a thing out is drawn in (width, height, foot); none for a friend.
+fn drawn_box(d: &Inner, id: &str) -> Option<(f64, f64, f64)> {
+    let item = d.pets.iter().find(|p| p.id == id)?;
+    item.decor.as_ref().map(|(_, w, h)| (*w, *h, item.foot))
 }
 
 #[cfg(test)]
@@ -1350,7 +1367,7 @@ mod tests {
             inner: Arc::default(),
             looper: looper.thread().clone(),
         };
-        overlay.sync(vec![out("pip", None, None)], true, false, None);
+        overlay.sync(vec![out("pip", None, None)], true, false, None, true);
         // A step between the sync and the change's eval sent the newcomer; the change then came
         // with a layout from before it.
         crate::app::hold(&overlay.inner)
@@ -1366,10 +1383,10 @@ mod tests {
         );
         drop(d);
         // The same things again (a status, a chat): nothing new, no wake.
-        overlay.sync(vec![out("pip", None, None)], true, false, None);
+        overlay.sync(vec![out("pip", None, None)], true, false, None, true);
         overlay.wake();
         assert!(!crate::app::hold(&overlay.inner).resend);
-        overlay.sync(vec![], false, false, None);
+        overlay.sync(vec![], false, false, None, true);
         overlay.wake();
         assert!(crate::app::hold(&overlay.inner).resend, "brought in is news too");
     }
@@ -1384,19 +1401,37 @@ mod tests {
         };
         let now = Instant::now();
         let arriving = |o: &Overlay, id: &str| arriving_at(&crate::app::hold(&o.inner), id, now);
-        overlay.sync(vec![out("pip", None, None)], true, false, None);
-        assert!(!arriving(&overlay, "pip"), "out when the app started");
+        // Before the yard says which decorations it hides, the ones that come and go are left out;
+        // when it does, they were out all along, not sent out now.
+        overlay.sync(vec![out("pip", None, None)], true, false, None, false);
         overlay.sync(
-            vec![out("pip", None, None), out("bench", None, Some((90.0, 60.0)))],
+            vec![out("pip", None, None), out("snowman", None, Some((90.0, 90.0)))],
             true,
             false,
             None,
+            true,
+        );
+        assert!(!arriving(&overlay, "pip"), "out when the app started");
+        assert!(
+            !arriving(&overlay, "snowman"),
+            "out when the app started, heard of late"
+        );
+        overlay.sync(
+            vec![
+                out("pip", None, None),
+                out("snowman", None, Some((90.0, 90.0))),
+                out("bench", None, Some((90.0, 60.0))),
+            ],
+            true,
+            false,
+            None,
+            true,
         );
         assert!(arriving(&overlay, "bench"), "sent out now");
         assert!(!arriving(&overlay, "pip"), "still out");
         // Desktop mode off and on again: everything comes back out.
-        overlay.sync(vec![out("pip", None, None)], false, false, None);
-        overlay.sync(vec![out("pip", None, None)], true, false, None);
+        overlay.sync(vec![out("pip", None, None)], false, false, None, true);
+        overlay.sync(vec![out("pip", None, None)], true, false, None, true);
         assert!(arriving(&overlay, "pip"));
         let d = crate::app::hold(&overlay.inner);
         assert!(!arriving_at(&d, "pip", Instant::now() + ARRIVE), "only for a moment");
@@ -1408,6 +1443,24 @@ mod tests {
         };
         d.positions.insert("pip".into(), (100.0, 600.0));
         assert_eq!(layout_of(&d, &screen())[0]["arriving"], json!(true));
+    }
+
+    // A thing picked up has arrived: carried to another screen, whose window has not seen it, it is
+    // just there, with no second drop-in and hello.
+    #[test]
+    fn a_thing_picked_up_is_no_longer_arriving() {
+        let overlay = Overlay {
+            inner: Arc::default(),
+            looper: std::thread::current(),
+        };
+        overlay.sync(vec![], true, false, None, true);
+        overlay.sync(vec![out("pip", None, None)], true, false, None, true);
+        crate::app::hold(&overlay.inner)
+            .positions
+            .insert("pip".into(), (100.0, 600.0));
+        assert!(arriving_at(&crate::app::hold(&overlay.inner), "pip", Instant::now()));
+        overlay.drag_start("pip", (100.0, 600.0));
+        assert!(!arriving_at(&crate::app::hold(&overlay.inner), "pip", Instant::now()));
     }
 
     // With nothing moving, the loop looks at the pointer again only as soon as it could reach a
@@ -1986,20 +2039,20 @@ mod tests {
             looper: std::thread::current(),
         };
         crate::app::hold(&overlay.inner).mons = screen();
-        overlay.sync(vec![out("pip", None, None)], true, false, Some(Span::default()));
+        overlay.sync(vec![out("pip", None, None)], true, false, Some(Span::default()), true);
         assert_eq!(
             overlay.set_grass("overlay0", 360.0, 1080.0, true),
             None,
             "nothing to save mid-drag"
         );
-        overlay.sync(vec![out("pip", None, None)], true, false, Some(Span::default()));
+        overlay.sync(vec![out("pip", None, None)], true, false, Some(Span::default()), true);
         assert_eq!(crate::app::hold(&overlay.inner).grass, Some(Span(0.25, 0.75)));
         assert_eq!(
             overlay.set_grass("overlay0", 360.0, 1440.0, false),
             Some(Span(0.25, 1.0))
         );
         assert!(crate::app::hold(&overlay.inner).grass_drag.is_none());
-        overlay.sync(vec![out("pip", None, None)], true, false, None);
+        overlay.sync(vec![out("pip", None, None)], true, false, None, true);
         assert_eq!(
             overlay.set_grass("overlay0", 0.0, 100.0, false),
             None,
@@ -2015,7 +2068,7 @@ mod tests {
             looper: std::thread::current(),
         };
         crate::app::hold(&overlay.inner).mons = screen();
-        overlay.sync(vec![out("pip", None, None)], true, false, Some(Span(0.25, 0.75)));
+        overlay.sync(vec![out("pip", None, None)], true, false, Some(Span(0.25, 0.75)), true);
         for other in ["overlay1", "main", "overlay"] {
             assert_eq!(overlay.set_grass(other, 0.0, 1440.0, false), None, "{other}");
             assert_eq!(
@@ -2034,10 +2087,16 @@ mod tests {
             inner: Arc::default(),
             looper: std::thread::current(),
         };
-        overlay.sync(vec![out("pip", None, None), out("miso", None, None)], true, false, None);
+        overlay.sync(
+            vec![out("pip", None, None), out("miso", None, None)],
+            true,
+            false,
+            None,
+            true,
+        );
         overlay.set_body("pip", Some([0.2, 0.3, 0.8, 1.0]));
         overlay.set_body("miso", Some([0.2, 0.3, 0.8, 1.0]));
-        overlay.sync(vec![out("miso", None, None)], true, false, None);
+        overlay.sync(vec![out("miso", None, None)], true, false, None, true);
         let d = crate::app::hold(&overlay.inner);
         assert_eq!(d.bodies.keys().collect::<Vec<_>>(), ["miso"]);
     }
@@ -2051,7 +2110,7 @@ mod tests {
             looper: std::thread::current(),
         };
         crate::app::hold(&overlay.inner).mons = screen();
-        overlay.sync(vec![out("pip", None, None)], true, false, Some(Span(0.25, 0.75)));
+        overlay.sync(vec![out("pip", None, None)], true, false, Some(Span(0.25, 0.75)), true);
         for (left, right) in [
             (f64::NAN, 1080.0),
             (360.0, f64::NAN),
