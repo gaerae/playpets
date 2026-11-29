@@ -2,7 +2,7 @@
 use super::*;
 
 // Commands with more to them than a line.
-/// (x, y, day, event, friend): the friend brings an everyday gift, on a day the two did something
+/// (x, y, day, event, friend, away): the friend brings an everyday gift, on a day the two did something
 /// together (bond.rs counts it). Where it comes is decided here alone (Out).
 pub(super) fn receive_gift(c: &Ctx) -> Result<Value, String> {
     let (x, y) = (c.float(0), c.float(1));
@@ -15,7 +15,7 @@ pub(super) fn receive_gift(c: &Ctx) -> Result<Value, String> {
     let desk = c.app.state::<crate::app::OverlayHandle>().0.clone();
     let spot = |friend: &str, item: &overlay::Item| desk.beside(friend, item);
     let out = Out {
-        seen: window::is_shown(),
+        seen: yard_seen(window::is_shown(), c.arg(5)),
         spot: &spot,
     };
     commit(c.app, &c.state, |d| {
@@ -29,6 +29,12 @@ pub(super) fn receive_gift(c: &Ctx) -> Result<Value, String> {
         }
         Ok(answer)
     })
+}
+
+/// Whether the yard can be seen: the window is `shown` (window::is_shown) and the page did not say
+/// nobody sees it (`away`), as a macOS window covered by other apps keeps shown with its page hidden.
+fn yard_seen(shown: bool, away: &Value) -> bool {
+    shown && away.as_bool() != Some(true)
 }
 
 /// Where a gift comes, which only the backend decides, so the yard and the desktop never both
@@ -170,7 +176,7 @@ pub(super) fn build_snowman(c: &Ctx) -> Result<Value, String> {
     })
 }
 
-/// (friend, level, x, y, local day): a friend that grew closer brings a gift for the level it
+/// (friend, level, x, y, local day, away): a friend that grew closer brings a gift for the level it
 /// reached, on a day the person did something with it, as an everyday gift comes.
 pub(super) fn thanks_gift(c: &Ctx) -> Result<Value, String> {
     let (from, x, y, day) = (c.text(0), c.float(2), c.float(3), c.text(4));
@@ -182,7 +188,7 @@ pub(super) fn thanks_gift(c: &Ctx) -> Result<Value, String> {
     let desk = c.app.state::<crate::app::OverlayHandle>().0.clone();
     let spot = |friend: &str, item: &overlay::Item| desk.beside(friend, item);
     let out = Out {
-        seen: window::is_shown(),
+        seen: yard_seen(window::is_shown(), c.arg(5)),
         spot: &spot,
     };
     commit(c.app, &c.state, |d| {
@@ -281,7 +287,7 @@ fn wish_made(d: &mut AppData, friend: &str, book: &str, kind: &str, day: &str) -
     garden.make_wish(album, friend, book, kind, day).map(|w| json!(w))
 }
 
-/// (local day, x, y): the day's wish came true, once the album holds one more of its kind than when
+/// (local day, x, y, away): the day's wish came true, once the album holds one more of its kind than when
 /// it was made. Its friend grows closer, and now and then sets a gift down at (x, y). Returns
 /// {friend, points, level, up, gift}, the gift null when none came.
 pub(super) fn grant_wish(c: &Ctx) -> Result<Value, String> {
@@ -296,7 +302,7 @@ pub(super) fn grant_wish(c: &Ctx) -> Result<Value, String> {
     let desk = c.app.state::<crate::app::OverlayHandle>().0.clone();
     let spot = |friend: &str, item: &overlay::Item| desk.beside(friend, item);
     let out = Out {
-        seen: window::is_shown(),
+        seen: yard_seen(window::is_shown(), c.arg(3)),
         spot: &spot,
     };
     commit(c.app, &c.state, |d| {
@@ -508,6 +514,25 @@ mod tests {
     use super::*;
     use crate::app::tests::yard;
     use crate::app::{Source, Status};
+
+    #[test]
+    fn a_yard_the_page_says_nobody_sees_is_not_seen() {
+        // macOS keeps a window covered by other apps shown, but its page is hidden: the page's word
+        // sends a gift due to a friend out on the desktop.
+        assert!(yard_seen(true, &Value::Null));
+        assert!(yard_seen(true, &json!(false)));
+        assert!(!yard_seen(true, &json!(true)));
+        assert!(!yard_seen(false, &Value::Null));
+        let source = include_str!("friends.rs");
+        for (command, away) in [("receive_gift", 5), ("thanks_gift", 5), ("grant_wish", 3)] {
+            let body = &source[source.find(&format!("fn {command}(")).unwrap()..];
+            let body = &body[..body.find("\n}\n").unwrap()];
+            assert!(
+                body.contains(&format!("seen: yard_seen(window::is_shown(), c.arg({away}))")),
+                "{command} asks the page"
+            );
+        }
+    }
 
     #[test]
     fn a_friend_who_leaves_leaves_no_trace_behind() {

@@ -500,7 +500,8 @@ function eventNow(now) {
 const bringer = away => (away ? outOnDesktop : isFree);
 
 /** Called by the frame loop while the yard is seen and no game is on; deadlines use wall time.
- * `away`: the yard is not seen, and only a friend out on the desktop brings it (awayGiftTick). */
+ * `away`: the yard is not seen, and only a friend out on the desktop brings it (awayGiftTick); the
+ * backend hears it too, as a macOS window covered by other apps is still shown to it. */
 export function giftTick(_now, { away = false } = {}) {
   const g = data.garden;
   if (!g || bringing) return;
@@ -515,7 +516,7 @@ export function giftTick(_now, { away = false } = {}) {
   const free = together.filter(bringer(away));
   if (!free.length) return;
   const v = pick(free);
-  const ask = at => call('receiveGift', at.x, at.y, today, event, v.pet.id);
+  const ask = at => call('receiveGift', at.x, at.y, today, event, v.pet.id, away);
   bring(v, ask, { say: 'decor.gift', detail: 'decor.brought' }).then(d => {
     // A failed save must not replay the gift and its request on every frame.
     if (!d) retryAt = Date.now() + GIFT_RETRY_MS;
@@ -546,7 +547,7 @@ export function thanksTick(now, { away = false } = {}) {
   });
   if (!v) return;
   const level = thanksLevel(g, v.pet.id);
-  const ask = at => call('thanksGift', v.pet.id, level, at.x, at.y, today);
+  const ask = at => call('thanksGift', v.pet.id, level, at.x, at.y, today, away);
   bring(v, ask, { say: 'decor.gift_thanks', detail: 'decor.brought_thanks' }).then(d => {
     if (!d) refused.set(`${v.pet.id}:${level}`, Date.now() + THANKS_RETRY_MS);
   });

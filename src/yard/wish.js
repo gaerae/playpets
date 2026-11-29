@@ -146,7 +146,8 @@ export function wishAnswered(book, kind) {
     at = v ? giftSpot(v) : { x: 0.5, y: 0.8 },
     received = new Set(data.garden?.received || []);
   granting = true;
-  call('grantWish', today, at.x, at.y)
+  // A bloom may grant it while the window is covered: the backend hears nobody sees the yard.
+  call('grantWish', today, at.x, at.y, unseen())
     .then(answer => {
       wish.granted = true;
       renderWish(today);
