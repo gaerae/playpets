@@ -18,12 +18,12 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Now and then a friend standing near what you pressed says something about it, in the yard and on the desktop.
 - Something sent to the desktop while PlayPets runs arrives: a friend drops in from above, lands in a puff of dust and waves, and a gift, a flower or a tree pops up from its foot while the nearest friend hops over to greet it. Nothing moves with reduced motion.
 - Friends with an AI know what happened in the yard over the last day, in a chat with you and when they chat among themselves: the album's first catches and finds, a first tree of its kind grown up, a gift they brought you, and how close you two are. They bring it up now and then, in your language.
-- Soft sounds for more of the yard: a find dug up, a seed or a tree planted, a flower or a tree pressed (also on the desktop), a friend found in hide and seek, and a longer one when a book of the album is complete.
-- **Play → Find → Catch a bug**: the selected friend catches the bug nearest to it, or says none is out.
-- Friends on the desktop count and celebrate too: a pat there adds closeness as one in the yard does, a new level is cheered with a hop, hearts and a line, and while the yard window is closed a gift that is due comes to a friend on the desktop, who tells you and sets it down beside it. Opening the yard brings no second gift or celebration.
-- Now and then a friend makes a small wish for the day, such as a fish from the lake, a firefly tonight or a flower about to open, and wears a little **Wish** tag with its picture. Catch, find or grow that thing the same day and the friend thanks you, grows a little closer and sometimes brings a gift. A wish that comes true while the friend is out on the desktop is thanked there, gift included. A wish is only ever something the yard can give right then, and it is fine to let it pass.
+- Soft sounds for more of the yard: a find dug up, a seed or a tree planted, a flower or a tree pressed (also on the desktop), a friend found in hide and seek, a jump into a leaf pile, and a longer one when a book of the album is complete.
+- **Play → Find → Catch a bug**: the Play panel closes and the selected friend goes after the bug nearest to it, a step at a time, swinging its net once the bug is in reach. A bug that keeps away gets away, and with none out the friend says so.
+- Friends on the desktop count and celebrate too: a pat there adds closeness as one in the yard does, a new level is cheered with a hop, hearts, a chime and a line, and while the yard window is closed a gift that is due comes to a friend on the desktop, who tells you and sets it down beside it. Opening the yard brings no second gift or celebration.
+- Now and then a friend makes a small wish for the day, such as a fish from the lake, a firefly tonight or a flower about to open, and wears a little **Wish** tag with its picture; pointing at the tag shows what it said. Catch, find or grow that thing the same day and the friend thanks you, grows a little closer and sometimes brings a gift. A wish that comes true while the friend is out on the desktop is thanked there, gift included. A wish is only ever something the yard can give right then, and it is fine to let it pass.
 - When a new season comes, a card says what it brings and a friend hops and says something about it, once each season. A season picked by hand stays quiet.
-- The album's left page says the day each find was first found, and a bug or a keepsake found 10 or 50 times wears a stamp.
+- The album's left page says the day each find was first found, and a bug or a keepsake found 10 or 50 times wears a stamp, on its page and on the card of that catch.
 - Two seasonal events: the rainy season (June 10 to July 10) brings more rain, snails and tree frogs that come out in it, pale chub in the lake, lacecap hydrangeas from seeds planted then and an umbrella stand (south of the equator January 8 to 19, between New Year and the firefly nights); falling leaves (October 20 to November 12) lays leaf piles on the grass that friends jump into, in the yard and on the desktop's grass, and brings a leaf rake.
 
 ### Changed
@@ -39,6 +39,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The Christmas tree has no daily count: hang as many album finds in a day as it has free spots. Taking one down frees its spot, and the tray says how many are left instead of showing dots.
 - Seven pictures that were easy to misread are drawn again: the freshwater pearl, the field cricket, the pond snail, the damselfly, the water deer, the morel and the wild garlic.
 - When a change cannot be saved, PlayPets tries again a few times at once, then again a little later and when it quits, and its notice no longer blames the disk unless the disk really is full. If it keeps happening, Settings > About PlayPets > Copy problem report copies what went wrong since the app opened, failed saves and every other error, to paste into a report; it writes the home folder as `~`, on Windows however a program spelled it.
+- A friend who tells of a new season or an event, or thanks you for a wish, stops where it is and says it standing, instead of talking on as it strolls.
 - With reduced motion turned on, a pressed flower, tree or gift still answers: it brightens for a moment instead of moving, and nothing falls from it.
 
 ### Fixed
@@ -67,11 +68,16 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - With a tool in hand, no soil is marked over a creature or the lake, where a click catches or fishes instead. Indoors, the strip no longer offers digging or a tree beside the seeds.
 - In a small window, whose dock is hidden, the corner button carries the dot for something new in the album and stays in sight while it does, and the hand that shows a new tool points at it.
 
+- A season's or an event's card, and a friend's thanks for a wish, wait while the yard window is minimized and come when it is seen again, instead of playing to nobody. A gift that is due then goes to a friend on the desktop, as it does while the window is closed.
+- A gift that comes to a friend on the desktop is marked new in the album, as one found in the yard is.
+- South of the equator, summer's card comes once for a summer that runs past New Year, not again in January.
+
 ### Website and docs
 
 - The website's and the README's pictures of the yard show it as it is played, without the painted hand that points at a friend until it has been patted.
 - The guide's chat and play pages say that friends know what happened in the yard over the last day.
 - The guide's play page names **Catch a bug** in every language.
+- The landing's event cards show their dates south of the equator beside the northern ones.
 - The Desktop mode and Play guides say that a desktop pat counts toward closeness and that a gift can come to a friend on the desktop.
 
 ## [1.10.0] - 2026-11-27
