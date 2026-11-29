@@ -10,6 +10,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-11-29
+
 ### Added
 
 - Every flower can bloom as a patch outdoors and on the desktop. Its menu offers **One bloom** or **A patch**, so each one can be a single stem again; in the garden workshop flowers stay one bloom in a pot.
