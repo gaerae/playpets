@@ -7,8 +7,8 @@ import './support/content.mjs';
 import { installDom } from './support/dom.mjs';
 
 const state = await import('../src/core/state.js');
-const { t } = await import('../src/core/i18n.js');
-const { openAlbum, setupAlbum } = await import('../src/panel/album.js');
+const { language, t } = await import('../src/core/i18n.js');
+const { openAlbum, setupAlbum, stampOf } = await import('../src/panel/album.js');
 const { FLOWERS } = await import('../src/yard/catalog.js');
 
 function album(ctx, found) {
@@ -179,4 +179,26 @@ test("every card in a book is as tall as its tallest, found or not, and follows 
   state.setData({ ...state.data, album: {} });
   openAlbum('flower');
   assert.equal(grid.style['--album-card'], '120px');
+});
+
+// Each find keeps the day it was first found, on the left page under its record.
+test('the left page says when a find was first found', ctx => {
+  const kind = FLOWERS[2].id,
+    first = new Date(2026, 3, 5, 9).getTime();
+  const detail = album(ctx, { [kind]: { count: 3, best: 0, first } }).get('album-detail');
+  const date = new Date(first).toLocaleDateString(language(), { year: 'numeric', month: 'long', day: 'numeric' });
+  assert.equal(text(part(detail, 'album-detail-first')), t('album.secret_found', { date }));
+});
+
+// A bug or a keepsake found again and again earns a stamp on its page: at 10, then at 50.
+test('bugs and keepsakes earn a stamp at 10 and 50, other books none', () => {
+  for (const book of ['bug', 'treasure']) {
+    assert.equal(stampOf(book, { count: 9 }), null, book);
+    assert.equal(stampOf(book, { count: 10 }), 10, book);
+    assert.equal(stampOf(book, { count: 49 }), 10, book);
+    assert.equal(stampOf(book, { count: 50 }), 50, book);
+    assert.equal(stampOf(book, { count: 400 }), 50, book);
+  }
+  assert.equal(stampOf('fish', { count: 60 }), null);
+  assert.equal(stampOf('bug', null), null);
 });

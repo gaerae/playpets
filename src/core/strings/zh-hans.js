@@ -110,6 +110,7 @@ export const strings = {
   'album.secret_none': '某个地方藏着什么。',
   'album.secret_more': '也许还有更多。',
   'album.secret_found': '{date} 首次发现',
+  'album.stamp': '已发现 {count} 次！',
   'secret.found': '你发现了一个秘密！',
   'secret.found_more': '你又发现了一个秘密！',
   'secret.wish': '月亮的许愿星',

@@ -23,6 +23,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Friends on the desktop count and celebrate too: a pat there adds closeness as one in the yard does, a new level is cheered with a hop, hearts and a line, and while the yard window is closed a gift that is due comes to a friend on the desktop, who tells you and sets it down beside it. Opening the yard brings no second gift or celebration.
 - Now and then a friend makes a small wish for the day, such as a fish from the lake, a firefly tonight or a flower about to open, and wears a little **Wish** tag with its picture. Catch, find or grow that thing the same day and the friend thanks you, grows a little closer and sometimes brings a gift. A wish is only ever something the yard can give right then, and it is fine to let it pass.
 - When a new season comes, a card says what it brings and a friend hops and says something about it, once each season. A season picked by hand stays quiet.
+- The album's left page says the day each find was first found, and a bug or a keepsake found 10 or 50 times wears a stamp.
 
 ### Changed
 

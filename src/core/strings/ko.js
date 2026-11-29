@@ -109,6 +109,7 @@ export const strings = {
   'album.secret_none': '어딘가에 무언가 숨어 있어요.',
   'album.secret_more': '아직 더 있을지도 몰라요.',
   'album.secret_found': '{date}에 처음 찾았어요',
+  'album.stamp': '{count}번 찾았어요!',
   'secret.found': '숨은 비밀을 찾았어요!',
   'secret.found_more': '숨은 비밀을 하나 더 찾았어요!',
   'secret.wish': '달님의 소원별',

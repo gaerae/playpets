@@ -108,6 +108,7 @@ export const strings = {
   'album.secret_none': 'Something is hiding somewhere.',
   'album.secret_more': 'There may be more.',
   'album.secret_found': 'First found {date}',
+  'album.stamp': '{count} found!',
   'secret.found': 'You found a secret!',
   'secret.found_more': 'You found another secret!',
   'secret.wish': 'A wish on the moon',

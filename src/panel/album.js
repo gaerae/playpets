@@ -220,15 +220,21 @@ const BOOKS = {
     draw: k => k.svg,
     name: k => t(`secret.${k.id}`),
     hint: k => t(`secret.${k.id}_note`),
-    record: entry =>
-      t('album.secret_found', {
-        date: new Date(entry.first).toLocaleDateString(language(), { year: 'numeric', month: 'long', day: 'numeric' }),
-      }),
+    record: entry => t('album.secret_found', { date: dayOf(entry.first) }),
     sealed: true,
     note: () => t(SECRETS.some(k => data.album?.secrets?.[k.id]) ? 'album.secret_more' : 'album.secret_none'),
   },
 };
 let book = 'flower';
+// A day as the album writes it: the 5th of April 2026 in the app's language.
+const dayOf = ms => new Date(ms).toLocaleDateString(language(), { year: 'numeric', month: 'long', day: 'numeric' });
+// The counts a bug or a keepsake found again and again earns a stamp at, on its left page.
+const STAMPS = { bug: [10, 50], treasure: [10, 50] };
+/** The stamp a find of book `bookId` has earned by its `entry`'s count (the highest of STAMPS
+ * reached), or null. */
+export function stampOf(bookId, entry) {
+  return (STAMPS[bookId] || []).findLast(at => (entry?.count ?? 0) >= at) ?? null;
+}
 // The kind each book shows on its left page, once a card was pressed; until then its first find.
 const chosen = {};
 let rareTimer;
@@ -582,6 +588,20 @@ function leftPage(b, kind, entry, index) {
   // Rare in the picture's corner, opposite its number, as on its card.
   if (b.rare?.(kind)) stage.append(rareTag());
   const parts = [stage, title, line];
+  // Found a good many times, it wears a stamp; a secret's record already gives its day.
+  const stamp = stampOf(book, entry);
+  if (stamp) {
+    const mark = document.createElement('span');
+    mark.className = 'album-stamp';
+    mark.textContent = t('album.stamp', { count: stamp });
+    parts.push(mark);
+  }
+  if (entry?.first && book !== 'secret') {
+    const first = document.createElement('small');
+    first.className = 'album-detail-first';
+    first.textContent = t('album.secret_found', { date: dayOf(entry.first) });
+    parts.push(first);
+  }
   // Found, it still says where more of it are.
   if (entry) parts.push(hintFor(b, kind, 'small', 'album-detail-hint'));
   page.replaceChildren(...parts);
