@@ -693,15 +693,16 @@ const scenario = `(async()=>{
     await L('collectionExtension='+(extensionAccepted&&extensionDecoded.every(Boolean)?'aquatic-ground-bugs-gifts-saved-atlases-decoded':'err'));
     // Friendship: the backend decides what a thing is worth and caps a day; the name tag stays the name alone.
     const fid=(await playPets.bootstrap()).data.pets[0].id,p0=(await playPets.bootstrap()).data.bonds?.[fid]?.points||0,bribe=await playPets.befriend(fid,'bribe','2026-01-02');
-    let rose=0;for(const day of ['2026-01-02','2026-01-03'])for(let k=0;k<12;k++)rose+=(await playPets.befriend(fid,'gift',day)).data.up?1:0;
+    let rose=0,reached=1;for(const day of ['2026-01-02','2026-01-03'])for(let k=0;k<12;k++){const r=(await playPets.befriend(fid,'gift',day)).data;rose+=r.up?1:0;reached=r.level;}
     const plain=!document.querySelector('.pet-tag')?.textContent.includes('♥');
     await L('friendship='+((await playPets.bootstrap()).data.bonds[fid].points-p0)+'/'+rose+'/'+(plain?'plain-tag':'hearts')+'/'+(bribe.ok===false?'refused':'taken'));
     // A friend that grew closer brings one gift for the level it reached, on a day the person did something with it
-    // (the last befriend day above; the yard may bring it first on its own).
-    const apart=await playPets.thanksGift(fid,2,0.5,0.6,'2026-01-02'),thanks=await playPets.thanksGift(fid,2,0.5,0.6,'2026-01-03'),thanksAgain=await playPets.thanksGift(fid,2,0.5,0.6,'2026-01-03'),tooHigh=await playPets.thanksGift(fid,3,0.5,0.6,'2026-01-03');
+    // (the last befriend day above; the yard may bring it first on its own). The level is the one the
+    // backend gave: the gifts above bring closeness of their own, so it is not a fixed number.
+    const apart=await playPets.thanksGift(fid,reached,0.5,0.6,'2026-01-02'),thanks=await playPets.thanksGift(fid,reached,0.5,0.6,'2026-01-03'),thanksAgain=await playPets.thanksGift(fid,reached,0.5,0.6,'2026-01-03'),tooHigh=await playPets.thanksGift(fid,reached+1,0.5,0.6,'2026-01-03');
     const thankedState=(await playPets.bootstrap()).data.garden;
     for(const d of thankedState.decor.filter(d=>d.from===fid))await playPets.putAway(d.id);
-    await L('thanksGift='+(thankedState.thanked?.[fid]===2&&apart.ok===false&&(!thanks.ok||thanks.data.from===fid)&&thanksAgain.ok===false&&tooHigh.ok===false?'once-a-level-reached':'err:'+JSON.stringify([apart,thanks,thanksAgain,tooHigh,thankedState.thanked])));
+    await L('thanksGift='+(reached>1&&thankedState.thanked?.[fid]===reached&&apart.ok===false&&(!thanks.ok||thanks.data.from===fid)&&thanksAgain.ok===false&&tooHigh.ok===false?'once-a-level-reached':'err:'+JSON.stringify([apart,thanks,thanksAgain,tooHigh,thankedState.thanked])));
     // Pats bring at most a quarter of a day's worth; at Very close (level 4) the thanks gift is the friend's memento,
     // which waits in the album when put away and comes out of it again. A friend invited for it and sent
     // away after, so the steps below keep their first friend as it was; its memento stays waiting.
@@ -1041,7 +1042,7 @@ const scenario = `(async()=>{
         syncGameUi();for(const tile of seasonal)tile.hidden=false;
         const tiles=[...$('play-sections').querySelectorAll('.play-action')].filter(tile=>!tile.hidden);
         const playChecks=tiles.map(tile=>({id:tile.id||tile.dataset.game,fits:fits(tile,[...tile.querySelectorAll('span[data-i18n],.game-name')],true)}));
-        const playOk=tiles.length===12&&seasonal.every(tile=>tiles.includes(tile))&&playChecks.every(check=>check.fits)&&visibleNode($('play-panel'));
+        const playOk=tiles.length===13&&seasonal.every(tile=>tiles.includes(tile))&&playChecks.every(check=>check.fits)&&visibleNode($('play-panel'));
         syncGameUi();
         $('seed-count').textContent=seedsBefore;
         if(!playOk)menuCopyTrace.push([lang,innerWidth,'play',playChecks]);

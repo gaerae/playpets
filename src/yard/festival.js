@@ -100,6 +100,10 @@ export function seasonCame(season, { chosen = false } = {}) {
       t(`season.${season}.came`),
       t(`season.${season}.about`),
       false,
+      null,
+      null,
+      // What the season brings is the news, so it stays in view.
+      { keep: true },
     );
     const friend = pick([...views.values()]);
     if (friend) cheer(friend, `season.${season}.lines`, { say: 4000 });

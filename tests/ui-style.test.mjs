@@ -598,6 +598,10 @@ test('a Play name stays whole on one line in a small window', async () => {
   assert.doesNotMatch(css, /body\.compact \.play-action>\.tool-count\{[^}]*position:static/);
   const narrow = [...css.matchAll(/@media\(max-width:400px\)\{((?:[^{}]*\{[^}]*\})*)\}/g)].map(m => m[1]).join('');
   assert.match(narrow, /body\.compact \.play-action\{[^}]*font-size:var\(--font-xs\)/);
+  // Find's four tools (Dig, Fish, Catch a bug, the album) share one row where a tile is still over
+  // 100px, so Catch a bug added no row and the panel keeps under two thirds of 460 by 320.
+  const wide = [...css.matchAll(/@media\(min-width:400px\)\{((?:[^{}]*\{[^}]*\})*)\}/g)].map(m => m[1]).join('');
+  assert.match(wide, /body\.compact #play-actions>\.play-action\{flex-basis:calc\(\(100% - 6px\)\/ 4\)/);
 });
 
 // At 300 by 210 the next-steps card began 112px down, ran past the bottom and went under the corner

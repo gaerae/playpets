@@ -113,7 +113,7 @@ export const strings = {
   'album.secret_more': 'まだほかにもあるかもしれません。',
   // a break the line may take after the date (the album keeps phrases whole, dialog.css)
   'album.secret_found': '{date}に\u200bはじめて見つけました',
-  'album.stamp': '{count}回見つけました！',
+  'album.stamp': '{count}回達成！',
   'secret.found': 'かくれたひみつを見つけました！',
   'secret.found_more': 'ひみつをもうひとつ見つけました！',
   'secret.wish': 'お月さまの願い星',

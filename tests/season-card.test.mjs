@@ -37,6 +37,8 @@ test('a season that comes shows its card once', t => {
   seasonCame('autumn');
   t.mock.timers.tick(2400);
   assert.equal(card.hidden, false, 'the card shows');
+  // What the season brings is what the card is about, so it stays in view (card.js keep).
+  assert.equal(card.classList.contains('keep-detail'), true, 'its sentence stays');
   assert.equal(stored.get('season-told'), seasonKey('autumn', new Date()));
   card.hidden = true;
   seasonCame('autumn');
