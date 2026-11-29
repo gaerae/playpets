@@ -3,7 +3,7 @@
 // minimized window's page visible, so app.js marks what the backend says on the root (data-unseen).
 
 /** Nobody can see the yard now. */
-export const unseen = () => document.hidden || document.documentElement.hasAttribute('data-unseen');
+export const unseen = () => document.hidden || !!document.documentElement?.hasAttribute('data-unseen');
 
 const waiting = new Set();
 /** Runs `fn` now if the yard is seen, or once it is seen again; the same `fn` waits once. */

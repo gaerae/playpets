@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import './support/content.mjs';
+import { seenNow } from '../src/core/seen.js';
 import { eventChanged } from '../src/yard/festival.js';
 import { scene } from '../src/yard/world.js';
 import { element, installStorage, keepGlobals } from './support/dom.mjs';
@@ -49,9 +50,10 @@ test('a festival hidden during its reveal delay waits until the window is visibl
   t.mock.timers.tick(800);
   assert.equal(card.hidden, true, 'the announcement is not drawn in a hidden window');
   assert.equal(stored.size, 0, 'the yearly announcement is not consumed offscreen');
-  assert.equal(listeners.length, 1);
+  // The app says when the yard is seen again (core/seen.js seenNow, from app.js).
+  assert.equal(listeners.length, 0, 'the festival adds no listener of its own');
   document.hidden = false;
-  listeners.shift()();
+  seenNow();
   t.mock.timers.tick(1800);
   assert.equal(card.hidden, false, 'the announcement appears after the window returns');
   assert.equal(stored.size, 1);
