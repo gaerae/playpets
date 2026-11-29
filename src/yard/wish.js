@@ -9,17 +9,18 @@
 
 import { list, t } from '../core/i18n.js';
 import { pick } from '../core/math.js';
-import { unseen, whenSeen } from '../core/seen.js';
+import { inTurn, unseen } from '../core/seen.js';
 import { aiming, call, data, game, views } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
 import { previewSvg } from './art.js';
 import { celebrate } from './bond.js';
+import { markNew } from './card.js';
 import { BUGS, FISH, FLOWERS } from './catalog.js';
 import { bugSvg, fishSvg } from './creatures.js';
 import { giftSpot, showBrought } from './decor.js';
 import { localDay } from './growth.js';
 import { cue } from './sound.js';
-import { isFree, release, rest, strolling } from './trips.js';
+import { isFree, release, rest, stay, strolling } from './trips.js';
 import { bubble, effect, pose } from './views.js';
 import { answers, dayEnds, mayWish, pickWish, wishChoices, wishLine, wishOpen } from './wish-rules.js';
 import { scene } from './world.js';
@@ -29,7 +30,7 @@ import { worldAllows } from './worlds.js';
 // catching friend's own cheer and the find's card.
 const WISH_MS = 4500;
 const THANK_AFTER = 1600;
-// A gift, when one comes, after the thanks; a new level after that.
+// A gift, when one comes, after the thanks, and a new level this long after the thanks.
 const GIFT_AFTER = 2200;
 const LEVEL_AFTER = 4400;
 const KINDS = { fish: FISH, bug: BUGS, flower: FLOWERS };
@@ -119,25 +120,48 @@ function offer(now) {
     });
 }
 
-// The friend whose wish came true thanks the person; a gift and a new level follow in turn.
+// The friend whose wish came true thanks the person, and a gift and a new level follow: the steps
+// told in turn (core/seen.js inTurn), each waiting while the yard is not seen.
 function thank(answer, received) {
-  // Told on the desktop, where its friend is (overlay.js wished); the yard is not seen.
-  if (answer.desktop) return;
-  const v = views.get(answer.friend);
-  if (!v) return;
-  // A hop where it stands: a stroll stops first and waits a while; a friend held only says it.
-  if (strolling(v)) release(v);
-  rest(v);
-  if (!v.drag) pose(v, 'jump', 1300);
-  effect(v, 'heart');
-  cue('level');
-  bubble(v, pick(list('wish.thanks')), 3500);
+  // Told on the desktop, where its friend is (overlay.js wished); the yard is not seen. A first gift
+  // of its kind waits in the album marked new, as any gift brought out there (decor.js bring).
+  if (answer.desktop) {
+    if (answer.gift && !received.has(answer.gift.kind)) markNew('gift');
+    return [];
+  }
+  let v = null;
+  const here = () => !!v && views.get(answer.friend) === v;
+  const steps = [
+    [
+      THANK_AFTER,
+      () => {
+        v = views.get(answer.friend) ?? null;
+        if (!v) return false;
+        // A hop where it stands: a stroll stops there first (its spot kept) and waits a while. One
+        // on its way where the person sent it keeps going and says it walking, as one held does: the
+        // walk would cut a hop short.
+        if (strolling(v)) {
+          release(v);
+          stay(v);
+        }
+        rest(v);
+        if (!v.drag && !v.target) pose(v, 'jump', 1300);
+        effect(v, 'heart');
+        cue('level');
+        bubble(v, pick(list('wish.thanks')), 3500);
+      },
+    ],
+  ];
   if (answer.gift)
-    setTimeout(() => {
-      if (views.get(answer.friend) === v)
-        showBrought(v, answer.gift, { say: 'wish.gift', detail: 'decor.brought' }, received);
-    }, GIFT_AFTER);
-  if (answer.up) setTimeout(() => celebrate(answer.friend, answer.level), LEVEL_AFTER);
+    steps.push([
+      GIFT_AFTER,
+      () => {
+        if (here()) showBrought(v, answer.gift, { say: 'wish.gift', detail: 'decor.brought' }, received);
+      },
+    ]);
+  if (answer.up)
+    steps.push([answer.gift ? LEVEL_AFTER - GIFT_AFTER : LEVEL_AFTER, () => celebrate(answer.friend, answer.level)]);
+  return steps;
 }
 
 /** A fish or bug was just caught, or a flower bloomed (`book`, `kind`): when it is what the day's
@@ -156,7 +180,7 @@ export function wishAnswered(book, kind) {
     .then(answer => {
       wish.granted = true;
       renderWish(today);
-      setTimeout(() => whenSeen(() => thank(answer, received)), THANK_AFTER);
+      inTurn(thank(answer, received));
     })
     .catch(() => {})
     .finally(() => {

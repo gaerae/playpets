@@ -18,3 +18,19 @@ export function seenNow() {
   waiting.clear();
   for (const fn of due) fn();
 }
+
+/** Tells `steps` ([ms, fn] each) in turn: each `ms` after the one before, and only while the yard
+ * is seen, so one due while it is not waits for it (whenSeen) and the rest wait behind it. A step
+ * that returns false ends the turn there (its friend left, say). */
+export function inTurn(steps) {
+  const [step, ...rest] = steps;
+  if (!step) return;
+  const [ms, fn] = step;
+  setTimeout(
+    () =>
+      whenSeen(() => {
+        if (fn() !== false) inTurn(rest);
+      }),
+    ms,
+  );
+}

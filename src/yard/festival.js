@@ -10,7 +10,7 @@ import { artSvg } from './art.js';
 import { showCard } from './card.js';
 import { eventGifts, giftKind } from './catalog.js';
 import { byDate } from './events.js';
-import { isFree, release, rest, strolling } from './trips.js';
+import { isFree, release, rest, stay, strolling } from './trips.js';
 import { bubble, cheer } from './views.js';
 import { scene } from './world.js';
 import { worldAllows } from './worlds.js';
@@ -22,7 +22,10 @@ export function newsTeller(friends, rng = Math.random) {
   const free = friends.filter(isFree),
     v = free.length ? pick(free, rng) : pick(friends.filter(strolling), rng);
   if (!v) return null;
-  if (v.target) release(v);
+  if (v.target) {
+    release(v);
+    stay(v);
+  }
   rest(v);
   return v;
 }

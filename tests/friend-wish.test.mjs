@@ -192,10 +192,14 @@ test('a wish told on the desktop is told there once, not again in the yard', () 
   const source = name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
   const wish = source('yard/wish.js'),
     thank = wish.slice(wish.indexOf('function thank('), wish.indexOf('\n}\n', wish.indexOf('function thank(')));
-  assert.match(thank, /if \(answer\.desktop\) return;/, 'the yard leaves it to the desktop');
+  assert.match(thank, /if \(answer\.desktop\) \{[^}]*return \[\];/s, 'the yard leaves it to the desktop');
   // The thanks is a hop where the friend stands: a stroll stops first, and a friend held only says it.
-  assert.match(thank, /if \(strolling\(v\)\) release\(v\);/);
-  assert.match(thank, /if \(!v\.drag\) pose\(v, 'jump', 1300\);/);
+  // A stroll stops (and that spot is kept, trips.js stay); a friend on its way where the person
+  // sent it keeps going and says it walking, since the walk would cut a hop short.
+  assert.match(thank, /if \(strolling\(v\)\) \{\s*release\(v\);\s*stay\(v\);\s*\}/);
+  assert.match(thank, /if \(!v\.drag && !v\.target\) pose\(v, 'jump', 1300\);/);
+  // Told on the desktop, a first gift of its kind still waits in the album marked new.
+  assert.match(thank, /if \(answer\.desktop\) \{[^}]*markNew\('gift'\)/);
   const overlay = source('overlay/overlay.js');
   assert.match(overlay, /event\.type === 'wished'\) wished\(v, event\)/, 'the desktop hears it');
   const told = overlay.slice(
@@ -205,13 +209,18 @@ test('a wish told on the desktop is told there once, not again in the yard', () 
   assert.match(told, /wishHeard = /, 'and does not say it twice when the state comes');
   assert.match(told, /brought\.add\(event\.decorId\)/, 'its gift pops up beside it');
   assert.match(told, /celebrate\(v\)/, 'a level it reached is cheered');
+  // A gift that waits in the album (a full yard: no decorId) is still said, as for any desktop gift.
+  assert.match(told, /else if \(event\.gift\) later\(1, \(\) => tell\(v, pick\(list\('decor\.gift_album'\)\)\)\)/);
 });
 
 // A flower can bloom, and grant a wish, while the window is hidden and no friend is on the desktop:
 // the thanks waits for the yard to be seen instead of playing to an empty screen.
 test('a wish granted while nobody sees the yard is thanked when it is seen', () => {
   const wish = readFileSync(new URL('../src/yard/wish.js', import.meta.url), 'utf8');
-  assert.match(wish, /setTimeout\(\(\) => whenSeen\(\(\) => thank\(answer, received\)\), THANK_AFTER\)/);
+  // Each step waits while the yard is not seen, the gift and the level after the thanks too
+  // (core/seen.js inTurn; tests/seen.test.mjs).
+  assert.match(wish, /inTurn\(thank\(answer, received\)\)/);
+  assert.doesNotMatch(wish, /setTimeout\(/, 'no step on a timer of its own');
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
   assert.match(app, /seenNow\(\)/, 'the app says when the yard is seen again');
 });

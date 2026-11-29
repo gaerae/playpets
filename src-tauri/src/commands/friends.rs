@@ -345,6 +345,7 @@ fn wish_granted(
             "type": "wished",
             "petId": friend,
             "decorId": gift.as_ref().filter(|g| !g.boxed).map(|g| &g.decor.id),
+            "gift": gift.is_some(),
             "level": up.then_some(level),
         })
     });
@@ -682,10 +683,20 @@ mod tests {
             ),
             (Some("wished"), Some("pip"), Some(gift.as_str()), Some(2))
         );
+        // A gift came: told apart from none, so one that waits in the album (a full yard, no
+        // decorId) is still said.
+        assert_eq!(told["gift"].as_bool(), Some(true));
         assert!(
             d.garden.decor.iter().any(|g| g.id == gift && g.on_desktop),
             "its gift is out there"
         );
+
+        // No gift this time: the desktop says the thanks alone.
+        let mut d = yard(json!([friend_out("pip", true)]));
+        wish_made(&mut d, "pip", "fish", "carp", day).unwrap();
+        d.album.catch("fish", "carp", 20.0, 1).unwrap();
+        let (_, told) = wish_granted(&mut d, day, (0.5, 0.7), NOW, u8::MAX, away).unwrap();
+        assert_eq!(told.expect("told")["gift"].as_bool(), Some(false));
 
         // A friend in the yard only: the yard tells it, even with the yard unseen.
         let mut d = yard(json!([friend_out("miso", false)]));

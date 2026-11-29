@@ -1,8 +1,10 @@
 // Where friends are headed and what they are busy with: a trip (`v.target`, `v.trip`) and a task
 // where a friend stands (`v.doing`). Each belongs to whoever started it, which hears when it ends.
+import { t } from '../core/i18n.js';
 import { between } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
-import { views } from '../core/state.js';
+import { call, toast, views } from '../core/state.js';
+import { spoken } from '../core/text.js';
 import { footOf, geometry } from './field.js';
 import { WANDER_DELAY } from './wander.js';
 
@@ -64,6 +66,15 @@ export function release(v) {
   v.doing = null;
   trip?.cancel?.(v);
   doing?.end?.(v);
+}
+/** Keeps where a friend stopped, mid-stroll perhaps, as its place, as the stroll's end would have
+ * been, so the yard drawn again (views.js renderViews) does not take it back. */
+export function stay(v) {
+  const p = v.pet;
+  if (!p || (p.x === v.x && p.y === v.y)) return;
+  p.x = v.x;
+  p.y = v.y;
+  call('updatePet', p.id, { x: v.x, y: v.y }).catch(e => toast(spoken(e, t('error.generic')), { error: true }));
 }
 // Not held, not on its way, not in a game, not busy where it stands.
 const unoccupied = v => !v.drag && !v.target && !v.away && !v.doing;

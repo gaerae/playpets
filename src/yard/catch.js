@@ -28,7 +28,7 @@ import { drawnBox, field, footTarget, inYard, lakeNow, petHeight, sizeOf } from 
 import { authoredRodTip, castGeometry, castLandingX, linePath, ROD, rodPlacement, rodUrl } from './fishing-rod.js';
 import { hint } from './hint.js';
 import { cue } from './sound.js';
-import { forPerson, isFree, nearestFree, release, rest, sendTo, setDoing } from './trips.js';
+import { forPerson, isFree, nearestFree, release, rest, sendTo, setDoing, stay } from './trips.js';
 import { bubble, cheer, place, settle } from './views.js';
 import { groundSpot, walkHere } from './walk-here.js';
 import { wishAnswered } from './wish.js';
@@ -432,8 +432,13 @@ function chase(v, legs, passing = false) {
     size = sizeOf(v.pet),
     bug = scenery?.whereNear(x, y, Infinity),
     gap = bug ? Math.hypot(bug.x - x, bug.y - y) : Infinity;
-  // A step walked through ends in a stop here, so the body settles as at any stop.
-  const stop = () => passing && settle(v);
+  // A step walked through ends in a stop here: the body settles as at any stop, and the spot,
+  // not saved on the way, is its place now (trips.js stay).
+  const stop = () => {
+    if (!passing) return;
+    settle(v);
+    stay(v);
+  };
   if (gap <= size * NET_REACH) {
     stop();
     return swing(v);

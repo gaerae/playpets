@@ -4,10 +4,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import './support/content.mjs';
-import { seenNow } from '../src/core/seen.js';
-import { newsTeller, seasonCame, seasonKey } from '../src/yard/festival.js';
-import { scene } from '../src/yard/world.js';
 import { element, installStorage, keepGlobals } from './support/dom.mjs';
+
+// state.js reads the bridge when it is first imported, so its fake comes first: a friend's place
+// kept (trips.js stay) is recorded here.
+const saved = [];
+globalThis.playPets = {
+  updatePet: async (id, at) => {
+    saved.push([id, at]);
+    return { ok: true, data: null };
+  },
+};
+const { seenNow } = await import('../src/core/seen.js');
+const { newsTeller, seasonCame, seasonKey } = await import('../src/yard/festival.js');
+const { scene } = await import('../src/yard/world.js');
 
 test('a winter is one season across New Year, in the north', () => {
   assert.equal(seasonKey('winter', new Date(2026, 11, 20)), seasonKey('winter', new Date(2027, 0, 10)));
@@ -90,13 +100,24 @@ test('the news is told by a friend standing free, or one strolling, which stops 
     free,
     'never one held, away or busy',
   );
-  const stroller = { id: 'stroller', target: { x: 0.2, y: 0.5 }, trip: { slow: true } };
+  saved.length = 0;
+  const stroller = {
+    id: 'stroller',
+    pet: { id: 'stroller', x: 0.1, y: 0.5 },
+    x: 0.3,
+    y: 0.6,
+    target: { x: 0.2, y: 0.5 },
+    trip: { slow: true },
+  };
   assert.equal(
     newsTeller([held, working, stroller], () => 0),
     stroller,
     'a stroll is let go of',
   );
   assert.equal(stroller.target, null, 'it stops to hop where it stands');
+  // That is its place now, so the yard drawn again (views.js renderViews) does not take it back.
+  assert.deepEqual([stroller.pet.x, stroller.pet.y], [0.3, 0.6]);
+  assert.deepEqual(saved, [['stroller', { x: 0.3, y: 0.6 }]], 'and kept');
   assert.ok(stroller.nextWander > 0, 'and rests before wandering on');
   assert.equal(newsTeller([held, away, working]), null, 'nobody free: nobody tells it');
 });

@@ -13,7 +13,12 @@ globalThis.playPets = {
     return Promise.resolve({ ok: true, data: { first: false, entry: { count: 1 } } });
   },
   befriend: async () => ({ ok: true, data: { up: false } }),
+  updatePet: async (id, at) => {
+    saved.push([id, at]);
+    return { ok: true, data: null };
+  },
 };
+const saved = [];
 globalThis.matchMedia = () => ({ matches: true });
 installStorage();
 const { setData, setSelected, views } = await import('../src/core/state.js');
@@ -126,6 +131,7 @@ const stepTo = (v, bug, gap) => {
   v.target = v.trip = null;
   v.px = bug.x - 56 - gap;
   v.py = bug.y;
+  v.x += 0.1;
   arrive(v, 0);
 };
 
@@ -149,6 +155,9 @@ test('a long way to the bug is walked a body length at a time, passing each step
     await settle();
     assert.equal(catches.length, 1, 'caught as it came near');
     assert.equal(v.target ?? null, null);
+    // The chase ends here, so this is its place now: the yard drawn again does not take it back.
+    assert.deepEqual(saved.at(-1), ['near', { x: v.x, y: v.y }]);
+    assert.deepEqual([v.pet.x, v.pet.y], [v.x, v.y]);
   } finally {
     done();
   }

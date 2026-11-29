@@ -4,12 +4,10 @@
 // strolls on. In a workspace (workspace.js stations) it works and fails at a desk, waits at the
 // approval spot and rests in the rest corner until its agent's next word. A friend only sitting
 // there on its own (lounge.js) gives its seat or the bench to one seeing to its agent.
-import { t } from '../core/i18n.js';
-import { call, data, game, toast, views } from '../core/state.js';
+import { data, game, views } from '../core/state.js';
 import { agentStateOf } from '../core/status.js';
-import { spoken } from '../core/text.js';
 import { dockBox, footTarget, geometry, petHeight, sizeOf, underDock } from './field.js';
-import { release, rest, sendTo } from './trips.js';
+import { release, rest, sendTo, stay } from './trips.js';
 import { stationAt, stations } from './workspace.js';
 
 // The states that keep a friend at its agent's side (`v.duty`); trips.js isFree passes it over.
@@ -75,16 +73,6 @@ export const station = (v, point) => {
     y = (at.y - top - petHeight(v.pet)) / h;
   return x < -0.05 || x > 1.05 || y < -0.05 || y > 1.05 ? null : footTarget(v, at.x, at.y, 0);
 };
-
-// Stopped where it stands, mid-stroll perhaps: that is its place now, as the stroll's end would
-// have been, so the yard drawn again does not take it back.
-function stay(v) {
-  const p = v.pet;
-  if (p.x === v.x && p.y === v.y) return;
-  p.x = v.x;
-  p.y = v.y;
-  call('updatePet', p.id, { x: v.x, y: v.y }).catch(e => toast(spoken(e, t('error.generic')), { error: true }));
-}
 
 /** Where a waiting friend stands outside a workspace: on the friends' lowest row, nearest the
  * middle first, a body apart from the others waiting, never behind the dock. */

@@ -552,8 +552,9 @@ function bringGift(v, event) {
 let wishHeard;
 // A wish that came true while the yard was not seen and its friend is out here (commands/friends.rs
 // wish_granted), told before the state that holds it: the friend hops and thanks the person, its
-// gift pops up beside it (thingArrives) with its own line, and a level the wish reached comes last,
-// each after the one before has been read. The state that follows says nothing more of it.
+// gift pops up beside it (thingArrives) with its own line, or it says the gift waits in the album, and
+// a level the wish reached comes last, each after the one before has been read. The state that
+// follows says nothing more of it.
 function wished(v, event) {
   wishHeard = `${localDay(new Date())}|${v.pet.id}|true`;
   if (event.decorId) brought.add(event.decorId);
@@ -562,7 +563,9 @@ function wished(v, event) {
   tell(v, pick(list('wish.thanks')));
   const later = (n, fn) => setTimeout(() => views.get(v.pet.id) === v && fn(), n * TELL_MS);
   if (event.decorId) later(1, () => tell(v, pick(list('wish.gift'))));
-  if (event.level) later(event.decorId ? 2 : 1, () => celebrate(v));
+  // A gift that waits in the album (a full yard) is said as any desktop gift that does (giftLines).
+  else if (event.gift) later(1, () => tell(v, pick(list('decor.gift_album'))));
+  if (event.level) later(event.gift ? 2 : 1, () => celebrate(v));
 }
 function hearWish() {
   const wish = data.garden?.wish,
