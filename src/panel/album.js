@@ -665,7 +665,7 @@ export function booksDone() {
       false,
       id,
       null,
-      { keep: true },
+      { keep: true, done: true },
     );
   }
 }

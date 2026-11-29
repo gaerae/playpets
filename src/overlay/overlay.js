@@ -252,7 +252,10 @@ function createDecor(id, kind) {
     if (!moved) {
       poke(view, { period, reduced: reduced.matches, ring: cue => ring(sound, cue) });
       // A flower, a tree or a quiet gift answers as in the yard; its bits fall in its box.
-      answer(view.button, pressLook(view, data.garden, season), { into: view.wrap, reduced: reduced.matches });
+      const look = pressLook(view, data.garden, season);
+      answer(view.button, look, { into: view.wrap, reduced: reduced.matches });
+      // A flower or a tree rings one soft note; a gift rang its own (poke) or none.
+      if (look?.bit) ring(sound, 'press');
       // Now and then the friend standing nearest says something about it, as on a visit.
       const friend = remarker(
         [...views.values()].filter(v => !v.drag),

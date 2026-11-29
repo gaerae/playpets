@@ -208,11 +208,17 @@ function present(args) {
   held = null;
   reveal(args);
 }
-// On show: a sound for something new (the level-up chime for a rare find or a record), and the
-// shared reading time for its words, a little longer then.
+/** The cue a card rings as it shows, by its `marks` and whether it is a `first` find: a whole book
+ * its own, a rare find or a record the level-up, a first find its chime; otherwise null. */
+export function cardSound(marks, first) {
+  if (marks.done) return 'complete';
+  return marks.rare || marks.record ? 'level' : first ? 'first' : null;
+}
+// On show: a sound for something new, and the shared reading time for its words, a little longer
+// then.
 function reveal(args) {
   const { name, detail, first, shown, heard, marks } = args;
-  const sound = marks.rare || marks.record ? 'level' : first ? 'first' : null;
+  const sound = cardSound(marks, first);
   // A card back from under a panel has been heard once already.
   if (sound && !heard) soundTimer = setTimeout(() => cue(sound), 450);
   args.heard = true;

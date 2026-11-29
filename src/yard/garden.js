@@ -122,10 +122,12 @@ function create(plant) {
       e.stopPropagation();
       // It bobs and drops a few petals, and the nearest friend walks over to water it.
       const plant = current(v.id);
-      if (plant)
+      if (plant) {
         answer(v.button, answerOf({ what: 'plant', kind: plant.kind, season: scene.season }), {
           reduced: reduced.matches,
         });
+        cue('press');
+      }
       water(v.id);
     },
   });
@@ -302,6 +304,7 @@ function sendPlanting(v, point, kind, clip) {
           try {
             // The existing atomic command spends the seed only after the placement completes.
             await call('plant', kind, point.x, point.y);
+            cue('plant');
           } finally {
             if (planting.get(v) === cleanup) {
               release(v);

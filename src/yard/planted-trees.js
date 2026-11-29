@@ -16,6 +16,7 @@ import { groundProfile } from './ground.js';
 import { shapeHits } from './hit-shape.js';
 import { answer, answerOf, remarker } from './press-answer.js';
 import { movable, moveSaved, propButton, propScale, reconcile, removeWithUndo, setDown } from './props.js';
+import { cue } from './sound.js';
 import { isFree } from './trips.js';
 import { bubble } from './views.js';
 import { scene } from './world.js';
@@ -151,6 +152,7 @@ function create(tree) {
       answer(view.button, answerOf({ what: 'tree', kind: tree.kind, season: scene.season }), {
         reduced: reduced.matches,
       });
+      cue('press');
       const foot = standAt(tree),
         friend = remarker([...views.values()].filter(isFree), v => {
           const at = footOf(v);

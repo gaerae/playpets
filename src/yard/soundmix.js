@@ -46,6 +46,16 @@ export const CUES = {
   first: [5, 7, 9],
   // A wind chime a friend visits (effects.js).
   chime: [3, 5, 4, 7],
+  // Something dug up whose card rings nothing of its own (discovery.js).
+  dig: [1, 3],
+  // A seed or a tree set in the ground (garden.js, discovery.js).
+  plant: [2, 1],
+  // A flower or a tree answering a press: one soft note, as it may be pressed often.
+  press: [3],
+  // A friend found in hide and seek (play.js).
+  found: [2, 4],
+  // A whole book of the album (album.js booksDone), the longest of all.
+  complete: [0, 2, 4, 5, 7, 9],
 };
 const PENTATONIC = [0, 2, 4, 7, 9];
 /** The frequency of a step of the pentatonic scale above C6. */

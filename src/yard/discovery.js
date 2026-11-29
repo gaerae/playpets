@@ -21,6 +21,7 @@ import { groundProfile } from './ground.js';
 import { saplingPreview } from './planted-trees.js';
 import { atRainbowEnd, clearRainbowEnd } from './rainbow-end.js';
 import { learn } from './show-how.js';
+import { cue } from './sound.js';
 import { atTrailEnd, reservedForTrail } from './trails.js';
 import { forPerson, isFree, release } from './trips.js';
 import { bubble, clearAllOfDock } from './views.js';
@@ -335,8 +336,16 @@ export function sendDiscovery(v, point, action, kind, own = false) {
         // However the person asked for it, the tool or Dig here from the yard's menu, it is learned:
         // the hand stops pointing at Dig (hint.js).
         if (action === 'dig' && !own) learn('dig');
-        if (action === 'tree') return bubble(v, t('discovery.planted'), 2600);
+        if (action === 'tree') {
+          cue('plant');
+          return bubble(v, t('discovery.planted'), 2600);
+        }
         if (result.repeated) return bubble(v, t('discovery.repeated'), 2600);
+        // A find rings softly, unless its card rings its own (a first or rare keepsake).
+        if (result.outcome && result.outcome !== 'empty') {
+          const kept = result.outcome === 'keepsake' ? treasureKind(result.kind) : null;
+          if (!kept || (before.has(kept.id) && !rareKind('treasure', kept))) cue('dig');
+        }
         if (result.outcome === 'keepsake') {
           const found = treasureKind(result.kind);
           if (found)

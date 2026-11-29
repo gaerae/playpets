@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { element, installDom, installStorage } from './support/dom.mjs';
 
-const { rareKind, setupCard, showCard } = await import('../src/yard/card.js');
+const { cardSound, rareKind, setupCard, showCard } = await import('../src/yard/card.js');
 
 function card(t) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -99,4 +99,14 @@ test('a gift a friend brings wears Rare when the album would call it rare', asyn
   const { readFile } = await import('node:fs/promises');
   const decor = await readFile(new URL('../src/yard/decor.js', import.meta.url), 'utf8');
   assert.match(decor, /showCard\([^;]*'gift',\s*null,\s*\{\s*rare:\s*rareKind\('gift',\s*gift\),?\s*\}/);
+});
+
+// What a card rings as it shows: a whole book its own fanfare, a rare find or a record the level-up,
+// a first find its chime, and anything else nothing.
+test('a card rings by what it marks', () => {
+  assert.equal(cardSound({ done: true }, false), 'complete');
+  assert.equal(cardSound({ rare: true }, true), 'level');
+  assert.equal(cardSound({ record: true }, false), 'level');
+  assert.equal(cardSound({}, true), 'first');
+  assert.equal(cardSound({}, false), null);
 });
