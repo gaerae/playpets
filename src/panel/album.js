@@ -239,17 +239,21 @@ export const recordLine = (id, entry) => BOOKS[id].record(entry);
 const kindName = (b, kind, entry) =>
   entry ? (b.name ? b.name(kind) : t(nameKey(b.list, kind.id))) : t(b.unknown || 'catch.unknown');
 // A kind's drawing with its place in the book, as on a collector's page: the gaps between numbers
-// are what is left. A card and the left page show the same; on a card it is a `button`.
+// are what is left. A card and the left page show the same; on a card it is a `button`, and the
+// number is the card's own tag, in its corner opposite Rare (card()).
 function specimenStage(b, kind, entry, index, tag = 'div') {
   const stage = document.createElement(tag);
   stage.className = 'album-specimen';
   stage.innerHTML = b.draw(kind, !entry, entry);
+  if (tag === 'div') stage.append(numberTag(index));
+  return stage;
+}
+function numberTag(index) {
   const number = document.createElement('span');
   number.className = 'album-no';
   number.setAttribute('aria-hidden', 'true');
   number.textContent = String(index + 1).padStart(2, '0');
-  stage.append(number);
-  return stage;
+  return number;
 }
 // How `kind` is found, in pictures where they can say it (album-clues.js), their sentence heard,
 // else in its sentence written in a `tag`; `className` says where it stands.
@@ -311,6 +315,8 @@ function card(b, kind, entry, index, current, now) {
     const action = b.action?.(kind, entry);
     if (action) el.append(action);
   }
+  // The picture is a corner of its own for a tail's prints (dialog.css): the number stands on the card.
+  el.append(numberTag(index));
   return el;
 }
 // Set out while out of sight (decor-shown.js), a gift would vanish into the yard: it waits, and says

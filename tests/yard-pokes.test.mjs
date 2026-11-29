@@ -10,7 +10,7 @@ import { flatField } from './support/flat-field.mjs';
 
 globalThis.playPets = { moveDecor: async () => ({ ok: true, data: null }) };
 const { setData } = await import('../src/core/state.js');
-const { renderDecor } = await import('../src/yard/decor.js');
+const { refreshShownDecor, renderDecor } = await import('../src/yard/decor.js');
 const { measureYard } = await import('../src/yard/field.js');
 const { heldLayers, pokeOf } = await import('../src/yard/find-out.js');
 const { giftLayers, quietLook } = await import('../src/yard/poke.js');
@@ -52,6 +52,22 @@ test('a lantern pressed in the yard switches, as on the desktop, and does not bo
   assert.equal(lantern.dataset.answer, undefined);
   await press(lantern);
   assert.ok(lantern.classList.contains('lamp-off'));
+});
+
+// The minute's repaint forgets a switch made in an earlier part of the day, though nothing else
+// about the gifts changed: switched off in the evening, the lantern is lit again at night.
+test('a lantern switched in the yard keeps to the hour once the part of the day changes', async t => {
+  const period = scene.period;
+  scene.period = 'evening';
+  t.after(() => {
+    scene.period = period;
+  });
+  const lantern = yardWith(t, 'lantern');
+  await press(lantern);
+  assert.ok(lantern.classList.contains('lamp-off'), 'switched off in the evening');
+  scene.period = 'night';
+  refreshShownDecor();
+  assert.ok(!lantern.classList.contains('lamp-off'), 'night lights it again');
 });
 
 test('a find out pressed in the yard moves its own way, not a bob', async t => {

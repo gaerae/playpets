@@ -256,3 +256,52 @@ test('indoors the strip offers no dig or sapling, as the yard tools do not', t =
   assert.equal(strip.dig.title, say('discovery.indoors'));
   assert.notEqual(strip.seed.disabled, true);
 });
+
+// A seed a friend sets off to plant is out of hand at once, as a sapling is: the strip counts it and,
+// with none left, says where more come from, rather than offering one that a press would ignore.
+test('a seed a friend is on its way to plant leaves the hand at once', async t => {
+  const { $, hover, click } = yard(t, { seeds: 1 });
+  const { useCompanionActions, setCompanionSeason, prepareCompanionAction } =
+    await import('../src/core/companion-actions.js');
+  keepGlobals(t, 'Image');
+  globalThis.Image = class {
+    complete = true;
+    naturalWidth = 192;
+  };
+  const v = views.get('friend');
+  v.asset = { place: 'builtin', sourceId: 'playpets-clover', id: 'playpets-clover', hasActions: true };
+  useCompanionActions('playpets-clover', {
+    version: 1,
+    outfits: {
+      base: {
+        plant: {
+          url: 'art/companions/clover/plant.png',
+          anchor: [96, 199],
+          ground: [149, 199],
+          commitAt: 600,
+          frames: [{ rect: [0, 0, 192, 208], foot: [96, 199], duration: 1200 }],
+        },
+      },
+    },
+  });
+  setCompanionSeason('spring');
+  prepareCompanionAction(v.asset, 'plant');
+  $('plant-tool').onclick({ detail: 1 });
+  assert.equal($('discovery-seed-hand').hidden, false);
+  hover(500, 620);
+  click(500, 620);
+  assert.ok(v.trip, 'the friend sets off to plant');
+  assert.equal($('discovery-seed-hand').hidden, true, 'the last seed is on its way');
+  assert.equal($('discovery-find').hidden, false, 'the strip offers digging for more');
+});
+
+// Put away, the seed tool takes its mark off the yard at once, as the other tools do.
+test('the seed tool put away leaves no mark on the yard', t => {
+  const { $, hover } = yard(t, { seeds: 2 });
+  $('plant-tool').onclick({ detail: 1 });
+  hover(500, 620);
+  assert.equal($('discovery-marker').hidden, false);
+  $('plant-tool').onclick({ detail: 1 });
+  assert.notEqual(state.aiming, 'seed');
+  assert.equal($('discovery-marker').hidden, true);
+});

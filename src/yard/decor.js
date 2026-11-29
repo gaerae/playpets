@@ -351,8 +351,10 @@ export function decorButton(id) {
  * season), called with the scene's minute repaint rather than every frame. */
 export function refreshShownDecor() {
   const hidden = hiddenKinds(new Date(), yardSeason(scene));
-  if (hidden.join() !== drawnHidden) renderDecor();
-  else tellDesktop(hidden);
+  if (hidden.join() !== drawnHidden) return renderDecor();
+  tellDesktop(hidden);
+  // A lamp switched by a press keeps to it only until the part of the day changes.
+  for (const v of shown.values()) showLamp(v, scene.period);
 }
 // The desktop leaves the same kinds out, so nothing unseen there draws or catches clicks. A send
 // that failed is tried again at the next minute's check; one that fails after a newer list went

@@ -1986,7 +1986,8 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   .album-specimen > .tail-peek {
     --u: 1px;
   }
-  .album-card > :not(.album-specimen) {
+  /* The words take the second column; the corner tags stay where they are put on the card. */
+  .album-card > :not(.album-specimen, .album-no, .album-heart) {
     grid-column: 2;
   }
   .album-no {

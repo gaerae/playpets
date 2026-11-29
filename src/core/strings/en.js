@@ -459,7 +459,7 @@ export const strings = {
   'decor.title_decorate': '{kind}, press to decorate it or drag to move it',
   'decorating.title': 'Decorate the tree',
   'decorating.all': 'All',
-  'decorating.left': '{count} spots left on the tree.',
+  'decorating.left': 'Spots left on the tree: {count}.',
   'decorating.full': 'The tree is full. Take one down to change it.',
   'decorating.empty': 'Nothing to hang yet. Flowers, trees, gifts and keepsakes from the album can go on the tree.',
   'decorating.pick': 'Pick a spot on the tree.',

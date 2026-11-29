@@ -38,10 +38,11 @@ function blocksNow() {
 const inside = (p, e) => ((p.x - e.x) / e.rx) ** 2 + ((p.y - e.y) / e.ry) ** 2 <= 1;
 
 // In a window wider than the picture, its sides are the picture's edge out of focus
-// (environment.js paintSides), not floor.
+// (environment.js paintSides), not floor: the field's own sides (field.js across), which a painted
+// stand-in for a picture that did not load does not have.
 function offPicture(px) {
-  const f = frame();
-  return f.x > 0 && (px < f.x || px > f.x + f.width);
+  const { left, right, width } = field();
+  return (left > 0 || right < width) && (px < left || px > right);
 }
 /** Whether a point of the yard (a friend's feet) is on furniture, or off the picture at its sides,
  * where a stroll does not end. */
@@ -73,8 +74,8 @@ const ROOM = 28;
 export function wayAround(a, b, room = ROOM) {
   const blocks = blocksNow();
   if (!blocks.length) return [];
-  const { width, top, bottom } = field();
-  const onFloor = p => p.x >= room / 2 && p.x <= width - room / 2 && p.y >= top && p.y <= bottom;
+  const { left, right, top, bottom } = field();
+  const onFloor = p => p.x >= left + room / 2 && p.x <= right - room / 2 && p.y >= top && p.y <= bottom;
   const free = p => onFloor(p) && !blocks.some(e => inside(p, e));
   // Behind the furniture whose back half `p` is on, or null.
   const behind = p => {

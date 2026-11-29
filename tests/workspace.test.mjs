@@ -672,6 +672,29 @@ test('the blurred sides of a very wide workshop are not floor', t => {
   assert.equal(blocked(Math.max(edge.x, 2), edge.y), false, 'a window the picture covers has no sides');
 });
 
+// Nor is a way round the furniture by the picture's edge: its corners stay on the picture.
+test('a way round furniture by the edge of a very wide workshop keeps to the picture', t => {
+  inRoom(t);
+  scene.world = 'workshop';
+  wide(2560, 1080);
+  const { left, right } = field();
+  assert.ok(left > 0, 'the window has sides');
+  let routes = 0;
+  for (const [ax, ay, bx, by] of [
+    [0.03, 0.64, 0.03, 0.45],
+    [0.0, 0.62, 0.1, 0.5],
+    [0.12, 0.62, 0.0, 0.5],
+    [0.97, 0.53, 0.92, 0.38],
+    [0.9, 0.52, 1.0, 0.4],
+  ]) {
+    const way = wayAround(stationAt({ x: ax, y: ay }), stationAt({ x: bx, y: by }));
+    routes += way.length ? 1 : 0;
+    for (const p of way)
+      assert.ok(p.x >= left && p.x <= right, `${ax},${ay} to ${bx},${by}: ${Math.round(p.x)} off the picture`);
+  }
+  assert.ok(routes > 0, 'some walk goes round');
+});
+
 // Friends and gifts are sized by the picture and the window's height (field.js zoomFor): dragged
 // wider into a strip, they ease to a strip's size with the picture instead of jumping at 3:1.
 test('friends dragged from a wide window into a strip change size a little at a time', t => {

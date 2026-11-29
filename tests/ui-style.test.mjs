@@ -1695,3 +1695,10 @@ test("the album's Now tag is leaf green, apart from the tan of a find's record",
   assert.match(now, /background:color-mix\(in srgb,var\(--garden-peer-ink\) ?16%,var\(--album-paper\)\)/);
   assert.doesNotMatch(now, /--green-soft/);
 });
+
+// In a small window a card's words take its second column, but its corner tags (the number, a
+// memento's heart) stay where they are put on the card, not offset from that column.
+test("a small window's album card keeps its corner tags out of the words' column", async () => {
+  const css = await styles();
+  assert.match(css, /\.album-card>:not\(\.album-specimen,\.album-no,\.album-heart\)\{grid-column:2;?\}/);
+});

@@ -245,6 +245,13 @@ const planting = new Map();
 /** The seeds left to plant: a friend on the way to plant spends its seed only on arrival, so that
  * seed is already promised. */
 export const spareSeeds = () => Math.max(0, (data.garden?.seeds ?? 0) - planting.size);
+// Told when a seed sets off with a friend or comes back unplanted, so the hand row counts it at once
+// (discovery.js, which shows the hand; it imports this module, not the other way round).
+let seedsMoved = () => {};
+/** Calls `fn` whenever the seeds in hand change without a state change: a friend setting off to plant one. */
+export function onSpareSeeds(fn) {
+  seedsMoved = fn;
+}
 /** Where a seed pressed at yard pixel (cx, cy) goes in, or null off the field: as low as a gift may
  * stand, below the friends' field. The spot's marker (discovery.js) and the press both ask here. */
 export const seedSpot = (cx, cy) => (cy < topAt(cx) - 10 ? null : yardToDecor(cx, cy));
@@ -275,7 +282,10 @@ function sendPlanting(v, point, kind, clip) {
     cancelled = true;
     clearTimeout(timer);
     stopWork(v);
-    if (planting.get(v) === cleanup) planting.delete(v);
+    if (planting.get(v) === cleanup) {
+      planting.delete(v);
+      seedsMoved();
+    }
   };
   const valid = () =>
     !cancelled && scene.world === world && scene.season === season && views.get(v.pet.id) === v && !game && !v.drag;
@@ -304,6 +314,7 @@ function sendPlanting(v, point, kind, clip) {
     }),
   });
   planting.set(v, cleanup);
+  seedsMoved();
 }
 
 // Planting: the tool, then a click on the field. It stays in hand, as a sapling does, after the last

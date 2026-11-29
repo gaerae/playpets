@@ -50,7 +50,10 @@ test('the Spring shoots book shows each shoot, its name and the season', t => {
   const morel = cards[7];
   assert.equal(SHOOTS[7].id, 'morel');
   assert.equal(morel.children[1].textContent, translate('shoot.morel'));
-  assert.equal(morel.children.at(-1).textContent, translate('shoot.count', { count: 2 }));
+  assert.equal(
+    morel.children.find(c => c.className === 'album-record').textContent,
+    translate('shoot.count', { count: 2 }),
+  );
   assert.equal(tab.children[1].textContent, '1/8');
   assert.equal(
     document.getElementById('album-total').textContent,

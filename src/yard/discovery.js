@@ -16,7 +16,7 @@ import { treeArt, TREES, treasureKind } from './catalog.js';
 import { toolGivesWay } from './catch.js';
 import { groundAllows } from './discovery-rules.js';
 import { EDGE, field, fieldToYard, petHeight, sizeOf, topAt, yardToDecor, yardToField } from './field.js';
-import { noRoomForSeed, seedLook, seedSpot, spareSeeds } from './garden.js';
+import { noRoomForSeed, onSpareSeeds, seedLook, seedSpot, spareSeeds } from './garden.js';
 import { groundProfile } from './ground.js';
 import { saplingPreview } from './planted-trees.js';
 import { atRainbowEnd, clearRainbowEnd } from './rainbow-end.js';
@@ -486,7 +486,11 @@ function syncTools(kind = aiming) {
     intent = null;
     $('discovery-target').hidden = true;
     if ($('discovery-marker')) $('discovery-marker').hidden = true;
-  } else if (!kind) $('discovery-target').hidden = true;
+  } else if (!kind) {
+    $('discovery-target').hidden = true;
+    // The seed tool has no intent; its mark goes with it all the same.
+    if ($('discovery-marker')) $('discovery-marker').hidden = true;
+  }
 }
 function useTool(tool) {
   if (tool === 'seed') {
@@ -497,6 +501,7 @@ function useTool(tool) {
   beginDiscovery(tool);
 }
 export function setupDiscovery() {
+  onSpareSeeds(syncHand);
   $('dig-tool').onclick = () => beginDiscovery('dig');
   $('tree-tool').onclick = () => beginDiscovery('tree');
   $('discovery-cancel').onclick = () => {
