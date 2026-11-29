@@ -623,6 +623,7 @@ export const strings = {
   'catch.bug_action': '虫とり',
   'catch.bug_action_title': '選んだ友だちが、いちばん近い虫をつかまえます',
   'catch.bug_none': ['いまは虫がいないね。', 'うーん、虫が見当たらないや。'],
+  'catch.bug_away': ['あっ、飛んでっちゃった！', 'おしい…にげられちゃった。'],
   'catch.busy': '今は友だちがみんな忙しいです',
   'hint.fish': '湖をクリックすると友だちが釣りをします',
   'hint.dig': '「遊ぶ」を開いて「穴掘り」を押すと、何か出てくるかもしれません',

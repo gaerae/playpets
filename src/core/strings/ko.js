@@ -602,6 +602,7 @@ export const strings = {
   'catch.bug_action': '곤충 잡기',
   'catch.bug_action_title': '고른 친구가 가장 가까운 곤충을 잡아요',
   'catch.bug_none': ['지금은 곤충이 안 보이네.', '음, 곤충이 하나도 없어.'],
+  'catch.bug_away': ['앗, 날아가 버렸어!', '아깝다… 놓쳤어.'],
   'catch.busy': '지금은 친구들이 모두 바빠요',
   'hint.fish': '호수를 누르면 친구가 낚시를 해요',
   'hint.dig': '‘놀기’를 열고 ‘땅파기’를 눌러 무엇이 나오는지 봐요',

@@ -628,6 +628,7 @@ export const strings = {
   'catch.bug_action': 'Catch a bug',
   'catch.bug_action_title': 'The selected friend catches the bug nearest to it',
   'catch.bug_none': ['No bugs out right now.', 'Hmm, no bugs around.'],
+  'catch.bug_away': ['Aw, it flew off!', 'So close… it got away.'],
   'catch.busy': 'Every friend is busy right now',
   'hint.fish': 'Click the lake and a friend goes fishing',
   'hint.dig': 'Open Play and press Dig to see what turns up',

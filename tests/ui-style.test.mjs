@@ -1732,3 +1732,8 @@ test('a still answer brightens the drawing without an animation', async () => {
   assert.match(rule[1], /filter:/);
   assert.doesNotMatch(rule[1], /animation/);
 });
+
+// Catch a bug wears the bug book's picture, not Play's own, so Find's four tools are told apart.
+test('Catch a bug has a picture of its own in Play', async () => {
+  assert.match(await styles(), /#bug-tool \[data-icon\]\{background-image:url\("\.\.\/art\/ui\/book-bug\.webp"\)/);
+});

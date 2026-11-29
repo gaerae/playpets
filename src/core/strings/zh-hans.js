@@ -589,6 +589,7 @@ export const strings = {
   'catch.bug_action': '捉虫',
   'catch.bug_action_title': '让选中的伙伴去捉离它最近的虫子',
   'catch.bug_none': ['现在没有虫子呢。', '嗯，附近一只虫子也没有。'],
+  'catch.bug_away': ['啊，飞走了！', '差一点……让它跑了。'],
   'catch.busy': '伙伴们现在都在忙',
   'hint.fish': '点一下湖，伙伴就会去钓鱼',
   'hint.dig': '打开“玩耍”，点“挖土”，看看能挖出什么',

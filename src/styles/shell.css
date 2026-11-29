@@ -943,6 +943,11 @@ body.compact .toast > span {
   [data-icon="monitor"] {
   background-image: url("../art/ui/desktop.webp");
 }
+/* Catch a bug shares Play's line icon; in Play it wears the bug book's picture, so Find's four tools
+   are told apart. */
+.play-board #bug-tool [data-icon] {
+  background-image: url("../art/ui/book-bug.webp");
+}
 /* A thing's own choices that share a line icon get pictures of their own. */
 .yard-context-menu
   > :is(

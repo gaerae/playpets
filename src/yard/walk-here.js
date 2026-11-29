@@ -81,26 +81,30 @@ function mark(v, px, py) {
   };
 }
 
+/** Where `v` can stand with its feet nearest (px, py), yard pixels: its target (footTarget), or
+ * null when no ground around it will do (the water, the dock, a tree, a flower or a gift). */
+export function groundSpot(v, px, py) {
+  const allows = groundFor(v),
+    feet = footOf(v),
+    from = yardToField(feet.x, feet.y);
+  for (const [dx, dy] of TRIES) {
+    // The pin is where the feet will be: the field keeps a body's half width from each side and its
+    // feet on the ground, so that can be a little off the press.
+    if (allows(from, px + dx, py + dy)) return footTarget(v, px + dx, py + dy);
+  }
+  return null;
+}
+
 /** Sends a friend to the ground pressed at (px, py), yard pixels: whether one went. The sky and the
  * painting behind the field are not ground, as for a seed (garden.js seedSpot). */
 export function walkHere(px, py) {
   if (aiming || game || pressClosed || pressHeld || busy() || py < topAt(px) - 10) return false;
   const v = whoGoes(px, py);
   if (!v) return false;
-  const allows = groundFor(v),
-    feet = footOf(v),
-    from = yardToField(feet.x, feet.y);
-  for (const [dx, dy] of TRIES) {
-    const x = px + dx,
-      y = py + dy;
-    if (!allows(from, x, y)) continue;
-    // The pin is where the feet will be: the field keeps a body's half width from each side and its
-    // feet on the ground, so that can be a little off the press.
-    const target = footTarget(v, x, y),
-      feet = feetAt(v.pet, target),
-      done = mark(v, feet.x, feet.y);
-    sendTo(v, target, { arrive: done, cancel: done });
-    return true;
-  }
-  return false;
+  const target = groundSpot(v, px, py);
+  if (!target) return false;
+  const feet = feetAt(v.pet, target),
+    done = mark(v, feet.x, feet.y);
+  sendTo(v, target, { arrive: done, cancel: done });
+  return true;
 }

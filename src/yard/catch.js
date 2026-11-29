@@ -30,7 +30,7 @@ import { hint } from './hint.js';
 import { cue } from './sound.js';
 import { forPerson, isFree, nearestFree, release, rest, sendTo, setDoing } from './trips.js';
 import { bubble, cheer, place } from './views.js';
-import { walkHere } from './walk-here.js';
+import { groundSpot, walkHere } from './walk-here.js';
 import { wishAnswered } from './wish.js';
 import { scene, scenery } from './world.js';
 import { worldAllows } from './worlds.js';
@@ -408,15 +408,30 @@ export function syncFishingAction() {
   put(tool, 'hidden', false);
   put(tool, 'disabled', !data.pets.length || !!game || !worldAllows(scene.world, 'fishing'));
 }
-// Play → Find → Catch a bug: the selected friend (or the first free one) goes for the bug nearest
-// to it, anywhere in the yard, or says none is out.
+// Play → Find → Catch a bug: the selected friend (or the first free one) walks to the bug nearest
+// it and swings the net there; one within arm's reach is caught where the friend stands. Bugs drift,
+// so what is in reach on arrival is caught, and a bug that flew off is missed. With none out, the
+// friend says so.
+// Arm's reach, in body widths, from the middle of the friend's head.
+const NET_REACH = 0.9;
 function catchNearest() {
   if (aiming || game || !data.pets.length) return;
   const v = views.get(selected) ?? [...views.values()].find(f => !f.drag && !f.away);
   if (!v?.pet) return;
-  const caught = scenery?.catchAt(v.px + sizeOf(v.pet) / 2, v.py, Infinity);
-  if (caught) catchBug(caught, v);
-  else bubble(v, pick(list('catch.bug_none')), 2600);
+  const head = f => [f.px + sizeOf(f.pet) / 2, f.py],
+    bug = scenery?.near(...head(v), Infinity);
+  if (!bug) return bubble(v, pick(list('catch.bug_none')), 2600);
+  const swing = f => {
+    const caught = scenery?.catchAt(...head(f), sizeOf(f.pet) * NET_REACH);
+    if (caught) catchBug(caught, f);
+    else bubble(f, pick(list('catch.bug_away')), 2600);
+  };
+  const [x, y] = head(v);
+  if (Math.hypot(bug.x - x, bug.y - y) <= sizeOf(v.pet) * NET_REACH) return swing(v);
+  // Its feet go under the bug, so the net meets it at head height; around the lake, to the shore.
+  const target = groundSpot(v, bug.x, bug.y + petHeight(v.pet));
+  if (target) sendTo(v, target, { arrive: swing });
+  else bubble(v, pick(list('catch.bug_away')), 2600);
 }
 /** Wires catching to the yard's clicks and its pointer. Called once, by app.js, which hands over
  * `wish` (petals.js): it takes the point of a caught petal. */
