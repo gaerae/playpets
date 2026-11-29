@@ -1,7 +1,7 @@
 # Packs every flower's planted patch into assets/art/flowers/patches.png, ten to a row, and writes each
 # patch's wrapper, src/art/flowers/patch-<kind>.svg, and the sizes the catalogue gives them
 # (patch-sizes.json beside this file). The first six paintings are in ../flower-patches-2026-11-23,
-# the rest beside this file. Run from the repository root with a Python that has Pillow:
+# the rainy season's lacecap hydrangea in ../rain-and-leaves-2026-11-29, the rest beside this file. Run from the repository root with a Python that has Pillow:
 # python3 assets/sources/flower-patches-2026-11-27/pack.py
 # Each painting keeps its largest opaque piece (and the soft edge beside it), drops the faint haze
 # around it, is cropped to it and scaled to its height in the sheet. Only those steps touch pixels.
@@ -11,6 +11,8 @@ from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
 FIRST = HERE.parent / 'flower-patches-2026-11-23'
+# Patches painted later, each beside its own provenance.
+LATER = {'lacecap_hydrangea': HERE.parent / 'rain-and-leaves-2026-11-29' / 'patch-lacecap_hydrangea.png'}
 # Height of each patch in yard units (src/yard/garden.js UNIT: 1.25 yard pixels a unit), beside a
 # friend: low spring and winter flowers under 64, bushes and most flowers about 72 to 86, the tall
 # spikes and trumpets above 90. The width follows the painting.
@@ -22,7 +24,7 @@ HEIGHT = {
     'pansy': 56, 'bleeding_heart': 80, 'pasque_flower': 62, 'daylily': 90, 'hollyhock': 108,
     'buckwheat': 76, 'gentian': 72, 'flowering_kale': 52, 'winter_heath': 58, 'lily_of_the_valley': 60,
     'peony': 80, 'rose': 82, 'lily': 94, 'marigold': 62, 'japanese_anemone': 84, 'poinsettia': 74,
-    'amaryllis': 92,
+    'amaryllis': 92, 'lacecap_hydrangea': 74,
 }
 # Sheet pixels per unit: three, a little over the 2.5 a full-size yard draws at on a 2x screen.
 SCALE = 3
@@ -72,7 +74,7 @@ def piece(path):
 
 cells = []
 for kind, units in HEIGHT.items():
-    path = FIRST / f'{kind}.png'
+    path = LATER.get(kind) or FIRST / f'{kind}.png'
     im = piece(path if path.exists() else HERE / f'{kind}.png')
     height = units * SCALE
     width = round(im.width * height / im.height)

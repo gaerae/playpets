@@ -1613,5 +1613,59 @@
     "crop": [1027, 30, 498, 929],
     "size": [70.8, 132],
     "art": "decor/retro_tree_big.svg"
+  },
+  {
+    "id": "lacecap_hydrangea",
+    "kind": "flower",
+    "atlas": "rain-and-leaves/lacecap_hydrangea.webp",
+    "atlasSize": [558, 640],
+    "crop": [0, 0, 558, 640],
+    "size": [40, 45.9],
+    "art": "flowers/lacecap_hydrangea.svg"
+  },
+  {
+    "id": "pale_chub",
+    "kind": "fish",
+    "atlas": "rain-and-leaves/pale_chub.webp",
+    "atlasSize": [640, 277],
+    "crop": [0, 0, 640, 277],
+    "size": [100, 43.3],
+    "art": "fish/pale_chub.svg"
+  },
+  {
+    "id": "garden_snail",
+    "kind": "bugs",
+    "atlas": "rain-and-leaves/garden_snail.webp",
+    "atlasSize": [375, 640],
+    "crop": [0, 0, 375, 640],
+    "size": [60, 60],
+    "art": "bugs/garden_snail.svg"
+  },
+  {
+    "id": "tree_frog",
+    "kind": "bugs",
+    "atlas": "rain-and-leaves/tree_frog.webp",
+    "atlasSize": [517, 640],
+    "crop": [0, 0, 517, 640],
+    "size": [60, 60],
+    "art": "bugs/tree_frog.svg"
+  },
+  {
+    "id": "umbrella_stand",
+    "kind": "gifts",
+    "atlas": "rain-and-leaves/umbrella_stand.webp",
+    "atlasSize": [375, 640],
+    "crop": [0, 0, 375, 640],
+    "size": [36.3, 62],
+    "art": "decor/umbrella_stand.svg"
+  },
+  {
+    "id": "leaf_rake",
+    "kind": "gifts",
+    "atlas": "rain-and-leaves/leaf_rake.webp",
+    "atlasSize": [518, 640],
+    "crop": [0, 0, 518, 640],
+    "size": [48.6, 60],
+    "art": "decor/leaf_rake.svg"
   }
 ]

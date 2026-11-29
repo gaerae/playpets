@@ -1,0 +1,31 @@
+{
+  "lacecap_hydrangea": {
+    "size": [558, 640],
+    "foot": 0.991
+  },
+  "pale_chub": {
+    "size": [640, 277],
+    "foot": 0.989
+  },
+  "garden_snail": {
+    "size": [375, 640],
+    "foot": 0.992
+  },
+  "tree_frog": {
+    "size": [517, 640],
+    "foot": 0.991
+  },
+  "umbrella_stand": {
+    "size": [375, 640],
+    "foot": 0.992
+  },
+  "leaf_rake": {
+    "size": [518, 640],
+    "foot": 0.992
+  },
+  "leaf_pile": {
+    "size": [640, 260],
+    "foot": 0.988,
+    "units": [64, 26.0]
+  }
+}

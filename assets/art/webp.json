@@ -54,6 +54,11 @@
     "svg": "f88ab771edca5e5b1464b89c20f12642abb68b1d1d58fb6d6c0e6f39a2ca52c2",
     "webp": "0af899f92fa1142906e5326db5b279c9750262ed7da26b3b7f2eda28834b116f"
   },
+  "album/bugs/garden_snail.webp": {
+    "png": "cddee1325b2f800cf4af9cb024c32640ab8674414c687f4f29db5a7ae19ca4f4",
+    "svg": "d2ae1d116ee254f70b80e2c9185bb7d7b35d9a03811d708a490993278ef9a607",
+    "webp": "8549800e7cacd1b03bd6f16ed1850819515f6439b8cddd42d1e2f756c4b0cf1f"
+  },
   "album/bugs/golden_firefly.webp": {
     "png": "b64a065f053e0ba572150f59246b7095017d53d988bf191a1192c211caccbfb9",
     "svg": "04ccf8860732ff57b7eea0d317caaaddcfe01baea01dbecd28d746a690d318db",
@@ -134,6 +139,11 @@
     "svg": "55d78f3a2462b7a0d44b2ff0aeb03af46a81f707ebe66daaeb2c1747bf6d8424",
     "webp": "507317bdefa1eb8ed4a4cba7f7c5ab5b71a4e888c01479dd5cc7600b040dbc4a"
   },
+  "album/bugs/tree_frog.webp": {
+    "png": "12a9aceed663cf373d3ddf9dde54bc97f7faf4d799234fa274d831745fcf135d",
+    "svg": "58dd0ce353f4608662ad1dfe0cb7d045cf58deed067d2cdf58b81745ee5060af",
+    "webp": "29e1d224d2fded7876d1f669a542a2a5d580aebeac6e8718736455801e8be451"
+  },
   "album/bugs/yellow_butterfly.webp": {
     "png": "b64a065f053e0ba572150f59246b7095017d53d988bf191a1192c211caccbfb9",
     "svg": "86a6a45995be304f93cb23340699864537400c09202b28af684ab0a18eb5a211",
@@ -188,6 +198,11 @@
     "png": "f31116a3360b0982ca037350d7565c9712a69096338fc6a064830dab109ce5e4",
     "svg": "305f7dd176fb9ea5a3a721a1358f062ff2a1c9956cd6a4e0986fbacfb3e01819",
     "webp": "ebb9441d01a7782384856c9853e76bd27d6071f72110c8efa8715a42dedb32af"
+  },
+  "album/decor/leaf_rake.webp": {
+    "png": "c06deb80a36e13e86698f80e6e1c7cb1023d16cccae743c8cd76ae6ebfecf7ae",
+    "svg": "b54959c5d6623400a5546ea1d5f029572eacc3312c88c4cd78aad9bb07ffe8e1",
+    "webp": "b079e284d195ac48fc14190b36169114dac4a45747db9def68390d9de95a04a5"
   },
   "album/decor/light_arch.webp": {
     "png": "9324fd53a082243a657ca97bbfc25a5b8f1fcb7e30a8580890b134a261cc39c0",
@@ -328,6 +343,11 @@
     "png": "54c472e449d6192a5bbb6055f390a9a58ed5cd64a14b69d17e768ba04a4e77fd",
     "svg": "1a98821f86cb52263b3e6dc3dbca561a0b376773c69b97596e95397c1cceba24",
     "webp": "9b86cd498cd76045952833c9da5df467603c2d27812b9f729a3545fccbff478f"
+  },
+  "album/decor/umbrella_stand.webp": {
+    "png": "6f33d5d07ef9f81173c1f18cb8a2d2e3dbbf20405d6b28e8e1f977a8798de4db",
+    "svg": "5760cf9127bf5bdde2430d7fdffd84e54588a27a8345f9c193ea7f34e220834f",
+    "webp": "f100f0cb202ab54e3704b9ebf20b260ce1a88d2b3fe099edfd6867c7bdaed907"
   },
   "album/decor/water_wheel.webp": {
     "png": "f31116a3360b0982ca037350d7565c9712a69096338fc6a064830dab109ce5e4",
@@ -604,6 +624,11 @@
     "svg": "981216000a49631e9d62bcf6549ab952c408ee0588230cab99b04132e0b073b0",
     "webp": "783b876f089570e05856e1aa47e10980fab4b5a1ddfc9c0e0acbc44eaa6e2d07"
   },
+  "album/fish/pale_chub.webp": {
+    "png": "d5d6efab22861dd67ca30ec6a7c7f10e9754d042595439978fdd3d1b170b66e6",
+    "svg": "70106f7bfe82321d9f75c48d410186defeeae7333f3d3f281716c72731038d54",
+    "webp": "25bd533ca0f49dd9af22b3401188a520ca3399aeb5bf1f6f286c146525d4f7de"
+  },
   "album/fish/paradise_fish.webp": {
     "png": "d5578ddbe4d6c1be978e2876b1187c4a779d3fafb4643b599a8e1d50e97c1620",
     "svg": "47e21d8db1a5fdd2b2475ae7b349521813cf3555b12823f163608abf44a0d984",
@@ -788,6 +813,11 @@
     "png": "c2c9983571ffd17f4b186de42ef65e74ec6523fa148832055031ff3dd7533317",
     "svg": "e653f3b518a309e2b977041953b15657bf9df7cbb065c5c2385fd7d402b78e9c",
     "webp": "9214d8ef97ec0a3cb8eb321adb22ec631794b7b778f8ec0f6424041a5ea9f4dd"
+  },
+  "album/flowers/lacecap_hydrangea.webp": {
+    "png": "cc1ac9476809555d47f7863645a9b5da472466c17fd697514b1d927a26bdaa34",
+    "svg": "9ae7bf0a2c3b8bf932b9c02d3fcaee85fbce34aae65f3793b29d5e84999c321c",
+    "webp": "2db11dad28acbe2a10065ec11ed2e1dfc86cdb7d52f786d96731cd3f600fa716"
   },
   "album/flowers/lavender.webp": {
     "png": "525bf43f34374639e89425c40038d93d6b957d2fd92852dd8fc8419cef56b93c",
@@ -1405,8 +1435,8 @@
     "webp": "2a9e8efc573076dc2af63c87d55500ed1a8050a25b8acd4369d879c963c91fcc"
   },
   "flowers/patches.png": {
-    "png": "b24236bd41bc7b2ef7da6659c0242e6ac6f1b92cce7ed76034b5e2725b888206",
-    "webp": "d4419695fbf88c3bd41ddf9057c930084e79fa40d2e9feb79813a20e6be057a2"
+    "png": "5fb27270e91d8265d7616247831e3a3b5a06180d46936324973d8c87f1c4f367",
+    "webp": "f4fc6f00f939bdc60f8c23e674f3f9bbf5df8c2e3468a20ab5cad11e43bdb936"
   },
   "flowers/specimens.png": {
     "png": "4facb70ea74cd5db0592bc7cd68d02d3067a183c3f1bbd26070c7fabab284194",
@@ -1423,6 +1453,34 @@
   "props/picnic-snacks.png": {
     "png": "09981ca8220cc34ee299f475e9adc1aedcdabf878c59d50203cbed2cfd503867",
     "webp": "6f29c1623b21d4895d618be35f32e971b37ba8a240f650e3984e44ea8b38cf8d"
+  },
+  "rain-and-leaves/garden_snail.png": {
+    "png": "cddee1325b2f800cf4af9cb024c32640ab8674414c687f4f29db5a7ae19ca4f4",
+    "webp": "8eb2ee4288390a01ffefde9da015cb6ea3f98b04b87bb50ab651476c181dde56"
+  },
+  "rain-and-leaves/lacecap_hydrangea.png": {
+    "png": "cc1ac9476809555d47f7863645a9b5da472466c17fd697514b1d927a26bdaa34",
+    "webp": "7275ba40a698ee3736fdd2a131171164d496ad031bc4e924e8e7b669a47a4c1b"
+  },
+  "rain-and-leaves/leaf_pile.png": {
+    "png": "7ef5a419cb1c32bf5da75397325eb833978e19412cee75a939d81580eae545b1",
+    "webp": "dfeac3726899bafe445655555675dc16babdb906623a3d45889250446fc4105b"
+  },
+  "rain-and-leaves/leaf_rake.png": {
+    "png": "c06deb80a36e13e86698f80e6e1c7cb1023d16cccae743c8cd76ae6ebfecf7ae",
+    "webp": "40217c89b5e805846eec0a18e1ae1b92f70345eb28fea6f5c8cd7306715069e5"
+  },
+  "rain-and-leaves/pale_chub.png": {
+    "png": "d5d6efab22861dd67ca30ec6a7c7f10e9754d042595439978fdd3d1b170b66e6",
+    "webp": "812cb2cd93721787ce6d71ee68ccb48acea2183e4298ad30fd549b9fc8aaeeef"
+  },
+  "rain-and-leaves/tree_frog.png": {
+    "png": "12a9aceed663cf373d3ddf9dde54bc97f7faf4d799234fa274d831745fcf135d",
+    "webp": "f5b313270d7d22ed433fc3589eeb437e506a2d13ae53676246cb82e7de6ec9a7"
+  },
+  "rain-and-leaves/umbrella_stand.png": {
+    "png": "6f33d5d07ef9f81173c1f18cb8a2d2e3dbbf20405d6b28e8e1f977a8798de4db",
+    "webp": "d8f90f82f7e12683d569a03b8ba227f7ee9272a3907a2781b4512a035a17d89e"
   },
   "sky/cumulus.png": {
     "png": "439f2c56e588135d96177a00cc5171f10f40c5a3b0d420e1c92d8440aee57df0",
