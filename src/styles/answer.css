@@ -3,7 +3,8 @@
    fall from it to about its foot and fade. Bob and rustle move only `scale` and `rotate`, so the
    breeze's lean (garden.css, on `transform`) goes on under them. A gift's drawing moves with all
    it wears (worn.css): the ornaments, a snowman's dress, what a display holds and the grand tree,
-   each standing on the same foot. Loaded by both pages; reduced motion makes none (press-answer.js). */
+   each standing on the same foot. Loaded by both pages; with reduced motion the drawing only
+   brightens for a moment (glow) and no bit falls (press-answer.js). */
 .yard :is(.plant, .planted-tree).answering > svg,
 .yard .decor.answering > :is(svg, .ornaments, .dress-layers, .held-layer, .xmas-night),
 #friends .decor.answering > :is(svg, .ornaments, .dress-layers, .held-layer, .xmas-night) {
@@ -17,6 +18,11 @@
 .yard .planted-tree.answering[data-answer="rustle"] > svg,
 #friends .decor.answering[data-answer="rustle"] > svg {
   animation: answer-rustle 760ms ease-out;
+}
+/* The still answer: a moment's light over the whole thing, on top of its drawing's own filters
+   (a shadow, the hour's light). */
+:is(.yard, #friends) :is(.plant, .planted-tree, .decor).answering[data-answer="glow"] {
+  filter: brightness(1.12) drop-shadow(0 0 4px #fff4c4);
 }
 /* Outdoors the breeze keeps swaying it while it answers. */
 .yard:not([data-soil="false"]) .plant.answering[data-answer="bob"]:not([data-stage="seed"]) > svg {

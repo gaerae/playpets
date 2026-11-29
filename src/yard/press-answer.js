@@ -2,8 +2,8 @@
 // decor.js) and on the desktop (overlay.js): a flower bobs from its foot and drops a few of its own
 // petals, a tree rustles and lets a few leaves go in the colours it wears now (snow off its
 // branches in winter), and a gift bobs. Each is one short CSS animation (styles/answer.css) and a
-// few small bits that remove themselves, so nothing joins the frame loop; with reduced motion there
-// is none. The yard's and the desktop's stylesheets say which drawing moves. Now and then a friend
+// few small bits that remove themselves, so nothing joins the frame loop; with reduced motion the
+// drawing only brightens for a moment and nothing falls. The yard's and the desktop's stylesheets say which drawing moves. Now and then a friend
 // standing near says something about it (remarker), with the lines it says when it visits one.
 
 import { flowerKind, treeKind } from './catalog.js';
@@ -79,18 +79,18 @@ export function bitsOf(look, box, random = Math.random) {
 // looking up at its star (worn.css, garden.css).
 const OWN = ['arrive', 'arrive-pop', 'xmas-rise', 'look-up'];
 /** Answers a press on `button`, whose drawing moves by its `data-answer` (styles/answer.css), with
- * `look` (answerOf); its bits fall in `into` (the element the drawing fills). A press while the
- * thing plays its own animation answers nothing. */
+ * `look` (answerOf); its bits fall in `into` (the element the drawing fills). With `reduced` motion
+ * it glows still instead. A press while the thing plays its own animation answers nothing. */
 export function answer(button, look, { into = button, reduced = false, random = Math.random } = {}) {
-  if (!look || reduced || OWN.some(name => button.classList.contains(name))) return;
+  if (!look || OWN.some(name => button.classList.contains(name))) return;
   // From the start again when pressed while it still moves.
   button.classList.remove('answering');
   void button.offsetWidth;
-  button.dataset.answer = look.motion;
+  button.dataset.answer = reduced ? 'glow' : look.motion;
   button.classList.add('answering');
   clearTimeout(button.answerTimer);
-  button.answerTimer = setTimeout(() => button.classList.remove('answering'), 800);
-  if (!look.bit || into.querySelectorAll(':scope > .answer-bit').length >= MOST_BITS) return;
+  button.answerTimer = setTimeout(() => button.classList.remove('answering'), reduced ? 600 : 800);
+  if (reduced || !look.bit || into.querySelectorAll(':scope > .answer-bit').length >= MOST_BITS) return;
   const { width, height } = into.getBoundingClientRect();
   for (const bit of bitsOf(look, { width, height }, random)) {
     const el = document.createElement('i');

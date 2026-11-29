@@ -6,7 +6,8 @@ import './support/content.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { flowerKind } from '../src/yard/catalog.js';
-import { answerOf, bitsOf } from '../src/yard/press-answer.js';
+import { answer, answerOf, bitsOf } from '../src/yard/press-answer.js';
+import { element, installDom } from './support/dom.mjs';
 
 test('a flower bobs and drops a few petals in its own colours', () => {
   const tulip = flowerKind('tulip');
@@ -102,4 +103,16 @@ test('what a gift wears bobs with it', async () => {
   const bob = css.split('}').find(rule => rule.includes('[data-answer="bob"]') && rule.includes('answer-bob 520ms'));
   for (const layer of ['svg', '.ornaments', '.dress-layers', '.held-layer', '.xmas-night'])
     assert.ok(bob.includes(layer), layer);
+});
+
+// With reduced motion a press still answers, without moving: the drawing brightens for a moment
+// (answer.css `glow`) and nothing falls.
+test('with reduced motion a press answers with a still glow and drops nothing', t => {
+  installDom(t);
+  const button = element('button');
+  answer(button, answerOf({ what: 'tree', kind: 'maple', season: 'autumn' }), { reduced: true });
+  assert.equal(button.classList.contains('answering'), true);
+  assert.equal(button.dataset.answer, 'glow');
+  assert.equal(button.children.length, 0, 'no leaf falls');
+  clearTimeout(button.answerTimer);
 });

@@ -32,6 +32,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The Christmas tree has no daily count: hang as many album finds in a day as it has free spots. Taking one down frees its spot, and the tray says how many are left instead of showing dots.
 - Seven pictures that were easy to misread are drawn again: the freshwater pearl, the field cricket, the pond snail, the damselfly, the water deer, the morel and the wild garlic.
 - When a change cannot be saved, PlayPets tries again a few times at once, then again a little later and when it quits, and its notice no longer blames the disk unless the disk really is full. If it keeps happening, Settings > About PlayPets > Copy problem report copies what went wrong since the app opened, failed saves and every other error, to paste into a report; it writes the home folder as `~`, on Windows however a program spelled it.
+- With reduced motion turned on, a pressed flower, tree or gift still answers: it brightens for a moment instead of moving, and nothing falls from it.
 
 ### Fixed
 

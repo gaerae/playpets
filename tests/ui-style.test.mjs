@@ -1709,3 +1709,12 @@ test("a small window's corner button wears the new-find dot and stays in sight w
   assert.match(css, /#compact-launcher\.has-new::after/);
   assert.match(css, /:not\(:focus-visible,\[aria-expanded="true"\],\.has-new\)\{opacity:0/);
 });
+
+// A press answered with reduced motion brightens the drawing for a moment and moves nothing.
+test('a still answer brightens the drawing without an animation', async () => {
+  const css = await styles();
+  const rule = css.match(/[^}]*\.answering\[data-answer="glow"\][^{]*\{([^}]*)\}/);
+  assert.ok(rule, 'a rule for the still answer');
+  assert.match(rule[1], /filter:/);
+  assert.doesNotMatch(rule[1], /animation/);
+});
