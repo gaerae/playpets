@@ -129,8 +129,12 @@ static COMMANDS: &[Command] = &[
         update_pet(c.app, &c.state, &c.cli, c.text(0), c.arg(1))
     }),
     main("removePet", |c| remove_pet(c.app, &c.state, &c.cli, c.text(0))),
+    // (action, friend, day): a desktop window's pat names the person's day, and counts.
     overlay("play", |c| {
-        play(c.app, &c.state, c.text(0), c.arg(1).as_str(), &|id| c.may_touch(id))
+        let desktop_day = c.sender.starts_with("overlay").then(|| c.text(2));
+        play(c.app, &c.state, c.text(0), c.arg(1).as_str(), desktop_day, &|id| {
+            c.may_touch(id)
+        })
     }),
     // Pet files.
     main("importFolder", |c| import_from_folder(c.app, &c.state)),

@@ -1,16 +1,17 @@
 // What friends say on their own, without an AI: a word now and then about the hour and the weather,
 // a remark when the weather changes, and (level 5, bond.js) something for the person. The lines
 // are the string tables' (chatter.*, bond.dear and its lines for each relationship), chosen by
-// scene.js chatterFor and bond.js lineFor.
+// scene.js chatterFor and voice.js lineFor.
 
 import { list } from '../core/i18n.js';
 import { between, pick, shuffle } from '../core/math.js';
 import { data, game, views } from '../core/state.js';
 import { stateOf } from '../core/status.js';
 import { cadence } from '../core/ticker.js';
-import { levelOf, lineFor } from './bond.js';
+import { levelOf } from './bond.js';
 import { chatterFor } from './scene.js';
 import { bubble } from './views.js';
+import { lineFor } from './voice.js';
 import { scene } from './world.js';
 import { worldAllows, worldFor } from './worlds.js';
 

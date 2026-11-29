@@ -1,10 +1,11 @@
 // Closeness as the page shows it (src/yard/bond.js): the level, the share of the way to the next,
-// what is left, and the lines a friend says in the voice of who it is to the person.
+// what is left, and the lines a friend says in the voice of who it is to the person (voice.js).
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { LIMITS } from '../src/core/limits.js';
-import { bondProgress, lineFor } from '../src/yard/bond.js';
+import { bondProgress } from '../src/yard/bond.js';
+import { lineFor } from '../src/yard/voice.js';
 
 const steps = LIMITS.bondLevels;
 

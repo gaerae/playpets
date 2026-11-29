@@ -172,6 +172,7 @@ Gifts come from friends you spend time with, not from the clock.
 | Event gift | Only on a seasonal event's dates ([Seasonal events](#seasonal-events)) |
 
 - The wait is saved and time with the app closed counts, so the app needn't stay open. The friend jumps, tells you and sets the gift down beside it.
+- While the yard window is closed, the gift comes to a friend out on the desktop instead, if one is there ([Gifts on the desktop](./desktop.md#gifts-on-the-desktop)).
 - The first gifts come in this order: bench, lantern, birdhouse, little pond, mailbox, picnic blanket, pinwheel, campfire, swing, flowerpot, stump stool, tent, signpost, wind chime. After that, a friend brings one that isn't in the yard.
 
 Friends use what they get. They sit on the bench, the swing and the stump, gather on the blanket and look into the pond, which mirrors the sky. The lantern and the campfire glow from evening on, a bird sits on the birdhouse by day, and the wind chime rings when a friend visits it.

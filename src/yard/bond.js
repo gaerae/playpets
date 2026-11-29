@@ -6,9 +6,8 @@
 // a flower on the tag and words of its own (5, remarks.js).
 // Design: docs/design/2026-10-09-a-yard-that-grows.md.
 
-import { joinList, list, t } from '../core/i18n.js';
+import { joinList, t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
-import { pick } from '../core/math.js';
 import { call, data, name, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
 import { showCard } from './card.js';
@@ -16,6 +15,7 @@ import { heartSvg } from './creatures.js';
 import { localDay } from './growth.js';
 import { cue } from './sound.js';
 import { bubble, effect, pose } from './views.js';
+import { lineFor } from './voice.js';
 
 // Time together is said every 10 minutes; the backend counts it at most every 9 (bond.rs
 // TIME_EVERY_MS), so a tick that comes a little early still counts (tests/limits.test.mjs).
@@ -35,15 +35,10 @@ export function bondProgress(points, steps) {
 export const progressOf = id => bondProgress(pointsOf(id), levels());
 /** A friend's level, 1 to 5. */
 export const levelOf = id => progressOf(id).level;
-/** A friend's line for a moment (`key`: bond.welcome, bond.up_line, bond.dear), in the voice of who
- * it is to the person: a partner, a senior or a younger sibling has lines of its own (key_relation),
- * a friend the plain ones. */
-export function lineFor(pet, key) {
-  const own = pet.relation ? list(`${key}_${pet.relation}`) : [];
-  return pick(own.length ? own : list(key));
-}
 
-function celebrate(id, level) {
+/** A friend grew closer, to `level`: it jumps and says so, and the card tells what the level opens.
+ * Only for what the yard itself saw: a level reached on the desktop is cheered there (overlay.js). */
+export function celebrate(id, level) {
   const v = views.get(id);
   if (!v) return;
   pose(v, 'jump', 1300);

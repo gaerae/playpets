@@ -7,6 +7,9 @@ const calls = [];
 const events = [];
 let failGift = false;
 let refuseThanks = false;
+// Where the backend says a gift went (commands/friends.rs): out on the desktop while the yard is
+// not seen and its friend is out there; and the closeness it brought with it.
+let answer = { desktop: false, up: false, level: 1 };
 globalThis.playPets = {
   receiveGift: async (_x, _y, day, event, from) => {
     events.push(event);
@@ -14,7 +17,10 @@ globalThis.playPets = {
     if (failGift) return { ok: false, error: 'fixture failure' };
     state.data.garden.giftDay = day;
     state.data.garden.giftWait = null;
-    return { ok: true, data: { id: `gift-${calls.length}`, kind: 'bench', x: 0.5, y: 0.5, from, boxed: false } };
+    return {
+      ok: true,
+      data: { id: `gift-${calls.length}`, kind: 'bench', x: 0.5, y: 0.5, from, boxed: false, ...answer },
+    };
   },
   thanksGift: async (from, level) => {
     calls.push(['thanks', from, level]);
@@ -23,14 +29,26 @@ globalThis.playPets = {
     const memento = level >= 4;
     return {
       ok: true,
-      data: { id: `thanks-${calls.length}`, kind: 'bench', x: 0.5, y: 0.5, from, memento, boxed: false },
+      data: {
+        id: `thanks-${calls.length}`,
+        kind: 'bench',
+        x: 0.5,
+        y: 0.5,
+        from,
+        memento,
+        boxed: false,
+        desktop: answer.desktop,
+      },
     };
   },
   waitForGift: async (after, dueAt) => {
     state.data.garden.giftWait = { after, dueAt };
     return { ok: true, data: null };
   },
-  befriend: async () => ({ ok: true, data: {} }),
+  befriend: async (id, reason) => {
+    calls.push(['befriend', id, reason]);
+    return { ok: true, data: {} };
+  },
 };
 const state = await import('../src/core/state.js');
 const { measureYard } = await import('../src/yard/field.js');
@@ -56,6 +74,7 @@ function fixture(t, start = new Date(2026, 0, 5, 12)) {
   events.length = 0;
   failGift = false;
   refuseThanks = false;
+  answer = { desktop: false, up: false, level: 1 };
   const previous = state.data;
   state.setData({
     pets: [pet],
@@ -406,4 +425,85 @@ test('during the winter lights the gift asks for them in the garden workshop too
       assert.deepEqual(events, expected);
     });
   }
+});
+
+// The closeness a gift brings is counted with it, in the backend's one change (receive_gift), so a
+// level it brings is cheered where the gift came: the yard cheers it only for a gift it was shown.
+test("a gift's closeness comes with it, not in a call of its own", async t => {
+  const clock = fixture(t);
+  clock.together();
+  const decor = await fresh();
+  decor.giftTick();
+  clock.advance(20 * MIN);
+  decor.giftTick();
+  await flush();
+  assert.equal(gifts().length, 1);
+  assert.deepEqual(
+    calls.filter(c => c[0] === 'befriend'),
+    [],
+    'the backend counted it',
+  );
+});
+
+// With the yard not seen, a gift that is due goes to a friend out on the desktop: the hidden loop
+// looks now and then, only friends out there bring it, and the yard shows nothing of it (the
+// desktop does, overlay.js). One timer asks, and the backend says where it went, so it never
+// comes twice.
+test('while the yard is not seen, a due gift comes only through a friend out on the desktop', async t => {
+  const clock = fixture(t);
+  clock.together();
+  const decor = await fresh();
+  const v = state.views.get(pet.id);
+  let frame = 0;
+  // The hidden loop's frames, a second apart.
+  const away = async (frames = 1) => {
+    for (let i = 0; i < frames; i++) {
+      frame += 1000;
+      decor.awayGiftTick(frame);
+      await flush();
+    }
+  };
+  await away(30);
+  clock.advance(20 * MIN);
+  await away(30);
+  assert.equal(gifts().length, 0, 'the friend is in the yard only: the gift waits for the yard');
+  state.data.pets = [{ ...pet, onDesktop: true }];
+  answer = { desktop: true, up: true, level: 2 };
+  // Its wait starts at the next look, as in the yard.
+  await away(10);
+  clock.advance(20 * MIN);
+  let frames = 0;
+  while (!gifts().length && frames < 60) {
+    await away();
+    frames++;
+  }
+  assert.deepEqual(gifts(), [['gift', clock.today, pet.id]]);
+  assert.ok(frames > 1 && frames <= 15, `looked for now and then, not every frame (${frames})`);
+  assert.equal(v.bubble.textContent, '', 'the yard says nothing of a gift the desktop shows, nor of its level');
+  await away(60);
+  assert.equal(gifts().length, 1, 'once');
+});
+
+test('while the yard is not seen, a thanks gift comes through a friend out on the desktop too', async t => {
+  const clock = fixture(t);
+  clock.together();
+  state.data.bonds[pet.id].points = 60;
+  const decor = await fresh();
+  const v = state.views.get(pet.id);
+  let frame = 0;
+  const away = async () => {
+    frame += 60_000;
+    decor.awayGiftTick(frame);
+    await flush();
+  };
+  for (let i = 0; i < 10; i++) await away();
+  assert.equal(calls.filter(c => c[0] === 'thanks').length, 0, 'not from a friend in the yard only');
+  state.data.pets = [{ ...pet, onDesktop: true }];
+  answer = { desktop: true };
+  for (let i = 0; i < 10; i++) await away();
+  assert.deepEqual(
+    calls.filter(c => c[0] === 'thanks'),
+    [['thanks', pet.id, 2]],
+  );
+  assert.equal(v.bubble.textContent, '');
 });

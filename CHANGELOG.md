@@ -20,6 +20,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Friends with an AI know what happened in the yard over the last day, in a chat with you and when they chat among themselves: the album's first catches and finds, a first tree of its kind grown up, a gift they brought you, and how close you two are. They bring it up now and then, in your language.
 - Soft sounds for more of the yard: a find dug up, a seed or a tree planted, a flower or a tree pressed (also on the desktop), a friend found in hide and seek, and a longer one when a book of the album is complete.
 - **Play → Find → Catch a bug**: the selected friend catches the bug nearest to it, or says none is out.
+- Friends on the desktop count and celebrate too: a pat there adds closeness as one in the yard does, a new level is cheered with a hop, hearts and a line, and while the yard window is closed a gift that is due comes to a friend on the desktop, who tells you and sets it down beside it. Opening the yard brings no second gift or celebration.
 
 ### Changed
 
@@ -67,6 +68,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The website's and the README's pictures of the yard show it as it is played, without the painted hand that points at a friend until it has been patted.
 - The guide's chat and play pages say that friends know what happened in the yard over the last day.
 - The guide's play page names **Catch a bug** in every language.
+- The Desktop mode and Play guides say that a desktop pat counts toward closeness and that a gift can come to a friend on the desktop.
 
 ## [1.10.0] - 2026-11-27
 

@@ -472,6 +472,7 @@ export const strings = {
   'decor.brought_thanks': '{name}送来了{kind}，纪念你们变得更亲近。',
   'decor.gift_memento': ['这是我最珍惜的东西，送给你！', '看到它就想想我吧！', '这是我的宝贝，收下吧！'],
   'decor.gift_thanks': ['最近感觉和你更亲近了，送你！', '这是我的谢礼！', '这是我们的纪念！'],
+  'decor.gift_album': ['我给你带礼物来啦！乐园满了，先放图鉴里了。', '我把礼物放进图鉴啦！', '礼物在图鉴里等你哦！'],
   'decor.visit_bench': ['歇一会儿吧。', '从这儿看风景真好。', '啊，好舒服。'],
   'decor.visit_lantern': ['又暖又亮。', '晚上会发光！', '温暖的灯光～'],
   'decor.visit_birdhouse': ['有谁在家吗？', '叽叽喳喳！', '小鸟的小房子。'],

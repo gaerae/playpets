@@ -48,6 +48,7 @@ import { endFishing, fishingNow, refitFishing, setupCatch, soloFishing } from '.
 import { christmasNightCheck, setupChristmasNight } from './yard/christmas-night.js';
 import { loadContent } from './yard/content.js';
 import {
+  awayGiftTick,
   decorButton,
   giftTick,
   putAway,
@@ -561,7 +562,11 @@ function interval(now, early) {
   return Math.max(SOONEST_MS, next);
 }
 function animate(now) {
-  if (document.hidden || !shown) return UNSEEN_MS;
+  if (document.hidden || !shown) {
+    // Nothing is drawn, but a gift that is due still comes, to a friend out on the desktop.
+    awayGiftTick(now);
+    return UNSEEN_MS;
+  }
   const dt = Math.min(120, now - last);
   last = now;
   judge(now);

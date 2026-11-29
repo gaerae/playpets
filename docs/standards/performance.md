@@ -66,6 +66,7 @@
 - Strolling friends cost the same before and after (8.6–10.1% against 8.7–9.3%): walking wakes the loop for each step anyway.
 - Do not draw when the window is not visible.
   - Loops return right away when `document.hidden` is set or when the backend reports the window hidden (the `window` event, `<html data-unseen>`).
+  - The yard's loop, unseen, still looks for a due gift every 15 s (`awayGiftTick` in `src/yard/decor.js`) and draws nothing: only a friend out on the desktop brings it, and the backend sets it out there (`brought_out` in `commands/friends.rs`).
   - The yard's page listens for the `window` event before its first question, so a window shown or closed while the page loads is heard.
   - What came before that (a start at login) it reads from `windowShown` in `bootstrap`, and again from the answer to `windowReady`.
   - Events and answers may cross: an event heard while a question was on its way stands over the answer.
@@ -90,7 +91,7 @@
 - A desktop window is sent a change only when its part differs from the last one sent, apart from `desktopLayout`: the overlay thread's `layout` event carries where things stand.
   - A pat, time together, a letter or a catch changes nothing there and sends it nothing.
 - An event goes only to the windows that act on its kind (`hears` in `app.rs`):
-  - `status`, `say` and `play` go to both; `visit` to the desktop only.
+  - `status`, `say` and `play` go to both; `visit` and `brought` to the desktop only.
   - Every other kind (`busy`, chat messages, updates, the window shown or hidden) goes to the yard only.
   - A new kind the overlay acts on goes into `OVERLAY_EVENTS`; the test above checks the list against `overlay.js`.
 - A change only the desktop shows is not pushed to the yard window:
@@ -298,3 +299,4 @@ Follow these when you can. When you cannot, say why in the PR.
 - 2026-11-15 A window loads only the string table it speaks and English; the first render does not wait for the companions' authored actions
 - 2026-11-15 A page started in a hidden window knows it from `bootstrap`, and the backend's word starts a rest too; the window shows once the yard is drawn; WebView2 is told when the window is hidden; in WebView2 the clouds move in pixel steps
 - 2026-11-15 The overlay's loop wakes when a friend's cell ends and rests with reduced motion; the overlay thread looks at the pointer by its distance from the friends, up to 500ms apart
+- 2026-11-29 The unseen yard looks for a due gift every 15 s and hands it to a friend on the desktop; `brought` goes to the desktop only

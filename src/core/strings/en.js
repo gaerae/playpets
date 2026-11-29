@@ -479,6 +479,11 @@ export const strings = {
     'It’s special. It’s yours now!',
   ],
   'decor.gift_thanks': ['We’re closer these days, so this is for you!', 'A thank-you, from me!', 'This one is for us!'],
+  'decor.gift_album': [
+    'I brought you something! The yard’s full, so it’s in the album.',
+    'I left a present in the album for you!',
+    'Your present’s waiting in the album!',
+  ],
   'decor.visit_bench': ['Time for a little rest.', 'What a nice view from here.', 'Ahh, comfy.'],
   'decor.visit_lantern': ['So warm and bright.', 'It glows at night!', 'Cozy light~'],
   'decor.visit_birdhouse': ['Is someone home?', 'Tweet tweet!', 'A little house for birds.'],

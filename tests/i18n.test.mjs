@@ -76,7 +76,7 @@ test('the empty shelf names the Import button as it is labelled', () => {
 });
 
 // Every relationship the friend settings offer (index.html) has its own voice for the moments a
-// friend speaks up on its own (bond.js lineFor); a friend uses the plain lines.
+// friend speaks up on its own (voice.js lineFor); a friend uses the plain lines.
 test('every relationship has its own welcome, closeness and dear lines', async () => {
   const html = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
   const relations = [...html.matchAll(/name="relation" value="(\w+)"/g)].map(m => m[1]);

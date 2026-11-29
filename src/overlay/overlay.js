@@ -27,9 +27,11 @@ import { plain } from '../core/text.js';
 import { every, everyMinute, halt, moveTo } from '../core/ticker.js';
 import { useCatalog } from '../yard/catalog.js';
 import { findOutKind, visitLines } from '../yard/find-out.js';
+import { localDay } from '../yard/growth.js';
 import { poke, showLamp } from '../yard/poke.js';
 import { answer, remarker } from '../yard/press-answer.js';
 import { periodFor } from '../yard/scene.js';
+import { lineFor } from '../yard/voice.js';
 import { arriveOnceDrawn, arrivalOf, drawnNow, dropIn, dust, popUp } from './arrive.js';
 import { ring } from './chime.js';
 import { dressDecor, drawDecor, pressLook } from './decor-view.js';
@@ -180,7 +182,11 @@ function create(pet) {
     view.drag = null;
     await api.dragStop();
     if (button.hasPointerCapture(e.pointerId)) button.releasePointerCapture(e.pointerId);
-    if (!moved) await api.play('pet', pet.id);
+    if (moved) return;
+    // It counts toward closeness as a pat in the yard does, on the person's own day (commands/
+    // friends.rs play); a level it reaches is cheered here, and the yard leaves it be.
+    const r = await api.play('pet', pet.id, localDay(new Date()));
+    if (r?.ok && r.data?.up && views.get(pet.id) === view) celebrate(view);
   };
   button.onpointercancel = () => {
     view.drag = null;
@@ -344,9 +350,10 @@ function friendArrives(v, position) {
   });
 }
 // A gift, a flower or a tree pops up, and the friend standing nearest hops and says something
-// about it.
+// about it: not about a gift a friend here just brought, which told of it already (bringGift).
 function thingArrives(v) {
   popUp(v.button, { reduced: reduced.matches });
+  if (brought.delete(v.id)) return;
   const friend = remarker(
     [...views.values()].filter(f => !f.drag),
     f => Math.abs(f.mid - v.mid),
@@ -466,6 +473,46 @@ function say(v, message) {
   clearTimeout(v.timer);
   v.timer = setTimeout(() => (v.bubble.hidden = true), 6000);
 }
+// What a friend tells of a gift it brought or a level it reached stays this long before a pat's
+// everyday answer may take its place.
+const TELL_MS = 3500;
+function tell(v, message) {
+  say(v, message);
+  v.toldUntil = performance.now() + TELL_MS;
+}
+const telling = v => performance.now() < (v.toldUntil || 0);
+function hop(v) {
+  v.pose = 'jump';
+  v.since = performance.now();
+  v.until = v.since + 1400;
+  enliven(v);
+}
+// A friend grew closer out here (a pat, or a gift it brought): it hops, hearts float up and it says
+// so in its own voice. The yard cheers only what it saw (yard/bond.js celebrate).
+function celebrate(v) {
+  hop(v);
+  hearts(v);
+  tell(v, lineFor(v.pet, 'bond.up_line'));
+}
+// Gifts a friend here told of that have not arrived yet: they pop up with no other remark.
+const brought = new Set();
+/** The lines a friend says on bringing the gift `event` tells of (commands/friends.rs told): a
+ * memento's, a thanks gift's or an everyday one's, or, for one that waits in the album because the
+ * yard is full (no gift out here), where to find it. */
+function giftLines(event) {
+  if (!event.decorId) return 'decor.gift_album';
+  if (event.memento) return 'decor.gift_memento';
+  return event.thanks ? 'decor.gift_thanks' : 'decor.gift';
+}
+// A friend out here brought a gift while the yard was not seen: it hops and says so, the gift pops
+// up beside it a moment later (thingArrives), and a level the gift's closeness reached comes after.
+function bringGift(v, event) {
+  if (event.decorId) brought.add(event.decorId);
+  hop(v);
+  if (event.memento) hearts(v);
+  tell(v, pick(list(giftLines(event))));
+  if (event.level) setTimeout(() => views.get(v.pet.id) === v && celebrate(v), TELL_MS);
+}
 api.onChange(next => {
   pushed.state = pushed.layout = true;
   data = next;
@@ -511,13 +558,16 @@ api.onEvent(event => {
       drawNow();
     }
     if (event.type === 'say') say(v, event.message);
+    if (event.type === 'brought') bringGift(v, event);
     if (event.type === 'play') {
       v.pose = event.action === 'wave' ? 'wave' : 'jump';
       v.until = performance.now() + 1400;
       v.since = performance.now();
       if (event.action === 'pet') hearts(v);
       drawNow();
-      say(v, event.action === 'treat' ? t('care.yum') : event.action === 'wave' ? t('care.hello') : t('care.happy'));
+      // A level this pat reached, or a gift just told of, keeps its words.
+      if (!telling(v))
+        say(v, event.action === 'treat' ? t('care.yum') : event.action === 'wave' ? t('care.hello') : t('care.happy'));
     }
   }
 });

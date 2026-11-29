@@ -176,6 +176,7 @@ async function frameLoop({
   views = new Map(),
   scenery = { busy: () => false, lively: () => false, frame: () => {} },
   moveFriends = () => {},
+  awayGiftTick = () => {},
 } = {}) {
   const source = await readFile('src/app.js', 'utf8');
   const loop = source.slice(source.indexOf('\nconst BUSY_MS'), source.lastIndexOf('\ntry {'));
@@ -204,6 +205,7 @@ async function frameLoop({
     scene: {},
     ...Object.fromEntries([...yardLife, 'playGame'].map(name => [name, noop])),
     moveFriends,
+    awayGiftTick,
     $: () => ({ hidden: true }),
   };
   return vm.runInNewContext(`${loop}\n({ animate, BUSY_MS, CALM_MS })`, context);
@@ -278,13 +280,18 @@ test('a wake for a sprite cell leaves the weather canvas to the yard pace', asyn
   assert.deepEqual(moved[1], [1100, 100], 'and then moves for the whole time since it last did');
 });
 
+// Unseen, it draws nothing, and only asks whether a gift is due for a friend out on the desktop
+// (decor.js awayGiftTick, which looks every 15 s of these).
 test('the frame loop wakes about once a second while the yard cannot be seen', async () => {
-  const seen = await frameLoop();
+  const looked = [];
+  const seen = await frameLoop({ awayGiftTick: now => looked.push(now) });
   assert.equal(seen.animate(1000), seen.CALM_MS, 'a still yard in view keeps its calm pace');
+  assert.deepEqual(looked, [], 'in view, the yard brings its own gifts');
   for (const unseen of [{ hidden: true }, { shown: false }]) {
-    const { animate, CALM_MS } = await frameLoop(unseen);
+    const { animate, CALM_MS } = await frameLoop({ ...unseen, awayGiftTick: now => looked.push(now) });
     assert.ok(animate(1000) >= 1000, `${JSON.stringify(unseen)} waits a second, not ${CALM_MS}ms`);
   }
+  assert.deepEqual(looked, [1000, 1000], 'a gift may still come out on the desktop');
 });
 
 // The Let them chat now and then interval of app.js, with the page around it: what it started.

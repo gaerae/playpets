@@ -42,7 +42,7 @@ Every friend at once:
 
 | Action | How |
 |---|---|
-| Pat | Left-click a friend once |
+| Pat | Left-click a friend once. It counts toward [closeness](./play.md#closeness) as a pat in the yard does, and a friend that reaches a new level hops, lets out hearts and says so |
 | Move | Drag a friend and drop it, onto another monitor too |
 | Chat | Point at a friend: its name shows below it with a speech mark. Click the name and the yard opens on that friend's chat |
 | Menu | Right-click a friend for **Talk to** or **Take off the desktop**. A gift, a flower, a tree and a fish, bug or keepsake from the album have **Take off the desktop**; a flower in bloom with a patch also has **One bloom** and **A patch** |
@@ -64,6 +64,7 @@ Right-click a gift in the yard, such as the bench or a flowerpot, and choose **S
 - A click answers: the pinwheel spins, the wind chime swings and rings, the lantern switches off and on until the time of day changes, and the others bob. Now and then a friend standing near says something about it. With reduced motion nothing turns, but the light still switches and the chime still rings.
 - Set the wind chime, the hanging pot or the mobile down near the top of a screen and it hangs from there on a cord, swinging when clicked.
 - A fish, bug, keepsake or footprint animal set out from the album goes out like a gift, or straight from its card with the small screen button ([Album](./play.md#album)). Each answers a click its own way: a fish swims a turn with a few bubbles, a butterfly flaps, a firefly blinks, a keepsake sparkles and an animal hops.
+- While the yard window is closed, a gift that is due comes to a friend out on the desktop. The friend hops, tells you, and the gift pops up beside it; when the yard is full, the friend says it is waiting in the album. Opening the yard later brings no second one.
 - Putting a gift away in the yard takes it off the desktop too. A gift that came before can be set out again from the album ([Gifts](./play.md#gifts)).
 - The snowman and the Christmas gifts are on the desktop only while the yard shows them ([Seasonal events](./play.md#seasonal-events)). The snowman keeps its scarf, hat and nose and the tree its ornaments.
 - On [Christmas night](./play.md#christmas-night) the tree on the desktop grows along with the one in the yard.

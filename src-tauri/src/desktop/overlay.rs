@@ -381,6 +381,13 @@ impl Overlay {
         layout_of(&d, &d.mons)
     }
 
+    /// Where the gift `item` that friend `friend` brings is set down (its box's top left), beside
+    /// the friend as it stands now (beside_friend). Asks nothing of the main thread, so it is safe
+    /// to call while holding the app's state lock.
+    pub fn beside(&self, friend: &str, item: &Item) -> Option<(f64, f64)> {
+        beside_friend(&crate::app::hold(&self.inner), friend, item)
+    }
+
     /// The grass as the overlay page draws it (`ground_view`), by the monitors as last asked for.
     pub fn ground(&self) -> Value {
         let d = crate::app::hold(&self.inner);
@@ -695,6 +702,28 @@ fn floor_gap(d: &Inner, mons: &[Mon]) -> f64 {
 fn landing<'a>(item: &Item, floor: f64, mons: &'a [Mon]) -> Option<&'a Mon> {
     let primary = mons.first()?;
     Some(screen_of(item, start_of(item, 0, primary, floor), mons, primary))
+}
+
+/// Where a gift (`gift`) that friend `id` brings is set down, as the yard sets one down beside its
+/// friend (src/yard/decor.js bring): its drawing's foot on the line the friend's feet stand on, its
+/// middle most of a friend's width to the side with more of the screen, inside the work area. None
+/// while the friend is not placed on a screen the overlay knows.
+fn beside_friend(d: &Inner, id: &str, gift: &Item) -> Option<(f64, f64)> {
+    let friend = d.pets.iter().find(|p| p.id == id)?;
+    let &(x, y) = d.positions.get(id)?;
+    let (w, h) = dims(friend);
+    let area = &monitor_of_box(&d.mons, x, y, (w, h))?.area;
+    let (gw, gh) = dims(gift);
+    let middle = x + w / 2.0;
+    let side = if middle < area.x + area.w / 2.0 { 1.0 } else { -1.0 };
+    let feet = y + h - SPRITE_FOOT;
+    Some(clamp_to(
+        area,
+        middle + side * friend.size * 0.9 - gw / 2.0,
+        feet - gh * gift.foot,
+        gw,
+        gh,
+    ))
 }
 
 /// How near a work area's top a hanging gift's box is set down to hang from it.
@@ -2123,5 +2152,33 @@ mod tests {
             );
             assert_eq!(crate::app::hold(&overlay.inner).grass, Some(Span(0.25, 0.75)));
         }
+    }
+
+    // A friend out here sets the gift it brings down beside it, as in the yard (decor.js bring): the
+    // gift's drawing ends on the line its feet stand on, on the side with more of the screen, and
+    // stays on the work area. Not placed on any screen yet, it says nothing.
+    #[test]
+    fn a_gift_a_friend_brings_stands_beside_it_on_its_feet_line() {
+        let bench = out("bench", None, Some((151.0, 121.0)));
+        let mut d = Inner {
+            pets: vec![out("pip", None, None)],
+            ..Inner::default()
+        };
+        assert_eq!(beside_friend(&d, "pip", &bench), None, "no screens known");
+        d.mons = screen();
+        assert_eq!(beside_friend(&d, "pip", &bench), None, "not placed yet");
+        let (w, h) = dims(&d.pets[0]);
+        let feet = |y: f64| y + h - SPRITE_FOOT;
+        d.positions.insert("pip".into(), (100.0, 500.0));
+        let (x, y) = beside_friend(&d, "pip", &bench).unwrap();
+        assert_eq!(y + 121.0, feet(500.0), "on its feet line");
+        assert!(x > 100.0 + w / 2.0, "to the right, where there is more room");
+        d.positions.insert("pip".into(), (1100.0, 500.0));
+        let (x, _) = beside_friend(&d, "pip", &bench).unwrap();
+        assert!(x + 151.0 < 1100.0 + w / 2.0, "to the left near the right edge");
+        // Near the bottom, a tall gift still stands on the screen.
+        d.positions.insert("pip".into(), (1230.0, 825.0 - h));
+        let (x, y) = beside_friend(&d, "pip", &out("tree", None, Some((300.0, 400.0)))).unwrap();
+        assert!(x >= 0.0 && x + 300.0 <= 1440.0 && y >= 25.0 && y + 400.0 <= 825.0);
     }
 }
