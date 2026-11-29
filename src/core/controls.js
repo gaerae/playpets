@@ -475,7 +475,9 @@ export function setupControls({
         // keeps the focus in its own box.
         if (action.dataset.panel !== 'pet') $('close-panel').focus();
       } else if (
-        ['feed', 'chatter', 'plant-tool', 'fish-tool', 'album-button', 'dig-tool', 'tree-tool'].includes(action.id) ||
+        ['feed', 'chatter', 'plant-tool', 'fish-tool', 'bug-tool', 'album-button', 'dig-tool', 'tree-tool'].includes(
+          action.id,
+        ) ||
         action.hasAttribute('data-game')
       )
         closeControls();

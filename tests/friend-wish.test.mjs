@@ -202,3 +202,12 @@ test('a wish told on the desktop is told there once, not again in the yard', () 
   assert.match(told, /brought\.add\(event\.decorId\)/, 'its gift pops up beside it');
   assert.match(told, /celebrate\(v\)/, 'a level it reached is cheered');
 });
+
+// A flower can bloom, and grant a wish, while the window is hidden and no friend is on the desktop:
+// the thanks waits for the yard to be seen instead of playing to an empty screen.
+test('a wish granted while nobody sees the yard is thanked when it is seen', () => {
+  const wish = readFileSync(new URL('../src/yard/wish.js', import.meta.url), 'utf8');
+  assert.match(wish, /setTimeout\(\(\) => whenSeen\(\(\) => thank\(answer, received\)\), THANK_AFTER\)/);
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /seenNow\(\)/, 'the app says when the yard is seen again');
+});

@@ -4,6 +4,7 @@
 import { joinSentences, list, t } from '../core/i18n.js';
 import { pick } from '../core/math.js';
 import { seasonYear, systemSouth } from '../core/season.js';
+import { unseen, whenSeen } from '../core/seen.js';
 import { $, recall, remember, views } from '../core/state.js';
 import { artSvg } from './art.js';
 import { showCard } from './card.js';
@@ -16,6 +17,7 @@ import { worldAllows } from './worlds.js';
 // The event whose card waits for the window to be shown.
 let waiting = null,
   revealTimer;
+const eventSeen = () => waiting && eventChanged(waiting);
 /** The seasonal event changed (sky.js, when it paints the scene): `event` is the new one, or null. */
 export function eventChanged(event) {
   clearTimeout(revealTimer);
@@ -36,15 +38,15 @@ export function eventChanged(event) {
   // mode at login) waits until it is shown, and the friends have come in by then.
   const seen = `event-${event.id}-${new Date().getFullYear()}`;
   if (recall(seen) === '1') return;
-  if (document.hidden) {
+  if (unseen()) {
     waiting = event;
-    document.addEventListener('visibilitychange', () => waiting === event && eventChanged(event), { once: true });
+    whenSeen(eventSeen);
     return;
   }
   waiting = null;
   revealTimer = setTimeout(() => {
     if (!worldAllows(scene.world, 'seasonalEffects') || scene.event !== event.id) return;
-    if (document.hidden) {
+    if (unseen()) {
       eventChanged(event);
       return;
     }
@@ -61,8 +63,14 @@ const SEASON_TOLD = 'season-told';
 /** Names one coming of `season` around `date`, by the year its run began (core/season.js
  * seasonYear): a northern winter or a southern summer past New Year is the one from the year before. */
 export const seasonKey = (season, date, south = false) => `${season}-${seasonYear(date, south)}`;
+// The season whose card waits for the window to be shown.
 let seasonTimer,
-  seasonWaiting = false;
+  seasonWaiting = null;
+function seasonSeen() {
+  const season = seasonWaiting;
+  seasonWaiting = null;
+  if (season && scene.season === season) seasonCame(season);
+}
 /** The yard's season is `season` (sky.js, as it changes and once at start): a card says what it
  * brings, and a friend hops and says something about it, once per season. The first run only notes
  * it, and a season picked by hand (`chosen`) is no news. A hidden window waits until it is shown. */
@@ -72,25 +80,16 @@ export function seasonCame(season, { chosen = false } = {}) {
     last = recall(SEASON_TOLD);
   if (last === key) return;
   if (last === null) return remember(SEASON_TOLD, key);
-  if (document.hidden) {
-    if (!seasonWaiting) {
-      seasonWaiting = true;
-      document.addEventListener(
-        'visibilitychange',
-        () => {
-          seasonWaiting = false;
-          if (scene.season === season) seasonCame(season);
-        },
-        { once: true },
-      );
-    }
+  if (unseen()) {
+    seasonWaiting = season;
+    whenSeen(seasonSeen);
     return;
   }
   clearTimeout(seasonTimer);
   // After an event's card (1.8 s), which, when both come on one day, goes first.
   seasonTimer = setTimeout(() => {
     if (scene.season !== season || recall(SEASON_TOLD) === key) return;
-    if (document.hidden) return seasonCame(season);
+    if (unseen()) return seasonCame(season);
     remember(SEASON_TOLD, key);
     showCard(
       `<img class="decor-art" src="art/ui/${season}.webp" alt="">`,

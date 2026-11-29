@@ -118,6 +118,14 @@ test('small and large windows open the same board and actual actions run once', 
   await node('play-panel').dispatch('click', { target: action });
   assert.equal(digs, 1, 'the board uses the actual action instead of a proxy click');
   assert.equal(node('play-panel').hidden, true);
+  // Every Find tool sends the person to the yard, so the board gets out of the way of each.
+  for (const id of ['fish-tool', 'bug-tool']) {
+    openPlay();
+    const tool = node(id);
+    tool.localName = 'button';
+    await node('play-panel').dispatch('click', { target: tool });
+    assert.equal(node('play-panel').hidden, true, `${id} closes the board`);
+  }
   openPlay();
   await node('play-panel').dispatch('keydown', { key: 'Escape' });
   assert.equal(node('play-panel').hidden, true);

@@ -9,6 +9,7 @@ import { setupInteractions } from './core/interactions.js';
 import { onShortcut } from './core/keys.js';
 import { setupNotices } from './core/notices.js';
 import { setupProblemReports } from './core/problems.js';
+import { seenNow } from './core/seen.js';
 import { setSpriteSeason } from './core/sprites.js';
 import {
   $,
@@ -503,6 +504,8 @@ function seenAs(visible) {
   soundSeen(shown);
   // CSS animations (the clouds) rest too; see base.css.
   document.documentElement.toggleAttribute('data-unseen', !shown);
+  // News kept for someone to see it (core/seen.js) comes now.
+  seenNow();
   yardRest.check();
   // Seen again, Christmas night catches up; hidden, its check stops the sleigh and the glints.
   christmasNightCheck();
@@ -512,6 +515,8 @@ function seenAs(visible) {
 // From here the backend's word reaches what it stops; what it said while the page was set up counts now.
 setUp = true;
 if (!shown) seenAs(false);
+// The page shown again (a macOS window brought back from behind another app) gives kept news too.
+document.addEventListener('visibilitychange', seenNow);
 
 // Twenty frames a second while a friend moves (a walk, a pose, a game, a treat being placed) and
 // while creatures fly or petals and leaves fall, fifteen in rain and while birds or a shooting star

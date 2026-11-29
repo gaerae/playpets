@@ -1222,7 +1222,7 @@ test('compact controls hide the dock, offer a corner button and scroll only the 
   // update) come with the pointer, the keyboard or their open panel, and a screen without hover keeps them.
   assert.match(
     css,
-    /@media\(hover:hover\)\{body\.compact:not\(:hover\):is\(\.compact-launcher,\.update-compact\):not\(:focus-visible,\[aria-expanded="true"\],\.has-new\)\{opacity:0/,
+    /@media\(hover:hover\)\{body\.compact:not\(:hover\):is\(\.compact-launcher,\.update-compact\):not\(:focus-visible,\[aria-expanded="true"\],\.has-new,:has\(>\.show-how\)\)\{opacity:0/,
   );
   const html = await readFile('src/index.html', 'utf8');
   assert.match(html, /id="close-controls"/);
@@ -1715,7 +1715,13 @@ test("a small window's album card keeps its corner tags out of the words' column
 test("a small window's corner button wears the new-find dot and stays in sight with it", async () => {
   const css = await styles();
   assert.match(css, /#compact-launcher\.has-new::after/);
-  assert.match(css, /:not\(:focus-visible,\[aria-expanded="true"\],\.has-new\)\{opacity:0/);
+  assert.match(css, /:not\(:focus-visible,\[aria-expanded="true"\],\.has-new,:has\(>\.show-how\)\)\{opacity:0/);
+});
+
+// The hand that shows where a tool is points at that button in a small window, so the button stays
+// in sight while the hand is on it, as it does for the dot.
+test("a small window's corner button stays in sight while the hand points at it", async () => {
+  assert.match(await styles(), /\.has-new,:has\(>\.show-how\)\)\{opacity:0/);
 });
 
 // A press answered with reduced motion brightens the drawing for a moment and moves nothing.

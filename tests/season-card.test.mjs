@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import './support/content.mjs';
+import { seenNow } from '../src/core/seen.js';
 import { seasonCame, seasonKey } from '../src/yard/festival.js';
 import { scene } from '../src/yard/world.js';
 import { element, installStorage, keepGlobals } from './support/dom.mjs';
@@ -26,10 +27,15 @@ function page(t, told = null) {
   const card = element('div', { hidden: true, querySelector: () => element() }),
     stored = new Map(told ? [['season-told', told]] : []);
   installStorage(t, { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) });
+  const unseen = new Set();
   globalThis.document = {
     hidden: false,
     getElementById: () => card,
     addEventListener() {},
+    documentElement: {
+      hasAttribute: name => unseen.has(name),
+      toggleAttribute: (name, on) => (on ? unseen.add(name) : unseen.delete(name)),
+    },
   };
   Object.assign(scene, { world: 'woodland', season: 'autumn' });
   return { card, stored };
@@ -59,4 +65,17 @@ test('the first run only notes the season, and a season picked by hand is not to
   t.mock.timers.tick(2400);
   assert.equal(card.hidden, true, 'a season picked by hand is no news');
   assert.equal(stored.get('season-told'), seasonKey('autumn', new Date()), 'nor noted');
+});
+
+test('a minimized window keeps the card until the yard is seen', t => {
+  // WebView2 keeps a minimized page visible, so the backend's word (data-unseen) is what says it.
+  const { card } = page(t, seasonKey('summer', new Date(2026, 6, 1)));
+  document.documentElement.toggleAttribute('data-unseen', true);
+  seasonCame('autumn');
+  t.mock.timers.tick(2400);
+  assert.equal(card.hidden, true, 'nobody would see it');
+  document.documentElement.toggleAttribute('data-unseen', false);
+  seenNow();
+  t.mock.timers.tick(2400);
+  assert.equal(card.hidden, false, 'it shows once the window is seen');
 });

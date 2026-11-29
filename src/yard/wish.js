@@ -9,6 +9,7 @@
 
 import { list, t } from '../core/i18n.js';
 import { pick } from '../core/math.js';
+import { unseen, whenSeen } from '../core/seen.js';
 import { aiming, call, data, game, views } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
 import { previewSvg } from './art.js';
@@ -80,7 +81,7 @@ export function renderWish(today = localDay(new Date())) {
 function offer(now) {
   const today = localDay(now);
   if (seen.day !== today) seen = { day: today, minutes: 0 };
-  if (document.hidden || document.documentElement.hasAttribute('data-unseen')) return;
+  if (unseen()) return;
   seen.minutes += 1;
   const g = data.garden;
   if (!g || asking || !mayWish({ today, wish: g.wish, seen: seen.minutes, busy: !!game || !!aiming })) return;
@@ -149,7 +150,7 @@ export function wishAnswered(book, kind) {
     .then(answer => {
       wish.granted = true;
       renderWish(today);
-      setTimeout(() => thank(answer, received), THANK_AFTER);
+      setTimeout(() => whenSeen(() => thank(answer, received)), THANK_AFTER);
     })
     .catch(() => {})
     .finally(() => {
