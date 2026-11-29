@@ -688,7 +688,7 @@ test('the landing shows every album book and every seasonal event with how to en
       assert.ok(line?.length > 8 && line.length <= (lang === 'en' ? 110 : 60), `${lang}: ${id}`);
     }
     for (const key of chipKeys(tokens)) assert.ok(strings[key], `${lang}: ${key}`);
-    for (const key of ['title', 'lead', 'south', 'link', 'letter', 'christmas', 'pick', 'gifts'])
+    for (const key of ['title', 'lead', 'southWord', 'link', 'letter', 'christmas', 'pick', 'gifts'])
       assert.ok(sections.year[key]?.length, `${lang}: year ${key}`);
     for (const key of ['title', 'lead', 'link']) assert.ok(sections.album[key]?.length, `${lang}: album ${key}`);
     for (const key of ['when', 'or', 'also']) assert.ok(sections.recipe[key]?.length, `${lang}: recipe ${key}`);
@@ -699,7 +699,13 @@ test('the landing shows every album book and every seasonal event with how to en
     assert.ok(scene?.seasons?.length, `${id}: scene`);
   assert.match(read('website/.vitepress/theme/YearStory.vue'), /<SceneChips[^>]*:event="item\.id"/);
   assert.match(read('website/.vitepress/theme/SceneChips.vue'), /events\.json[\s\S]*\?\.scene/);
+  // South of the equator an event's own dates sit on its card beside the north's (events.js
+  // monthDays, so the rainy season's own southern dates show), not in a sentence below the year.
+  const year = read('website/.vitepress/theme/YearStory.vue');
+  assert.match(year, /monthDays\(/);
+  assert.match(year, /class="year-south-days"/);
   const landing = read('website/.vitepress/theme/Landing.vue');
+  assert.doesNotMatch(landing, /t\.year\.south\b/);
   assert.match(landing, /t\.year\.gifts/);
   assert.match(landing, /ALBUM_BOOKS/);
   assert.ok(landing.indexOf('class="play-story"') < landing.indexOf('<AlbumBooks'));

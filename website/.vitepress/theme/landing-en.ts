@@ -140,8 +140,7 @@ export const sections = {
       letter: 'Your closest friend writes about your year together. Reply in up to 200 characters.',
       newyear: 'Friends greet the new year and bring a kite. Your reply comes back with a cheer.',
     },
-    south:
-      'South of the equator, the cherry blossom festival, rainy season, firefly nights, harvest moon and falling leaves come six months later; the winter lights, the letter and the New Year keep their dates.',
+    southWord: 'South',
     gifts: 'An event’s gifts come only on its dates, and a gift you have stays for good.',
     link: 'All about the seasonal events',
   },

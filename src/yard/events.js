@@ -14,6 +14,7 @@
 
 import { joinList, language, t } from '../core/i18n.js';
 import { seasonFor } from '../core/season.js';
+import { datesOf, day } from './event-dates.js';
 
 /** The events, filled in place from events.json once at start (content.js) or by a test. */
 const EVENTS = [];
@@ -25,26 +26,6 @@ export function useEvents(json) {
 // A month-day as a number (April 1 is 401), and six months on for the south, kept inside the month
 // it lands in (August 31 is the last of February: the 28th as a first day, so no year loses it,
 // the 29th as a last). The same rule as src-tauri/src/pets/content.rs.
-const day = text => {
-  const [m, d] = text.split('-').map(Number);
-  return m * 100 + d;
-};
-const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-const later = (md, last) => {
-  const month = ((Math.floor(md / 100) + 5) % 12) + 1,
-    days = month === 2 && last ? 29 : DAYS[month - 1];
-  return month * 100 + Math.min(md % 100, days);
-};
-
-// An event's first and last month-day, north or (`south`) south of the equator: its "south" dates
-// when it has them, else six months on unless it is fixed to the calendar.
-function datesOf(event, south) {
-  if (south && event.south) return [day(event.south.from), day(event.south.to)];
-  const from = day(event.from),
-    to = day(event.to);
-  return south && !event.fixed ? [later(from, false), later(to, true)] : [from, to];
-}
-
 /** Whether a month-day (MM-DD) falls in an event's dates, north or (`south`) south of the equator. */
 export function inEvent(event, monthDay, south = false) {
   const [from, to] = datesOf(event, south);

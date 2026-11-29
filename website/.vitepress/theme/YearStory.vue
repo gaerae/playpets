@@ -7,13 +7,14 @@
 <script setup lang="ts">
 import events from '../../../src/content/events.json';
 import { YEAR } from '../../../scripts/site-content.mjs';
+import { monthDays } from '../../../src/yard/event-dates.js';
 import { appWord, dayRange, kindArt, kindName } from './album-art';
 import SceneChips from './SceneChips.vue';
 
 const props = defineProps<{
   lang: string;
   seasons: string[];
-  copy: { letter: string; christmas: string; pick: string; gives: Record<string, string> };
+  copy: { letter: string; christmas: string; pick: string; southWord: string; gives: Record<string, string> };
   recipe: { when: string; or: string; also: string };
 }>();
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
@@ -36,6 +37,12 @@ const when = (item: { id: string; event?: boolean; from?: string; to?: string })
   const days = item.event ? events.events.find(e => e.id === item.id) : item;
   return days?.from && days?.to ? dayRange(props.lang, days.from, days.to) : '';
 };
+// South of the equator: an event's own dates there (events.js monthDays), or none for one that keeps
+// its dates everywhere (`fixed`) and for what is not an event.
+const south = (item: { id: string; event?: boolean }) => {
+  const event = item.event && events.events.find(e => e.id === item.id);
+  return event && !event.fixed ? dayRange(props.lang, ...(monthDays(event, true) as [string, string])) : '';
+};
 </script>
 
 <template>
@@ -46,7 +53,7 @@ const when = (item: { id: string; event?: boolean; from?: string; to?: string })
           <img v-if="kindArt(book, id)" v-bind="kindArt(book, id)" :alt="kindName(props.lang, book, id)" :title="kindName(props.lang, book, id)" loading="lazy" decoding="async" />
         </template>
       </div>
-      <p class="year-when"><b>{{ props.seasons[SEASONS.indexOf(item.season)] }}</b><span v-if="when(item)">{{ when(item) }}</span></p>
+      <p class="year-when"><b>{{ props.seasons[SEASONS.indexOf(item.season)] }}</b><span v-if="when(item)">{{ when(item) }}</span><span v-if="south(item)" class="year-south-days">{{ props.copy.southWord }} {{ south(item) }}</span></p>
       <h3>{{ title(item.id, !!item.event) }}</h3>
       <div v-if="item.event" class="year-pick">
         <p class="recipe-or">{{ props.copy.pick }}</p>

@@ -143,3 +143,14 @@ test('the rainy season rains more, and its snails and frogs come out in the rain
   assert.ok(chub('rain') > chub('clear'), 'likelier in the rain');
   for (let i = 0; i < 300; i++) assert.notEqual(bite('summer', 'day', 'rain', Math.random).fish.id, 'pale_chub');
 });
+
+// The landing's cards give each event's dates north and south as the app keeps them.
+test('an event gives its month-days north and south', async () => {
+  const { monthDays } = await import('../src/yard/event-dates.js');
+  const { events } = JSON.parse(readFileSync(new URL('../src/content/events.json', import.meta.url), 'utf8'));
+  const of = id => events.find(e => e.id === id);
+  assert.deepEqual(monthDays(of('rainy'), true), ['01-08', '01-19'], 'its own southern dates');
+  assert.deepEqual(monthDays(of('blossom'), true), ['10-01', '10-20'], 'six months on');
+  assert.deepEqual(monthDays(of('blossom'), false), ['04-01', '04-20']);
+  assert.deepEqual(monthDays(of('newyear'), true), monthDays(of('newyear'), false), 'a fixed one keeps its dates');
+});
