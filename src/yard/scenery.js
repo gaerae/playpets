@@ -853,6 +853,11 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
     busy,
     lively,
     near: (x, y, reach) => !!near(x, y, reach),
+    /** Where the creature nearest a point within `reach` is ({x, y}), or null. */
+    whereNear(x, y, reach) {
+      const c = near(x, y, reach);
+      return c && { x: c.x, y: c.y };
+    },
     catchAt,
     nearPetal: (x, y) => !!petalNear(x, y),
     catchPetal,

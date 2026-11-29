@@ -44,14 +44,19 @@ function yardWith(context, bugs) {
   views.set(far.id, at(far, 600));
   setData({ pets: [near, far], assets: [], statuses: {} });
   const asked = [];
-  // The yard's bugs, where they fly: near() finds one, catchAt() takes it within reach.
+  // The yard's bugs, where they fly, as scenery.js tells of them: near() says whether one is within
+  // reach, whereNear() where it is, and catchAt() takes it.
   const within = (x, y, reach) =>
     bugs
       .map(b => ({ b, d: Math.hypot(b.x - x, b.y - y) }))
       .filter(({ d }) => d < reach)
       .sort((a, b) => a.d - b.d)[0]?.b ?? null;
   setScenery({
-    near: (x, y, reach = 22) => within(x, y, reach),
+    near: (x, y, reach = 22) => !!within(x, y, reach),
+    whereNear: (x, y, reach = 22) => {
+      const bug = within(x, y, reach);
+      return bug && { x: bug.x, y: bug.y };
+    },
     catchAt: (x, y, reach) => {
       asked.push([x, y, reach]);
       const bug = within(x, y, reach);
@@ -111,7 +116,45 @@ test('a bug within reach is caught where the friend stands', async context => {
   }
 });
 
-test('a bug that flew off before the friend got there is missed, and said so', async context => {
+// A bug flies or crawls on while the friend walks, so it goes after it a body length at a time and
+// looks again at each step's end, as a person chasing one would.
+const { CHASE_LEGS } = await import('../src/yard/catch.js');
+const { geometry } = await import('../src/yard/field.js');
+// Arrives as motion.js arrives: the trip ends, then its arrive runs.
+const stepTo = (v, bug, gap) => {
+  const { arrive } = v.trip;
+  v.target = v.trip = null;
+  v.px = bug.x - 56 - gap;
+  v.py = bug.y;
+  arrive(v, 0);
+};
+
+test('a long way to the bug is walked a body length at a time, passing each step at its pace', async context => {
+  catches.length = 0;
+  const bugs = [{ species: catalog.bugs[0].id, x: 780, y: 200 }];
+  const { nodes } = yardWith(context, bugs);
+  try {
+    setSelected('near');
+    nodes.get('bug-tool').dispatch('click', {});
+    await settle();
+    const v = views.get('near'),
+      { left, w } = geometry(v.pet),
+      step = v.target.x * w + left - v.px;
+    assert.ok(step > 100 && step <= 113, `about one body length (${step})`);
+    assert.equal(v.trip.through, true, 'walked through, not stopped at');
+    assert.equal(v.trip.save, false, 'a step on the way is not kept');
+    // It comes into reach while the friend walks: the net swings on the way, no walk on to where it was.
+    bugs[0].x = 300;
+    stepTo(v, bugs[0], 0);
+    await settle();
+    assert.equal(catches.length, 1, 'caught as it came near');
+    assert.equal(v.target ?? null, null);
+  } finally {
+    done();
+  }
+});
+
+test('the last step stops with the bug in reach, and a bug that keeps away gets away', async context => {
   catches.length = 0;
   const bugs = [{ species: catalog.bugs[0].id, x: 780, y: 120 }];
   const { nodes } = yardWith(context, bugs);
@@ -120,9 +163,32 @@ test('a bug that flew off before the friend got there is missed, and said so', a
     nodes.get('bug-tool').dispatch('click', {});
     await settle();
     const v = views.get('far');
-    bugs[0].x = 20;
-    v.px = 724;
-    v.py = 120;
+    assert.equal(v.trip.through, false, 'the step that reaches it stops there');
+    // It keeps a little ahead each time the friend looks again.
+    for (let leg = 0; leg < CHASE_LEGS; leg++) {
+      assert.ok(v.trip?.arrive, `still after it (${leg})`);
+      bugs[0].x = Math.max(bugs[0].x, v.px + 56) + 140;
+      stepTo(v, bugs[0], 140);
+      await settle();
+    }
+    assert.equal(catches.length, 0);
+    assert.equal(v.target ?? null, null, 'it gives up');
+    assert.ok(list('catch.bug_away').includes(v.bubble.textContent), 'it got away');
+  } finally {
+    done();
+  }
+});
+
+test('a bug that is gone when the friend looks again is missed, and said so', async context => {
+  catches.length = 0;
+  const bugs = [{ species: catalog.bugs[0].id, x: 780, y: 120 }];
+  const { nodes } = yardWith(context, bugs);
+  try {
+    setSelected('far');
+    nodes.get('bug-tool').dispatch('click', {});
+    await settle();
+    const v = views.get('far');
+    bugs.length = 0;
     v.trip.arrive(v, 0);
     await settle();
     assert.equal(catches.length, 0);

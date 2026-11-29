@@ -29,7 +29,7 @@ import { authoredRodTip, castGeometry, castLandingX, linePath, ROD, rodPlacement
 import { hint } from './hint.js';
 import { cue } from './sound.js';
 import { forPerson, isFree, nearestFree, release, rest, sendTo, setDoing } from './trips.js';
-import { bubble, cheer, place } from './views.js';
+import { bubble, cheer, place, settle } from './views.js';
 import { groundSpot, walkHere } from './walk-here.js';
 import { wishAnswered } from './wish.js';
 import { scene, scenery } from './world.js';
@@ -410,30 +410,53 @@ export function syncFishingAction() {
   put(tool, 'hidden', false);
   put(tool, 'disabled', !data.pets.length || !!game || !worldAllows(scene.world, 'fishing'));
 }
-// Play → Find → Catch a bug: the selected friend (or the first free one) walks to the bug nearest
-// it and swings the net there; one within arm's reach is caught where the friend stands. Bugs drift,
-// so what is in reach on arrival is caught, and a bug that flew off is missed. With none out, the
-// friend says so.
-// Arm's reach, in body widths, from the middle of the friend's head.
-const NET_REACH = 0.9;
+// Play → Find → Catch a bug: the selected friend (or the first free one) goes after the bug nearest
+// it and swings the net once it is in reach; one within arm's reach is caught where the friend
+// stands. Bugs fly and crawl on, so the friend walks a body length at a time and looks again at each
+// step's end (no look in the frame loop), as a person chasing one would; a bug that keeps out of
+// reach for CHASE_LEGS steps, or is gone, gets away. With none out, the friend says so.
+// Arm's reach, in body widths, from the middle of the friend's head; the last step stops a little
+// inside it (STOP_AT), so the bug is still in reach after a short drift.
+const NET_REACH = 0.9,
+  STOP_AT = 0.6;
+/** How many steps a friend goes after a bug before it gets away. */
+export const CHASE_LEGS = 8;
+const head = f => [f.px + sizeOf(f.pet) / 2, f.py];
+function swing(v) {
+  const caught = scenery?.catchAt(...head(v), sizeOf(v.pet) * NET_REACH);
+  if (caught) catchBug(caught, v);
+  else bubble(v, pick(list('catch.bug_away')), 2600);
+}
+function chase(v, legs, passing = false) {
+  const [x, y] = head(v),
+    size = sizeOf(v.pet),
+    bug = scenery?.whereNear(x, y, Infinity),
+    gap = bug ? Math.hypot(bug.x - x, bug.y - y) : Infinity;
+  // A step walked through ends in a stop here, so the body settles as at any stop.
+  const stop = () => passing && settle(v);
+  if (gap <= size * NET_REACH) {
+    stop();
+    return swing(v);
+  }
+  const away = () => {
+    stop();
+    bubble(v, pick(list('catch.bug_away')), 2600);
+  };
+  if (!bug || !legs) return away();
+  // One body length toward it, or to just inside reach when that is nearer; its feet go under the
+  // bug's way, so the net meets it at head height. Around the lake, to the shore.
+  const last = gap - size * STOP_AT <= size,
+    k = (last ? gap - size * STOP_AT : size) / gap,
+    target = groundSpot(v, x + (bug.x - x) * k, y + (bug.y - y) * k + petHeight(v.pet));
+  if (!target) return away();
+  sendTo(v, target, { arrive: f => chase(f, legs - 1, !last), through: !last, save: last });
+}
 function catchNearest() {
   if (aiming || game || !data.pets.length) return;
   const v = views.get(selected) ?? [...views.values()].find(f => !f.drag && !f.away);
   if (!v?.pet) return;
-  const head = f => [f.px + sizeOf(f.pet) / 2, f.py],
-    bug = scenery?.near(...head(v), Infinity);
-  if (!bug) return bubble(v, pick(list('catch.bug_none')), 2600);
-  const swing = f => {
-    const caught = scenery?.catchAt(...head(f), sizeOf(f.pet) * NET_REACH);
-    if (caught) catchBug(caught, f);
-    else bubble(f, pick(list('catch.bug_away')), 2600);
-  };
-  const [x, y] = head(v);
-  if (Math.hypot(bug.x - x, bug.y - y) <= sizeOf(v.pet) * NET_REACH) return swing(v);
-  // Its feet go under the bug, so the net meets it at head height; around the lake, to the shore.
-  const target = groundSpot(v, bug.x, bug.y + petHeight(v.pet));
-  if (target) sendTo(v, target, { arrive: swing });
-  else bubble(v, pick(list('catch.bug_away')), 2600);
+  if (!scenery?.whereNear(...head(v), Infinity)) return bubble(v, pick(list('catch.bug_none')), 2600);
+  chase(v, CHASE_LEGS);
 }
 /** Wires catching to the yard's clicks and its pointer. Called once, by app.js, which hands over
  * `wish` (petals.js): it takes the point of a caught petal. */
