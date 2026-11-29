@@ -7,6 +7,9 @@
 
 // The lists, filled in place from the catalogue once at start (content.js) or by a test, so the
 // modules that read them keep one list each.
+/** Yard pixels per catalogue unit at full size: a plant's or a tree's drawing in the yard and on the
+ * desktop page; the backend places desktop ones by the same (desktop/items.rs UNIT). */
+export const UNIT = 1.25;
 export const FISH = [];
 export const BUGS = [];
 export const FLOWERS = [];
@@ -74,8 +77,12 @@ export function useCatalog(catalog) {
 export function artOf(catalog, events = { events: [] }) {
   return [
     ...events.events,
+    // The leaf piles an event lays on the grass.
+    ...events.events.flatMap(e => (e.piles ? [e.piles] : [])),
     ...catalog.garden.stages,
     ...catalog.flowers,
+    // A flower's planted patch, for the kinds that bloom as one.
+    ...catalog.flowers.flatMap(f => (f.patch ? [f.patch] : [])),
     ...catalog.gifts,
     ...(catalog.findsOut || []),
     // A gift's Christmas night is a second look (the grand tree) and the sleigh that comes only with it.
@@ -128,8 +135,18 @@ export const treeKind = id => TREES.find(tree => tree.id === id) || null;
 // A tree's drawn size at each stage when its drawing names none (catalog.json "treeSizes", which
 // the backend reads too for a tree out on the desktop).
 let treeSizes = [];
-/** A tree's drawn size at `stage`, before the yard's zoom: its drawing's own, else the stage's. */
-export const treeSize = (kind, stage) => treeKind(kind)?.stages[stage]?.size || treeSizes[stage];
+// A grown tree stands as tall as its kind (catalog.json "stature": a metasequoia over a cherry, a
+// lilac under it); a seedling is a seedling whatever it becomes, and a young tree is halfway there.
+const STATURE_BY_STAGE = [0, 0.5, 1];
+/** A tree's drawn size at `stage`, before the yard's zoom: its drawing's own, else the stage's, at
+ * its kind's stature. */
+export function treeSize(kind, stage) {
+  const tree = treeKind(kind),
+    box = tree?.stages[stage]?.size || treeSizes[stage];
+  if (!box) return box;
+  const k = 1 + ((tree?.stature ?? 1) - 1) * (STATURE_BY_STAGE[stage] ?? 1);
+  return [box[0] * k, box[1] * k];
+}
 /** A tree's drawing at `stage`: grown, its season's when it has one. */
 export const treeArt = (kind, stage, season) =>
   (stage === 2 && treeKind(kind)?.seasonArt?.[season]) || treeKind(kind)?.stages[stage]?.art;
@@ -162,9 +179,13 @@ export function relativeChances(pool, weight) {
   const total = pool.reduce((sum, kind) => sum + weight(kind), 0);
   return total ? pool.map(kind => ({ ...kind, chance: weight(kind) / total })) : [];
 }
-/** The scenery's current population; day populations mix flying and ground bugs. */
+/** The scenery's current population; day populations mix flying and ground bugs. In rain by day
+ * only the ground kinds that like it come out (catalog.json "rain": the rainy season's snail and
+ * frog), and none when no such kind is out now. */
 export function wildlifeGroup(season, period, weather) {
-  if (weather !== 'clear' || season === 'winter') return null;
+  if (season === 'winter') return null;
+  if (weather === 'rain') return period === 'day' || period === 'morning' ? 'rain' : null;
+  if (weather !== 'clear') return null;
   if (period === 'day' || period === 'morning') return 'day';
   if (season === 'spring' || season === 'summer') return 'firefly';
   return 'cricket';
@@ -177,6 +198,11 @@ export function bugChances(season, period, weather, event = null, kinds = BUGS) 
   const chances = kind =>
     relativeChances(
       eligible.filter(bug => bug.kind === kind),
+      bug => bug.weight,
+    );
+  if (group === 'rain')
+    return relativeChances(
+      eligible.filter(bug => bug.rain),
       bug => bug.weight,
     );
   if (group !== 'day') return chances(group);

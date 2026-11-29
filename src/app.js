@@ -8,6 +8,8 @@ import { icons } from './core/icons.js';
 import { setupInteractions } from './core/interactions.js';
 import { onShortcut } from './core/keys.js';
 import { setupNotices } from './core/notices.js';
+import { setupProblemReports } from './core/problems.js';
+import { seenNow } from './core/seen.js';
 import { setSpriteSeason } from './core/sprites.js';
 import {
   $,
@@ -47,6 +49,7 @@ import { endFishing, fishingNow, refitFishing, setupCatch, soloFishing } from '.
 import { christmasNightCheck, setupChristmasNight } from './yard/christmas-night.js';
 import { loadContent } from './yard/content.js';
 import {
+  awayGiftTick,
   decorButton,
   giftTick,
   putAway,
@@ -71,8 +74,9 @@ import {
 } from './yard/discovery.js';
 import { dutyAfresh } from './yard/duty.js';
 import { cancelFruitPicks, fruitMinute, renderFruit, setupFruit } from './yard/fallen-fruit.js';
-import { pullPlant, renderGarden, setupGarden } from './yard/garden.js';
+import { bloomChoice, pullPlant, renderGarden, setSingleBloom, setupGarden } from './yard/garden.js';
 import { hint } from './yard/hint.js';
+import { cancelLeafJumps, leafPileTick, renderLeafPiles, setupLeafPiles } from './yard/leaf-piles.js';
 import { setupLetterCard } from './yard/letter-card.js';
 import { answered, letterPress, letterReadable, openReadable, setupLetters, syncLetter } from './yard/letter.js';
 import { renderLiving } from './yard/living.js';
@@ -99,6 +103,7 @@ import { bubble, place, setupViews, syncView, syncViews } from './yard/views.js'
 import { setupWalkHere } from './yard/walk-here.js';
 import { drawWelcome, setupWelcome } from './yard/welcome.js';
 import { setupWinter } from './yard/winter.js';
+import { setupWish } from './yard/wish.js';
 import { scene, scenery } from './yard/world.js';
 
 // Whether the yard can be seen. The backend says so in a `window` event as it hides, shows or
@@ -153,6 +158,7 @@ setupConfirm();
 setupLetterCard({ onClosed: syncLetter, onAnswered: answered });
 setupNotices();
 setupToast();
+setupProblemReports();
 setupInteractions();
 setupWindow();
 setupTabs({ beforeOpen: cancelDiscovery });
@@ -163,6 +169,8 @@ setupControls({
   removeTree,
   dress: openDress,
   canDress,
+  bloomChoice,
+  setSingleBloom,
   closeness: levelOf,
   canDigAt,
   digAt,
@@ -210,22 +218,25 @@ setupTrails({
 setupShoots();
 setupFruit({ visible: () => shown && !document.hidden });
 setupTreeMoments();
+setupLeafPiles();
 // A new window size or land: the work friends were sent to do (a dig, a spring shoot, fallen fruit, a
-// visit to a tree) was worked out in yard pixels, so it ends, and each friend is let go where it is.
+// visit to a tree, a jump into a leaf pile) was worked out in yard pixels, so it ends, and each friend is let go where it is.
 function cancelYardWork() {
   cancelDiscoveryWork();
   cancelShootDigs();
   cancelFruitPicks();
   cancelTreeVisit();
+  cancelLeafJumps();
 }
 // What stands on the ground, drawn again where the yard now puts it: the garden, the gifts, the spring
-// shoots, the trees, and the fruit after the trees it lies under.
+// shoots, the trees, the fruit after the trees it lies under, and the falling leaves' piles.
 function redrawGround() {
   renderGarden();
   renderDecor();
   renderShoots();
   renderTrees();
   renderFruit();
+  renderLeafPiles();
 }
 // The winter lights' question about the winter yard, checked at each repaint of the scene.
 const winterCheck = setupWinter({ choice: chosenSeason, show: showSeason, visible: () => shown && !document.hidden });
@@ -241,6 +252,8 @@ setupSky({
     // plum's visits, and the fruit a fruit tree drops.
     syncTreeMoments();
     fruitMinute();
+    // The falling leaves' piles lie while the yard shows the event.
+    renderLeafPiles();
     winterCheck();
     letterCheck();
     // The winter yard's footprint trails come, soften and go under new snow.
@@ -354,6 +367,7 @@ setupCatch({ wish: wishAt });
 setupWalkHere({ busy: fishingNow });
 setupViewing();
 setupPetals();
+setupWish();
 setupAlbum();
 setupDecorating();
 setupCard({ openAlbum });
@@ -490,6 +504,8 @@ function seenAs(visible) {
   soundSeen(shown);
   // CSS animations (the clouds) rest too; see base.css.
   document.documentElement.toggleAttribute('data-unseen', !shown);
+  // News kept for someone to see it (core/seen.js) comes now.
+  seenNow();
   yardRest.check();
   // Seen again, Christmas night catches up; hidden, its check stops the sleigh and the glints.
   christmasNightCheck();
@@ -499,6 +515,8 @@ function seenAs(visible) {
 // From here the backend's word reaches what it stops; what it said while the page was set up counts now.
 setUp = true;
 if (!shown) seenAs(false);
+// The page shown again (a macOS window brought back from behind another app) gives kept news too.
+document.addEventListener('visibilitychange', seenNow);
 
 // Twenty frames a second while a friend moves (a walk, a pose, a game, a treat being placed) and
 // while creatures fly or petals and leaves fall, fifteen in rain and while birds or a shooting star
@@ -524,6 +542,7 @@ const YARD_LIFE = [
   viewingTick,
   petalTick,
   treeMomentTick,
+  leafPileTick,
 ];
 let last = 0,
   // The weather canvas moves at the yard's pace, not on a wake only for a sprite cell: when it last
@@ -557,7 +576,11 @@ function interval(now, early) {
   return Math.max(SOONEST_MS, next);
 }
 function animate(now) {
-  if (document.hidden || !shown) return UNSEEN_MS;
+  if (document.hidden || !shown) {
+    // Nothing is drawn, but a gift that is due still comes, to a friend out on the desktop.
+    awayGiftTick(now);
+    return UNSEEN_MS;
+  }
   const dt = Math.min(120, now - last);
   last = now;
   judge(now);

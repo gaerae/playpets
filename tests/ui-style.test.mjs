@@ -178,7 +178,10 @@ test('one yard fills the freely resized window without mode-specific scene rules
 test('a small window shows a find in one line: its name, a short New and its book, without Close', async () => {
   const css = await styles();
   // The short New is a paper tag beside the name at every size (card.js), the sentence read aloud.
-  assert.match(css, /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record\)\{display:inline-flex;/);
+  assert.match(
+    css,
+    /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record,\.catch-stamp\)\{display:inline-flex;/,
+  );
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\{display:flex;[^}]*align-items:baseline/);
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\.catch-new\{display:none;/);
   assert.match(css, /body\.compact \.catch-card \.catch-new-short\{display:block;/);
@@ -189,6 +192,25 @@ test('a tool name in a small window takes a second line instead of running into 
   const css = await styles();
   assert.match(css, /body\.compact \.discovery-tool\{flex-basis:auto;[^}]*white-space:normal;/);
   assert.match(css, /@media\(max-width:360px\)\{body\.compact \.discovery-tool svg\{display:none;\}\}/);
+});
+
+// overflow-y: auto alone turns the other axis to auto too, and Windows draws its scrollbars inside
+// the box: with Play's body scrolling, the painted hand tapping Album passed its right edge by a few
+// pixels and a second bar showed under the tiles. A box meant to scroll up and down never scrolls
+// sideways; what passes its edge is cut, as it was already.
+test('a panel, sheet or page that scrolls up and down never scrolls sideways', async () => {
+  const css = await styles();
+  for (const selector of [
+    '\\.dock-panel-body',
+    '\\.side-panel',
+    '#panel-invite',
+    'body\\.compact \\.panel-body',
+    '\\.album-grid',
+  ]) {
+    const rule = css.match(new RegExp(`(?:^|\\})${selector}\\{([^}]*)\\}`))?.[1] || '';
+    assert.match(rule, /overflow-y:auto/, selector);
+    assert.match(rule, /overflow-x:(?:hidden|clip)/, selector);
+  }
 });
 
 test('a button in a scrolling dock panel draws its focus ring inside, where the scroller cannot cut it', async () => {
@@ -258,6 +280,19 @@ test('the menu sets its three places side by side in every window, so Close wind
     /(?:^|\})\.management-destinations \.menu-destination\{[^}]*flex-direction:column;[^}]*text-align:center/,
   );
   assert.equal(css.match(/\.management-destinations\{display:grid/g).length, 1, 'said once, for every window');
+});
+
+// A row of cards not found yet was shorter than a row with a find. Every row is at least the
+// book's tallest card (album.js evenCards), and grows if a card is taller still, so nothing is cut.
+// A small window's one column is a list, not rows of cards: there each card keeps its own height,
+// or one card would fill a 320px window.
+test("every row of album cards is at least the book's tallest card, where cards stand side by side", async () => {
+  const css = await styles();
+  assert.match(css, /(?:^|\})\.album-grid\{[^}]*grid-auto-rows:minmax\(var\(--album-card,auto\),auto\)/);
+  const small = css.match(
+    /@media\(max-width:640px\),\(max-height:480px\)\{\.album-tabs\{display:none;?\}(.*?)\}\}/,
+  )?.[1];
+  assert.match(small, /\.album-grid\{grid-template-columns:1fr;[^}]*grid-auto-rows:auto/);
 });
 
 // At 760 by 520 the album's large picture pushed the hint on where to find a kind below the left
@@ -463,6 +498,30 @@ test('compact settings reserve height for their scroller and panels clear the do
   assert.match(css, /body\.compact #settings-home\{[^}]*min-height:0;[^}]*overflow-y:auto/);
 });
 
+// At 560 by 400 a friend's chat was the large window's 440px sheet from top to bottom, over all but
+// a strip of the yard, while Play and Friends & settings there are 360px and as tall as what they
+// hold. A small window's sheet is the dock panels' width at its right, and a conversation is as tall
+// as it is, from the top, up to the window.
+test("a small window's chat is a dock panel's width and as tall as the conversation", async () => {
+  const css = await styles();
+  const sheet = css.match(/(?:^|\})body\.compact \.layout\.panel-open \.side-panel\{([^}]*)\}/)?.[1] || '';
+  assert.match(sheet, /left:auto;/);
+  assert.match(sheet, /width:min\(var\(--dock-panel-width\),calc\(100% - 16px\)\)/);
+  const chat =
+    css.match(
+      /(?:^|\})body\.compact \.layout\.panel-open \.side-panel:has\(#panel-pet:not\(\[hidden\]\)\)\{([^}]*)\}/,
+    )?.[1] || '';
+  assert.match(chat, /bottom:auto;/);
+  assert.match(chat, /max-height:calc\(100% - 16px\)/);
+  // A window 280px tall or less keeps the whole height: the friend's menu spreads over the sheet
+  // there (panel.css), and a sheet as short as a new chat cut its last item.
+  const short = [...css.matchAll(/@media\(max-height:280px\)\{((?:[^{}]*\{[^}]*\})*)\}/g)].map(m => m[1]).join('');
+  assert.match(
+    short,
+    /body\.compact \.layout\.panel-open \.side-panel:has\(#panel-pet:not\(\[hidden\]\)\)\{bottom:8px;max-height:none;?\}/,
+  );
+});
+
 test('compact chat keeps its composer visible while the log owns scrolling', async () => {
   const css = await styles();
   assert.match(css, /body\.compact #panel-pet\{[^}]*overflow:hidden/);
@@ -542,6 +601,10 @@ test('a Play name stays whole on one line in a small window', async () => {
   assert.doesNotMatch(css, /body\.compact \.play-action>\.tool-count\{[^}]*position:static/);
   const narrow = [...css.matchAll(/@media\(max-width:400px\)\{((?:[^{}]*\{[^}]*\})*)\}/g)].map(m => m[1]).join('');
   assert.match(narrow, /body\.compact \.play-action\{[^}]*font-size:var\(--font-xs\)/);
+  // Find's four tools (Dig, Fish, Catch a bug, the album) share one row where a tile is still over
+  // 100px, so Catch a bug added no row and the panel keeps under two thirds of 460 by 320.
+  const wide = [...css.matchAll(/@media\(min-width:400px\)\{((?:[^{}]*\{[^}]*\})*)\}/g)].map(m => m[1]).join('');
+  assert.match(wide, /body\.compact #play-actions>\.play-action\{flex-basis:calc\(\(100% - 6px\)\/ 4\)/);
 });
 
 // At 300 by 210 the next-steps card began 112px down, ran past the bottom and went under the corner
@@ -920,6 +983,7 @@ const SET_FROM_CODE = {
   '--bubble-shift': 'src/yard/views.js',
   '--depth': 'src/yard/views.js',
   '--album-found': 'src/panel/album.js',
+  '--album-card': 'src/panel/album.js',
   '--trail-opacity': 'src/yard/trails.js',
   '--petal-x': 'src/yard/petals.js',
   '--petal-turn': 'src/yard/petals.js',
@@ -935,6 +999,10 @@ const SET_FROM_CODE = {
   '--fall': 'src/yard/fallen-fruit.js',
   '--lift-x': 'src/yard/fallen-fruit.js',
   '--lift-y': 'src/yard/fallen-fruit.js',
+  '--cell': 'src/yard/leaf-piles.js',
+  '--dx': 'src/yard/leaf-piles.js',
+  '--dy': 'src/yard/leaf-piles.js',
+  '--spin': 'src/yard/leaf-piles.js',
   '--veil-x': 'src/yard/veil.js',
   '--veil-y': 'src/yard/veil.js',
   '--veil-rx': 'src/yard/veil.js',
@@ -1157,7 +1225,7 @@ test('compact controls hide the dock, offer a corner button and scroll only the 
   // update) come with the pointer, the keyboard or their open panel, and a screen without hover keeps them.
   assert.match(
     css,
-    /@media\(hover:hover\)\{body\.compact:not\(:hover\):is\(\.compact-launcher,\.update-compact\):not\(:focus-visible,\[aria-expanded="true"\]\)\{opacity:0/,
+    /@media\(hover:hover\)\{body\.compact:not\(:hover\):is\(\.compact-launcher,\.update-compact\):not\(:focus-visible,\[aria-expanded="true"\],\.has-new,:has\(>\.show-how\)\)\{opacity:0/,
   );
   const html = await readFile('src/index.html', 'utf8');
   assert.match(html, /id="close-controls"/);
@@ -1226,11 +1294,12 @@ test('the narrowest windows keep the Invite title on one line', async () => {
 
 // The interface's colours come from tokens with a light and a dark value (base.css), and a themed
 // surface (the decorating night) names its palette as tokens on its own root. Only drawn things
-// keep colours of their own: the yard's art files, and the marks listed here. Before, 240 raw
+// keep colours of their own: the yard's art files (and the petals, leaves and flakes a pressed thing
+// lets fall, answer.css), and the marks listed here. Before, 240 raw
 // colours were spread over the rules, and some (the Remove button, the Quit hover, the Settings
 // shadow) stayed light in dark mode.
 test('the interface takes its colours from tokens', async () => {
-  const art = new Set(['scenery.css', 'garden.css', 'play.css', 'worn.css']);
+  const art = new Set(['scenery.css', 'garden.css', 'play.css', 'worn.css', 'answer.css']);
   const drawn =
     /\.(?:sun-dot|treat|yard-pet|pet-state-dot|particle|head-petal|album-specimen|album-card\.rare|decorating-stage|decorating-tree|ornament-glint|ornament-hook|decorating-bubble|decorating-status|decorating-kind|ornament-chip::before|pet-label\.dear)\b/;
   const raw = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(|:(?:white|black)\b/i;
@@ -1478,14 +1547,15 @@ test('a news card in a large window shows its picture and name, its sentence on 
   assert.doesNotMatch(rule, /display:none/);
 });
 
-// The tool in hand looked like the one under the pointer; it wears the rim, and its seed count stays a pill.
-test('the tool in hand wears a rim a hovered one never has, and keeps its seed count', async () => {
+// The tool in hand looked like the one under the pointer; it wears the rim. Its seed count is in the
+// hand row now (ground-tools.test.mjs), not a pill on the tool.
+test('the tool in hand wears a rim a hovered one never has', async () => {
   const css = await styles();
   const pressed = css.match(/\.discovery-target \[aria-pressed="true"\]\{([^}]*)\}/)?.[1] || '';
   assert.match(pressed, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
   assert.match(pressed, /font-weight:750/);
   assert.doesNotMatch(css.match(/\.discovery-tool:hover\{([^}]*)\}/)?.[1] || '', /box-shadow/);
-  assert.match(css, /\.discovery-target \[aria-pressed="true"\] \.tool-count\{[^}]*background:var\(--garden-paper\)/);
+  assert.doesNotMatch(css, /\.discovery-target \[aria-pressed="true"\] \.tool-count/);
 });
 
 test('Back stands before the title, away from Close', async () => {
@@ -1635,4 +1705,38 @@ test("the album's Now tag is leaf green, apart from the tan of a find's record",
   assert.match(now, /color:var\(--garden-peer-ink\)/);
   assert.match(now, /background:color-mix\(in srgb,var\(--garden-peer-ink\) ?16%,var\(--album-paper\)\)/);
   assert.doesNotMatch(now, /--green-soft/);
+});
+
+// In a small window a card's words take its second column, but its corner tags (the number, a
+// memento's heart) stay where they are put on the card, not offset from that column.
+test("a small window's album card keeps its corner tags out of the words' column", async () => {
+  const css = await styles();
+  assert.match(css, /\.album-card>:not\(\.album-specimen,\.album-no,\.album-heart\)\{grid-column:2;?\}/);
+});
+
+// The corner button of a small window carries the album's dot, and stays in sight while it does.
+test("a small window's corner button wears the new-find dot and stays in sight with it", async () => {
+  const css = await styles();
+  assert.match(css, /#compact-launcher\.has-new::after/);
+  assert.match(css, /:not\(:focus-visible,\[aria-expanded="true"\],\.has-new,:has\(>\.show-how\)\)\{opacity:0/);
+});
+
+// The hand that shows where a tool is points at that button in a small window, so the button stays
+// in sight while the hand is on it, as it does for the dot.
+test("a small window's corner button stays in sight while the hand points at it", async () => {
+  assert.match(await styles(), /\.has-new,:has\(>\.show-how\)\)\{opacity:0/);
+});
+
+// A press answered with reduced motion brightens the drawing for a moment and moves nothing.
+test('a still answer brightens the drawing without an animation', async () => {
+  const css = await styles();
+  const rule = css.match(/[^}]*\.answering\[data-answer="glow"\][^{]*\{([^}]*)\}/);
+  assert.ok(rule, 'a rule for the still answer');
+  assert.match(rule[1], /filter:/);
+  assert.doesNotMatch(rule[1], /animation/);
+});
+
+// Catch a bug wears the bug book's picture, not Play's own, so Find's four tools are told apart.
+test('Catch a bug has a picture of its own in Play', async () => {
+  assert.match(await styles(), /#bug-tool \[data-icon\]\{background-image:url\("\.\.\/art\/ui\/book-bug\.webp"\)/);
 });

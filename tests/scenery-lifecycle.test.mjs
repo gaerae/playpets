@@ -98,6 +98,11 @@ test('a resized window keeps each creature and falling petal, where it now lies'
 test('reduced motion keeps butterflies and fireflies catchable without animating or drawing falling petals', t => {
   const { scene, draws } = yard(t);
   assert.equal(scene.near(500, 420), true);
+  // Where the nearest one is, for a friend sent to catch it (catch.js catchNearest).
+  const spot = scene.whereNear(500, 420, Infinity);
+  assert.ok(Number.isFinite(spot?.x) && Number.isFinite(spot?.y), JSON.stringify(spot));
+  assert.ok(Math.hypot(spot.x - 500, spot.y - 420) < 22, 'the one by the point');
+  assert.equal(scene.whereNear(500, 420, 0), null, 'none within no reach');
   assert.equal(draws.rotations, 0, 'decorative falling petals are absent');
   assert.equal(scene.catchAt(500, 420)?.kind, 'butterfly');
   scene.frame(10, 10);

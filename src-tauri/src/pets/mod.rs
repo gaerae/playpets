@@ -1,6 +1,6 @@
 //! Pets: the files on this computer (catalog), bringing new ones in from a page (importer), the
 //! friends made from them in the yard (model), the garden they grow (garden), the album (album),
-//! friendship (bond), the year-end letters (letters), and what the yard is made of (content, from src/content/catalog.json and
+//! friendship (bond), a friend's daily wish (wish), the year-end letters (letters), and what the yard is made of (content, from src/content/catalog.json and
 //! the seasonal events in src/content/events.json).
 pub mod actions;
 pub mod album;
@@ -13,6 +13,7 @@ pub mod garden;
 pub mod importer;
 pub mod letters;
 pub mod model;
+pub mod wish;
 
 /// A field added to state.json in a later version, read leniently: a value of the wrong type
 /// (an edited file) becomes the default instead of dropping the gift or bond it belongs to.
@@ -65,8 +66,8 @@ pub fn has_come(day: &str, now_ms: u64) -> bool {
 }
 
 /// A day saved from a clock that was set ahead (or not a date at all) would hold back every day
-/// until it comes: the bonds' days, the last gift's, ornament's and snowman's day after `latest`
-/// are forgotten at start.
+/// until it comes: the bonds' days, the last gift's, ornament's and snowman's day, and a wish,
+/// after `latest` are forgotten at start.
 pub fn forget_days_after(bonds: &mut bond::Bonds, garden: &mut garden::Garden, latest: &str) {
     for b in bonds.0.values_mut() {
         if !garden::is_day(&b.day) || b.day.as_str() > latest {
@@ -89,6 +90,9 @@ pub fn forget_days_after(bonds: &mut bond::Bonds, garden: &mut garden::Garden, l
     if garden.snowman_day.as_str() > latest {
         garden.snowman_day.clear();
     }
+    if garden.wish.as_ref().is_some_and(|w| w.day.as_str() > latest) {
+        garden.wish = None;
+    }
 }
 
 /// The limits the page shows and keeps to, in one place (public_state's `limits`).
@@ -104,7 +108,6 @@ pub fn limits() -> serde_json::Value {
         "giftEveryDays": garden::GIFT_EVERY_DAYS,
         "mementoLevel": garden::MEMENTO_LEVEL,
         "ornamentHooks": garden::ORNAMENT_HOOKS,
-        "ornamentsPerDay": garden::ORNAMENTS_PER_DAY,
         "trees": discovery::TREE_YARD_MAX,
         "treeYoungMs": discovery::TREE_YOUNG_MS,
         "treeMatureMs": discovery::TREE_MATURE_MS,
@@ -187,10 +190,22 @@ mod tests {
             0,
         );
         forget_days_after(&mut bonds, &mut garden, "2026-12-25");
-        assert_eq!(garden.ornament_day.count, 2, "the day itself has come");
+        assert_eq!(garden.ornament_day.day, "2026-12-25", "the day itself has come");
         forget_days_after(&mut bonds, &mut garden, "2026-12-20");
         assert_eq!(garden.ornament_day, garden::OrnamentDay::default());
         assert_eq!(garden.ornament_year, 2026, "what hangs stays");
+    }
+
+    #[test]
+    fn a_wish_of_a_day_ahead_is_forgotten() {
+        let mut bonds = bond::Bonds::restore(None, &[]);
+        let wish =
+            serde_json::json!({"day": "2026-12-25", "friend": "pip", "book": "fish", "kind": "carp", "since": 0});
+        let mut garden = garden::Garden::restore(Some(&serde_json::json!({ "wish": wish })), 0);
+        forget_days_after(&mut bonds, &mut garden, "2026-12-25");
+        assert!(garden.wish.is_some(), "the day itself has come");
+        forget_days_after(&mut bonds, &mut garden, "2026-12-20");
+        assert!(garden.wish.is_none());
     }
 
     #[test]

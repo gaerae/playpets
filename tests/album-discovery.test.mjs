@@ -40,7 +40,7 @@ test('tree and keepsake books use saved counts, mature artwork and explicit keep
   assert.equal(cards[0].children.find(c => c.classList?.contains('album-record')).textContent.includes('2'), true);
   // Each card carries its place in the book; each tab, how full its book is, marked once complete.
   assert.deepEqual(
-    cards.map(card => card.children[0].children.at(-1).textContent),
+    cards.map(card => card.children.find(c => c.className === 'album-no').textContent),
     TREES.map((_, index) => String(index + 1).padStart(2, '0')),
   );
   assert.equal(treeTab.style['--album-found'], String(1 / TREES.length));
@@ -95,8 +95,13 @@ test('tree and keepsake books use saved counts, mature artwork and explicit keep
       !!badge,
       `${kind.id} takes the rare card's edge with its badge`,
     );
-    assert.ok(heard(cards[index].children[2]).includes(translate('catch.bug_clear')));
+    // A kind that comes out in rain says so; the others need a clear day.
+    assert.ok(heard(cards[index].children[2]).includes(translate(kind.rain ? 'catch.bug_rain' : 'catch.bug_clear')));
   }
+  // A card's number is the card's own tag, opposite its Rare tag in the card's corners: its picture
+  // has a corner of its own (a tail's prints), which would otherwise move the number into it.
+  assert.ok(cards[0].children.some(child => child.className === 'album-no'));
+  assert.ok(!cards[0].children[0].children.some(child => child.className === 'album-no'));
   // Chosen, a rare kind shows Rare in its large picture's corner, opposite its number, as its card does.
   const rareBug = BUGS.findIndex(kind => kind.rarity === 'rare' || !!kind.event);
   document.getElementById('album-grid').dispatch('click', { target: cards[rareBug].children[0] });
@@ -155,9 +160,10 @@ test('each book says what finding a kind takes', t => {
   for (const [index, kind] of GIFTS.entries()) {
     const hint = gifts[index];
     if (kind.built) assert.match(hint, /winter yard, once a day/, hint);
-    // blossom, fireflies and the harvest moon also need the yard to show their season; the
-    // winter lights and the new year come on their dates wherever the yard is (events.js giftEvent)
-    else if (['blossom', 'fireflies', 'harvest'].includes(kind.event))
+    // blossom, the rainy season, fireflies, the harvest moon and the falling leaves also need the
+    // yard to show their season; the winter lights and the new year come on their dates wherever
+    // the yard is (events.js giftEvent)
+    else if (['blossom', 'rainy', 'fireflies', 'harvest', 'leaves'].includes(kind.event))
       assert.match(hint, /while the yard shows (Spring|Summer|Autumn)/, hint);
     else if (kind.event) assert.doesNotMatch(hint, /while the yard shows/, hint);
   }

@@ -13,22 +13,22 @@ import { t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
 import { between, clamp, pick } from '../core/math.js';
 import { systemSouth } from '../core/season.js';
+import { reduced } from '../core/sprites.js';
 import { aiming, call, data, game, guard, name, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
-import { artSvg } from './art.js';
-import { befriend, levelOf } from './bond.js';
-import { rareKind, showCard } from './card.js';
+import { celebrate, levelOf } from './bond.js';
+import { markNew, rareKind, showCard } from './card.js';
 import { GIFTS, eventGifts, giftKind } from './catalog.js';
 import { giftSvg } from './creatures.js';
 import { decorShown, hiddenKinds, yardSeason } from './decor-shown.js';
 import { dressLayers } from './dress-layers.js';
-import { effectLayers, effectsVisited } from './effects.js';
+import { effectsVisited } from './effects.js';
 import { giftEvent } from './events.js';
 import {
   decorFloor,
   depthAt,
-  EDGE,
   field,
+  fieldAcross,
   fieldToYard,
   footTarget,
   petHeight,
@@ -38,6 +38,8 @@ import {
 } from './field.js';
 import { decorName, drawHeld, findOutEffects, findOutKind, giftsOut, visitLines } from './find-out.js';
 import { FIRST_GIFT, GIFT_WAIT, giftDue, giftWait, localDay } from './growth.js';
+import { giftLayers, poke, quietLook, showLamp } from './poke.js';
+import { answer } from './press-answer.js';
 import {
   beginDrag,
   dragPoint,
@@ -104,7 +106,8 @@ function placement(kind, point, holds = point.holds) {
   const at = standOn(kind) ? fieldToYard({ x: point.x, y: Math.min(point.y, 1) }) : standAt(point),
     { w, h, foot } = size(kind, at, holds);
   // Saved coordinates locate the foot; wide furniture still needs room at either edge.
-  at.x = clamp(at.x, w / 2 + 4, field().width - w / 2 - 4);
+  const { left, right } = field();
+  at.x = clamp(at.x, left + w / 2 + 4, right - w / 2 - 4);
   return { ...at, w, h, foot };
 }
 // In a room a gift is not set down inside the furniture, as a stroll does not end there
@@ -130,7 +133,8 @@ function create(d) {
     // A firefly out glows as a lit gift does (find-out.js).
     effects = [...(gift?.effects || []), ...findOutEffects(d.kind, d.holds)];
   if (effects.length) button.dataset.effects = effects.join(' ');
-  button.innerHTML = `${effectLayers(effects, gift?.light)}${gift?.art ? artSvg(gift.art) : ''}`;
+  // Drawn as the desktop draws it (poke.js): its light, and a moving part laid over the rest.
+  button.innerHTML = giftLayers(d.kind, d.holds);
   // A drawing with no ground of its own stands on a contact shade, under it (garden.css); one on
   // spread feet has a small dark one under each foot, over a wide soft one under it all.
   if (gift?.shade) {
@@ -174,7 +178,7 @@ function create(d) {
     if (!current) return;
     const from = drawnPlace(v.kind, current, v.holds);
     v.drag = beginDrag(button, e, from, {
-      width: Math.max(1, f.width - EDGE * 2),
+      width: fieldAcross(f).span,
       height: Math.max(1, f.bottom - f.top),
       foot: fieldToYard(from),
       toField: yardToDecor,
@@ -194,7 +198,13 @@ function create(d) {
     const drag = endDrag(v, button, event);
     button.classList.remove('dragging', 'invalid');
     if (!drag) return;
-    if (!drag.moved) return pressed(v);
+    if (!drag.moved) {
+      // It answers as it does on the desktop (poke.js): a lamp switches, a part turns, a find moves
+      // its own way; only a gift with none of these bobs.
+      poke(v, { period: scene.period, reduced: reduced.matches, ring: cue });
+      answer(button, quietLook(v.kind), { reduced: reduced.matches });
+      return pressed(v);
+    }
     // Let go on the furniture, it goes back where it stood.
     if (drag.at && !drag.free) return renderDecor();
     if (drag.at) return save(v.id, drawnPlace(v.kind, drag.at, v.holds));
@@ -285,6 +295,8 @@ export function renderDecor() {
   reconcile(shown, decor, make, (v, d) => {
     // What a find out holds sizes it, so it is known before it is placed.
     v.holds = d.holds || [];
+    // A lamp switched by a press keeps to it until the yard's part of the day changes.
+    showLamp(v, scene.period);
     if (!v.drag?.moved) position(v, d.x, d.y);
     const until = d.memento && d.came_at ? d.came_at + MEMENTO_NEW_MS : 0;
     if (until > now) fadeAt = Math.min(fadeAt, until);
@@ -339,8 +351,10 @@ export function decorButton(id) {
  * season), called with the scene's minute repaint rather than every frame. */
 export function refreshShownDecor() {
   const hidden = hiddenKinds(new Date(), yardSeason(scene));
-  if (hidden.join() !== drawnHidden) renderDecor();
-  else tellDesktop(hidden);
+  if (hidden.join() !== drawnHidden) return renderDecor();
+  tellDesktop(hidden);
+  // A lamp switched by a press keeps to it only until the part of the day changes.
+  for (const v of shown.values()) showLamp(v, scene.period);
 }
 // The desktop leaves the same kinds out, so nothing unseen there draws or catches clicks. A send
 // that failed is tried again at the next minute's check; one that fails after a newer list went
@@ -409,7 +423,14 @@ export function putAway(id) {
 // did something with that day, and one for each level it grows closer (its memento at 4). A gift
 // that finds the yard full waits on its album card (album.js). The wait for the next everyday gift
 // is the backend's (garden giftWait), so a restart keeps it.
+// While the yard is not seen, the same ticks run now and then for friends out on the desktop
+// (awayGiftTick), and the backend, which alone says where a gift comes (commands/friends.rs Out),
+// sets it out there: one timer asks, so a gift never comes in both places or twice.
 const GIFT_RETRY_MS = 60 * 1000;
+// How often the hidden loop looks for a gift: its wait is minutes long.
+const AWAY_LOOK_MS = 15 * 1000;
+const awayLook = cadence(() => AWAY_LOOK_MS);
+const outOnDesktop = v => !!data.pets.find(p => p.id === v.pet.id)?.onDesktop;
 // A thanks gift comes a little after the level it is for, and never two at once.
 const THANKS_AFTER = [60 * 1000, 3 * 60 * 1000];
 const thanking = cadence(() => between(Math.random, THANKS_AFTER));
@@ -474,41 +495,50 @@ function eventNow(now) {
   return eventSeen.event;
 }
 
-/** Called by the frame loop while the yard is seen and no game is on; deadlines use wall time. */
-export function giftTick() {
+// Who may bring a gift: in the yard, a friend with nothing else to do; while the yard is not seen
+// (`away`), a friend out on the desktop, whatever its yard self was doing when the yard was left.
+const bringer = away => (away ? outOnDesktop : isFree);
+
+/** Called by the frame loop while the yard is seen and no game is on; deadlines use wall time.
+ * `away`: the yard is not seen, and only a friend out on the desktop brings it (awayGiftTick); the
+ * backend hears it too, as a macOS window covered by other apps is still shown to it. */
+export function giftTick(_now, { away = false } = {}) {
   const g = data.garden;
   if (!g || bringing) return;
   const now = Date.now(),
     today = localDay(new Date(now));
   if (now < retryAt || !giftDue(g.giftDay, today, limit(data, 'giftEveryDays'))) return;
   // The wait starts once the person has done something with a friend that day.
-  const together = [...views.values()].filter(v => togetherToday(v.pet.id, today));
+  const together = [...views.values()].filter(v => togetherToday(v.pet.id, today) && (!away || outOnDesktop(v)));
   if (!together.length) return;
   const event = eventNow(now);
   if ((full(g) && !newEventGift(g, event)) || now < giftDueAt(g, now, today)) return;
-  const free = together.filter(isFree);
+  const free = together.filter(bringer(away));
   if (!free.length) return;
   const v = pick(free);
-  const ask = at => call('receiveGift', at.x, at.y, today, event, v.pet.id);
-  bring(v, ask, { say: 'decor.gift', detail: 'decor.brought' }).then(ok => {
-    if (ok) befriend(v.pet.id, 'gift');
+  const ask = at => call('receiveGift', at.x, at.y, today, event, v.pet.id, away);
+  bring(v, ask, { say: 'decor.gift', detail: 'decor.brought' }).then(d => {
     // A failed save must not replay the gift and its request on every frame.
-    else retryAt = Date.now() + GIFT_RETRY_MS;
+    if (!d) retryAt = Date.now() + GIFT_RETRY_MS;
+    // The backend counted the closeness it brings with it; the desktop cheers a level it showed.
+    else if (d.up && !d.desktop) celebrate(v.pet.id, d.level);
   });
 }
 
-/** Called by the frame loop beside giftTick: a friend that grew closer brings a gift for its level. */
-export function thanksTick(now) {
+/** Called by the frame loop beside giftTick: a friend that grew closer brings a gift for its level.
+ * `away` as giftTick's. */
+export function thanksTick(now, { away = false } = {}) {
   const g = data.garden;
   if (!g || bringing || !thanking.due(now)) return;
   const stuck = full(g);
   const wall = Date.now(),
     today = localDay(new Date(wall));
+  const may = bringer(away);
   // Like an everyday gift, it comes on a day the person did something with that friend.
   const v = [...views.values()].find(v => {
     const level = thanksLevel(g, v.pet.id);
     return (
-      isFree(v) &&
+      may(v) &&
       togetherToday(v.pet.id, today) &&
       level > (g.thanked?.[v.pet.id] ?? 1) &&
       (!stuck || brings(g, v.pet.id, level)) &&
@@ -517,10 +547,18 @@ export function thanksTick(now) {
   });
   if (!v) return;
   const level = thanksLevel(g, v.pet.id);
-  const ask = at => call('thanksGift', v.pet.id, level, at.x, at.y, today);
-  bring(v, ask, { say: 'decor.gift_thanks', detail: 'decor.brought_thanks' }).then(ok => {
-    if (!ok) refused.set(`${v.pet.id}:${level}`, Date.now() + THANKS_RETRY_MS);
+  const ask = at => call('thanksGift', v.pet.id, level, at.x, at.y, today, away);
+  bring(v, ask, { say: 'decor.gift_thanks', detail: 'decor.brought_thanks' }).then(d => {
+    if (!d) refused.set(`${v.pet.id}:${level}`, Date.now() + THANKS_RETRY_MS);
   });
+}
+
+/** Called by the frame loop while the yard is not seen (about once a second), and looks every
+ * AWAY_LOOK_MS: a gift due comes through a friend out on the desktop, which tells of it there. */
+export function awayGiftTick(now) {
+  if (game || !awayLook.due(now)) return;
+  giftTick(now, { away: true });
+  thanksTick(now, { away: true });
 }
 
 /** What the card says of a gift that came (`detail` for an everyday or thanks gift set out). */
@@ -529,34 +567,49 @@ export function broughtCard(d, detail) {
   return d.boxed ? 'decor.brought_boxed' : detail;
 }
 
-// A friend sets a gift down beside it (`ask` gets the spot and asks the backend) and says `say`;
-// the card says `detail`, or where it went. Resolves to whether it came.
-function bring(v, ask, { say, detail }) {
-  rest(v);
-  // Set down beside the friend, on the side with more room.
+/** Where friend `v` sets a gift down, in the garden's units: beside it, on the side with more room. */
+export function giftSpot(v) {
   const width = sizeOf(v.pet),
-    right = v.px + width / 2 < field().width / 2,
-    at = yardToDecor(v.px + width / 2 + (right ? 1 : -1) * width * 0.9, v.py + petHeight(v.pet));
+    right = v.px + width / 2 < field().width / 2;
+  return yardToDecor(v.px + width / 2 + (right ? 1 : -1) * width * 0.9, v.py + petHeight(v.pet));
+}
+/** Gift `d`, which the backend says friend `v` just brought, is shown: the friend says `say`, the
+ * gift pops in (unless it waits in the album) and the card says `detail`, or where it went. `seen`
+ * holds the kinds received before it, so a first one is marked new. */
+export function showBrought(v, d, { say, detail }, seen) {
+  cheer(v, d.memento ? 'decor.gift_memento' : say, { mark: '', say: 3500 });
+  if (!d.boxed) {
+    markFresh(d.id);
+    renderDecor();
+  }
+  cue('gift');
+  effect(v, d.memento ? 'heart' : 'spark');
+  const gift = giftKind(d.kind),
+    said = { name: name(v.pet), kind: kindName(d.kind) };
+  if (gift)
+    showCard(giftSvg(gift), kindName(d.kind), t(broughtCard(d, detail), said), !seen.has(d.kind), 'gift', null, {
+      rare: rareKind('gift', gift),
+    });
+}
+// A friend sets a gift down beside it (`ask` gets the spot and asks the backend) and says `say`;
+// the card says `detail`, or where it went. Resolves to the gift that came, or null. One the backend
+// sent to the desktop (`desktop`) is told and shown there (overlay.js), and the yard, not seen,
+// shows nothing of it: it is just there when the yard opens.
+function bring(v, ask, said) {
+  rest(v);
   bringing = true;
   const seen = new Set(data.garden?.received || []);
-  return ask(at)
+  return ask(giftSpot(v))
     .then(d => {
-      cheer(v, d.memento ? 'decor.gift_memento' : say, { mark: '', say: 3500 });
-      if (!d.boxed) {
-        markFresh(d.id);
-        renderDecor();
+      if (d.desktop) {
+        // No card here to say so: a first of its kind waits in the album marked new instead.
+        if (!seen.has(d.kind)) markNew('gift');
+        return d;
       }
-      cue('gift');
-      effect(v, d.memento ? 'heart' : 'spark');
-      const gift = giftKind(d.kind),
-        said = { name: name(v.pet), kind: kindName(d.kind) };
-      if (gift)
-        showCard(giftSvg(gift), kindName(d.kind), t(broughtCard(d, detail), said), !seen.has(d.kind), 'gift', null, {
-          rare: rareKind('gift', gift),
-        });
-      return true;
+      showBrought(v, d, said, seen);
+      return d;
     })
-    .catch(() => false)
+    .catch(() => null)
     .finally(() => {
       bringing = false;
     });

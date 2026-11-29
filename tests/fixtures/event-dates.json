@@ -29,7 +29,7 @@
     {
       "day": "2026-04-20",
       "south": true,
-      "event": null
+      "event": "leaves"
     },
     {
       "day": "2026-04-21",
@@ -39,7 +39,7 @@
     {
       "day": "2026-04-21",
       "south": true,
-      "event": null
+      "event": "leaves"
     },
     {
       "day": "2026-07-19",
@@ -179,7 +179,7 @@
     {
       "day": "2027-01-08",
       "south": true,
-      "event": null
+      "event": "rainy"
     },
     {
       "day": "2026-10-01",
@@ -194,7 +194,7 @@
     {
       "day": "2026-10-20",
       "south": false,
-      "event": null
+      "event": "leaves"
     },
     {
       "day": "2026-10-20",
@@ -204,7 +204,7 @@
     {
       "day": "2026-10-21",
       "south": false,
-      "event": null
+      "event": "leaves"
     },
     {
       "day": "2026-10-21",
@@ -274,7 +274,7 @@
     {
       "day": "2026-06-10",
       "south": false,
-      "event": null
+      "event": "rainy"
     },
     {
       "day": "2026-06-10",
@@ -284,7 +284,7 @@
     {
       "day": "2026-06-30",
       "south": false,
-      "event": null
+      "event": "rainy"
     },
     {
       "day": "2026-06-30",
@@ -294,7 +294,7 @@
     {
       "day": "2026-07-01",
       "south": false,
-      "event": null
+      "event": "rainy"
     },
     {
       "day": "2026-07-01",
@@ -314,7 +314,7 @@
     {
       "day": "2026-06-15",
       "south": false,
-      "event": null
+      "event": "rainy"
     },
     {
       "day": "2026-06-15",
@@ -400,6 +400,71 @@
       "day": "2026-11-15",
       "south": true,
       "event": "lights"
+    },
+    {
+      "day": "2026-06-09",
+      "south": false,
+      "event": null
+    },
+    {
+      "day": "2026-07-10",
+      "south": false,
+      "event": "rainy"
+    },
+    {
+      "day": "2026-07-11",
+      "south": false,
+      "event": null
+    },
+    {
+      "day": "2027-01-10",
+      "south": true,
+      "event": "rainy"
+    },
+    {
+      "day": "2027-01-11",
+      "south": true,
+      "event": "rainy"
+    },
+    {
+      "day": "2026-10-19",
+      "south": false,
+      "event": null
+    },
+    {
+      "day": "2026-11-12",
+      "south": false,
+      "event": "leaves"
+    },
+    {
+      "day": "2026-11-13",
+      "south": false,
+      "event": null
+    },
+    {
+      "day": "2026-04-19",
+      "south": true,
+      "event": null
+    },
+    {
+      "day": "2026-05-12",
+      "south": true,
+      "event": "leaves"
+    },
+    {
+      "day": "2026-05-13",
+      "south": true,
+      "event": null
+    },
+    {
+      "day": "2027-01-19",
+      "south": true,
+      "event": "rainy"
+    },
+    {
+      "day": "2027-01-21",
+      "south": true,
+      "event": "fireflies"
     }
   ]
 }

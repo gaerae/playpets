@@ -114,7 +114,6 @@ const sceneWhen = (scene: { before?: string; weather: string; periods: string[];
       <header><h2>{{ t.year.title }}</h2><p class="section-lead">{{ t.year.lead }}</p></header>
       <YearStory :lang="lang" :seasons="t.seasons" :copy="t.year" :recipe="t.recipe" />
       <p class="year-south">{{ t.year.gifts }}</p>
-      <p class="year-south">{{ t.year.south }}</p>
       <p class="play-more"><a class="more" :href="path('/guide/play#seasonal-events')">{{ t.year.link }} →</a></p>
     </section>
     <!-- What happens without being asked: the weather's moments, and closeness level by level. -->

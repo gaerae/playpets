@@ -56,6 +56,11 @@ const likesOf = kind => [
   ...(kind.affinity?.places || []).map(place),
 ];
 
+// A flower's steps: a seed dug up, planted, and its hours to bloom.
+const growing = () => [tool('dig'), tool('seeds'), hours(STAGES.at(-1)?.at)];
+// The weather a bug comes out in: clear, and rain too for one that likes it (catalog.json "rain").
+const weathersOf = kind => [weather('clear'), ...(kind.rain ? [weather('rain')] : [])];
+
 /** The pictures that say how `kind` of album `book` is found: `how`, `when` and `likely` rows of
  * clues ({ icon or image, text, group }); null where words say it better (a snowman's
  * making). */
@@ -71,15 +76,17 @@ export function clues(book, kind) {
     const at = [event(kind.event), dates(kind.event)],
       shown = giftSeason(kind.event);
     if (book === 'fish') return rows([tool('fish')], [...at, ...seasonsOf(kind), ...periodsOf(kind)]);
-    if (book === 'bug') return rows([], [...at, ...seasonsOf(kind), ...periodsOf(kind), weather('clear')]);
+    if (book === 'bug') return rows([], [...at, ...seasonsOf(kind), ...periodsOf(kind), ...weathersOf(kind)]);
+    // A flower of an event grows from a seed planted while it is on, in its season.
+    if (book === 'flower') return rows(growing(), [...at, season(kind.season)]);
     return book === 'gift' ? rows([], [...at, ...(shown ? [season(shown)] : [])]) : null;
   }
-  if (book === 'flower') return rows([tool('dig'), tool('seeds'), hours(STAGES.at(-1)?.at)], [season(kind.season)]);
+  if (book === 'flower') return rows(growing(), [season(kind.season)]);
   if (book === 'tree') return rows([tool('dig'), tool('tree'), hours(LIMITS.treeMatureMs)], [], likesOf(kind));
   if (book === 'treasure') return rows([tool('dig')], [], likesOf(kind));
   if (book === 'fish')
     return rows([tool('fish')], [...seasonsOf(kind), ...periodsOf(kind)], kind.rain > 1 ? [weather('rain')] : []);
-  if (book === 'bug') return rows([], [...seasonsOf(kind), ...periodsOf(kind), weather('clear')]);
+  if (book === 'bug') return rows([], [...seasonsOf(kind), ...periodsOf(kind), ...weathersOf(kind)]);
   // A friend played with brings one every few days (garden.rs); one built is made, not brought.
   if (book === 'gift')
     return rows([tool('play'), hours(LIMITS.giftEveryDays * 86_400_000), { icon: 'gift', text: t('album.clue_gift') }]);

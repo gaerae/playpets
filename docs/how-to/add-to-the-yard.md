@@ -37,12 +37,12 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
 |---|---|---|---|---|
 | Flowers | `flowers` | `garden.kind_<id>` | `src/art/collection.json` or a flower SVG | Each season grows as many flowers as the others; add one per season ([Add a flower](#add-a-flower)) |
 | Aquatic life, Bugs | `fish`, `bugs` | `catch.fish_<id>`, `catch.bug_<id>` | `src/art/collection.json` | [Add a fish or a bug](#add-a-fish-or-a-bug) |
-| Gifts | `gifts` | `decor.kind_<id>`, `decor.visit_<id>` | a gift SVG or `src/art/collection.json` | Always at the end of the list ([Add a gift](#add-a-gift)) |
+| Gifts | `gifts` | `decor.kind_<id>`, `decor.visit_<id>` | a gift SVG or `src/art/collection.json` | At the end of the list, before the winter lights' gifts ([Add a gift](#add-a-gift)) |
 | Trees | `trees` | `tree.<id>` | `assets/discovery/ART-SOURCES.json` | Three stages and seasonal art ([Planted trees](#planted-trees-and-discoveries)) |
-| Keepsakes | `treasures` | `treasure.<id>` | `src/art/collection.json` | `rarity`; the drawing stands on the bottom of its box |
+| Keepsakes | `treasures` | `treasure.<id>` | `src/art/collection.json` | `rarity`, and `length` in cm, which sizes it out of the album; the drawing stands on the bottom of its box |
 | Footprints, Spring shoots | `tracks`, `shoots` | `track.<id>`, `shoot.<id>` | their own SVGs | [Footprints](#add-an-animal-s-footprints), [Spring shoots](#planted-trees-and-discoveries) |
 
-1. Add the entry to its list, and its name to all four string tables (ko, en, ja, zh-hans).
+1. Add the entry to its list, and its name to all four string tables (ko, en, ja, zh-hans). Friends read the same names when they talk about the yard (`src-tauri/src/chat/today.rs`); its test fails while one is missing.
 2. Keep the painted sheet in `assets/art/` with its prompt and provenance (`assets/sources/<date>/accepted-art.json`), record its crop, then run `pnpm run art:pack`. It makes the wrappers, trims the sheets, and makes the shipped WebP and the album card previews. Packing again with nothing new changes nothing.
 3. Update the words that count the album. `tests/album-copy.test.mjs` lists each sentence that holds a number (the README, the guide in every language, `src-tauri/src/chat/guide.rs`), and fails until it matches the catalogue. Add the new kind's name to any list the guide gives, such as the flowers by season or the trees you can plant.
 4. Add a line under `## [Unreleased]` in `CHANGELOG.md`.
@@ -59,10 +59,12 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
    |---|---|---|
    | `id` | both | Lowercase and `_` |
    | `seasons`, `periods` | both | When it can bite or fly |
-   | `weight` | both | How often, among those that can bite or fly then |
+   | `weight` | both | How often, among those that can bite or fly then; a bug's is a whole number (the backend reads it as one) |
    | `size` | fish | [shortest, longest] in cm; the backend refuses a longer catch |
-   | `rain` | fish | More likely in rain |
+   | `rain` | fish | More likely in rain (a multiplier) |
+   | `rain` | bug | `true` for a ground kind (`beetle` or `cricket`) that also comes out in rain, mornings and middays outside winter; in rain only these come (`wildlifeGroup` in `catalog.js`) |
    | `kind` | bug | `butterfly`, `dragonfly`, `firefly`, `beetle` or `cricket` |
+   | `length` | bug | Its length in cm as drawn (a butterfly's or a dragonfly's wingspan); it sizes the bug out of the album ([finds out](#let-an-album-book-s-finds-come-out)) |
    | `look` | both | The colours the drawer paints it with; each drawer's fields are in `creatures.js`. `tests/look-alikes.test.mjs` fails when two bugs of one kind and about one size share every colour and marking |
    | `look.size` | bug | Its size in the yard against others of its kind (1 when absent), in its art and in the plain drawing before the art loads; a small flier such as the damselfly is drawn smaller than the dragonfly beside it |
    | `look.blink` | firefly | Its flash in the yard: ms between flashes (2100 when absent, 0 for a steady light). `tests/look-alikes.test.mjs` keeps every two fireflies apart by rhythm or size |
@@ -81,9 +83,11 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
    | `season` | The season whose seeds grow into it |
    | `art` | `flowers/<id>.svg` |
    | `colors` | `petal`, `petal-hi`, `petal-lo`, `heart`. The drawing paints with `var(--petal)` and so on, so the same drawing can come in other colours |
-   | `weight` (optional) | How often seeds of its season grow it, among that season's flowers; 1 if left out |
+   | `weight` (optional) | How often seeds of its season grow it, among that season's flowers; a whole number, 1 if left out |
+   | `event` (optional) | An event's id: only seeds planted while the yard shows that event grow it (`seasonFlowers` in `growth.js`). It does not count towards its season's everyday flowers, and the album marks it Rare |
    | `stature` (optional) | How much taller than others it stands once grown |
    | `foot` (optional) | Where the stem ends, as a share of the drawing's height from its top, when that is above the drawing's edge; outdoors and on the desktop the flower in bloom stands there. 1 if left out |
+   | `patch` (optional) | A patch of the flower drawn as one picture: `art` (`flowers/patch-<id>.svg`), `size` in catalogue units and `foot`. Outdoors and on the desktop the flower blooms as this patch unless the person picks **One bloom** in its menu; in the workshop it stays one bloom in a pot |
 
 2. Draw it in `src/art/flowers/<id>.svg`. The garden's stages before the bloom are shared (`src/art/plants/`).
 3. Add `garden.kind_<id>` to every string table.
@@ -93,7 +97,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
 - The backend accepts only flowers in the catalogue.
 
 ### Add a gift
-1. Add an entry to the end of `gifts`. The first gifts arrive in list order, and a friend's memento is picked from the first 16 everyday gifts (`MEMENTO_KINDS` in `pets/garden.rs`), so a gift added in between would change mementos already given.
+1. Add an entry to the end of `gifts`, or, for an event's gift, just before the winter lights' block, which stays last (`tests/content.test.mjs`). The first gifts arrive in list order, and a friend's memento is picked from the first 16 everyday gifts (`MEMENTO_KINDS` in `pets/garden.rs`), so a gift added in between would change mementos already given.
 
    | Field | Meaning |
    |---|---|
@@ -145,10 +149,11 @@ A fish, a bug or a treasure comes out of its album card on its own: a kind with 
 
    | Key | Meaning |
    |---|---|
-   | `holds` | The album's book it holds from, as the album names it: `fish`, `bug` or `treasure`. One kind per book (`find_out_for` in `pets/content.rs`) |
+   | `holds` | The album's book it holds from, as the album names it: `fish`, `bug`, `treasure` or `track`. One kind per book (`find_out_for` in `pets/content.rs`) |
    | `list` | The catalogue list its finds are in (`fish`, `bugs`, `treasures`); they are looked up and named from it (`src/yard/find-out.js`) |
    | `poke` (optional) | How its finds answer a click on the desktop, when not by their own `poke` or, for a bug, by its `kind`: a motion `src/overlay/overlay.css` draws, such as `swim` or `twinkle` |
    | `slots` | Where the find is drawn, one `[x, y, width, height]` as shares of its box |
+   | `grow` | Its size by the find's length: `[[cm, scale], [cm, scale]]`, the shortest and longest ends of a log scale over its box. A fish's length is its longest `size`, anything else's its `length`; `tests/finds-come-alive.test.mjs` checks every find has one. The page (`findScale`) and the desktop (`find_scale` in `pets/content.rs`) read it alike |
 
 2. Point its album book's `action` in `src/panel/album.js` at `findButtons` (`src/panel/album-actions.js`), and add its book to `holds` in `pets/content.rs` and `take_out_find` in `pets/garden.rs`.
 3. Add `decor.visit_<id>` to every string table: what friends say when they visit it. A find out is named for the find, so it needs no `decor.kind_<id>`.
@@ -230,6 +235,7 @@ To make a new effect:
    - `from`, `to`: month-day (`"04-01"`), as seen north of the equator.
    - South of the equator, the event comes six months later unless `"fixed": true` (as for the winter lights and the new year).
    - `fixed` also means the event's gift is asked for whatever season the yard shows, in every place.
+   - `"south": {"from": "MM-DD", "to": "MM-DD"}` gives an event dates of its own south of the equator, for when six months on would fall under a fixed event (the rainy season: January 8 to 19). The page (`events.js`) and the backend (`content.rs`) both read it; add its boundaries to `tests/fixtures/event-dates.json`.
    - An event's gifts are the catalogue kinds with its `event`, in catalogue order. Add them to `catalog.json` with `"event": "<id>"`; they are not everyday gifts.
 
    | Field | What it brings |
@@ -238,8 +244,10 @@ To make a new effect:
    | `boost` | More small life while it is on: `petals`, `butterflies`, `fireflies` (each a multiplier; fireflies stay at 8 or fewer, `fireflyCount` in `scene.js`) |
    | `looks` | Names of looks; each is a class on the yard (`look-<name>`) whose rules go in `src/styles/scenery.css`. The harvest moon's `fullmoon` makes the moon big and golden on the nights around the event's first real full moon, when `sky.js` also sets `moon-full` |
    | `art` | A drawing for its card, if it has no gift (the new year's sunrise) |
+   | `rain` | The share of Auto's weather blocks that rain while it is on (the rainy season's 0.55); the season's own share otherwise (`autoWeather` in `scene.js`) |
+   | `piles` | Leaf piles on the grass while the yard shows it: `art`, `size` in yard units and `count` (`leaf-piles.js`). A friend jumps into one now and then, or when the person clicks it |
 
-2. A fish or a bug that comes only then: add it to the catalogue with `"event": "<id>"`.
+2. A fish, a bug or a flower that comes only then: add it to the catalogue with `"event": "<id>"`.
 3. Something painted only then: give a layer in `yard.json` `"when": "<id>"` (the winter lights' `fairyLights`).
 4. Add `event.<id>.name`, `event.<id>.about` (the card's words), `event.<id>.gift` (the card's line about its gifts, shown only on its dates) and `event.<id>.lines` (what friends say) to every string table.
 
@@ -261,6 +269,7 @@ To make a new effect:
    | `gait.side` | How far a walker's prints sit off the line; ignored when `group` is `true` |
    | `gait.size` | Size of one print |
    | `finds` | Keepsake ids the animal likes to leave in the dig |
+   | `length` | The animal's length in cm; it sizes the animal out of the album |
 
 2. Put the drawings in `src/art/prints/` and `src/art/tracks/`. `trailArt` lists the shared `bush`, `twigs` and `puff` drawings.
 3. Add the animal's name to every string table.
@@ -360,6 +369,7 @@ Reachability:
 
 Trees:
 - Trees in `catalog.json` have an ID, three `stages` (seedling, young, mature), an optional `seasonArt` map for mature art, and a `footprint` root ellipse in authored pixels.
+- An optional `stature` sets how tall a grown tree of the kind stands against the stage's size (`treeSizes`), 1 by default: about `(height in metres / 10) ** 0.3`, so a metasequoia is 1.45 and a lilac 0.75. A young tree takes half of it, and a seedling none. The yard (`catalog.js treeSize`) and the desktop (`content.rs tree_size`) read it.
 - New species need a `tree.<id>` string in every language.
 - Drawings use a bottom-centre anchor and share the yard zoom.
 - A tree's field coordinate stays fixed through growth and season changes.

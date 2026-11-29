@@ -64,3 +64,16 @@ test("a pointer's place in the yard comes from the yard's box as last measured",
   const catching = await readFile('src/yard/catch.js', 'utf8');
   assert.doesNotMatch(catching, /getBoundingClientRect/, 'catching reads the yard as measured, not on each move');
 });
+
+// The marker that follows a tool in hand (a dig, a sapling, a seed) moves with every pointer move.
+test('the tool marker reads the yard as measured, not on each move', async () => {
+  const discovery = await readFile('src/yard/discovery.js', 'utf8');
+  for (const fn of ['positionAt', 'showMarker']) {
+    const body = discovery.slice(
+      discovery.indexOf(`function ${fn}(`),
+      discovery.indexOf('\n}\n', discovery.indexOf(`function ${fn}(`)),
+    );
+    assert.doesNotMatch(body, /getBoundingClientRect/, fn);
+    assert.match(body, /inYard\(event\)/, fn);
+  }
+});

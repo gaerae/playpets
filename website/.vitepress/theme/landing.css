@@ -1345,6 +1345,9 @@ html[lang^="zh"] .hero h1 {
   background: color-mix(in srgb, var(--season) 75%, var(--world-paper));
   color: var(--world-ink);
 }
+.year-when .year-south-days {
+  color: var(--vp-c-text-2);
+}
 .year-south {
   margin: 18px 0 0;
   font-size: 13px;

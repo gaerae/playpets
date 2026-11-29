@@ -1,0 +1,67 @@
+{
+  "generated": "2026-11-29",
+  "tool": "Built-in image_gen imagegen, through the Codex CLI (codex exec, one image per command, references passed with -i)",
+  "references": "An existing similar asset in the house style for each picture, cropped from its atlas; each source lists its own",
+  "review": "Each result was opened and checked for crops, text, logos and off-style rendering; all eight were accepted on the first generation, none regenerated",
+  "processing": [
+    "pack.py beside this file keeps the largest opaque piece of each painting, clears alpha under 50, makes alpha 245 and over whole, crops to the silhouette with a 14 px margin and scales the longer side to at most 640 px, into assets/art/rain-and-leaves/<id>.png",
+    "src/art/collection.json cuts the album specimens and gifts; pnpm run art:pack writes their wrappers, WebP and album previews",
+    "patch-lacecap_hydrangea.png is packed onto the shared patch sheet by ../flower-patches-2026-11-27/pack.py"
+  ],
+  "sources": [
+    {
+      "name": "lacecap_hydrangea",
+      "file": "lacecap_hydrangea.png",
+      "references": ["the hydrangea album crop (src/art/album/flowers/hydrangea.webp)"],
+      "prompt": "Use the built-in image_gen tool to make: one game asset: a lacecap hydrangea (mountain hydrangea) as an album flower specimen on one upright green stem: a FLAT round lace-cap flower head, its centre a dense cushion of tiny deep blue-violet bead-like florets, ringed around its edge by eight to ten larger open pale sky-blue florets of four rounded petals, clearly a lace cap and NOT a mophead ball like the reference; two pairs of broad serrated green leaves below the head, the same pose, size and framing as the reference specimen, in exactly the style of the reference image (warm sculpted hand-painted cozy game sprite, soft top-left light, crisp clean edges, natural tactile finish). One whole object only, centered, filling about 70% of the frame, readable at 40 pixels. Transparent background, no ground shadow, no text, no border, no other objects. Then copy the generated file into the current directory as lacecap_hydrangea.png. Do not do anything else."
+    },
+    {
+      "name": "pale_chub",
+      "file": "pale_chub.png",
+      "references": ["the sweetfish album crop (src/art/album/fish/sweetfish.webp)"],
+      "prompt": "Use the built-in image_gen tool to make: one game asset: a male pale chub (Zacco platypus) in its early-summer breeding colours as an album specimen, seen from the side facing right like the reference fish: a slim silvery body with bold slanted blue-green and salmon-pink vertical bands along its flanks, an orange-red belly, a very large sail-like pink-orange anal fin, a small dark eye, in exactly the style of the reference image (warm sculpted hand-painted cozy game sprite, soft top-left light, crisp clean edges, natural tactile finish). One whole object only, centered, filling about 70% of the frame, readable at 40 pixels. Transparent background, no ground shadow, no text, no border, no other objects. Then copy the generated file into the current directory as pale_chub.png. Do not do anything else."
+    },
+    {
+      "name": "garden_snail",
+      "file": "garden_snail.png",
+      "references": ["the ladybug album crop (src/art/album/bugs/ladybug.webp)"],
+      "prompt": "Use the built-in image_gen tool to make: one game asset: a garden land snail seen from DIRECTLY ABOVE with its head pointing UP, as an album specimen like the reference beetle: a round coiled spiral shell in warm caramel brown with cream and dark brown spiral bands seen from the top, the soft pale grey-beige body sticking out in front of the shell at the top with two long eye stalks and two short feelers, and a little of its foot showing behind, in exactly the style of the reference image (warm sculpted hand-painted cozy game sprite, soft top-left light, crisp clean edges, natural tactile finish). One whole object only, centered, filling about 70% of the frame, readable at 40 pixels. Transparent background, no ground shadow, no text, no border, no other objects. Then copy the generated file into the current directory as garden_snail.png. Do not do anything else."
+    },
+    {
+      "name": "tree_frog",
+      "file": "tree_frog.png",
+      "references": ["the field cricket album crop (src/art/album/bugs/field_cricket.webp)"],
+      "prompt": "Use the built-in image_gen tool to make: one game asset: a small Japanese tree frog seen from DIRECTLY ABOVE with its head pointing UP, sitting, as an album specimen like the reference cricket: a smooth glossy bright leaf-green back, a thin dark stripe through each eye, round golden eyes on top of the head, front legs forward and the folded hind legs tucked at the sides, round sticky toe pads on every toe, in exactly the style of the reference image (warm sculpted hand-painted cozy game sprite, soft top-left light, crisp clean edges, natural tactile finish). One whole object only, centered, filling about 70% of the frame, readable at 40 pixels. Transparent background, no ground shadow, no text, no border, no other objects. Then copy the generated file into the current directory as tree_frog.png. Do not do anything else."
+    },
+    {
+      "name": "umbrella_stand",
+      "file": "umbrella_stand.png",
+      "references": ["the onggi gift crop (src/art/album/decor/onggi.webp)"],
+      "prompt": "Use the built-in image_gen tool to make: one game asset: a garden decoration for a rainy day: a round glazed teal-blue ceramic umbrella stand with a cream rim and a little raised frog face painted on its front, holding three closed folded umbrellas with curved handles (one red, one sunny yellow, one white with pink dots), standing upright, seen from the front slightly from above, in exactly the style of the reference image (warm sculpted hand-painted cozy game sprite, soft top-left light, crisp clean edges, natural tactile finish). One whole object only, centered, filling about 70% of the frame, readable at 40 pixels. Transparent background, no ground shadow, no text, no border, no other objects. Then copy the generated file into the current directory as umbrella_stand.png. Do not do anything else."
+    },
+    {
+      "name": "leaf_rake",
+      "file": "leaf_rake.png",
+      "references": ["the bunny watering can gift crop (src/art/album/decor/bunny_watering_can.webp)"],
+      "prompt": "Use the built-in image_gen tool to make: one game asset: a garden decoration for autumn: a wooden fan-shaped bamboo leaf rake leaning against a small round woven wicker basket heaped with red, orange and golden-yellow fallen maple and birch leaves, a couple of leaves spilled at its foot, standing upright, seen from the front slightly from above, in exactly the style of the reference image (warm sculpted hand-painted cozy game sprite, soft top-left light, crisp clean edges, natural tactile finish). One whole object only, centered, filling about 70% of the frame, readable at 40 pixels. Transparent background, no ground shadow, no text, no border, no other objects. Then copy the generated file into the current directory as leaf_rake.png. Do not do anything else."
+    },
+    {
+      "name": "leaf_pile",
+      "file": "leaf_pile.png",
+      "references": [
+        "the pumpkin gift (src/art/decor/sculpted/pumpkin.svg)",
+        "the seasonal falling bits sheet (assets/art/weather/seasonal.png) for the leaves"
+      ],
+      "prompt": "Use the built-in image_gen tool to make: one game asset: a soft heaped pile of fallen autumn leaves lying on the ground, much wider than tall like a low rounded dome, made of many maple and birch leaves in red, orange, golden yellow and a few brown ones, like the leaves in the second reference image, seen from the front slightly from above, a few leaves loose at its edges, in exactly the style of the reference image (warm sculpted hand-painted cozy game sprite, soft top-left light, crisp clean edges, natural tactile finish). One whole object only, centered, filling about 70% of the frame, readable at 40 pixels. Transparent background, no ground shadow, no text, no border, no other objects. Then copy the generated file into the current directory as leaf_pile.png. Do not do anything else."
+    },
+    {
+      "name": "patch-lacecap_hydrangea",
+      "file": "patch-lacecap_hydrangea.png",
+      "references": [
+        "the hydrangea patch from the shared sheet (assets/art/flowers/patches.png)",
+        "the accepted lacecap hydrangea specimen beside this file, for the species"
+      ],
+      "prompt": "Use the built-in image_gen tool to make: one game asset: a small planted clump of lacecap hydrangea (a low rounded leafy shrub with three or four FLAT lace-cap flower heads, each a centre of tiny deep blue-violet bead florets ringed by larger open pale sky-blue four-petal florets, broad serrated green leaves), growing out of a soft low mound of grass, in exactly the painterly style of the first reference image (soft rounded cozy cottage-garden game art, gentle warm light from the upper left, fresh greens, soft shading, no outlines). The second reference image only shows the species and its colours; keep those colours and the flower's shape, but make it a living planted clump like the first reference, not a single specimen. One clump only, centered, seen from the front, filling most of the frame, flat grass base at the bottom. Transparent background, no ground shadow, no text, no border. Then copy the generated file into the current directory as patch-lacecap_hydrangea.png. Do not do anything else."
+    }
+  ]
+}

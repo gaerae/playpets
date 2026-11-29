@@ -31,7 +31,7 @@ The scenery fills the window, and the dock at the bottom opens one panel at a ti
 | Dock | Holds |
 |---|---|
 | **Place & atmosphere**, opened from the place name at the dock's left | **Places** (built-in and imported backgrounds in one gallery, **Import background**, **Background studio**), **Atmosphere** (season, time, weather, **Yard sounds**, **Volume**) |
-| **Play** | The selected friend's picture and name sit beside the title. **Find**: **Dig**, **Fish**, **Album**. **Garden**: **Plant a seed** (with your seed count), **Plant a tree**, **Picnic**. **Group games**: the four games (**Snowman** only while the yard shows winter), **Flower viewing** while the cherry blossom festival is on, **Let them chat** |
+| **Play** | The selected friend's picture and name sit beside the title. **Find**: **Dig**, **Fish**, **Catch a bug**, **Album**. **Garden**: **Plant a seed** (with your seed count), **Plant a tree**, **Picnic**. **Group games**: the four games (**Snowman** only while the yard shows winter), **Flower viewing** while the cherry blossom festival is on, **Let them chat** |
 | **Friends & settings** | **Friends**, **Invite a friend**, **Window & desktop**, **Settings**, **Close window**, **Quit PlayPets** |
 
 - **Let them chat** needs two friends connected to an AI. Everything else works without one.
@@ -115,7 +115,7 @@ You can pet friends, chat, grow flowers, decorate the Christmas tree and play th
 
 ## Let them chat <Since v="0.1.0" />
 
-Press **Play → Group games → Let them chat**, and up to three friends with an AI have a short talk about the time of day and the weather, as speech bubbles in the yard.
+Press **Play → Group games → Let them chat**, and up to three friends with an AI have a short talk about the time of day and the weather, as speech bubbles in the yard. They may bring up what happened in the yard over the last day too, such as a first catch or a gift one of them brought you.
 
 - Fewer than two friends with an AI: the button looks switched off. Press it or point at it to see why.
 - To join in yourself, use [group chat in the Friends panel](./chat.md#together).
@@ -128,6 +128,7 @@ Flower seeds and saplings both come from [digging](#digging), never from friends
 1. Choose **Play → Garden → Plant a seed**. The number beside it is how many seeds you have.
 2. Click a spot on the field. Keep clicking to plant several; press **Esc** or the tool again to stop.
 
+- Under the pointer the seed shows in its soil (indoors, in its pot); where it can't go, it greys with a small no sign. The strip shows how many seeds are left, and with none outdoors it offers **Dig**.
 - Keyboard: press **Plant a seed** with Enter or Space, then again to plant beside the selected friend, as with the picnic.
 - With a tool in hand, keys 1, 2 and 3 switch to **Dig**, **Plant a tree** and **Plant a seed**. They do nothing while you type in a field.
 
@@ -149,9 +150,10 @@ What blooms depends on the season you planted in:
 | On a plant | What happens |
 |---|---|
 | Point at it | Shows what it is and how long until it flowers |
-| Click | The nearest friend walks over to water it. Friends also visit flowers on their own |
+| Click | It bobs and drops a few petals, and the nearest friend walks over to water it. Friends also visit flowers on their own, and now and then one standing near says something about it |
 | Drag, or arrow keys | Moves it; it keeps growing there |
 | Right-click → **Pull up**, or **Delete** or **Backspace** | Gone at once, no question. **Undo** in the notice brings it back for about six seconds; after that it's gone for good. If the app closes first, it stays. The seed doesn't come back |
+| Right-click → **One bloom** or **A patch** | Every flower can bloom outdoors as a patch; this switches between the patch and a single stem. In the garden workshop they stand as one bloom in a pot |
 | Right-click → **Show on desktop** | It grows on your desk too ([Desktop mode](./desktop.md#flowers-and-trees-on-the-desktop)) |
 
 - Limits: 20 seeds and 12 plants. A yard that had more before keeps them.
@@ -170,6 +172,7 @@ Gifts come from friends you spend time with, not from the clock.
 | Event gift | Only on a seasonal event's dates ([Seasonal events](#seasonal-events)) |
 
 - The wait is saved and time with the app closed counts, so the app needn't stay open. The friend jumps, tells you and sets the gift down beside it.
+- While the yard window is closed, the gift comes to a friend out on the desktop instead, if one is there ([Gifts on the desktop](./desktop.md#gifts-on-the-desktop)).
 - The first gifts come in this order: bench, lantern, birdhouse, little pond, mailbox, picnic blanket, pinwheel, campfire, swing, flowerpot, stump stool, tent, signpost, wind chime. After that, a friend brings one that isn't in the yard.
 
 Friends use what they get. They sit on the bench, the swing and the stump, gather on the blanket and look into the pond, which mirrors the sky. The lantern and the campfire glow from evening on, a bird sits on the birdhouse by day, and the wind chime rings when a friend visits it.
@@ -177,14 +180,14 @@ Friends use what they get. They sit on the bench, the swing and the stump, gathe
 | On a gift | What happens |
 |---|---|
 | Drag, or select it and use the arrow keys | Moves it anywhere on the field |
-| Click | The nearest friend walks over |
+| Click | It bobs, and the nearest friend walks over |
 | Right-click → **Put away**, or **Delete** or **Backspace** | Gone at once. **Undo** in the notice brings it back for about six seconds. If the app closes first, it stays. A friend may bring it again another day |
 | Right-click → **Show on desktop** | Sends it out to the desktop ([Gifts on the desktop](./desktop.md#gifts-on-the-desktop)) |
 
 - The yard holds 12 gifts. When it's full, new ones wait in the album, one of each kind. Once there's room, **Set out** on the gift's own card in the Gifts book sets it out.
 - Putting one away keeps its album entry and makes room for the gifts still to come. A memento keeps its friend and its heart, shown on its card too.
 - Any gift that came before can come back out: **Set out** on its card in the album's Gifts book, once there's room, and **Put back** takes it in again. The snowman is the exception: you build it again.
-- The album has 41 gifts, seventeen of them only on their events' dates. The snowman is one of the 41, but you build it ([Snowman](#snowman)). A memento is one of the 41 too, so it adds no new entry.
+- The album has 43 gifts, nineteen of them only on their events' dates. The snowman is one of the 43, but you build it ([Snowman](#snowman)). A memento is one of the 43 too, so it adds no new entry.
 
 ## Fishing and bugs <Since v="0.1.0" />
 
@@ -201,7 +204,7 @@ Friends use what they get. They sit on the bench, the swing and the stump, gathe
 
 ### Bugs
 
-Only outdoors in clear weather; rain and snow stop them. Click one and the nearest friend catches it.
+Only outdoors in clear weather; rain and snow stop them, apart from the rainy season's snails and tree frogs, which come out in the rain. Click one and the nearest friend catches it, or choose **Play → Find → Catch a bug** and the selected friend catches the one nearest to it.
 
 | When | Bugs |
 |---|---|
@@ -239,16 +242,20 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 | Event | On its own | Any day, pick |
 |---|---|---|
 | Cherry blossom festival | April 1 to 20, while the yard shows spring | <SceneChips lang="en" event="blossom" label="Any day, pick" /> |
+| Rainy season | June 10 to July 10, while the yard shows summer | <SceneChips lang="en" event="rainy" label="Any day, pick" /> |
 | Firefly nights | July 20 to August 20, while the yard shows summer | <SceneChips lang="en" event="fireflies" label="Any day, pick" /> |
 | Harvest moon | September 8 to October 15, while the yard shows autumn | <SceneChips lang="en" event="harvest" label="Any day, pick" /> |
+| Falling leaves | October 20 to November 12, while the yard shows autumn | <SceneChips lang="en" event="leaves" label="Any day, pick" /> |
 | Winter lights | November 15 to December 31, in any season | <SceneChips lang="en" event="lights" label="Any day, pick" /> |
 | New Year | January 1 to 7, in any season | <SceneChips lang="en" event="newyear" label="Any day, pick" /> |
 
 | Event | In the yard | Gift, on its dates only |
 |---|---|---|
 | Cherry blossom festival | Petals drift everywhere and more butterflies come out; friends gather for [flower viewing](#flower-viewing) | A cherry sapling |
+| Rainy season | Rain comes more often, and snails and tree frogs come out in it (now and then on a clear morning too). Pale chub come up in the lake, and seeds planted now may grow lacecap hydrangeas | An umbrella stand |
 | Firefly nights | More fireflies at night, and a golden one to catch | A watermelon |
 | Harvest moon | The moonlight carp comes to the lake at night. Called up by hand, the full moon shows. On its own, the moon rises big and golden on the nights around the event's first full moon (two days either side, as at Chuseok and the Mid-Autumn Festival) and keeps its phase on the others | A pumpkin |
+| Falling leaves | Piles of leaves lie on the grass. Now and then a friend jumps into one and the leaves fly; click a pile to send one in | A leaf rake |
 | Winter lights | Little lights along the trees, glowing from evening on | A small Christmas tree, then a baby reindeer, then Santa, then ten more decorations |
 | New Year | Friends greet the new year | A kite |
 
@@ -256,7 +263,7 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 - With the season on **Auto**, only the dates bring an event. The calendar's own event comes first: the winter lights stay whatever scene you pick.
 - Event fish and bugs, such as the golden firefly and the moonlight carp, come whenever the event is on, either way.
 - An event's gifts come the first times a gift is due during its dates, one each time, in a fixed order, and only then. A gift you have stays for good; the album shows when each one comes.
-- South of the equator (by your computer's time zone), the cherry blossom festival, firefly nights and harvest moon come six months later. The winter lights and New Year keep their dates.
+- South of the equator (by your computer's time zone), the cherry blossom festival, rainy season, firefly nights, harvest moon and falling leaves come six months later. The winter lights and New Year keep their dates, so there the rainy season has its own: January 8 to 19, between New Year and the firefly nights.
 
 ### Christmas
 
@@ -280,9 +287,9 @@ In Hill garden, Wild garden or Lakeside cottage, with the little Christmas tree 
 
 Press the Christmas tree to decorate it.
 
-- Each day, hang up to three things you've found in the album: flowers, trees, gifts and keepsakes. Aquatic life and bugs stay in the water and the grass.
+- Hang things you've found in the album on the tree's free spots, as many as there are: flowers, trees, gifts and keepsakes. Aquatic life and bugs stay in the water and the grass.
 - Each becomes a small ornament tinted by kind; point at one to see what it is.
-- To change the tree, take an ornament down from its card. The day's three stay used.
+- To change the tree, take an ornament down from its card; its spot is free again.
 - Ornaments stay on the tree in the yard, the grand tree too, until the next November 15 starts with a bare tree.
 
 ### Flower viewing
@@ -329,6 +336,14 @@ The **Friends** panel shows how close a friend is to you: its level, a bar towar
 - So leaving the window open or a minute of clicking can't rush it, and nothing is lost by being away.
 - Saved as `bonds` in `state.json`.
 
+### Wishes {#wishes}
+
+Now and then, after you have spent a few minutes with the yard, a friend makes a small wish for the day: a fish from the lake, a firefly tonight, a flower that is about to open. It says so once in its bubble and wears a small **Wish** tag with a picture of what it hopes for.
+
+A friend only wishes for something the yard can give right then, by the hour, the weather, the season and the place. Catch that fish or bug, or let that flower bloom, the same day, and the friend jumps for joy, thanks you and grows a little closer. Sometimes it brings you a gift as well.
+
+There is one wish at a time, and it is fine to let it pass: nobody asks twice, and the wish quietly ends with the day. The desktop shows the wish and the thanks too, and it all works without an AI connection.
+
 ## Digging and trees
 
 ### Digging
@@ -353,10 +368,11 @@ The **Friends** panel shows how close a friend is to you: its level, a bar towar
 
 1. Find a sapling by digging.
 2. Choose **Play → Garden → Plant a tree** to see your stock: cherry, maple, pine, oak, birch, willow, ginkgo, persimmon, bamboo, magnolia, crape myrtle, dawn redwood, wisteria, Korean fringe tree, fig, golden rain tree, chestnut, red plum, yuzu, juniper, lilac, silk tree, sweet osmanthus and holly.
-3. Pick a kind you have and click clear ground. It uses one sapling.
+3. Pick a kind you have. Its sapling stands on a patch of soil under the pointer; where it can't go, it greys and leans with a small no sign. Click clear ground. It uses one sapling.
 
 - Growth counts time with the app closed: young after two hours, mature after twelve. A mature tree is recorded once in **Album → Trees**, and from then on its card can set one out fully grown, without a sapling ([Album](#album)).
 - Up to 12 trees. Like flowers and gifts, they stand in every outdoor place, wherever you planted them.
+- Click a tree and it rustles and lets a few leaves go in its season's colours, or snow in winter.
 - Drag a tree to move it. Right-click → **Remove**, or **Delete**: gone at once, with **Undo** for about six seconds. Its album entry stays; the sapling doesn't come back.
 - Imported backgrounds can allow or turn off soil.
 
@@ -462,13 +478,13 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 
 ## Collecting at your own pace
 
-The album has 213 entries across aquatic life, bugs, flowers, gifts, trees, footprints, spring shoots and little finds. Look for Korean aucha perch and mitten crabs, a rare sturgeon on cold nights, mantises in the grass, and katydids and crickets on autumn nights. Grow dandelions, peonies, red spider lilies and poinsettias, plant a lilac or a persimmon tree, dig up a pinecone, a heart locket or, now and then, a four-leaf clover, and make room for a water wheel, a hammock or a crock stand from a friend. Set out on the desktop, a find answers a click: a butterfly flaps its wings, a locket sways and a perfume bottle gives a little spray.
+The album has 219 entries across aquatic life, bugs, flowers, gifts, trees, footprints, spring shoots and little finds. Look for Korean aucha perch and mitten crabs, a rare sturgeon on cold nights, mantises in the grass, and katydids and crickets on autumn nights. Grow dandelions, peonies, red spider lilies and poinsettias, plant a lilac or a persimmon tree, dig up a pinecone, a heart locket or, now and then, a four-leaf clover, and make room for a water wheel, a hammock or a crock stand from a friend. Set out on the desktop, a find answers a click: a butterfly flaps its wings, a locket sways and a perfume bottle gives a little spray.
 
 ### How long it takes
 
 - The full album isn't a one-day or one-week goal, and there's no set finish date.
 - The 23 ordinary gifts arrive on different days.
-- The seventeen event gifts come only on their events' dates, spread across the calendar, so depending on when you start, collecting them all can take months. Picking a season calls up an event's scene, not its gifts.
+- The nineteen event gifts come only on their events' dates, spread across the calendar, so depending on when you start, collecting them all can take months. Picking a season calls up an event's scene, not its gifts.
 - Flowers bloom four hours after planting and trees mature after twelve, counting time with the app closed.
 
 ### Tips

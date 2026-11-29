@@ -72,6 +72,7 @@ A connection isn't tied to one friend. A friend without an AI picks one you alre
 - **Clear chat** in the **⋯** menu by the friend's name deletes the whole conversation with this friend. Name and personality stay.
 - Chat history lives only in memory: it's gone when you quit the app and is never saved to a file.
 - The log keeps up to the last 500 messages with each friend. When it answers, the friend recalls the latest 24. A friend on Claude Code also remembers the rest while its session stays open.
+- A friend knows what happened in the yard over the last day: the album's first catches and finds, a gift it brought you, and how close you two are. It brings them up now and then, when they fit.
 
 ## Setting a personality <Since v="0.1.0" /> {#personality}
 

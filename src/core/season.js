@@ -25,6 +25,19 @@ const BY_MONTH = [
 export function seasonFor(date, south = false) {
   return BY_MONTH[(date.getMonth() + (south ? 6 : 0)) % 12];
 }
+/** The year the run of the season at `date` began: a winter north of the equator, or a summer
+ * south of it, runs across New Year and belongs to the year it began in. */
+export function seasonYear(date, south = false) {
+  const shift = south ? 6 : 0,
+    season = seasonFor(date, south);
+  let month = date.getMonth(),
+    year = date.getFullYear();
+  for (let i = 0; i < 11 && BY_MONTH[(month + 11 + shift) % 12] === season; i++) {
+    month -= 1;
+    if (month < 0) [month, year] = [11, year - 1];
+  }
+  return year;
+}
 export function selectedSeason(date, south = false, choice = 'auto') {
   return isSeason(choice) ? choice : seasonFor(date, south);
 }

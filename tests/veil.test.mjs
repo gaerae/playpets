@@ -171,7 +171,9 @@ test('a thing in front of a friend stays whole but for a soft window, eased unle
       .replace(/\( /g, '(')
       .replace(/ \)/g, ')');
   const garden = await read('garden.css');
-  const veiled = garden.match(/:is\(\.plant, \.shoot, \.fallen-fruit, \.decor, \.planted-tree\)\.veiled \{([^}]*)\}/);
+  const veiled = garden.match(
+    /:is\(\.plant, \.shoot, \.fallen-fruit, \.leaf-pile, \.decor, \.planted-tree\)\.veiled \{([^}]*)\}/,
+  );
   assert.ok(veiled, 'one rule for every kind');
   assert.doesNotMatch(veiled[1], /opacity/, 'nothing fades whole');
   assert.match(veiled[1], /--veil-see: 0\.3;/);
@@ -186,7 +188,7 @@ test('a thing in front of a friend stays whole but for a soft window, eased unle
   assert.match(garden, /@property --veil-see \{ syntax: "<number>"; inherits: false; initial-value: 1; \}/);
   assert.match(
     garden,
-    /(^| ):is\(\.plant, \.shoot, \.fallen-fruit, \.decor, \.planted-tree\) \{ transition: --veil-see 0\.25s ease; \}/,
+    /(^| ):is\(\.plant, \.shoot, \.fallen-fruit, \.leaf-pile, \.decor, \.planted-tree\) \{ transition: --veil-see 0\.25s ease; \}/,
   );
   assert.doesNotMatch(garden, /transition: opacity 0\.25s ease;/, 'no fade of the whole thing is left');
   assert.match(
@@ -196,11 +198,11 @@ test('a thing in front of a friend stays whole but for a soft window, eased unle
 });
 
 // The snowman game's balls and its preview are set down too, but nothing about them fades.
-test('only a tree, a shoot, fallen fruit, a flower or a gift fades', t => {
+test('only a tree, a shoot, fallen fruit, a leaf pile, a flower or a gift fades', t => {
   yardIn(t);
   const v = friend(t, 0.5, 0.4);
   place(v);
-  for (const kind of ['plant', 'shoot', 'fallen-fruit', 'decor', 'planted-tree'])
+  for (const kind of ['plant', 'shoot', 'fallen-fruit', 'leaf-pile', 'decor', 'planted-tree'])
     assert.equal(thingOver(v, 1.2, v.z + 1, 0, kind).classList.contains('veiled'), true, kind);
   for (const kind of ['snowball', 'snowman-preview'])
     assert.equal(thingOver(v, 1.2, v.z + 1, 0, kind).classList.contains('veiled'), false, kind);

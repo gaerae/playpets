@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { element, installDom, installStorage } from './support/dom.mjs';
 
-const { rareKind, setupCard, showCard } = await import('../src/yard/card.js');
+const { cardSound, rareKind, setupCard, showCard, stampOf } = await import('../src/yard/card.js');
 
 function card(t) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -99,4 +99,34 @@ test('a gift a friend brings wears Rare when the album would call it rare', asyn
   const { readFile } = await import('node:fs/promises');
   const decor = await readFile(new URL('../src/yard/decor.js', import.meta.url), 'utf8');
   assert.match(decor, /showCard\([^;]*'gift',\s*null,\s*\{\s*rare:\s*rareKind\('gift',\s*gift\),?\s*\}/);
+});
+
+// What a card rings as it shows: a whole book its own fanfare, a rare find or a record the level-up,
+// a first find its chime, and anything else nothing.
+test('a card rings by what it marks', () => {
+  assert.equal(cardSound({ done: true }, false), 'complete');
+  assert.equal(cardSound({ rare: true }, true), 'level');
+  assert.equal(cardSound({ record: true }, false), 'level');
+  assert.equal(cardSound({}, true), 'first');
+  assert.equal(cardSound({}, false), null);
+});
+
+// The 10th and the 50th of a bug earn the album's stamp (stampOf); the card that brings it wears it,
+// so the moment is seen when it comes, not only on the album's page later.
+test('a catch that earns a stamp wears it on its card; the next one does not', async t => {
+  const { node, parts, next } = card(t);
+  showCard('<svg></svg>', 'Ladybug', 'Caught 10 times', false, 'bug', null, { stamp: 10, keep: true });
+  assert.match(node.innerHTML, /class="catch-stamp"/);
+  assert.equal(parts.get('.catch-stamp').textContent, '10 times!');
+  next();
+  showCard('<svg></svg>', 'Ladybug', 'Caught 11 times', false, 'bug', null, { keep: true });
+  assert.doesNotMatch(node.innerHTML, /catch-stamp/);
+  const { readFile } = await import('node:fs/promises');
+  const catchJs = await readFile(new URL('../src/yard/catch.js', import.meta.url), 'utf8');
+  assert.match(
+    catchJs,
+    /stamp: stampOf\('bug', entry\) === entry\.count \? entry\.count : 0/,
+    'only the catch that reaches it',
+  );
+  assert.equal(stampOf('bug', { count: 10 }), 10);
 });

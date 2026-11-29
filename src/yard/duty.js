@@ -4,12 +4,10 @@
 // strolls on. In a workspace (workspace.js stations) it works and fails at a desk, waits at the
 // approval spot and rests in the rest corner until its agent's next word. A friend only sitting
 // there on its own (lounge.js) gives its seat or the bench to one seeing to its agent.
-import { t } from '../core/i18n.js';
-import { call, data, game, toast, views } from '../core/state.js';
+import { data, game, views } from '../core/state.js';
 import { agentStateOf } from '../core/status.js';
-import { spoken } from '../core/text.js';
-import { dockBox, EDGE, footTarget, geometry, petHeight, sizeOf, underDock } from './field.js';
-import { release, rest, sendTo } from './trips.js';
+import { dockBox, footTarget, geometry, petHeight, sizeOf, underDock } from './field.js';
+import { release, rest, sendTo, stay } from './trips.js';
 import { stationAt, stations } from './workspace.js';
 
 // The states that keep a friend at its agent's side (`v.duty`); trips.js isFree passes it over.
@@ -69,21 +67,12 @@ function spotFor(v, state) {
  * stop at the floor's edge, often behind the very furniture that shows (a short, wide window). */
 export const station = (v, point) => {
   const at = stationAt(point),
-    x = (at.x - EDGE - sizeOf(v.pet) / 2) / geometry(v.pet).w,
+    { left, w } = geometry(v.pet),
+    x = (at.x - left - sizeOf(v.pet) / 2) / w,
     { h, top } = geometry(v.pet, x),
     y = (at.y - top - petHeight(v.pet)) / h;
   return x < -0.05 || x > 1.05 || y < -0.05 || y > 1.05 ? null : footTarget(v, at.x, at.y, 0);
 };
-
-// Stopped where it stands, mid-stroll perhaps: that is its place now, as the stroll's end would
-// have been, so the yard drawn again does not take it back.
-function stay(v) {
-  const p = v.pet;
-  if (p.x === v.x && p.y === v.y) return;
-  p.x = v.x;
-  p.y = v.y;
-  call('updatePet', p.id, { x: v.x, y: v.y }).catch(e => toast(spoken(e, t('error.generic')), { error: true }));
-}
 
 /** Where a waiting friend stands outside a workspace: on the friends' lowest row, nearest the
  * middle first, a body apart from the others waiting, never behind the dock. */
@@ -93,7 +82,7 @@ export const frontSpot = v => inLine(v, 'waiting', { x: 0.5, y: 1 });
  * `at` itself, else a body to the right, the left, two to the right..., never behind the dock. Kept
  * as `v.spot` while the friend is there. */
 export function inLine(v, kind, at) {
-  const { w } = geometry(v.pet),
+  const { w, left } = geometry(v.pet),
     size = sizeOf(v.pet),
     step = Math.min(0.5, size / Math.max(1, w)),
     feetAt = x => {
@@ -105,7 +94,7 @@ export function inLine(v, kind, at) {
   for (let i = 0; i <= 2 / step; i++) {
     const x = at.x + (i % 2 ? (i + 1) / 2 : -i / 2) * step;
     if (x < 0 || x > 1 || taken.some(other => Math.abs(other - x) < step * 0.9)) continue;
-    if (underDock(EDGE + x * w + size / 2, feetAt(x), size / 2, dock)) continue;
+    if (underDock(left + x * w + size / 2, feetAt(x), size / 2, dock)) continue;
     v.spot = { kind, x, y: at.y };
     return { x, y: at.y };
   }

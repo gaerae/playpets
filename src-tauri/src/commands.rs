@@ -129,8 +129,12 @@ static COMMANDS: &[Command] = &[
         update_pet(c.app, &c.state, &c.cli, c.text(0), c.arg(1))
     }),
     main("removePet", |c| remove_pet(c.app, &c.state, &c.cli, c.text(0))),
+    // (action, friend, day): a desktop window's pat names the person's day, and counts.
     overlay("play", |c| {
-        play(c.app, &c.state, c.text(0), c.arg(1).as_str(), &|id| c.may_touch(id))
+        let desktop_day = c.sender.starts_with("overlay").then(|| c.text(2));
+        play(c.app, &c.state, c.text(0), c.arg(1).as_str(), desktop_day, &|id| {
+            c.may_touch(id)
+        })
     }),
     // Pet files.
     main("importFolder", |c| import_from_folder(c.app, &c.state)),
@@ -145,6 +149,21 @@ static COMMANDS: &[Command] = &[
         Ok(Value::Null)
     }),
     main("openFolder", |c| open_folder(&c.state, c.text(0))),
+    // An error in a page (a window's error or a promise no one caught), kept with the backend's.
+    overlay("noteProblem", |c| {
+        let area = if c.sender == "main" { "page" } else { "overlay" };
+        crate::problems::note(area, c.text(0));
+        Ok(Value::Null)
+    }),
+    // The problem report, on the clipboard, to send with an issue.
+    main("copyProblemReport", |c| {
+        let report = crate::problems::report(&c.app.package_info().version.to_string());
+        c.app
+            .clipboard()
+            .write_text(report)
+            .map_err(|_| i18n::t("clipboard.failed"))?;
+        Ok(Value::Null)
+    }),
     main("openExternal", |c| open_external(c.text(0))),
     // AI connections and chat.
     main("saveProvider", |c| providers::save(c.app, &c.state, &c.cli, c.arg(0))),
@@ -369,6 +388,13 @@ static COMMANDS: &[Command] = &[
             d.garden.move_plant(c.text(0), x, y).map(|_| Value::Null)
         })
     }),
+    // (id, single): a flower with a planted patch blooms as one flower, or as its patch again.
+    main("setSingleBloom", |c| {
+        let single = c.arg(1).as_bool().ok_or_else(|| i18n::t("error.bad_request"))?;
+        commit(c.app, &c.state, |d| {
+            d.garden.set_single(c.text(0), single).map(|_| Value::Null)
+        })
+    }),
     main("pullPlant", |c| {
         commit(c.app, &c.state, |d| d.garden.pull(c.text(0)).map(|_| Value::Null))
     }),
@@ -444,6 +470,9 @@ static COMMANDS: &[Command] = &[
         })
     }),
     main("bloomed", bloomed),
+    // A friend's wish of the day: made, then granted once what it wished for is caught or blooms.
+    main("makeWish", make_wish),
+    main("grantWish", grant_wish),
     main("befriend", befriend),
     // (friends, reason, local day): `befriend` for several friends, saved once (time together).
     main("befriendMany", befriend_many),
@@ -588,7 +617,7 @@ static COMMANDS: &[Command] = &[
             Ok(json!(tree))
         })
     }),
-    // (book, id, hook, local day): an ornament on the Christmas tree, three a day.
+    // (book, id, hook, local day): an ornament on the Christmas tree, on a free hook.
     main("hangOrnament", hang_ornament),
     // (book, id, local day): an ornament taken down, its hook free for another.
     main("takeDownOrnament", take_down_ornament),
@@ -852,7 +881,11 @@ fn dispatch(app: AppHandle, sender: String, name: String, args: Vec<Value>) -> V
     };
     match (command.run)(&ctx) {
         Ok(v) => ok(v),
-        Err(e) => fail(e),
+        Err(e) => {
+            // Every failed command is kept for the problem report, whatever it was.
+            crate::problems::note(&name, &e);
+            fail(e)
+        }
     }
 }
 
@@ -1017,6 +1050,7 @@ mod tests {
             [
                 "bootstrap",
                 "play",
+                "noteProblem",
                 "openChat",
                 "desktopMenu",
                 "dragStart",
@@ -1062,6 +1096,9 @@ mod tests {
         assert!(may_call("main", "letterBack") && !may_call("overlay0", "letterBack"));
         assert!(may_call("main", "markViewed") && !may_call("overlay0", "markViewed"));
         assert!(may_call("main", "markWished") && !may_call("overlay0", "markWished"));
+        // A friend's wish is made and granted from the yard, where things are caught and grown.
+        assert!(may_call("main", "makeWish") && !may_call("overlay0", "makeWish"));
+        assert!(may_call("main", "grantWish") && !may_call("overlay0", "grantWish"));
         assert!(may_call("main", "quitApp"));
         assert!(!may_call("overlay1", "quitApp"));
         assert!(!may_call("other", "bootstrap"));

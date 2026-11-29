@@ -9,8 +9,8 @@ import { reduced } from '../core/sprites.js';
 import { $, call, data, forget, ownsWebview, recall, remember, sceneValue } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
 import { createEasel } from './easel.js';
-import { byDate, eventStart, sceneEvent } from './events.js';
-import { eventChanged } from './festival.js';
+import { byDate, eventStart, rainOf, sceneEvent } from './events.js';
+import { eventChanged, seasonCame } from './festival.js';
 import { clearRainbowEnd, placeMark, placeRainbowEnd } from './rainbow-end.js';
 import { cancelRemarks, momentRemark, remark } from './remarks.js';
 import {
@@ -86,6 +86,8 @@ export function worldCaption(world, period, weather) {
     ? t('caption.indoor_weather', { ...parts, weather: t(`weather.${weather}`) })
     : t('caption.indoor', parts);
 }
+// The season last handed to seasonCame, which is told only when it changes.
+let toldSeason = null;
 // Returns whether the weather changed.
 function paintScene() {
   const before = scene.weather,
@@ -94,9 +96,12 @@ function paintScene() {
     yard = $('yard');
   scene.season = selectedSeason(now, south, seasonChoice);
   scene.period = periodChoice === 'auto' ? periodFor(now.getHours()) : periodChoice;
+  // The calendar's event may ask Auto for more rain (the rainy season), while the yard shows its
+  // season: a scene picked by hand already says its weather.
+  const dated = sceneEvent(now, south, scene.season);
   scene.weather = worldAllows(scene.world, 'weather')
     ? weatherChoice === 'auto'
-      ? autoWeather(now.getTime(), scene.season)
+      ? autoWeather(now.getTime(), scene.season, rainOf(dated?.id))
       : weatherChoice
     : 'clear';
   // A seasonal event (events.js): a class on the yard, and one for each way it looks (scenery.css).
@@ -159,6 +164,10 @@ function paintScene() {
   easel.set({ ...scene, weather: looks });
   soundScene(scene);
   if (was !== scene.event) eventChanged(event);
+  if (scene.season !== toldSeason) {
+    toldSeason = scene.season;
+    seasonCame(scene.season, { chosen: isSeason(seasonChoice) });
+  }
   seasonChanged(scene.season);
   return before !== scene.weather;
 }

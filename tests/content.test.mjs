@@ -37,6 +37,14 @@ test('every kind in every album book has its name, and every gift its lines, in 
   for (const lang of LANGUAGES) for (const key of keys) assert.ok(STRINGS[lang][key], `${lang}: ${key}`);
 });
 
+// The backend reads the weights of flowers, gifts, bugs, trees, keepsakes and shoots as whole
+// numbers (pets/content.rs), so a fraction there would stop the catalogue loading at all.
+test('the weights the backend reads are whole numbers', () => {
+  for (const book of ['flowers', 'gifts', 'bugs', 'trees', 'treasures', 'shoots'])
+    for (const kind of catalog[book])
+      assert.ok(kind.weight === undefined || Number.isInteger(kind.weight), `${book}: ${kind.id} ${kind.weight}`);
+});
+
 test('the spring shoots are spring kinds with their drawings', () => {
   assert.ok(catalog.shoots.length > 0);
   for (const s of catalog.shoots) {
@@ -223,7 +231,7 @@ test('every seasonal event has its words, its gift in the catalogue as its own, 
   }
   assert.ok(!events.events.some(e => 'gift' in e), 'an event’s gifts are the catalogue’s');
   // A kind marked with an event names one there is.
-  for (const k of [...catalog.gifts, ...catalog.fish, ...catalog.bugs])
+  for (const k of [...catalog.gifts, ...catalog.fish, ...catalog.bugs, ...catalog.flowers])
     if (k.event)
       assert.ok(
         events.events.some(e => e.id === k.event),
@@ -232,6 +240,19 @@ test('every seasonal event has its words, its gift in the catalogue as its own, 
   // Every look an event names has its rules in the stylesheet.
   const css = readFileSync(new URL('../src/styles/scenery.css', import.meta.url), 'utf8');
   for (const look of events.events.flatMap(e => e.looks || [])) assert.ok(css.includes(`.look-${look}`), look);
+  // An event's leaf piles are drawn from its own drawing, loaded with the rest, at a size in its shape.
+  for (const e of events.events.filter(e => e.piles)) {
+    assert.ok(artOf(catalog, events).includes(e.piles.art), `${e.id}: its piles' drawing is loaded`);
+    assert.ok(
+      e.piles.size.every(n => n > 0),
+      `${e.id}: piles' size`,
+    );
+  }
+  // Only a fish or a bug of an event comes out in the rain, on the ground where it crawls or hops.
+  for (const bug of catalog.bugs.filter(b => b.rain)) {
+    assert.equal(bug.rain, true, `${bug.id}: rain is a yes`);
+    assert.ok(['beetle', 'cricket'].includes(bug.kind), `${bug.id}: on the ground`);
+  }
 });
 
 test('a gift says how it comes and when it shows', () => {

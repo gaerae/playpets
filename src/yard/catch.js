@@ -19,7 +19,7 @@ import { reduced } from '../core/sprites.js';
 import { $, aiming, call, data, game, guard, remember, selected, toast, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
 import { befriend, levelOf } from './bond.js';
-import { rareKind, showCard } from './card.js';
+import { rareKind, showCard, stampOf } from './card.js';
 import { setAimingMode } from './care.js';
 import { bite, kindOf } from './catalog.js';
 import { bugSvg, fishSvg } from './creatures.js';
@@ -28,9 +28,10 @@ import { drawnBox, field, footTarget, inYard, lakeNow, petHeight, sizeOf } from 
 import { authoredRodTip, castGeometry, castLandingX, linePath, ROD, rodPlacement, rodUrl } from './fishing-rod.js';
 import { hint } from './hint.js';
 import { cue } from './sound.js';
-import { forPerson, isFree, nearestFree, release, rest, sendTo, setDoing } from './trips.js';
-import { bubble, cheer, place } from './views.js';
-import { walkHere } from './walk-here.js';
+import { forPerson, isFree, nearestFree, release, rest, sendTo, setDoing, stay } from './trips.js';
+import { bubble, cheer, place, settle } from './views.js';
+import { groundSpot, walkHere } from './walk-here.js';
+import { wishAnswered } from './wish.js';
 import { scene, scenery } from './world.js';
 import { worldAllows } from './worlds.js';
 
@@ -236,6 +237,7 @@ const land = guard(async () => {
     rare: rareKind('fish', fish),
     record: !first && best > 0 && size > best,
   });
+  wishAnswered('fish', fish.id);
 });
 // Too soon, the float only bobs (play.css .early); its label says to wait for the dip.
 const EARLY_MS = 300;
@@ -347,12 +349,12 @@ function sweepNet(v) {
   nets.add(entry);
 }
 
-// A bug caught in the air: the nearest friend leaps for it.
-const catchBug = guard(async caught => {
+// A bug caught in the air: the friend `chosen` (Catch a bug), or the nearest, leaps for it.
+const catchBug = guard(async (caught, chosen = null) => {
   const bug = kindOf('bug', caught.species);
   if (!bug) return;
   const world = scene.world,
-    v = nearestFree(caught.x, caught.y) || [...views.values()].find(f => !f.drag);
+    v = chosen || nearestFree(caught.x, caught.y) || [...views.values()].find(f => !f.drag);
   const { first, entry } = await call('catch', 'bug', bug.id, 0);
   if (v && views.get(v.pet.id) === v) {
     befriend(v.pet.id, 'catch');
@@ -365,14 +367,18 @@ const catchBug = guard(async caught => {
   showCard(bugSvg(bug), t(`catch.bug_${bug.id}`), t('catch.count', { count: entry.count }), first, 'bug', null, {
     keep: true,
     rare: rareKind('bug', bug),
+    // The catch that reaches a stamp wears it (card.js stampOf), as the album's page will.
+    stamp: stampOf('bug', entry) === entry.count ? entry.count : 0,
   });
+  wishAnswered('bug', bug.id);
 });
 
+// What in the yard is not open ground: a friend, its name, what grows or stands there, the float, a
+// button, and the first-run card, whose words a press on sent the friend walking (render.js renderSteps).
+const NOT_GROUND = '.yard-pet, .pet-tag, .plant, .decor, .bobber, button, .empty-yard';
 // What a point in the yard can be caught at: a creature in the air, a falling petal, or the lake.
 function free(e) {
-  return (
-    !aiming && !game && data.pets.length && !e.target.closest('.yard-pet, .pet-tag, .plant, .decor, .bobber, button')
-  );
+  return !aiming && !game && data.pets.length && !e.target.closest(NOT_GROUND);
 }
 // Creatures fly on the weather layer, in front of friends and of everything in the garden (plants,
 // gifts, trees, snowballs, the float), yet a press on one there reaches what is underneath. With an
@@ -389,22 +395,79 @@ function inFront(e, press = true) {
 // The play tools that stay in hand (digging, a tree, a seed). Pressing the lake or a creature with one
 // still fishes or catches: the press puts the tool away first, so nothing in the yard is hidden by it.
 const TOOLS = ['dig', 'tree', 'seed'];
-function toolGivesWay(e) {
-  if (!TOOLS.includes(aiming) || game || e.target.closest('.yard-pet, .pet-tag, .plant, .decor, .bobber, button'))
-    return false;
+/** Whether a press here, with a tool in hand, catches or fishes instead: its marker (discovery.js)
+ * shows nothing there. */
+export function toolGivesWay(e) {
+  if (!TOOLS.includes(aiming) || game || e.target?.closest(NOT_GROUND)) return false;
   const [x, y] = inYard(e);
-  return !!scenery.near(x, y) || onLake(x, y);
+  return !!scenery?.near(x, y) || onLake(x, y);
 }
 export function syncFishingAction() {
+  const bugs = $('bug-tool');
+  if (bugs) put(bugs, 'disabled', !data.pets.length || !!game || !worldAllows(scene.world, 'wildlife'));
   const tool = $('fish-tool');
   if (!tool) return;
   put(tool, 'hidden', false);
   put(tool, 'disabled', !data.pets.length || !!game || !worldAllows(scene.world, 'fishing'));
 }
+// Play → Find → Catch a bug: the selected friend (or the first free one) goes after the bug nearest
+// it and swings the net once it is in reach; one within arm's reach is caught where the friend
+// stands. Bugs fly and crawl on, so the friend walks a body length at a time and looks again at each
+// step's end (no look in the frame loop), as a person chasing one would; a bug that keeps out of
+// reach for CHASE_LEGS steps, or is gone, gets away. With none out, the friend says so.
+// Arm's reach, in body widths, from the middle of the friend's head; the last step stops a little
+// inside it (STOP_AT), so the bug is still in reach after a short drift.
+const NET_REACH = 0.9,
+  STOP_AT = 0.6;
+/** How many steps a friend goes after a bug before it gets away. */
+export const CHASE_LEGS = 8;
+const head = f => [f.px + sizeOf(f.pet) / 2, f.py];
+function swing(v) {
+  const caught = scenery?.catchAt(...head(v), sizeOf(v.pet) * NET_REACH);
+  if (caught) catchBug(caught, v);
+  else bubble(v, pick(list('catch.bug_away')), 2600);
+}
+function chase(v, legs, passing = false) {
+  const [x, y] = head(v),
+    size = sizeOf(v.pet),
+    bug = scenery?.whereNear(x, y, Infinity),
+    gap = bug ? Math.hypot(bug.x - x, bug.y - y) : Infinity;
+  // A step walked through ends in a stop here: the body settles as at any stop, and the spot,
+  // not saved on the way, is its place now (trips.js stay).
+  const stop = () => {
+    if (!passing) return;
+    settle(v);
+    stay(v);
+  };
+  if (gap <= size * NET_REACH) {
+    stop();
+    return swing(v);
+  }
+  const away = () => {
+    stop();
+    bubble(v, pick(list('catch.bug_away')), 2600);
+  };
+  if (!bug || !legs) return away();
+  // One body length toward it, or to just inside reach when that is nearer; its feet go under the
+  // bug's way, so the net meets it at head height. Around the lake, to the shore.
+  const last = gap - size * STOP_AT <= size,
+    k = (last ? gap - size * STOP_AT : size) / gap,
+    target = groundSpot(v, x + (bug.x - x) * k, y + (bug.y - y) * k + petHeight(v.pet));
+  if (!target) return away();
+  sendTo(v, target, { arrive: f => chase(f, legs - 1, !last), through: !last, save: last });
+}
+function catchNearest() {
+  if (aiming || game || !data.pets.length) return;
+  const v = views.get(selected) ?? [...views.values()].find(f => !f.drag && !f.away);
+  if (!v?.pet) return;
+  if (!scenery?.whereNear(...head(v), Infinity)) return bubble(v, pick(list('catch.bug_none')), 2600);
+  chase(v, CHASE_LEGS);
+}
 /** Wires catching to the yard's clicks and its pointer. Called once, by app.js, which hands over
  * `wish` (petals.js): it takes the point of a caught petal. */
 export function setupCatch({ wish = () => {} } = {}) {
   const yard = $('yard');
+  $('bug-tool')?.addEventListener('click', catchNearest);
   const tool = $('fish-tool');
   if (tool) {
     syncFishingAction();

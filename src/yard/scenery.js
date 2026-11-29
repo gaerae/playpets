@@ -209,7 +209,8 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
     precipitation() || ['sky', 'wildlife', 'seasonalEffects'].some(capability => worldAllows(world, capability));
   const clear = () => weather === 'clear';
   // Fireflies on spring and summer nights, a couple of crickets on autumn ones, butterflies by day
-  // until autumn, when one is left, and dragonflies with them in summer and autumn. Which kinds fly
+  // until autumn, when one is left, and dragonflies with them in summer and autumn; in the rainy
+  // season's rain, its snails and frogs. Which kinds fly
   // is the catalogue's (catalog.js).
   function lifeCount() {
     if (!worldAllows(world, 'wildlife')) return { glow: false, count: 0 };
@@ -218,6 +219,8 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
       glow = group === 'firefly',
       flutter = group === 'day';
     if (glow) return { glow, count: fireflyCount(period, w, h, boostOf(event, 'fireflies')) };
+    // In rain, a couple of the kinds that like it, when the event that brings them is on.
+    if (group === 'rain') return { glow, count: bugChances(season, period, weather, event).length ? 2 : 0 };
     const count = flutter ? (warm ? 3 : 1) : group === 'cricket' ? 2 : 0;
     return { glow, count: Math.round(count * boostOf(event, 'butterflies')) };
   }
@@ -850,6 +853,11 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
     busy,
     lively,
     near: (x, y, reach) => !!near(x, y, reach),
+    /** Where the creature nearest a point within `reach` is ({x, y}), or null. */
+    whereNear(x, y, reach) {
+      const c = near(x, y, reach);
+      return c && { x: c.x, y: c.y };
+    },
     catchAt,
     nearPetal: (x, y) => !!petalNear(x, y),
     catchPetal,

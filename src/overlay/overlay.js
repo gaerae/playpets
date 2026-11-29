@@ -9,6 +9,7 @@ import { icons } from '../core/icons.js';
 import { setupInteractions } from '../core/interactions.js';
 import { pick } from '../core/math.js';
 import { displayName } from '../core/names.js';
+import { setupProblemReports } from '../core/problems.js';
 import { setupSeason, systemSouth } from '../core/season.js';
 import {
   bodyOf,
@@ -25,17 +26,24 @@ import { applyStatus, fadedBetween, stateOf } from '../core/status.js';
 import { plain } from '../core/text.js';
 import { every, everyMinute, halt, moveTo } from '../core/ticker.js';
 import { useCatalog } from '../yard/catalog.js';
+import { eventOn, useEvents } from '../yard/events.js';
 import { findOutKind, visitLines } from '../yard/find-out.js';
+import { localDay } from '../yard/growth.js';
+import { poke, showLamp } from '../yard/poke.js';
+import { answer, remarker } from '../yard/press-answer.js';
 import { periodFor } from '../yard/scene.js';
+import { lineFor } from '../yard/voice.js';
+import { wishLine } from '../yard/wish-rules.js';
+import { arriveOnceDrawn, arrivalOf, drawnNow, dropIn, dust, popUp } from './arrive.js';
 import { ring } from './chime.js';
-import { dressDecor, drawDecor } from './decor-view.js';
+import { dressDecor, drawDecor, pressLook } from './decor-view.js';
 import { glideMs } from './glide.js';
 import { setupGround } from './ground.js';
 import { visitKey } from './growing.js';
 import { legsKey, legsOf, legsWalk, stepDesktop } from './legs.js';
 import { CALM_SHARE, LIVELY_MS, nextDraw } from './pace.js';
-import { poke, showLamp } from './poke.js';
 
+setupProblemReports();
 setupInteractions();
 document.documentElement.lang = language();
 const api = window.playPets,
@@ -50,6 +58,14 @@ const lawn = setupGround({ api, displayId, reduced });
 const catalogue = fetch('content/catalog.json')
   .then(r => r.json())
   .then(useCatalog)
+  .catch(() => {});
+// The calendar's events, for the leaf piles the falling leaves lay on the grass (piles.js).
+fetch('content/events.json')
+  .then(r => r.json())
+  .then(json => {
+    useEvents(json);
+    layPiles();
+  })
   .catch(() => {});
 // A look lasts this long after the last pointer move: the window gets no pointerleave once
 // the cursor is off the friend and the window is click-through again.
@@ -176,7 +192,11 @@ function create(pet) {
     view.drag = null;
     await api.dragStop();
     if (button.hasPointerCapture(e.pointerId)) button.releasePointerCapture(e.pointerId);
-    if (!moved) await api.play('pet', pet.id);
+    if (moved) return;
+    // It counts toward closeness as a pat in the yard does, on the person's own day (commands/
+    // friends.rs play); a level it reaches is cheered here, and the yard leaves it be.
+    const r = await api.play('pet', pet.id, localDay(new Date()));
+    if (r?.ok && r.data?.up && views.get(pet.id) === view) celebrate(view);
   };
   button.onpointercancel = () => {
     view.drag = null;
@@ -211,7 +231,7 @@ const night = () => data.nightDecor || [];
 function redress() {
   for (const v of decorations.values()) dressDecor(v, data.garden, season, new Date(), night());
 }
-// A gift, a flower or a planted tree out on the desktop: dragged to move, poked to answer (poke.js:
+// A gift, a flower or a planted tree out on the desktop: dragged to move, poked to answer (yard/poke.js:
 // a press let go where it started, as a friend's pat), and its menu takes it off the desktop.
 function createDecor(id, kind) {
   const wrap = document.createElement('div'),
@@ -245,7 +265,23 @@ function createDecor(id, kind) {
     if (!view.drag) return;
     const moved = view.drag.moved;
     view.drag = null;
-    if (!moved) poke(view, { period, reduced: reduced.matches, ring: cue => ring(sound, cue) });
+    if (!moved) {
+      poke(view, { period, reduced: reduced.matches, ring: cue => ring(sound, cue) });
+      // A flower, a tree or a quiet gift answers as in the yard; its bits fall in its box.
+      const look = pressLook(view, data.garden, season);
+      answer(view.button, look, { into: view.wrap, reduced: reduced.matches });
+      // A flower or a tree rings one soft note; a gift rang its own (poke) or none.
+      if (look?.bit) ring(sound, 'press');
+      // Now and then the friend standing nearest says something about it, as on a visit.
+      const friend = remarker(
+        [...views.values()].filter(v => !v.drag),
+        v => Math.abs(v.mid - view.mid),
+      );
+      if (friend) {
+        say(friend, visitLine(view.kind, view.id));
+        enliven(friend);
+      }
+    }
     await api.dragStop();
     if (button.hasPointerCapture(e.pointerId)) button.releasePointerCapture(e.pointerId);
   };
@@ -271,6 +307,8 @@ function renderDecor(local) {
       }
       v.wrap.remove();
       decorations.delete(id);
+      // Taken in: shown again later, it arrives again.
+      arrivals.delete(id);
     }
   for (const position of local) {
     let v = decorations.get(position.id);
@@ -280,21 +318,63 @@ function renderDecor(local) {
     }
     // Drawn once the catalogue says what it is; until then each render asks again (cheap).
     if (!v.drawn)
-      catalogue.then(() =>
-        drawDecor(
-          v,
-          () => data.garden,
-          () => season,
-          night,
-        ),
-      );
+      catalogue
+        .then(() =>
+          drawDecor(
+            v,
+            () => data.garden,
+            () => season,
+            night,
+          ),
+        )
+        .then(() => drawnNow(v));
     v.wrap.style.visibility = 'visible';
     v.wrap.style.width = `${position.width}px`;
     v.wrap.style.height = `${position.height}px`;
     v.wrap.style.transform = `translate(${position.x - position.origin.x}px,${position.y - position.origin.y}px)`;
-    // A hanging gift at a screen's top hangs from it (poke.js).
+    v.mid = position.x + position.width / 2;
+    if (arrivalOf(position, arrivals)) arriveOnceDrawn(v, () => thingArrives(v));
+    // A hanging gift at a screen's top hangs from it (yard/poke.js).
     v.button.classList.toggle('hung', !!position.hung);
   }
+}
+// What came out while the app runs arrives once (arrive.js; overlay.rs marks it for a moment).
+const arrivals = new Set();
+// A friend drops in from the top of its screen once its sheet is in, lands in a puff of dust and
+// waves hello.
+function friendArrives(v, position) {
+  v.button.classList.add('arrive-wait');
+  const land = () => {
+    v.button.classList.remove('arrive-wait');
+    if (!reduced.matches) dust(v.wrap);
+    v.pose = 'wave';
+    v.since = performance.now();
+    v.until = v.since + 1600;
+    say(v, t('care.hello'));
+    enliven(v);
+  };
+  const fall = position.y - position.origin.y + position.height;
+  (v.asset ? sheetReady(v.asset) : Promise.resolve()).then(() => {
+    v.button.classList.remove('arrive-wait');
+    dropIn(v.button, fall, { reduced: reduced.matches, land });
+  });
+}
+// A gift, a flower or a tree pops up, and the friend standing nearest hops and says something
+// about it: not about a gift a friend here just brought, which told of it already (bringGift).
+function thingArrives(v) {
+  popUp(v.button, { reduced: reduced.matches });
+  if (brought.delete(v.id)) return;
+  const friend = remarker(
+    [...views.values()].filter(f => !f.drag),
+    f => Math.abs(f.mid - v.mid),
+    { random: () => 0 },
+  );
+  if (!friend) return;
+  friend.pose = 'jump';
+  friend.since = performance.now();
+  friend.until = friend.since + 1400;
+  say(friend, visitLine(v.kind, v.id));
+  enliven(friend);
 }
 function render() {
   const here = layout.filter(p => p.displayId === displayId),
@@ -310,6 +390,7 @@ function render() {
       clearTimeout(v.timer);
       v.wrap.remove();
       views.delete(id);
+      arrivals.delete(id);
     }
   for (const position of local) {
     const pet = data.pets.find(p => p.id === position.id);
@@ -342,6 +423,10 @@ function render() {
     // (legs.js; positions stream in via layout events).
     stepDesktop(v, position, performance.now());
     v.mid = position.x + position.width / 2;
+    // Where its feet are on this window's page (FOOT under the sprite), to tell it is on the grass.
+    v.feet = position.y - position.origin.y + position.height - FOOT;
+    settle(v);
+    if (arrivalOf(position, arrivals)) friendArrives(v, position);
     if (drawing(v) !== was) drawNow();
     const height = cellHeight(pet.size);
     // How much screen there is above the sprite: near the top edge the bubble slides down over
@@ -401,6 +486,101 @@ function say(v, message) {
   clearTimeout(v.timer);
   v.timer = setTimeout(() => (v.bubble.hidden = true), 6000);
 }
+// What a friend tells of a gift it brought or a level it reached stays this long before a pat's
+// everyday answer may take its place.
+const TELL_MS = 3500;
+function tell(v, message) {
+  say(v, message);
+  v.toldUntil = performance.now() + TELL_MS;
+}
+const telling = v => performance.now() < (v.toldUntil || 0);
+function hop(v) {
+  v.pose = 'jump';
+  v.since = performance.now();
+  v.until = v.since + 1400;
+  enliven(v);
+}
+// The day's leaf piles on the grass, in the falling leaves event by the calendar (piles.js).
+function layPiles() {
+  const now = new Date();
+  lawn.piles.lay(eventOn(now, south)?.id ?? null, localDay(now));
+}
+// A friend whose stroll stops on a leaf pile, its feet in the grass, jumps in once it has stood a
+// moment, as a free friend does in the yard: the leaves fly up and it says so as it lands. Looked at
+// when a step comes, never in the frame loop; a step that follows puts it off.
+const SETTLE_MS = 700;
+function settle(v) {
+  clearTimeout(v.settling);
+  v.settling = setTimeout(() => {
+    if (v.drag || views.get(v.pet.id) !== v || performance.now() < (v.until || 0)) return;
+    const i = lawn.piles.under(v.mid);
+    if (i < 0 || !lawn.onGrass(v.feet) || !lawn.piles.jump(i)) return;
+    hop(v);
+    drawNow();
+    setTimeout(() => views.get(v.pet.id) === v && !telling(v) && say(v, pick(list('leaves.jump'))), 700);
+  }, SETTLE_MS);
+}
+// A friend grew closer out here (a pat, or a gift it brought): it hops, hearts float up and it says
+// so in its own voice. The yard cheers only what it saw (yard/bond.js celebrate).
+function celebrate(v) {
+  hop(v);
+  hearts(v);
+  ring(sound, 'level');
+  tell(v, lineFor(v.pet, 'bond.up_line'));
+}
+// Gifts a friend here told of that have not arrived yet: they pop up with no other remark.
+const brought = new Set();
+/** The lines a friend says on bringing the gift `event` tells of (commands/friends.rs told): a
+ * memento's, a thanks gift's or an everyday one's, or, for one that waits in the album because the
+ * yard is full (no gift out here), where to find it. */
+function giftLines(event) {
+  if (!event.decorId) return 'decor.gift_album';
+  if (event.memento) return 'decor.gift_memento';
+  return event.thanks ? 'decor.gift_thanks' : 'decor.gift';
+}
+// A friend out here brought a gift while the yard was not seen: it hops and says so, the gift pops
+// up beside it a moment later (thingArrives), and a level the gift's closeness reached comes after.
+function bringGift(v, event) {
+  if (event.decorId) brought.add(event.decorId);
+  hop(v);
+  if (event.memento) hearts(v);
+  tell(v, pick(list(giftLines(event))));
+  if (event.level) setTimeout(() => views.get(v.pet.id) === v && celebrate(v), TELL_MS);
+}
+// A friend's wish (yard/wish.js), made or come true while this window is open: a friend out here
+// says it as in the yard, with the same line. What the first state holds was said before.
+let wishHeard;
+// A wish that came true while the yard was not seen and its friend is out here (commands/friends.rs
+// wish_granted), told before the state that holds it: the friend hops and thanks the person, its
+// gift pops up beside it (thingArrives) with its own line, or it says the gift waits in the album, and
+// a level the wish reached comes last, each after the one before has been read. The state that
+// follows says nothing more of it.
+function wished(v, event) {
+  wishHeard = `${localDay(new Date())}|${v.pet.id}|true`;
+  if (event.decorId) brought.add(event.decorId);
+  hop(v);
+  hearts(v);
+  tell(v, pick(list('wish.thanks')));
+  const later = (n, fn) => setTimeout(() => views.get(v.pet.id) === v && fn(), n * TELL_MS);
+  if (event.decorId) later(1, () => tell(v, pick(list('wish.gift'))));
+  // A gift that waits in the album (a full yard) is said as any desktop gift that does (giftLines).
+  else if (event.gift) later(1, () => tell(v, pick(list('decor.gift_album'))));
+  if (event.level) later(event.gift ? 2 : 1, () => celebrate(v));
+}
+function hearWish() {
+  const wish = data.garden?.wish,
+    key = wish ? `${wish.day}|${wish.friend}|${wish.granted}` : '';
+  if (wishHeard === undefined || key === wishHeard) {
+    wishHeard = key;
+    return;
+  }
+  wishHeard = key;
+  const v = wish && wish.day === localDay(new Date()) ? views.get(wish.friend) : null;
+  if (!v) return;
+  if (wish.granted) hearts(v);
+  say(v, wish.granted ? pick(list('wish.thanks')) : wishLine(wish));
+  enliven(v);
+}
 api.onChange(next => {
   pushed.state = pushed.layout = true;
   data = next;
@@ -410,6 +590,7 @@ api.onChange(next => {
   seasonChanged();
   render();
   redress();
+  hearWish();
 });
 api.onEvent(event => {
   if (event.type === 'layout') {
@@ -439,27 +620,33 @@ api.onEvent(event => {
     if (event.petId && event.type === 'play' && !v.drag) lawn.fall(v.mid);
     // A friend that strolled over to a gift, a flower or a tree says something that fits it, as in
     // the yard.
-    if (event.type === 'visit') {
-      // A find out is named by what it holds, which the garden keeps under its id.
-      const holds = data.garden?.decor?.find(d => d.id === event.decorId)?.holds;
-      say(v, pick(findOutKind(event.kind) ? visitLines(event.kind, holds) : list(visitKey(event.kind))) || '');
-    }
+    if (event.type === 'visit') say(v, visitLine(event.kind, event.decorId));
     if (event.type === 'status') {
       v.status = stateOf(data, id);
       say(v, event.message);
       drawNow();
     }
     if (event.type === 'say') say(v, event.message);
+    if (event.type === 'brought') bringGift(v, event);
+    if (event.type === 'wished') wished(v, event);
     if (event.type === 'play') {
       v.pose = event.action === 'wave' ? 'wave' : 'jump';
       v.until = performance.now() + 1400;
       v.since = performance.now();
       if (event.action === 'pet') hearts(v);
       drawNow();
-      say(v, event.action === 'treat' ? t('care.yum') : event.action === 'wave' ? t('care.hello') : t('care.happy'));
+      // A level this pat reached, or a gift just told of, keeps its words.
+      if (!telling(v))
+        say(v, event.action === 'treat' ? t('care.yum') : event.action === 'wave' ? t('care.hello') : t('care.happy'));
     }
   }
 });
+/** What a friend says about the gift, flower or tree `id` of `kind` it visits or sees pressed. A
+ * find out is named by what it holds, which the garden keeps under its id. */
+function visitLine(kind, id) {
+  const holds = data.garden?.decor?.find(d => d.id === id)?.holds;
+  return pick(findOutKind(kind) ? visitLines(kind, holds) : list(visitKey(kind))) || '';
+}
 // Someone was with this friend, or it has news: as lively as in the yard for a while. The loop may
 // be resting until a calmer gesture, so it looks again now.
 function enliven(v) {
@@ -506,12 +693,14 @@ if (result.ok) {
   reduced.addEventListener?.('change', () => drawNow());
   seasonChanged();
   render();
+  hearWish();
   // A finished agent's state fades after a while, as in the yard; nothing else here may draw the
   // friends again for hours, so the page looks each minute. A flower out here grows by the clock.
   let looked = Date.now();
   everyMinute(at => {
     keepPeriod(at);
     redress();
+    layPiles();
     const now = Date.now();
     if (fadedBetween(data, looked, now)) render();
     looked = now;

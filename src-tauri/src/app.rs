@@ -179,7 +179,13 @@ fn sprite_url(id: &str) -> String {
 /// Brings the overlay up to date with what is out on the desktop, how it roams and the grass
 /// under it. Asks nothing of the main thread, so it is called with the state held.
 pub fn sync_overlay(overlay: &overlay::Overlay, d: &AppData) {
-    overlay.sync(desktop_items(d), desktop_on(d), d.prefs.wander, desktop_grass(d));
+    overlay.sync(
+        desktop_items(d),
+        desktop_on(d),
+        d.prefs.wander,
+        desktop_grass(d),
+        d.hidden_decor.is_some(),
+    );
 }
 
 /// What the desktop overlay draws: the friends and decorations out there.
@@ -256,7 +262,7 @@ pub fn show_and_save(app: &AppHandle, d: MutexGuard<'_, AppData>) -> Result<(), 
 
 /// `show_and_save`, with one more step (`also`) taken under the lock right after the change is shown.
 fn show_and_save_with(app: &AppHandle, d: MutexGuard<'_, AppData>, also: impl FnOnce(&AppData)) -> Result<(), String> {
-    unlocked(
+    let saved = unlocked(
         d,
         Unsaved::of,
         |d| {
@@ -264,7 +270,19 @@ fn show_and_save_with(app: &AppHandle, d: MutexGuard<'_, AppData>, also: impl Fn
             also(d);
         },
         Unsaved::write,
-    )
+    );
+    let again = wanted_again(&saved, &mut hold(&SAVE_LATER), Instant::now());
+    if let Some(wait) = again {
+        flush_after(app, wait);
+    }
+    saved
+}
+
+/// A command's save that failed is wanted again, as a put-off one is (`SaveLater::failed`): the
+/// retries and the exit write it, as the notice says. Gives how soon the next try comes. The command
+/// answers with the failure itself, so the person is told by it.
+fn wanted_again(saved: &Result<(), String>, later: &mut SaveLater, now: Instant) -> Option<Duration> {
+    saved.is_err().then(|| later.failed(now).0)
 }
 
 /// For a caller with more to do under the lock (a chat turn): the change is shown now and its save
@@ -291,10 +309,36 @@ impl Unsaved {
         }
     }
     pub fn write(self) -> Result<(), String> {
-        self.saving
-            .write(&self.store, &WRITTEN)
-            .map_err(|_| i18n::t("store.held"))
+        self.saving.write(&self.store, &WRITTEN).map_err(|e| held_text(&e))
     }
+}
+
+/// What the person is told when the state cannot be saved: a full disk by name, anything else
+/// without a guess, pointing to the problem report that keeps what the system said (problems.rs).
+fn held_text(error: &std::io::Error) -> String {
+    use std::io::ErrorKind::{QuotaExceeded, StorageFull};
+    if matches!(error.kind(), StorageFull | QuotaExceeded) {
+        i18n::t("store.full")
+    } else {
+        i18n::t("store.held")
+    }
+}
+
+/// Whether a warning is the notice that saves fail: either cause, in any language, as the warning
+/// keeps the words it was shown in.
+fn is_held(warning: &str) -> bool {
+    i18n::Lang::all().any(|lang| {
+        ["store.full", "store.held"]
+            .iter()
+            .any(|key| i18n::t_in(lang, key) == warning)
+    })
+}
+
+/// Takes back the notice that saves fail, whichever it was; true when the warnings changed.
+fn take_back_held(warnings: &mut Vec<String>) -> bool {
+    let before = warnings.len();
+    warnings.retain(|w| !is_held(w));
+    warnings.len() != before
 }
 
 /// Takes what to write and shows the change while holding the lock, then writes without it.
@@ -439,9 +483,11 @@ fn hears(label: &str, kind: &str) -> bool {
 }
 /// The events an overlay window acts on; it hears `layout` and `hover` too, each window its own
 /// (overlay.rs sync_windows). tests/overlay-slice.test.mjs holds this list to overlay.js.
-const OVERLAY_EVENTS: [&str; 4] = ["status", "say", "play", "visit"];
-/// The events only an overlay acts on: the yard window is not sent them.
-const OVERLAY_ONLY_EVENTS: [&str; 1] = ["visit"];
+const OVERLAY_EVENTS: [&str; 6] = ["status", "say", "play", "visit", "brought", "wished"];
+/// The events only an overlay acts on: the yard window is not sent them. `brought` tells of a gift a
+/// friend out on the desktop brought while the yard was not seen (commands/friends.rs told), and
+/// `wished` a wish come true then (wish_granted).
+const OVERLAY_ONLY_EVENTS: [&str; 3] = ["visit", "brought", "wished"];
 
 /// Runs a script in the main window and in every overlay.
 fn eval_all(app: &AppHandle, script: &str) {
@@ -650,12 +696,12 @@ pub fn flush(app: &AppHandle) {
     let wanted = hold(&SAVE_LATER).take();
     if wanted && let Some(state) = app.try_state::<Shared>() {
         let unsaved = Unsaved::of(&lock(&state));
-        let failed = unsaved.write().is_err();
-        let (retry, notice) = {
+        let failure = unsaved.write().err();
+        let failed = failure.is_some();
+        let (retry, told) = {
             let mut later = hold(&SAVE_LATER);
             if failed {
-                let (wait, tell) = later.failed(Instant::now());
-                (Some(wait), tell)
+                (Some(later.failed(Instant::now()).0), true)
             } else {
                 (None, later.written())
             }
@@ -663,9 +709,9 @@ pub fn flush(app: &AppHandle) {
         if let Some(wait) = retry {
             flush_after(app, wait);
         }
-        if notice {
+        if failed || told {
             let mut d = lock(&state);
-            if held_warning(&mut d.warnings, failed, &i18n::t("store.held")) {
+            if save_notice(&mut d.warnings, failure.as_deref(), told) {
                 changed(app, &d);
             }
         }
@@ -673,14 +719,28 @@ pub fn flush(app: &AppHandle) {
     wait_for_write(&WRITTEN);
 }
 
+/// The notice after a put-off write: the latest failure's (`failure`), so a file held at first and a
+/// full disk later names the full disk; or, once a write goes through, taken back if the person had
+/// been told (`told`). True when the warnings changed.
+fn save_notice(warnings: &mut Vec<String>, failure: Option<&str>, told: bool) -> bool {
+    match failure {
+        Some(text) => held_warning(warnings, true, text),
+        None => told && take_back_held(warnings),
+    }
+}
+
 /// Puts the notice that saves fail among the warnings the pages show (`on`), or takes it back;
-/// true when the warnings changed. Never twice: a failing write is tried again and again.
+/// true when the warnings changed. Never twice: a failing write is tried again and again, and the
+/// notice shown for another cause or in another language gives way to it.
 fn held_warning(warnings: &mut Vec<String>, on: bool, held: &str) -> bool {
+    let before = warnings.len();
+    warnings.retain(|w| w == held || !is_held(w));
+    let other = warnings.len() != before;
     let shown = warnings.iter().any(|w| w == held);
     match (on, shown) {
         (true, false) => warnings.push(held.to_string()),
         (false, true) => warnings.retain(|w| w != held),
-        _ => return false,
+        _ => return other,
     }
     true
 }
@@ -726,12 +786,12 @@ impl Saving {
         }
     }
 
-    fn write(&self, store: &store::Store, written: &Mutex<u64>) -> Result<(), String> {
+    fn write(&self, store: &store::Store, written: &Mutex<u64>) -> std::io::Result<()> {
         let mut last = hold(written);
         if self.order <= *last {
             return Ok(());
         }
-        store.write("state.json", &self.state)?;
+        store.put("state.json", &self.state, false)?;
         *last = self.order;
         Ok(())
     }
@@ -1193,6 +1253,39 @@ pub(crate) mod tests {
         );
     }
 
+    // A save that failed inside a command is wanted again, so the retries and the exit write it:
+    // the notice says it will be tried again.
+    #[test]
+    fn a_command_whose_save_failed_is_written_later_and_at_exit() {
+        let now = std::time::Instant::now();
+        let mut later = SaveLater::new();
+        assert_eq!(wanted_again(&Ok(()), &mut later, now), None);
+        assert!(!later.take());
+        assert_eq!(wanted_again(&Err("held".into()), &mut later, now), Some(LATER));
+        assert!(later.take(), "the next flush, or the exit, writes it");
+    }
+
+    // The notice follows the latest failure: a file held at first and a full disk later says the
+    // disk is full, and a save that goes through takes it back.
+    #[test]
+    fn the_save_notice_follows_the_latest_failure() {
+        let (held, full) = (i18n::t("store.held"), i18n::t("store.full"));
+        let mut warnings = Vec::new();
+        assert!(save_notice(&mut warnings, Some(&held), false));
+        assert!(
+            !save_notice(&mut warnings, Some(&held), true),
+            "the same notice, not again"
+        );
+        assert!(save_notice(&mut warnings, Some(&full), true));
+        assert_eq!(warnings, std::slice::from_ref(&full));
+        assert!(
+            !save_notice(&mut warnings, None, false),
+            "nothing was told: nothing to take back"
+        );
+        assert!(save_notice(&mut warnings, None, true));
+        assert!(warnings.is_empty());
+    }
+
     #[test]
     fn the_save_notice_is_shown_once_and_taken_back() {
         let mut warnings = vec!["other".to_string()];
@@ -1201,6 +1294,36 @@ pub(crate) mod tests {
         assert_eq!(warnings, ["other", "held"]);
         assert!(held_warning(&mut warnings, false, "held"));
         assert!(!held_warning(&mut warnings, false, "held"));
+        assert_eq!(warnings, ["other"]);
+    }
+
+    // The notice says the disk is full only when it is; otherwise it does not guess, and points to
+    // the problem report that keeps what the system said (problems.rs).
+    #[test]
+    fn the_save_notice_names_a_full_disk_only_when_it_is_one() {
+        use std::io::{Error, ErrorKind};
+        assert_eq!(held_text(&Error::from(ErrorKind::StorageFull)), i18n::t("store.full"));
+        assert_eq!(held_text(&Error::from(ErrorKind::QuotaExceeded)), i18n::t("store.full"));
+        let held = held_text(&Error::from(ErrorKind::PermissionDenied));
+        assert_eq!(held, i18n::t("store.held"));
+        // A save that goes through takes back either notice.
+        let mut warnings = vec![i18n::t("store.full")];
+        assert!(take_back_held(&mut warnings));
+        assert!(warnings.is_empty());
+    }
+
+    // The notice is kept as words in the language it was shown in: one shown before the language
+    // changed, or for a full disk before the disk was full no more, is the same notice, never a
+    // second one beside it, and a save that goes through takes it back too.
+    #[test]
+    fn one_save_notice_at_a_time_whatever_the_language_or_the_cause() {
+        let ko = i18n::Lang::parse("ko").unwrap();
+        let en = i18n::Lang::parse("en").unwrap();
+        let mut warnings = vec!["other".to_string(), i18n::t_in(ko, "store.held")];
+        assert!(held_warning(&mut warnings, true, &i18n::t_in(en, "store.full")));
+        assert_eq!(warnings, ["other".to_string(), i18n::t_in(en, "store.full")]);
+        warnings.push(i18n::t_in(ko, "store.full"));
+        assert!(take_back_held(&mut warnings));
         assert_eq!(warnings, ["other"]);
     }
 
@@ -1255,6 +1378,14 @@ pub(crate) mod tests {
         assert!(
             hears("overlay1", "visit") && !hears("main", "visit"),
             "a stroll to a gift is the desktop's"
+        );
+        assert!(
+            hears("overlay0", "brought") && !hears("main", "brought"),
+            "a gift brought on the desktop is told there only"
+        );
+        assert!(
+            hears("overlay0", "wished") && !hears("main", "wished"),
+            "a wish come true on the desktop is told there only"
         );
         for kind in [
             "busy",

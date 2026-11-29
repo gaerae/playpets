@@ -9,7 +9,7 @@ import { limit } from '../core/limits.js';
 import { systemSouth } from '../core/season.js';
 import { $, call, data, name, recall, remember } from '../core/state.js';
 import { previewSvg, sharpen } from '../yard/art.js';
-import { albumSeen, bookSeen, newBooks, rareKind, showCard } from '../yard/card.js';
+import { albumSeen, bookSeen, newBooks, rareKind, showCard, stampOf } from '../yard/card.js';
 import {
   BUGS,
   bugChances,
@@ -102,10 +102,16 @@ const BOOKS = {
     found: () => data.album?.flowers || {},
     draw: (k, unknown) => specimen(k.art, unknown),
     unknown: 'catch.unknown_flower',
-    hint: k => t('catch.flower_hint', { season: t(`catch.season_${k.season}`) }),
-    // A seed planted now (garden.js plantAt) grows into one of the season's flowers.
-    now: () => seasonFlowers(scene.season),
+    hint: k =>
+      joinList([
+        ...(k.event ? [eventSceneHint(k)] : []),
+        t('catch.flower_hint', { season: t(`catch.season_${k.season}`) }),
+      ]),
+    // A seed planted now (garden.js plantAt) grows into one of the season's flowers, and its
+    // event's while one is on.
+    now: () => seasonFlowers(scene.season, scene.event),
     record: entry => t('catch.grown', { count: entry.count }),
+    rare: k => rareKind('flower', k),
     action: (k, entry) => growingButtons('flower', k.id, entry),
   },
   fish: {
@@ -136,7 +142,7 @@ const BOOKS = {
       joinList([
         ...(k.event ? [eventSceneHint(k)] : []),
         when(k, ['beetle', 'cricket'].includes(k.kind) ? 'catch.where_ground' : 'catch.where_air'),
-        t('catch.bug_clear'),
+        t(k.rain ? 'catch.bug_rain' : 'catch.bug_clear'),
       ]),
     // What flies or crawls in the yard now (scenery.js spawnLife), where there is wildlife.
     now: () =>
@@ -180,15 +186,20 @@ const BOOKS = {
     rare: k => rareKind('treasure', k),
     action: (k, entry) => findButtons('treasure', k.id, entry),
   },
-  // Winter animals whose prints a friend followed: the print is the clue, the tail what was seen,
-  // and, followed often enough, the animal itself, which turned to look.
+  // Winter animals whose prints a friend followed: the print is the clue, the tail what was seen
+  // (its prints kept in the corner: two tails behind the same snowy bush read alike), and, followed
+  // often enough, the animal itself, which turned to look.
   track: {
     tab: 'album.tracks',
     kinds: TRACKS,
     list: 'tracks',
     found: () => data.album?.tracks || {},
     draw: (k, unknown, entry) =>
-      unknown ? printSpecimen(k) : entry.count >= SEEN_WHOLE ? wholeAnimal(k) : tailPeek(k),
+      unknown
+        ? printSpecimen(k)
+        : entry.count >= SEEN_WHOLE
+          ? wholeAnimal(k)
+          : `${tailPeek(k)}${printSpecimen(k, 'corner')}`,
     unknown: 'album.whose_prints',
     hint: () => t('album.tracks_hint'),
     record: ({ count }) =>
@@ -215,15 +226,14 @@ const BOOKS = {
     draw: k => k.svg,
     name: k => t(`secret.${k.id}`),
     hint: k => t(`secret.${k.id}_note`),
-    record: entry =>
-      t('album.secret_found', {
-        date: new Date(entry.first).toLocaleDateString(language(), { year: 'numeric', month: 'long', day: 'numeric' }),
-      }),
+    record: entry => t('album.secret_found', { date: dayOf(entry.first) }),
     sealed: true,
     note: () => t(SECRETS.some(k => data.album?.secrets?.[k.id]) ? 'album.secret_more' : 'album.secret_none'),
   },
 };
 let book = 'flower';
+// A day as the album writes it: the 5th of April 2026 in the app's language.
+const dayOf = ms => new Date(ms).toLocaleDateString(language(), { year: 'numeric', month: 'long', day: 'numeric' });
 // The kind each book shows on its left page, once a card was pressed; until then its first find.
 const chosen = {};
 let rareTimer;
@@ -234,17 +244,21 @@ export const recordLine = (id, entry) => BOOKS[id].record(entry);
 const kindName = (b, kind, entry) =>
   entry ? (b.name ? b.name(kind) : t(nameKey(b.list, kind.id))) : t(b.unknown || 'catch.unknown');
 // A kind's drawing with its place in the book, as on a collector's page: the gaps between numbers
-// are what is left. A card and the left page show the same.
-function specimenStage(b, kind, entry, index) {
-  const stage = document.createElement('div');
+// are what is left. A card and the left page show the same; on a card it is a `button`, and the
+// number is the card's own tag, in its corner opposite Rare (card()).
+function specimenStage(b, kind, entry, index, tag = 'div') {
+  const stage = document.createElement(tag);
   stage.className = 'album-specimen';
   stage.innerHTML = b.draw(kind, !entry, entry);
+  if (tag === 'div') stage.append(numberTag(index));
+  return stage;
+}
+function numberTag(index) {
   const number = document.createElement('span');
   number.className = 'album-no';
   number.setAttribute('aria-hidden', 'true');
   number.textContent = String(index + 1).padStart(2, '0');
-  stage.append(number);
-  return stage;
+  return number;
 }
 // How `kind` is found, in pictures where they can say it (album-clues.js), their sentence heard,
 // else in its sentence written in a `tag`; `className` says where it stands.
@@ -268,7 +282,13 @@ function card(b, kind, entry, index, current, now) {
   el.dataset.kind = kind.id;
   // The one the left page shows.
   if (current) el.setAttribute('aria-current', 'true');
-  const stage = specimenStage(b, kind, entry, index);
+  // Its picture is the button that shows it there, so a keyboard reaches every card's clues too (a
+  // press anywhere else on the card does the same for a pointer, setupAlbum).
+  const stage = specimenStage(b, kind, entry, index, 'button');
+  stage.type = 'button';
+  stage.classList.add('album-pick');
+  stage.setAttribute('aria-label', kindName(b, kind, entry));
+  stage.setAttribute('aria-controls', 'album-detail');
   el.append(stage);
   // Where to look, as the left page shows it: a small window, which has no left page, shows it on
   // the card.
@@ -290,8 +310,9 @@ function card(b, kind, entry, index, current, now) {
     el.classList.add('now');
   }
   if (entry) {
+    // On the card, beside the picture rather than in its button, so a reader still hears whose it is.
     const mark = b.mark?.(kind);
-    if (mark) stage.append(mark);
+    if (mark) el.append(mark);
     const record = document.createElement('small');
     record.className = 'album-record';
     record.textContent = b.record(entry);
@@ -299,6 +320,8 @@ function card(b, kind, entry, index, current, now) {
     const action = b.action?.(kind, entry);
     if (action) el.append(action);
   }
+  // The picture is a corner of its own for a tail's prints (dialog.css): the number stands on the card.
+  el.append(numberTag(index));
   return el;
 }
 // Set out while out of sight (decor-shown.js), a gift would vanish into the yard: it waits, and says
@@ -452,8 +475,10 @@ export function renderAlbum() {
     have = b.found();
   // Each book has its own ground under the drawings: water for fish, wood for gifts (dialog.css).
   $('album-grid').dataset.book = book;
-  // A press on a card redraws the book: the focus goes back to the control it was on.
-  const was = rowFocus();
+  // A press on a card redraws the book: the focus goes back to the control it was on, or to the
+  // picture it chose.
+  const was = rowFocus(),
+    picked = document.activeElement?.closest?.('.album-pick')?.parentNode?.dataset.kind;
   const kinds = b.kinds.filter(k => !b.sealed || have[k.id]),
     showing = kinds.find(k => k.id === chosen[book]) || kinds.find(k => have[k.id]) || kinds[0];
   if (!kinds.length) {
@@ -461,7 +486,8 @@ export function renderAlbum() {
     $('album-grid').replaceChildren(sealedCard());
     $('album-detail')?.replaceChildren(sealedStage());
     if ($('album-detail')) delete $('album-detail').dataset.kind;
-    return fitTabs();
+    fitTabs();
+    return evenCards();
   }
   const there = new Set((b.now?.() || []).map(k => k.id));
   keepUnchanged(
@@ -469,8 +495,21 @@ export function renderAlbum() {
     kinds.map((k, index) => card(b, k, have[k.id], index, k === showing, !have[k.id] && there.has(k.id))),
   );
   restoreRowFocus($('album-grid'), was);
+  if (picked) pickOf(picked)?.focus();
   leftPage(b, showing, showing && have[showing.id], kinds.indexOf(showing));
   fitTabs();
+  evenCards();
+}
+// Every card in the book is as tall as its tallest, found or not: a find shows its name, its record
+// and its buttons, one not found yet only its picture, and a grid that scrolls sizes each row by its
+// own cards, so a row with nothing found came out shorter. Each card is measured at its own height
+// first, then the tallest is every row's least (dialog.css --album-card); a change of width, which
+// wraps a record or a name, measures again.
+function evenCards() {
+  const grid = $('album-grid');
+  grid.style.removeProperty('--album-card');
+  const tallest = Math.max(0, ...[...grid.children].map(card => card.getBoundingClientRect().height));
+  if (tallest) grid.style.setProperty('--album-card', `${Math.ceil(tallest)}px`);
 }
 // Every book's tab stays in the one row: where their names do not fit (a window just above the
 // compact one, a longer language) each shows its picture and count, and
@@ -496,6 +535,31 @@ function sealedCard() {
   el.className = 'album-card unknown sealed';
   el.append(sealedStage());
   return el;
+}
+// The picture button of the card for `kind`, in the book shown.
+const pickOf = kind =>
+  [...$('album-grid').children].find(card => card.dataset.kind === kind)?.querySelector('.album-pick');
+// The arrows move the focus along the cards' pictures, a row at a time up and down, as the page
+// reads; Home and End go to its ends. Only the focus moves: Enter or Space shows the one it is on.
+function moveAmongCards(e) {
+  const from = e.target.closest?.('.album-pick');
+  if (!from) return;
+  const picks = [...$('album-grid').querySelectorAll('.album-pick')],
+    at = picks.indexOf(from),
+    top = picks[0].getBoundingClientRect().top,
+    below = picks.findIndex(pick => pick.getBoundingClientRect().top > top + 1),
+    columns = below > 0 ? below : picks.length,
+    next = {
+      ArrowRight: at + 1,
+      ArrowLeft: at - 1,
+      ArrowDown: at + columns,
+      ArrowUp: at - columns,
+      Home: 0,
+      End: picks.length - 1,
+    }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  picks[Math.min(Math.max(next, 0), picks.length - 1)].focus();
 }
 // The book's left page: the chosen kind's drawing, large, its name and its record, or where to look
 // for one not found yet. In a small window the book is one page and this one is not shown (dialog.css).
@@ -523,6 +587,20 @@ function leftPage(b, kind, entry, index) {
   // Rare in the picture's corner, opposite its number, as on its card.
   if (b.rare?.(kind)) stage.append(rareTag());
   const parts = [stage, title, line];
+  // Found a good many times, it wears a stamp; a secret's record already gives its day.
+  const stamp = stampOf(book, entry);
+  if (stamp) {
+    const mark = document.createElement('span');
+    mark.className = 'album-stamp';
+    mark.textContent = t('album.stamp', { count: stamp });
+    parts.push(mark);
+  }
+  if (entry?.first && book !== 'secret') {
+    const first = document.createElement('small');
+    first.className = 'album-detail-first';
+    first.textContent = t('album.secret_found', { date: dayOf(entry.first) });
+    parts.push(first);
+  }
   // Found, it still says where more of it are.
   if (entry) parts.push(hintFor(b, kind, 'small', 'album-detail-hint'));
   page.replaceChildren(...parts);
@@ -606,7 +684,7 @@ export function booksDone() {
       false,
       id,
       null,
-      { keep: true },
+      { keep: true, done: true },
     );
   }
 }
@@ -667,9 +745,11 @@ export function setupAlbum() {
       return tab;
     }),
   );
-  // A press on a card (not on one of its buttons) shows it on the left page.
+  // A press on a card (on its picture, or anywhere but one of its other buttons) shows it on the
+  // left page.
   $('album-grid').addEventListener('click', e => {
-    if (e.target.closest('button, a, input, select')) return;
+    const control = e.target.closest('button, a, input, select');
+    if (control && !control.classList.contains('album-pick')) return;
     const seal = e.target.closest('.album-seal');
     if (seal) return rattle(seal);
     const picked = e.target.closest('.album-card');
@@ -677,12 +757,17 @@ export function setupAlbum() {
     chosen[book] = picked.dataset.kind;
     renderAlbum();
   });
+  $('album-grid').addEventListener('keydown', moveAmongCards);
   $('album-detail')?.addEventListener('click', e => {
     const seal = e.target.closest('.album-seal');
     if (seal) rattle(seal);
   });
   $('album-button').onclick = () => openAlbum();
-  globalThis.window?.addEventListener('resize', () => $('album-dialog').open && fitTabs());
+  globalThis.window?.addEventListener('resize', () => {
+    if (!$('album-dialog').open) return;
+    fitTabs();
+    evenCards();
+  });
   $('close-album').onclick = () => $('album-dialog').close();
   closeOnBackdrop($('album-dialog'));
   const tabs = [...document.querySelectorAll('.album-tabs [data-book]')];

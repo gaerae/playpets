@@ -18,6 +18,7 @@ import { syncDiscovery } from './yard/discovery.js';
 import { renderFruit } from './yard/fallen-fruit.js';
 import { renderGarden } from './yard/garden.js';
 import { hint } from './yard/hint.js';
+import { renderLeafPiles } from './yard/leaf-piles.js';
 import { renderTrees } from './yard/planted-trees.js';
 import { endGameIfSomeoneLeft, syncGameUi } from './yard/play.js';
 import { renderShoots } from './yard/shoots.js';
@@ -25,6 +26,7 @@ import { renderSound } from './yard/sound.js';
 import { syncTreeMoments } from './yard/tree-moments.js';
 import { syncViews } from './yard/views.js';
 import { onboardingSteps, renderWelcome } from './yard/welcome.js';
+import { renderWish } from './yard/wish.js';
 import { scene } from './yard/world.js';
 
 // The backend pushes its whole state often with little or nothing changed: a scene echoed back, a
@@ -72,6 +74,7 @@ export function render() {
     // The clock, the hour and the weather reach them with each repaint of the scene (app.js
     // seasonChanged), and a drop or a pick redraws the fruit itself.
     renderFruit();
+    renderLeafPiles();
     syncTreeMoments();
   }
   // After what stands on the ground: a shoot where a gift, a plant or a tree now stands is
@@ -81,6 +84,7 @@ export function render() {
   renderAlbum();
   renderDecorating();
   renderBonds();
+  renderWish();
   renderSound();
   renderShelf();
   renderNotices(data.warnings, !data.pets.length);

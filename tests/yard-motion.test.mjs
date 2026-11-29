@@ -180,7 +180,10 @@ test('what stands on the field follows the pointer: no easing on the transform t
   const css = uncommented(
     (await Promise.all(['garden.css', 'play.css'].map(f => readFile(`src/styles/${f}`, 'utf8')))).join('\n'),
   );
-  const shared = blocks(css, /(^|\})\s*:is\(\.plant, \.shoot, \.fallen-fruit, \.decor, \.planted-tree\)\s*(?=\{)/g);
+  const shared = blocks(
+    css,
+    /(^|\})\s*:is\(\.plant, \.shoot, \.fallen-fruit, \.leaf-pile, \.decor, \.planted-tree\)\s*(?=\{)/g,
+  );
   assert.equal(shared.length, 1, 'one rule for the things that open a window');
   assert.match(shared[0].body, /(^|;)\s*transition:\s*--veil-see [^;,]+\s*(;|$)/);
   for (const name of ['plant', 'shoot', 'decor', 'planted-tree', 'snowball']) {

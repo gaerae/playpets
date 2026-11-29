@@ -27,9 +27,11 @@ body.compact .compact-launcher {
 }
 /* A small window kept on the desktop shows only the yard: the corner buttons (this one, and an
    update's in the other corner) come with the pointer, the keyboard or their open panel; a
-   right-click opens the same menu, and Settings shows the update too. A screen with no hover keeps them. */
+   right-click opens the same menu, and Settings shows the update too. A screen with no hover keeps them,
+   and the launcher stays while it carries the album's dot or the hand that points at it. */
 @media (hover: hover) {
-  body.compact:not(:hover) :is(.compact-launcher, .update-compact):not(:focus-visible, [aria-expanded="true"]) {
+  body.compact:not(:hover)
+    :is(.compact-launcher, .update-compact):not(:focus-visible, [aria-expanded="true"], .has-new, :has(> .show-how)) {
     opacity: 0;
   }
 }
@@ -154,6 +156,12 @@ body.compact .play-action > .tool-count {
     font-size: var(--font-xs);
   }
 }
+/* Find's four tools share one row while a tile is still over 100px, so Catch a bug adds no row. */
+@media (min-width: 400px) {
+  body.compact #play-actions > .play-action {
+    flex-basis: calc((100% - 6px) / 4);
+  }
+}
 /* The shortest windows close the last gaps, so the four rows fit without scrolling. */
 @media (max-height: 280px) {
   body.compact .play-action {
@@ -205,6 +213,10 @@ body.compact .catch-card {
 body.compact .catch-card svg {
   width: 40px;
   height: 28px;
+}
+body.compact .catch-card img.decor-art {
+  width: 36px;
+  height: 36px;
 }
 body.compact .catch-specimen {
   flex-basis: 44px;

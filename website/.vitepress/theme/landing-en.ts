@@ -127,10 +127,12 @@ export const sections = {
     gives: {
       blossom: 'Petals drift down. Call a flower viewing and friends gather under the cherry tree.',
       shoots: 'A few shoots come up. Click one to dig it up before it goes, six hours later.',
+      rainy: 'Rain comes often, and snails and tree frogs come out in it. A friend brings an umbrella stand.',
       fireflies: 'More fireflies, a golden one among them. A friend brings a watermelon.',
       harvest: 'A big golden moon rises, and moonlight carp come to the lake. A friend brings a pumpkin.',
+      leaves: 'Leaf piles lie on the grass, and friends jump in. A friend brings a leaf rake.',
       lights: 'Lights glow along the trees. Friends bring a little tree, a baby reindeer and Santa.',
-      ornaments: 'Click the tree to hang up to three album finds a day.',
+      ornaments: 'Click the tree to hang album finds on its free spots.',
       christmas: 'The tree grows into a grand tree, and the one on your desktop grows too.',
       sleigh: 'A sleigh crosses the moon.',
       snowman: 'Roll and stack three snowballs with friends, then pick a hat, scarf and nose.',
@@ -138,8 +140,7 @@ export const sections = {
       letter: 'Your closest friend writes about your year together. Reply in up to 200 characters.',
       newyear: 'Friends greet the new year and bring a kite. Your reply comes back with a cheer.',
     },
-    south:
-      'South of the equator, the cherry blossom festival, firefly nights and harvest moon come six months later; the winter lights, the letter and the New Year keep their dates.',
+    southWord: 'South',
     gifts: 'An event’s gifts come only on its dates, and a gift you have stays for good.',
     link: 'All about the seasonal events',
   },

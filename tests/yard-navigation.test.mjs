@@ -6,7 +6,7 @@ test('one Play board shows Find, Garden and Together on one page, each action on
   const html = await readFile('src/index.html', 'utf8');
   const row = id => html.split(`id="${id}"`)[1]?.split('</div>')[0] || '';
   const ids = id => [...row(id).matchAll(/<button id="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(ids('play-actions'), ['dig-tool', 'fish-tool', 'album-button']);
+  assert.deepEqual(ids('play-actions'), ['dig-tool', 'fish-tool', 'bug-tool', 'album-button']);
   assert.deepEqual(ids('play-garden'), ['plant-tool', 'tree-tool', 'feed']);
   assert.match(
     html,
@@ -118,6 +118,14 @@ test('small and large windows open the same board and actual actions run once', 
   await node('play-panel').dispatch('click', { target: action });
   assert.equal(digs, 1, 'the board uses the actual action instead of a proxy click');
   assert.equal(node('play-panel').hidden, true);
+  // Every Find tool sends the person to the yard, so the board gets out of the way of each.
+  for (const id of ['fish-tool', 'bug-tool']) {
+    openPlay();
+    const tool = node(id);
+    tool.localName = 'button';
+    await node('play-panel').dispatch('click', { target: tool });
+    assert.equal(node('play-panel').hidden, true, `${id} closes the board`);
+  }
   openPlay();
   await node('play-panel').dispatch('keydown', { key: 'Escape' });
   assert.equal(node('play-panel').hidden, true);

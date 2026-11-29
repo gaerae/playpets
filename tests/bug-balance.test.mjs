@@ -11,11 +11,17 @@ test('individual wildlife chances share the actual group split and preserve ever
   for (const season of ['spring', 'summer', 'autumn', 'winter'])
     for (const period of ['morning', 'day', 'evening', 'night'])
       for (const weather of ['clear', 'rain', 'snow'])
-        for (const event of [null, 'blossom', 'fireflies', 'harvest', 'lights']) {
+        for (const event of [null, 'blossom', 'fireflies', 'harvest', 'lights', 'rainy', 'leaves']) {
           const pool = catalog.bugChances(season, period, weather, event);
           const total = pool.reduce((sum, b) => sum + b.chance, 0);
           assert.ok(Math.abs(total - (pool.length ? 1 : 0)) < 1e-12);
-          if (weather !== 'clear' || season === 'winter') assert.equal(pool.length, 0);
+          if (weather === 'snow' || season === 'winter') assert.equal(pool.length, 0);
+          // Rain keeps everything in but the kinds that come out in it (the rainy season's).
+          if (weather === 'rain')
+            assert.ok(
+              pool.every(bug => bug.rain),
+              `${season} ${period} ${event}`,
+            );
           for (const bug of pool) {
             seen.add(bug.id);
             assert.ok(bug.chance > 0);

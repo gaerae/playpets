@@ -66,6 +66,25 @@ test('a bug has no step: only when, in clear weather drawn as weather', () => {
   assert.equal(row.when.at(-1).icon, 'clear');
 });
 
+// The rainy season's snail and frog come out in the rain too: both weathers are drawn. Its lacecap
+// hydrangea grows from a seed planted while the event is on: the event, its dates, then the season.
+test('a rain bug draws both weathers, and an event flower is the event, then its season', () => {
+  const snail = clues(
+    'bug',
+    BUGS.find(k => k.id === 'garden_snail'),
+  );
+  assert.deepEqual(
+    snail.when.slice(-2).map(c => c.icon),
+    ['clear', 'rain'],
+  );
+  const lacecap = FLOWERS.find(k => k.id === 'lacecap_hydrangea'),
+    row = clues('flower', lacecap);
+  assert.equal(icons(row.how), 'dig seeds hourglass');
+  assert.equal(row.when[0].text, translate('event.rainy.name'));
+  assert.equal(row.when[1].text, eventDates('rainy', systemSouth()));
+  assert.equal(row.when.at(-1).icon, 'summer');
+});
+
 // A picture alone is a guess (summer's sunflower could be the flower it grows into, midday's sun the
 // clear weather): every clue carries one word under it, a tool's own name where it is a tool, as on
 // the strip's buttons. Never a sentence, and never a word without its picture.

@@ -93,3 +93,12 @@ test('cues are notes of the pentatonic scale above C6', () => {
   assert.equal(Math.round(stepHz(3)), 1568, 'the fourth step is G6');
   for (const steps of Object.values(CUES)) for (const s of steps) assert.ok(stepHz(s) >= 1046 && stepHz(s) < 5000);
 });
+
+// The yard's moments that had no sound get a soft one: a find dug up, a seed or a tree planted, a
+// press, a friend found in hide and seek, and a whole book, the longest of all.
+test('digging, planting, a press, a seek and a whole book each have a cue', () => {
+  for (const name of ['dig', 'plant', 'press', 'found', 'complete']) assert.ok(CUES[name]?.length, name);
+  const longest = Math.max(...Object.values(CUES).map(steps => steps.length));
+  assert.equal(CUES.complete.length, longest, 'a whole book rings longest');
+  assert.equal(CUES.press.length, 1, 'a press is a single soft note');
+});

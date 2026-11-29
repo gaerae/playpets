@@ -158,6 +158,7 @@ const hide = {
     pose(v, 'jump', 1200);
     effect(v, 'notice');
     bubble(v, t('hide.found_bubble'), 2500);
+    cue('found');
     after(900, () => send(v, { x: v.x, y: 0.35 + Math.random() * 0.55 }, GAME_PACE.run));
     if (game.hidden.size) ask(t('hide.found', { name: called(id) }));
     else {

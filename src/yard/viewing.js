@@ -20,7 +20,6 @@ import { between, pick, shuffle } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
 import { $, aiming, call, data, game, toast, views } from '../core/state.js';
 import { stateOf } from '../core/status.js';
-import { spoken } from '../core/text.js';
 import { cadence } from '../core/ticker.js';
 import { treeSize } from './catalog.js';
 import { fishingNow } from './catch.js';
@@ -31,7 +30,7 @@ import { fruitPicking } from './fallen-fruit.js';
 import { field, fieldToYard, footOf, footTarget, petHeight, sizeOf, yardZoom } from './field.js';
 import { localDay } from './growth.js';
 import { shootDigging } from './shoots.js';
-import { isFree, sendTo, setDoing, strolling } from './trips.js';
+import { isFree, sendTo, setDoing, stay, strolling } from './trips.js';
 import {
   mayCall,
   mayGather,
@@ -167,7 +166,9 @@ export function startViewing(by) {
     seats = viewingSeats({
       spot,
       count: free.length,
-      width: f.width,
+      // Across the picture (field.js field), not its blurred sides.
+      left: f.left,
+      width: f.right,
       top: f.top,
       bottom: f.bottom,
       zoom: yardZoom(),
@@ -308,11 +309,7 @@ function letGo(v) {
   v.look = null;
   v.away = false;
   v.gathered = false;
-  const p = data.pets.find(p => p.id === v.pet.id);
-  if (!p || (p.x === v.x && p.y === v.y)) return;
-  p.x = v.x;
-  p.y = v.y;
-  call('updatePet', p.id, { x: v.x, y: v.y }).catch(e => toast(spoken(e, t('error.generic')), { error: true }));
+  stay(v);
 }
 
 // Something else took a friend (trips.js release): it leaves, and the last to leave ends it.

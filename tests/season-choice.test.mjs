@@ -34,8 +34,9 @@ test('season selection preserves real festival dates without mismatched seasonal
 // docs/decisions/2026-11-12-scenes-before-dates.md: a season picked by hand calls an event up on
 // any day when the scene is the one it asks for; on Auto only the calendar does.
 test('a season picked by hand calls up the event its scene asks for, on any day', () => {
-  const june = new Date(2026, 5, 10, 12),
-    picked = (season, period, weather, date = june) =>
+  // A day in May, when no event is on by the calendar.
+  const may = new Date(2026, 4, 20, 12),
+    picked = (season, period, weather, date = may) =>
       events.sceneEvent(date, false, season, { chosen: true, period, weather })?.id ?? null;
   assert.equal(picked('spring', 'morning', 'clear'), 'blossom');
   assert.equal(picked('spring', 'day', 'clear'), 'blossom');
@@ -44,7 +45,12 @@ test('a season picked by hand calls up the event its scene asks for, on any day'
   assert.equal(picked('summer', 'evening', 'clear'), 'fireflies');
   assert.equal(picked('summer', 'night', 'clear'), 'fireflies');
   assert.equal(picked('summer', 'day', 'clear'), null);
+  assert.equal(picked('summer', 'day', 'rain'), 'rainy', 'the rainy season is any summer rain');
+  assert.equal(picked('summer', 'night', 'rain'), 'rainy');
   assert.equal(picked('autumn', 'night', 'clear'), 'harvest');
+  assert.equal(picked('autumn', 'day', 'clear'), 'leaves');
+  assert.equal(picked('autumn', 'morning', 'clear'), 'leaves');
+  assert.equal(picked('autumn', 'day', 'rain'), null, 'no leaf piles in the rain');
   assert.equal(picked('autumn', 'evening', 'clear'), null);
   assert.equal(picked('winter', 'evening', 'snow'), 'lights');
   assert.equal(picked('winter', 'night', 'clear'), 'lights');
@@ -57,9 +63,10 @@ test('a season picked by hand calls up the event its scene asks for, on any day'
   // On Auto the scene calls nothing up: the season is the calendar's, and so are its festivals.
   const auto = (date, season, period, weather) =>
     events.sceneEvent(date, false, season, { chosen: false, period, weather })?.id ?? null;
-  assert.equal(auto(june, 'summer', 'night', 'clear'), null);
+  assert.equal(auto(may, 'summer', 'night', 'clear'), null);
+  assert.equal(auto(new Date(2026, 5, 20, 12), 'summer', 'day', 'clear'), 'rainy', 'in June, rain or not');
   assert.equal(auto(new Date(2026, 6, 25, 22), 'summer', 'night', 'clear'), 'fireflies');
-  assert.equal(events.sceneEvent(june, false, 'summer'), null, 'without a scene it is the calendar alone');
+  assert.equal(events.sceneEvent(may, false, 'summer'), null, 'without a scene it is the calendar alone');
 });
 
 test('each event names the scene that calls it up, in the choices the scene picker offers', async () => {

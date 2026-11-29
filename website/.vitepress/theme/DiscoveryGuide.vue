@@ -36,7 +36,7 @@ const copy = {
     occasional: 'Sometimes',
     rare: 'Rarely',
     fish: 'Click the water and react to the float, or choose Fish in Play for an independent trip. A trip can end without a catch.',
-    bugs: 'Bugs appear in clear outdoor places. Butterflies, moths and dragonflies fly, beetles and mantises crawl and grasshoppers and crickets hop in the morning and day; fireflies come on spring and summer evenings and nights, and crickets on autumn ones. Rain and snow stop appearances.',
+    bugs: 'Bugs appear in clear outdoor places. Butterflies, moths and dragonflies fly, beetles and mantises crawl and grasshoppers and crickets hop in the morning and day; fireflies come on spring and summer evenings and nights, and crickets on autumn ones. Rain and snow stop appearances, apart from the rainy season’s snails and tree frogs, which come out in the rain.',
     flowers:
       'Flower seeds and saplings come from digging. Flowers bloom after four hours and trees mature after twelve, including time with the app closed.',
     shoots: 'In spring, a few shoots poke up after rain, and one comes up on fair mornings, outdoors only. Click one and a friend digs it up for the album.',
@@ -73,7 +73,7 @@ const copy = {
     occasional: '가끔',
     rare: '드물게',
     fish: '물을 눌러 찌에 반응하거나 놀기의 낚시로 친구에게 맡겨요. 잡지 못하고 돌아올 수도 있어요.',
-    bugs: '곤충은 맑은 야외에 나타나요. 아침과 한낮에는 나비, 나방, 잠자리가 날고 딱정벌레와 사마귀가 기어 다니며 메뚜기와 귀뚜라미가 뛰어요. 반딧불이는 봄과 여름의 저녁과 밤에, 귀뚜라미는 가을의 저녁과 밤에도 나타나요. 비나 눈이 오면 나타나지 않아요.',
+    bugs: '곤충은 맑은 야외에 나타나요. 아침과 한낮에는 나비, 나방, 잠자리가 날고 딱정벌레와 사마귀가 기어 다니며 메뚜기와 귀뚜라미가 뛰어요. 반딧불이는 봄과 여름의 저녁과 밤에, 귀뚜라미는 가을의 저녁과 밤에도 나타나요. 비나 눈이 오면 나타나지 않지만, 장마철 달팽이와 청개구리는 빗속에 나와요.',
     flowers: '꽃씨와 묘목은 땅파기로 찾아요. 꽃은 4시간 뒤 피고 나무는 12시간 뒤 자라요. 앱을 꺼 둔 시간도 포함해요.',
     shoots: '봄에는 비 온 뒤에 새싹이 몇 개 올라오고, 맑은 아침에는 하나가 올라와요. 야외에서만 볼 수 있어요. 새싹을 누르면 친구가 캐서 도감에 넣어 줘요.',
     gifts:
@@ -109,7 +109,7 @@ const copy = {
     occasional: 'ときどき',
     rare: 'まれに',
     fish: '水面を押して浮きに反応するか、遊ぶの釣りで友だちに任せます。釣れないこともあります。',
-    bugs: '虫は晴れた屋外に現れます。朝と昼はチョウやガ、トンボが飛び、甲虫やカマキリが歩き、バッタやコオロギが跳ねます。ホタルは春と夏の夕方と夜、コオロギは秋の夕方と夜にも出ます。雨や雪では現れません。',
+    bugs: '虫は晴れた屋外に現れます。朝と昼はチョウやガ、トンボが飛び、甲虫やカマキリが歩き、バッタやコオロギが跳ねます。ホタルは春と夏の夕方と夜、コオロギは秋の夕方と夜にも出ます。雨や雪では現れませんが、梅雨のカタツムリとアマガエルは雨の中に出てきます。',
     flowers: '花の種と苗木は土を掘って見つけます。花は4時間、木は12時間で育ちます。アプリを閉じた時間も含みます。',
     shoots: '春は雨のあとに芽がいくつか顔を出し、晴れた朝にもひとつ出ます。屋外だけです。芽をクリックすると、友だちが掘って図鑑に入れてくれます。',
     gifts:
@@ -145,7 +145,7 @@ const copy = {
     occasional: '偶尔',
     rare: '少见',
     fish: '点击水面并回应浮漂，或在玩耍中选择钓鱼交给伙伴。也可能空手而归。',
-    bugs: '昆虫出现在晴朗的室外。早晨和白天有蝴蝶、蛾子和蜻蜓飞舞，甲虫和螳螂爬行，蝗虫和蟋蟀跳跃；萤火虫在春夏的傍晚和夜间出现，蟋蟀在秋天的傍晚和夜间也会出现。雨雪天不会出现。',
+    bugs: '昆虫出现在晴朗的室外。早晨和白天有蝴蝶、蛾子和蜻蜓飞舞，甲虫和螳螂爬行，蝗虫和蟋蟀跳跃；萤火虫在春夏的傍晚和夜间出现，蟋蟀在秋天的傍晚和夜间也会出现。雨雪天不会出现，只有梅雨季的蜗牛和树蛙会在雨中出来。',
     flowers: '花种和树苗都来自挖土。花在4小时后开放，树木在12小时后长成，包括关闭应用的时间。',
     shoots: '春天雨后会冒出几株嫩芽，晴朗的早晨还会冒出一株，只在户外出现。点一下嫩芽，伙伴就会去挖出来，收进图鉴。',
     gifts:
@@ -170,7 +170,8 @@ const text = computed(() => copy[props.lang] || copy.en);
 const strings = computed(() => ({ en, ko, ja, 'zh-hans': zh })[props.lang] || en);
 const tr = key => strings.value[key] || en[key] || key;
 const books = ['fish', 'bugs', 'flowers', 'gifts', 'shoots'];
-// Books whose finds do not depend on the time of day, the weather or an event.
+// Books whose finds do not depend on the time of day or the weather; of them, only a flower can
+// belong to an event (one planted while it is on).
 const plain = () => book.value === 'flowers' || book.value === 'shoots';
 const seasons = ['spring', 'summer', 'autumn', 'winter'];
 const periods = ['morning', 'day', 'evening', 'night'];
@@ -202,7 +203,7 @@ const rows = computed(() => {
     chances = discoveryBugChances(catalog, season.value, period.value, weather.value, event.value);
   if (book.value === 'flowers')
     chances = relativeChances(
-      source.filter(f => f.season === season.value),
+      source.filter(f => f.season === season.value && (!f.event || f.event === event.value)),
       f => f.weight ?? 1,
     );
   if (book.value === 'shoots')
@@ -223,7 +224,7 @@ const rows = computed(() => {
             ...(item.seasons || [item.season]).map(seasonName),
             ...(item.periods || []).map(p => tr(`period.${p}`)),
             ...(item.event ? [tr(`event.${item.event}.name`)] : []),
-            ...(book.value === 'bugs' ? [tr('weather.clear')] : []),
+            ...(book.value === 'bugs' ? [tr('weather.clear'), ...(item.rain ? [tr('weather.rain')] : [])] : []),
           ].join(', ');
     return { id: item.id, name: tr(nameKey(book.value, item.id)), chance, condition, event: item.event, built: item.built };
   });
@@ -260,7 +261,7 @@ const frequency = chance =>
       <label>{{ tr('settings.season') }}<select v-model="season"><option v-for="s in seasons" :key="s" :value="s">{{ seasonName(s) }}</option></select></label>
       <label v-if="!plain()">{{ tr('period.label') }}<select v-model="period"><option v-for="p in periods" :key="p" :value="p">{{ tr(`period.${p}`) }}</option></select></label>
       <label v-if="!plain()">{{ tr('weather.label') }}<select v-model="weather"><option v-for="w in ['clear', 'rain', 'snow']" :key="w" :value="w">{{ tr(`weather.${w}`) }}</option></select></label>
-      <label v-if="!plain()">{{ text.event }}<select v-model="event"><option value="">{{ text.none }}</option><option v-for="e in events.events" :key="e.id" :value="e.id">{{ tr(`event.${e.id}.name`) }}, {{ e.from }}–{{ e.to }}</option></select></label>
+      <label v-if="!plain() || book === 'flowers'">{{ text.event }}<select v-model="event"><option value="">{{ text.none }}</option><option v-for="e in events.events" :key="e.id" :value="e.id">{{ tr(`event.${e.id}.name`) }}, {{ e.from }}–{{ e.to }}</option></select></label>
     </div>
     <p v-if="book === 'fish' || book === 'bugs'" class="discovery-calendar">{{ text.calendar }}</p>
     <p>{{ text[book] }}</p>
