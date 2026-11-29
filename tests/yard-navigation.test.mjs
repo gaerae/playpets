@@ -6,7 +6,7 @@ test('one Play board shows Find, Garden and Together on one page, each action on
   const html = await readFile('src/index.html', 'utf8');
   const row = id => html.split(`id="${id}"`)[1]?.split('</div>')[0] || '';
   const ids = id => [...row(id).matchAll(/<button id="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(ids('play-actions'), ['dig-tool', 'fish-tool', 'album-button']);
+  assert.deepEqual(ids('play-actions'), ['dig-tool', 'fish-tool', 'bug-tool', 'album-button']);
   assert.deepEqual(ids('play-garden'), ['plant-tool', 'tree-tool', 'feed']);
   assert.match(
     html,

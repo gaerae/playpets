@@ -31,7 +31,7 @@ The scenery fills the window, and the dock at the bottom opens one panel at a ti
 | Dock | Holds |
 |---|---|
 | **Place & atmosphere**, opened from the place name at the dock's left | **Places** (built-in and imported backgrounds in one gallery, **Import background**, **Background studio**), **Atmosphere** (season, time, weather, **Yard sounds**, **Volume**) |
-| **Play** | The selected friend's picture and name sit beside the title. **Find**: **Dig**, **Fish**, **Album**. **Garden**: **Plant a seed** (with your seed count), **Plant a tree**, **Picnic**. **Group games**: the four games (**Snowman** only while the yard shows winter), **Flower viewing** while the cherry blossom festival is on, **Let them chat** |
+| **Play** | The selected friend's picture and name sit beside the title. **Find**: **Dig**, **Fish**, **Catch a bug**, **Album**. **Garden**: **Plant a seed** (with your seed count), **Plant a tree**, **Picnic**. **Group games**: the four games (**Snowman** only while the yard shows winter), **Flower viewing** while the cherry blossom festival is on, **Let them chat** |
 | **Friends & settings** | **Friends**, **Invite a friend**, **Window & desktop**, **Settings**, **Close window**, **Quit PlayPets** |
 
 - **Let them chat** needs two friends connected to an AI. Everything else works without one.
@@ -203,7 +203,7 @@ Friends use what they get. They sit on the bench, the swing and the stump, gathe
 
 ### Bugs
 
-Only outdoors in clear weather; rain and snow stop them. Click one and the nearest friend catches it.
+Only outdoors in clear weather; rain and snow stop them. Click one and the nearest friend catches it, or choose **Play → Find → Catch a bug** and the selected friend catches the one nearest to it.
 
 | When | Bugs |
 |---|---|

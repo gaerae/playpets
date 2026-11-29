@@ -347,12 +347,12 @@ function sweepNet(v) {
   nets.add(entry);
 }
 
-// A bug caught in the air: the nearest friend leaps for it.
-const catchBug = guard(async caught => {
+// A bug caught in the air: the friend `chosen` (Catch a bug), or the nearest, leaps for it.
+const catchBug = guard(async (caught, chosen = null) => {
   const bug = kindOf('bug', caught.species);
   if (!bug) return;
   const world = scene.world,
-    v = nearestFree(caught.x, caught.y) || [...views.values()].find(f => !f.drag);
+    v = chosen || nearestFree(caught.x, caught.y) || [...views.values()].find(f => !f.drag);
   const { first, entry } = await call('catch', 'bug', bug.id, 0);
   if (v && views.get(v.pet.id) === v) {
     befriend(v.pet.id, 'catch');
@@ -398,15 +398,28 @@ export function toolGivesWay(e) {
   return !!scenery?.near(x, y) || onLake(x, y);
 }
 export function syncFishingAction() {
+  const bugs = $('bug-tool');
+  if (bugs) put(bugs, 'disabled', !data.pets.length || !!game || !worldAllows(scene.world, 'wildlife'));
   const tool = $('fish-tool');
   if (!tool) return;
   put(tool, 'hidden', false);
   put(tool, 'disabled', !data.pets.length || !!game || !worldAllows(scene.world, 'fishing'));
 }
+// Play → Find → Catch a bug: the selected friend (or the first free one) goes for the bug nearest
+// to it, anywhere in the yard, or says none is out.
+function catchNearest() {
+  if (aiming || game || !data.pets.length) return;
+  const v = views.get(selected) ?? [...views.values()].find(f => !f.drag && !f.away);
+  if (!v?.pet) return;
+  const caught = scenery?.catchAt(v.px + sizeOf(v.pet) / 2, v.py, Infinity);
+  if (caught) catchBug(caught, v);
+  else bubble(v, pick(list('catch.bug_none')), 2600);
+}
 /** Wires catching to the yard's clicks and its pointer. Called once, by app.js, which hands over
  * `wish` (petals.js): it takes the point of a caught petal. */
 export function setupCatch({ wish = () => {} } = {}) {
   const yard = $('yard');
+  $('bug-tool')?.addEventListener('click', catchNearest);
   const tool = $('fish-tool');
   if (tool) {
     syncFishingAction();
