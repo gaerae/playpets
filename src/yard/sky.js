@@ -10,7 +10,7 @@ import { $, call, data, forget, ownsWebview, recall, remember, sceneValue } from
 import { everyMinute } from '../core/ticker.js';
 import { createEasel } from './easel.js';
 import { byDate, eventStart, sceneEvent } from './events.js';
-import { eventChanged } from './festival.js';
+import { eventChanged, seasonCame } from './festival.js';
 import { clearRainbowEnd, placeMark, placeRainbowEnd } from './rainbow-end.js';
 import { cancelRemarks, momentRemark, remark } from './remarks.js';
 import {
@@ -86,6 +86,8 @@ export function worldCaption(world, period, weather) {
     ? t('caption.indoor_weather', { ...parts, weather: t(`weather.${weather}`) })
     : t('caption.indoor', parts);
 }
+// The season last handed to seasonCame, which is told only when it changes.
+let toldSeason = null;
 // Returns whether the weather changed.
 function paintScene() {
   const before = scene.weather,
@@ -159,6 +161,10 @@ function paintScene() {
   easel.set({ ...scene, weather: looks });
   soundScene(scene);
   if (was !== scene.event) eventChanged(event);
+  if (scene.season !== toldSeason) {
+    toldSeason = scene.season;
+    seasonCame(scene.season, { chosen: isSeason(seasonChoice) });
+  }
   seasonChanged(scene.season);
   return before !== scene.weather;
 }

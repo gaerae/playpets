@@ -368,6 +368,10 @@
   width: 56px;
   height: 56px;
 }
+/* A season's card shows its painted icon (festival.js seasonCame) at the drawing's size. */
+.catch-card img.decor-art {
+  object-fit: contain;
+}
 .catch-card strong {
   display: block;
   font-size: var(--font-lg);
