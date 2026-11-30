@@ -180,7 +180,7 @@ Any of these opens **Settings → App updates**, where the result and the update
 - Automatic checks never start an installation.
 - You can close Settings and keep playing during the download. The progress entry stays reachable, also in small windows.
 - Reopening doesn't start another download.
-- Errors and **Retry** stay in **Settings → App updates**.
+- Errors and **Try again** stay in **Settings → App updates**.
 
 ### Automatic checks
 

@@ -172,7 +172,7 @@ References: [Store package requirements](https://learn.microsoft.com/en-us/windo
 - Bundle and symbols: from the first release after 1.5.0, the Store gets one `.msixupload` instead of two loose `.msix` files.
   - Microsoft recommends a bundle, so a Windows on ARM device is served the ARM64 package and not the x64 one under emulation.
   - The `.appxsym` files hold public symbols only, so Partner Center's crash reports name functions.
-  - **Confirm before the first release with the bundle:** moving a product from loose packages to a bundle may be one-way in Partner Center. Check the product's Packages page or ask Partner Center support. To stay on loose packages, revert the bundle change before tagging.
+  - The product moved to the bundle with that release; Partner Center may not let it go back to loose packages.
 - To send a published release again with a fix made after its tag, run `store-retry` from `main` with the tag and the ID of its `store` run. It uses that run's `store-bundle` artifact, kept for 14 days, and main's script.
 
 ### What's new

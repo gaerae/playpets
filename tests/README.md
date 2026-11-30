@@ -26,6 +26,14 @@
   - `yard.mjs` draws the gifts' yard on that fake DOM with the real drawings'
     sizes, a held clock and a scene put back after the test; import it after
     setting `globalThis.playPets`.
+  - `flat-field.mjs` sets every place's ground edge aside, for tests of what
+    moves on the field.
+  - `attic.mjs` is a background of your own with no sky, for the rules of a
+    room without one.
+  - `fixture-pet.mjs` writes a self-contained Codex pet (and its ZIP) for the
+    e2e run and the CPU measurement.
+  - `advice.mjs` holds the words that would tell a person to pick or eat a
+    wild plant, per language, so no text about spring shoots carries them.
 - `fixtures/` holds shared data, including seasonal dates also read by Rust tests.
 - Keep fixtures deterministic and free of user data.
 - One file: `node --test tests/animation.test.mjs`. Useful during development;

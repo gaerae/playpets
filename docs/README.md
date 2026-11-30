@@ -72,7 +72,7 @@ Pick a document by what you want to know.
 | Adding, hiding or reordering community discovery links | [Add or change a discovery site](how-to/add-discovery-site.md) |
 | Adding a selectable indoor or outdoor place | [Add a place for friends](how-to/add-a-world.md) |
 | Adding a fish, a bug, a flower or a gift, a drawing or an effect, or changing the scenery | [Add to the yard](how-to/add-to-the-yard.md) |
-| Planning richer bundled-companion actions while preserving imported pet sheets | [Companion action design](design/2026-10-19-companion-animation.md) |
+| Game poses for any pet (digging, planting, a find, fishing) | [Standard: Pet file format, Game poses](standards/pet-files.md#game-poses) and [Game poses for every pet](design/2026-11-23-game-poses-for-every-pet.md) |
 | Reproducing seasonal, game, collection and audio review fixtures | [Visual review](how-to/visual-review.md) |
 | Setting up once: the updater key, the GitHub repository, secrets, the Homebrew tap, winget, signing accounts | [Set up the repository, keys and store accounts](how-to/set-up-the-repository.md) |
 | Store identity, MSIX submission preparation, Apple certificates and notarization | [Prepare Microsoft Store and Apple signing](how-to/store-and-apple-signing.md) |
@@ -125,15 +125,25 @@ Procedures for outages and incidents.
 - "[Pet pictures in chat (images that fit the moment) are on hold](decisions/2026-10-05-pet-pictures-on-hold.md)"
 - "[Lead with "a yard where your pets talk to each other", and treat Codex pet compatibility and hook reactions as the price of entry](decisions/2026-10-05-positioning-talking-friends.md)"
 
-**First public release**
-- Remaining publication steps: the [first public release hand-off](how-to/release.md#first-public-release-hand-off).
+**Before a release**
+- What to check before publishing: [Checks before a release](how-to/release.md#checks-before-a-release).
 - Local checks and signed upgrade testing are separate gates.
 
 **Design records and research**
 
 Records are dated and never rewritten. When two disagree, the later one holds. The five records of 2026-10-11 and 2026-10-12 consolidate that period's design work ([decision](decisions/2026-10-13-design-records.md)).
 
+- [Natural walking](design/2026-11-26-natural-walking.md) (2026-11-26): legs that pass and arms that swing, front and back walks, runs in games, and walking where the person points.
+- [The yard plays like a game](design/2026-11-24-the-yard-plays-like-a-game.md) (2026-11-24): the game look across panels, dock, album and tags, a living yard, and follow-ups on a friend's wish.
+- [Game poses for every pet](design/2026-11-23-game-poses-for-every-pet.md) (2026-11-23): digging, planting, a find and fishing poses as an optional part of the pet format, used by the four friends too.
 - [Winter decorations](design/2026-11-21-winter-decor.md) (2026-11-21): the little Christmas tree redrawn in gold and cream, and ten more winter-lights gifts after Santa, with where a lit gift's light is.
+- [Finds that come alive](design/2026-11-20-finds-come-alive.md) (2026-11-20): every find out of the album answers a click, fish keep their caught size, and sixteen more entries.
+- [Christmas from mid-November](design/2026-11-20-christmas-from-mid-november.md) (2026-11-20): the Christmas tree and the baby reindeer from November 15, Santa kept for December.
+- [Album cards that set out and bring back](design/2026-11-20-album-in-and-out.md) (2026-11-20): a card sets finds out and brings them back, and every notice closes with ×.
+- [Album finds out on their own](design/2026-11-19-album-finds-out.md) (2026-11-19): a find set out as itself, without a bowl, jar, case or frame.
+- [Flowers and trees out of the album](design/2026-11-19-album-take-out.md) (2026-11-19): a flower or tree found once can come out of its card again.
+- [Desktop items that answer](design/2026-11-19-desktop-items-that-answer.md) (2026-11-19): gifts on the desktop light up at night, hold a friend and answer a press.
+- [The desktop's edges](design/2026-11-19-desktop-edges.md) (2026-11-19): things that hang from the top of the screen by a cord.
 - [Lively friends](design/2026-11-19-lively-friends.md) (2026-11-19): a standing friend's idle rhythm, turning to look, and the small physics of a walk, a lift and a landing.
 - [Tree moments](design/2026-11-15-tree-moments.md) (2026-11-15): the friends who visit a red plum in bloom and the fruit a grown fruit tree drops for friends to pick up.
 - [Agent workspaces](design/2026-11-11-agent-workspaces.md) (2026-11-11): what a friend does for each coding-agent state in every place, and the garden workshop built around desks, an approval spot by the bell and a rest corner.
@@ -142,6 +152,7 @@ Records are dated and never rewritten. When two disagree, the later one holds. T
 - [A winter to share](design/2026-11-09-a-winter-to-share.md) (2026-11-09): things to do with friends in winter, the snowman, decorating the Christmas tree and Christmas night.
 - [Flower viewing](design/2026-11-09-flower-viewing.md) (2026-11-09): friends gathering under a blossoming tree in spring.
 - [Gifts from friends](design/2026-10-29-gifts-from-friends.md) (2026-10-29): a gift follows what the person and a friend did together, not time passing.
+- [Companion actions](design/2026-10-19-companion-animation.md) (2026-10-19): the four friends' digging, planting, find and fishing clips; its 2026-11-23 follow-up moves them into the pet format.
 - [Discovery pockets and quiet updates](design/2026-10-19-discovery-pockets-and-quiet-updates.md) (2026-10-19): short play actions near the yard and update checks that never steal focus.
 - [Quiet yard navigation and updates](design/2026-10-19-quiet-yard-navigation.md) (2026-10-19): the dock's entry points, kept apart from friend management and preferences.
 - [Friend-led discovery and growing trees](design/2026-10-19-friend-led-discovery.md) (2026-10-19): asking a friend to explore or garden without an AI, and the friend menu.
@@ -188,7 +199,7 @@ Records are dated and never rewritten. When two disagree, the later one holds. T
 | `pnpm run assets:audit` | Check image dimensions and references; save an inventory under ignored `scratch/asset-audit/` |
 | `pnpm run lint` / `pnpm run format` | Check / tidy code layout (rustfmt, clippy, Oxlint, Oxfmt) |
 | `pnpm run test:e2e` | Real-app E2E |
-| `pnpm run measure` | CPU measurement in five states (macOS, Linux) |
+| `pnpm run measure` | CPU measurement in six states (macOS, Linux) |
 | `pnpm run site:dev` / `site:build` | Site dev server / build (includes dead link check) |
 | `pnpm run shots x.y.z` | Real-app screenshots in every app language (macOS) |
 | `pnpm run og` | Redraw the four share cards (`website/public/og.png` in English, `og-ko.png`, `og-ja.png`, `og-zh-hans.png`) and the README banner |

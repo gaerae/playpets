@@ -26,6 +26,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Fixed
 
+- The snowman's dress tray keeps clear of a friend's whole speech bubble; it could cover the bubble's edge since bubbles grew wider.
 - On Christmas night the pool of light round the grand tree's foot fades out on the snow; it used to end in a straight line just below the tree.
 - A friend pressed on its way somewhere stops where it is; it used to jump back to where it set out from.
 - On Windows, **Place & atmosphere** in a window up to 720 px tall shows all four places in one row again; the panel's scrollbar left too little room and the row scrolled sideways.
@@ -38,6 +39,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 - The guide says how to read a friend's wish, talk about it and let it go.
 - The guide says when a wish's tag shows and how to hide it for the day.
+- The landing page and the guide catch up with the app: closeness hearts are in the Friends panel and a friend's menu (not on the name tag), the yard's window buttons show at its top, the update button is **Try again**, a friend's menu is a bar with **Talk** and **Play**, and menu paths name their section (**Play → Garden → Plant a seed**).
+- The privacy page lists the yard facts a friend's AI may hear: first finds, a gift it brought, closeness and its wish of the day.
 - The guide says the album and tree decorating ask for a bigger window when the window is small.
 
 ## [1.10.1] - 2026-11-29

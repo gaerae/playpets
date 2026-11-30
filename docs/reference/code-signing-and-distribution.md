@@ -57,7 +57,7 @@
 - That way deb and AppImage users each get the right file.
 - The official docs do not say whether the updater works in an app without OS code signing.
 - Checked locally: signature verification and rejection of tampered files.
-- Whether an update actually replaces the installed app will be checked after the first release.
+- Published updates replace the installed app on every GitHub installer format; [Checks before a release](../how-to/release.md#checks-before-a-release) tests a signed upgrade each time.
 
 ### Limits of this research
 - All prices are as seen on 2026-10-01.
@@ -73,10 +73,10 @@
   - [SignPath Foundation](https://signpath.org/terms) offers reviewed OSS signing.
   - Commercial providers also sell individual certificates.
   - Approval, country eligibility, cloud fees and automation need separate review.
-- Without Apple credentials, PlayPets uses ad-hoc macOS signing.
+- A build without Apple credentials uses ad-hoc macOS signing; releases have the six Apple secrets and are signed and notarized.
 - Release signing turns on only with the complete set of six Apple secrets (decision "[GitHub releases are the source, auto-update, winget and a Homebrew tap point at those files, and code signing turns on with secrets](../decisions/2026-10-01-distribution-channels-and-signing.md)").
 
-The order:
+The order taken (now done except the official Homebrew cask; Windows downloads are the Store, winget and the unsigned GitHub EXE):
 
 1. One-time setup: create the GitHub repository, set it up and push, so CI runs for the first time ([Set up the repository, keys and store accounts](../how-to/set-up-the-repository.md)).
 2. Add the update secret key to the repository secrets ([Managing signing keys and secrets](../standards/keys-and-secrets.md)).
@@ -86,9 +86,10 @@ The order:
 6. For Windows, start with free individual registration in the Microsoft Store. Revisit Azure Artifact Signing when we become an organization or the region limit for individuals is lifted.
 
 - Current implementation steps and outstanding maintainer inputs: [Prepare Microsoft Store and Apple signing](../how-to/store-and-apple-signing.md).
-- MSIX installations update through the package manager; GitHub installations keep the Tauri updater.
-- The app's pre-1.0 version is mapped to a nonzero-major MSIX version, without changing the public app version.
+- A Microsoft Store installation asks the Store for updates from the app and has the Store install them (`src-tauri/src/update.rs`); GitHub installations keep the Tauri updater.
+- The MSIX version uses the app version's three numbers; the generator refuses a version below 1.0.0 (`scripts/README.md`).
 
 ## Change history
+- 2026-12-01 Brought the update check, macOS signing, MSIX version and the order taken up to the shipped state.
 - 2026-10-18 Corrected the Windows signing availability conclusion and SmartScreen wording; linked current Store identity, update-channel and Apple signing preparation.
 - 2026-10-02 Moved the 2026-10-01 research into this living document. The facts are unchanged.

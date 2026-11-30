@@ -32,11 +32,13 @@
      1. `yard.css`: the frame and the field
      2. `friends.css`: bodies, tags, bubbles, agent dots
      3. `garden.css`: plants, gifts and their effects, digging
-     4. `caption.css`: the scene picker, view controls and hint
-     5. `tools.css`: the toolbar and the games' menu
-     6. `welcome.css`: an empty yard's card
-     7. `play.css`: games and fishing
-     8. `compact.css` last: responsive changes at small window sizes
+     4. `answer.css`: how a flower, tree or gift answers a press, in the yard and on the desktop
+     5. `worn.css`: what gifts wear (lights, ornaments, a snowman's dress), shared with `overlay.html`
+     6. `caption.css`: the scene picker, view controls and hint
+     7. `tools.css`: the toolbar and the games' menu
+     8. `welcome.css`: an empty yard's card
+     9. `play.css`: games and fishing
+     10. `compact.css` last: responsive changes at small window sizes
   5. The panel's files:
      1. `panel.css`: the panel and what every tab uses
      2. `invite.css`

@@ -14,8 +14,8 @@ The yard follows the clock, the weather and the seasons, and grows a little each
 | To | Do this | More |
 |---|---|---|
 | Change the place, season, time or weather | **Place & atmosphere** in the dock | [Time of day and weather](#weather) |
-| Find seeds, saplings and keepsakes | **Play → Dig**, then click open ground | [Digging](#digging) |
-| Grow flowers and trees | **Play → Plant a seed** or **Plant a tree** | [The garden](#the-garden) |
+| Find seeds, saplings and keepsakes | **Play → Find → Dig**, then click open ground | [Digging](#digging) |
+| Grow flowers and trees | **Play → Garden → Plant a seed** or **Plant a tree** | [The garden](#the-garden) |
 | Get gifts | Do something with a friend that day | [Gifts](#gifts) |
 | Fill the album | Fish, catch bugs, dig, grow flowers and trees | [Album](#album) |
 | See a seasonal event any day | Pick its season by hand, with the time and weather it asks for | [Seasonal events](#seasonal-events) |
@@ -196,7 +196,7 @@ Friends use what they get. They sit on the bench, the swing and the stump, gathe
 | Way | How |
 |---|---|
 | By hand | Click visible water; the nearest free friend casts. When the float dips and **!** appears, click it. Too early or too late and the catch gets away |
-| **Play → Fish** | The selected friend goes and finishes the trip on its own |
+| **Play → Find → Fish** | The selected friend goes and finishes the trip on its own |
 
 - Both use that background's fishing spot.
 - The rod also brings up freshwater prawns, crayfish, pond snails, mitten crabs, mussels and, now and then, a softshell turtle. The album keeps them with the fish under **Aquatic life**.
@@ -434,7 +434,7 @@ Everything the yard tells you (a game, a find, a notice) shows in that same line
 
 ## A window beside your work
 
-Drag any edge or corner to resize the window, down to 300 × 210, and drag the narrow transparent strip along the top to move it. Position and size are remembered, and every size keeps friends, chat, Invite, Settings, scene controls and games. To use the whole desktop as a yard, turn on [Desktop mode](./desktop.md); it works with any window size.
+Drag any edge or corner to resize the window, down to 300 × 210, and drag the narrow transparent strip along the top to move it. Position and size are remembered, and every size keeps friends, chat, Invite, Settings, scene controls and games. The album and tree decorating ask for a bigger window. To use the whole desktop as a yard, turn on [Desktop mode](./desktop.md); it works with any window size.
 
 <Shot name="mini" caption="A small yard window beside your work." />
 
@@ -454,7 +454,7 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 | Where | What it does |
 |---|---|
 | A friend's name tag | Talk to it (tooltip: **Talk to** and its name) |
-| Right-click a friend | **Talk to**, **Play with** (the Play panel for it), **Ask … to dig** (picks up the dig tool, that friend first), **Show on desktop**, **Edit** (Friend settings) |
+| Right-click a friend | A bar over it with its name and closeness hearts: **Talk**, **Play** (the Play panel for it), **Ask to dig** (picks up the dig tool, that friend first), **Show on desktop**, **Edit** (Friend settings). In a small window it is a list named after the friend, like **Talk to Clover** |
 | Right-click empty scenery, or the corner button | The short action menu beside the pointer. It stays inside the window and scrolls when needed |
 | Friends, plants and gifts | Their own right-click actions |
 | Close, **Esc** or a click outside | Back to the scenery |

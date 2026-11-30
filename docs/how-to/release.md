@@ -60,10 +60,10 @@ Update checks:
 |---|---|
 | Unpackaged installations | Silent check 20 seconds after startup, then every 6 hours |
 | A check fails | Silent retry after 5 minutes, 15 minutes, 1 hour, then every 6 hours; success resets the schedule |
-| Store-managed packages | Their package manager updates them instead |
+| Microsoft Store installations | The same schedule asks the Store, which downloads and installs the update from the app (`src-tauri/src/update.rs`); its page opens where it cannot |
 
 - A background check shows a quiet version entry without opening Settings or starting an installation.
-- **Settings → App updates** holds the result, release notes, download progress, Cancel, errors and Retry.
+- **Settings → App updates** holds the result, release notes, download progress, Cancel, errors and Try again.
 - Only **Install and restart** starts the signed download and installation.
 - Closing Settings leaves that operation running.
 - Reopening Settings does not start a second download.
@@ -75,12 +75,12 @@ Updater archives:
 - macOS tar support does not depend on the ZIP feature.
 - A new archive format needs a dependency security review and installation checks before it is added.
 
-## First public release hand-off
+## Checks before a release
 
-Do these in order. A local build that succeeds does not prove that a published update downloads and installs.
+Do these in order before publishing a release draft. A local build that succeeds does not prove that a published update downloads and installs.
 
 1. Merge reviewed local branches into `main`, then run `pnpm run check` and `pnpm run test:e2e` on the resulting commit.
-2. Before the first push of `main`, scan the reachable history with `gitleaks git --redact --log-opts=main`.
+2. Before pushing `main`, scan the reachable history with `gitleaks git --redact --log-opts=main`.
    - Check tracked files as well as ignore rules.
    - Private data and build output do not belong in Git.
 3. Run `pnpm audit`, `cargo audit --file src-tauri/Cargo.lock` and `actionlint` with current advisory data.
@@ -100,8 +100,8 @@ Do these in order. A local build that succeeds does not prove that a published u
    - It compares every copied library with those files and records the exact Ubuntu binary and source package versions used to build it.
 6. Rebuild distribution files after dependency changes.
    - Older files in the ignored `release/` folder are not evidence for the current commit, and they are not publication inputs.
-7. Connect the GitHub remote and push `main`.
-   - Enable Pages from GitHub Actions and configure updater signing as described in [repository setup](set-up-the-repository.md).
+7. Push `main`.
+   - Pages and updater signing are set up once, as described in [repository setup](set-up-the-repository.md).
 8. Before publishing the release draft, check the platform CI results, the four-language site routes, the release links and the installation instructions.
 9. Read the native package smoke-test result for every release job.
    - It copies the app from the dmg, silently installs and uninstalls the NSIS package, and installs the deb.
@@ -135,20 +135,20 @@ git switch main && git pull
 
 2. Capture the screens for the site (macOS), then redraw the installer art.
    - The first time, macOS asks for screen recording permission; allow it.
-   - The command writes the results to `website/public/shots/0.2.0/`, in every app language.
+   - The command writes the results to `website/public/shots/x.y.z/`, in every app language.
    - Look them over, then set `CAPTURE_VERSION` in `scripts/site-content.mjs` to the new version, so the site and the installer art use them.
    - `pnpm run art` redraws the installer art. It also turns those English captures into the screenshots Linux software centers show.
    - Commit all of it.
 
 ```bash
-pnpm run shots 0.2.0
+pnpm run shots x.y.z
 pnpm run art
 ```
 
 3. Make the release commit and tag.
 
 ```bash
-pnpm run release 0.2.0
+pnpm run release x.y.z
 ```
 
    | What the command changes | Where |
@@ -156,7 +156,7 @@ pnpm run release 0.2.0
    | The changelog section moves to a dated section | `CHANGELOG.md` |
    | The version | `package.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock` |
    | The version is added, dated, with the English page's Linux lines | `packaging/linux/app.playpets.metainfo.xml` |
-   | Today's date on the website release pages | `website/releases/0.2.0.md`, `website/ko/releases/0.2.0.md`, `website/ja/releases/0.2.0.md` and `website/zh-hans/releases/0.2.0.md` |
+   | Today's date on the website release pages | `website/releases/x.y.z.md`, `website/ko/releases/x.y.z.md`, `website/ja/releases/x.y.z.md` and `website/zh-hans/releases/x.y.z.md` |
 
    - If a page is missing or breaks a release notes rule, it stops before changing anything and lists what to fix.
    - Everything goes into one release commit.
@@ -165,7 +165,7 @@ pnpm run release 0.2.0
 4. Push the commit and the tag. The tag starts the `release` workflow.
 
 ```bash
-git push --atomic origin HEAD v0.2.0
+git push --atomic origin HEAD vx.y.z
 ```
 
    - The atomic push either updates both main and the version tag or updates neither.
@@ -174,16 +174,16 @@ git push --atomic origin HEAD v0.2.0
 5. Open the `release` run in the repository's Actions tab.
    - Watch `check` (tag, version and changelog agree), `build` on five platforms, and `publish` finish in order.
 
-6. Open the `PlayPets 0.2.0` draft in the Releases tab. Check the file list and the notes.
+6. Open the `PlayPets x.y.z` draft in the Releases tab. Check the file list and the notes.
 
 | File | Present when |
 |---|---|
-| `PlayPets_0.2.0_macos-universal.dmg` | Always |
-| `PlayPets_0.2.0_windows-x64-setup.exe`, `…-arm64-setup.exe` | Always |
-| `PlayPets_0.2.0_linux-x64.deb`, `….AppImage`, two arm64 files | Always |
+| `PlayPets_x.y.z_macos-universal.dmg` | Always |
+| `PlayPets_x.y.z_windows-x64-setup.exe`, `…-arm64-setup.exe` | Always |
+| `PlayPets_x.y.z_linux-x64.deb`, `….AppImage`, two arm64 files | Always |
 | Two Linux `…-SYSTEM-SOURCE-PACKAGES.txt` files | Always |
 | `SHA256SUMS.txt` | Always |
-| `latest.json`, `PlayPets_0.2.0_macos-universal.app.tar.gz` | The updater signing secrets exist |
+| `latest.json`, `PlayPets_x.y.z_macos-universal.app.tar.gz` | The updater signing secrets exist |
 
 7. After the checks pass, press "Publish release" on the draft. Publishing starts the `distribute` and `store` workflows.
    - `distribute` starts the Pages build on `main`. When `main` has moved past the release commit, that build reads the published release, and the download buttons and the four version pages link its files.
@@ -205,7 +205,7 @@ wingetcreate token --store
 ```
 
 ```powershell
-wingetcreate submit <folder where you unpacked the artifact>\winget\manifests\g\gaerae\PlayPets\0.2.0
+wingetcreate submit <folder where you unpacked the artifact>\winget\manifests\g\gaerae\PlayPets\x.y.z
 ```
 
    - `token --store` signs in to GitHub in the browser once and keeps the token in Windows Credential Manager, so it never appears on the command line.
@@ -223,7 +223,7 @@ wingetcreate submit <folder where you unpacked the artifact>\winget\manifests\g\
 
 ## Verification
 - The release page has the files from step 6.
-- The notes match the `## [0.2.0]` section of `CHANGELOG.md`.
+- The notes match the `## [x.y.z]` section of `CHANGELOG.md`.
 - In an app with the previous version installed (when the updater signing secrets exist):
   1. Confirm that an automatic check shows a quiet version entry without opening Settings or starting the installation.
   2. Run a manual check: it opens **Settings → App updates**. Verify its result, release notes, progress, errors and Retry in that section.

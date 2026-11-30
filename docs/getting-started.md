@@ -165,7 +165,7 @@ pnpm run build:app && PLAYPETS_DATA="$PWD/.dev-data" pnpm run start
 | Symptom | Cause and fix |
 |---|---|
 | `cargo: command not found` | `~/.cargo/bin` is not on `PATH`. Run `export PATH="$HOME/.cargo/bin:$PATH"` |
-| `pnpm run start` opens nothing | An installed PlayPets is running (step 5). Or there is no release build yet (step 4 or 8) |
+| `pnpm run start` opens nothing | An installed PlayPets is running (step 5). Or there is no release build yet (step 6 or 8) |
 | E2E prints "The app window was covered, so hide and seek only checked start and stop" | Not a failure. WebKit pauses animations in a covered window, so the walking check is skipped |
 | The Linux build cannot find `webkit2gtk` | Install the packages from Prerequisites |
 

@@ -110,6 +110,6 @@ Right-click a flower or a tree you planted and choose **Show on desktop**. It st
 | Open it again | The tray icon in the menu bar (macOS) or taskbar (Windows, Linux) → **Open the yard**; or click a friend's name on the desktop, or **Talk to** in its menu | The yard window opens |
 | Quit | **Friends & settings → Quit PlayPets**, **Quit PlayPets** in the tray menu, or <kbd>⌘</kbd> <kbd>Q</kbd> on macOS | PlayPets quits at once, without asking. Conversations aren't saved and desktop friends go too |
 
-- The yard has no title bar or window buttons on any system. Drag the narrow transparent strip along its top to move it, or an edge or corner to resize it, down to 300 × 210.
+- The yard has no system title bar. Move the pointer to its top and buttons appear for **Reset window size**, **Minimize** and **Close window**. Drag the narrow transparent strip along its top to move it, or an edge or corner to resize it, down to 300 × 210.
 - In a small window, the corner button and a right-click on empty scenery lead to Friends & settings.
 - After quitting, PlayPets remembers each friend's name, personality and size, and which friends, gifts, flowers and trees were out on the desktop.

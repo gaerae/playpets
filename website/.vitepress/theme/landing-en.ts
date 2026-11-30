@@ -103,13 +103,13 @@ export const sections = {
     lead: '{count} things to find, each in its own way. Nothing runs out and there is no deadline: a find you missed comes round again with its season. Any flower, tree or find you have can be set out again, in the yard or on the desktop.',
     books: {
       flowers:
-        'Dig up seeds, then plant them with Play → Plant a seed. They bloom in four hours; each season has its own.',
+        'Dig up seeds, then plant them with Play → Garden → Plant a seed. They bloom in four hours; each season has its own.',
       fish: 'Click the water and click again when ! shows over the float. Some come only at night, in rain or in one season.',
       bugs: 'Click one outdoors on a clear day: butterflies, dragonflies, beetles and grasshoppers by day, fireflies on spring and summer nights, crickets on autumn ones.',
       gifts:
         'A friend you played with brings one now and then. A few come only during an event, and the snowman you build together.',
       trees:
-        'Dig up a sapling and plant it with Play → Plant a tree. It is kept here once it has grown, after twelve hours, and a grown fruit tree drops its fruit in season for a friend to pick up.',
+        'Dig up a sapling and plant it with Play → Garden → Plant a tree. It is kept here once it has grown, after twelve hours, and a grown fruit tree drops its fruit in season for a friend to pick up.',
       treasures: 'Choose Play → Find → Dig and click open ground. A friend may turn up a little treasure.',
       tracks:
         'In a winter yard, click the footprints in the snow and a friend follows them to the animal that left them.',
@@ -157,7 +157,7 @@ export const sections = {
     },
     closenessTitle: 'Growing closer',
     closenessLead:
-      'Hearts on a name tag show how close a friend is. Time in the yard and things you do together count, a little each day.',
+      'Hearts in the Friends panel and a friend’s right-click menu show how close it is. Time in the yard and things you do together count, a little each day.',
     levels: [
       'Where every friend starts.',
       'It welcomes you when the app opens and when you come back after a while.',

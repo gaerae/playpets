@@ -50,7 +50,7 @@
 - Straight lines join the points. At `x`, the field's top is `min(fieldTop, edge(x))`: the edge only raises the field, never lowers it.
 - Left of the first point, right of the last, and wherever the edge lies below `fieldTop`, the `fieldTop` line holds.
 - A friend's saved `y` stays 0 to 1 at every `x`: 0 is the field's top there, 1 its front edge. Saves do not change when an edge is added or moved.
-- The edge shares the picture's transform (`environmentFrame`), so it follows the crop in wide, narrow and mini windows.
+- The edge shares the picture's transform (`environmentFrame`), so it follows the crop in wide, narrow and small windows.
 - `yard/field.js` reads it: `topAt(px)` gives the field's top at a yard x, `hasEdge()` says whether the place has one as shown now.
 - It is not used on the painted fallback land or in a `cover-bottom` room.
 
@@ -80,7 +80,7 @@ To trace one:
 3. Put a point at each corner, every 1–3% of the width where the boundary bends; divide pixels by 1536 and 1024.
 4. Keep the edge on the near side of the pond: it stays below `geometry.lake`'s near shore (`center + radius` at its middle).
 5. Check the other seasons; they share the camera, but snow and blossom can move the visible edge.
-6. Check the place in a wide strip, a narrow window and the mini window: friends, plants and gifts on the raised ground stay on the ground.
+6. Check the place in a wide strip, a narrow window and a small one (for example 460 × 320): friends, plants and gifts on the raised ground stay on the ground.
 
 ## Workspaces for coding agents
 
@@ -150,7 +150,7 @@ Ids:
 ### What changes with the scene
 
 Built-in places:
-- The courtyard, hillside garden and lakeside each have four seasonal images.
+- The Wild garden (`courtyard`), hillside garden and lakeside each have four seasonal images.
 - The renderer adds time-of-day lighting, a dynamic sky and weather.
 - Season and weather are separate: snow falls over the selected season's artwork.
 - The garden workshop (`workshop`) has one picture. Its glass shows the live sky and weather, and the renderer lights it for the time of day.
