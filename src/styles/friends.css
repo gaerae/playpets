@@ -531,6 +531,17 @@ body.compact .wish-mark > span {
 .yard.playing .wish-mark {
   visibility: hidden;
 }
+/* A few minutes after the wish the tag rests (wish.js renderWish): like the name tag it comes under
+   the pointer or the keyboard, lingering a moment so the pointer can reach it, and stays while its
+   card is open. Only a hiding rule, so the ones above still hide it while the friend speaks or plays. */
+.pet-label:not(.pointing, .focused) .wish-mark.resting:not(:hover, [aria-expanded="true"]) {
+  visibility: hidden;
+  opacity: 0;
+  animation: none;
+  transition:
+    opacity 0.2s ease 0.35s,
+    visibility 0s linear 0.55s;
+}
 @keyframes wish-mark {
   from {
     opacity: 0;

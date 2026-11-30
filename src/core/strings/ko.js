@@ -1206,6 +1206,7 @@ export const strings = {
   'wish.about_flower': '오늘 안에 피면 소원이 이뤄져요.',
   'wish.let_go': '소원 내려놓기',
   'wish.let_go_ask': '{name}의 오늘 소원을 내려놓을까요?',
+  'wish.hide_today': '오늘은 숨기기',
   'wish.let_go_said': ['괜찮아, 다음에 또 빌면 되지!', '알았어, 오늘은 그냥 같이 놀자!'],
   'wish.faded': ['오늘은 못 볼 것 같아. 내일 또 빌어 볼래!', '이번 소원은 다음으로 미룰게. 괜찮아!'],
   'moment.chestnut_title': '밤송이예요. 누르면 친구가 주우러 가요',

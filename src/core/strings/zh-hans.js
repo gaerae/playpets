@@ -1173,6 +1173,7 @@ export const strings = {
   'wish.about_flower': '今天之内开花，心愿就会实现。',
   'wish.let_go': '放下心愿',
   'wish.let_go_ask': '要放下{name}今天的心愿吗？',
+  'wish.hide_today': '今天先隐藏',
   'wish.let_go_said': ['没关系，下次再许愿吧！', '好呀，今天就一起玩吧！'],
   'wish.faded': ['今天好像等不到了，明天再许愿吧！', '这个心愿留到下次吧，没关系！'],
   'moment.chestnut_title': '一颗栗子球。点一下，伙伴会去捡起来',

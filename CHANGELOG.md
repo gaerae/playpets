@@ -17,6 +17,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Changed
 
+- A friend's **Wish** tag shows for a few minutes, then tucks away instead of staying all day. Pointing at the friend shows it, and it comes back by itself while a friend fishes for a wished fish, when the wished thing can turn up again, and once before the day passes it. **Hide for today** on the wish card keeps it away until the day ends; the wish still comes true.
 - The smallest keepsakes set out from the album come out bigger: a freshwater pearl or a glass marble now reads beside a friend. Larger ones keep their size, and smaller things are still smaller than big ones. Bugs stay small.
 - What the album sets out stands at a size that fits beside a friend. The Christmas trees are as tall as a tree, so the baubles hung on them can be seen, and the grand tree on Christmas night grows by half again. The smallest trees stand clearly taller than a friend. A signpost, a birdhouse, a mailbox and a lamp come up to a friend's shoulder, and a watermelon, a flowerpot, a hydrangea or a camellia no longer looks like a crumb.
 - A bauble on the Christmas tree shows what hangs there: the flower, tree, gift or treasure it stands for is drawn inside it, in the yard and on the desktop. On a tree too small to read it, the bauble keeps only its colour.
@@ -36,6 +37,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 ### Website and docs
 
 - The guide says how to read a friend's wish, talk about it and let it go.
+- The guide says when a wish's tag shows and how to hide it for the day.
 - The guide says the album and tree decorating ask for a bigger window when the window is small.
 
 ## [1.10.1] - 2026-11-29

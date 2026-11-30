@@ -1234,6 +1234,7 @@ export const strings = {
   'wish.about_flower': '今日咲いたら、おねがいがかないます。',
   'wish.let_go': 'おねがいを手放す',
   'wish.let_go_ask': '{name}の今日のおねがいを手放しますか？',
+  'wish.hide_today': '今日は隠す',
   'wish.let_go_said': ['いいよ、また今度おねがいするね！', 'わかった、今日はいっしょに遊ぼう！'],
   'wish.faded': ['今日は来なさそう。また明日おねがいしてみるね！', 'このおねがいはまた今度にするね。だいじょうぶ！'],
   'moment.chestnut_title': '栗のイガです。クリックすると友だちが拾いに行きます',

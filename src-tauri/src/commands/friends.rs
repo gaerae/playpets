@@ -299,6 +299,16 @@ pub(super) fn let_go_wish(c: &Ctx) -> Result<Value, String> {
     })
 }
 
+/// (local day): the day's wish keeps its tag off until the day ends, from its card's Hide for today
+/// (src/yard/wish.js); it stays open. Returns the friend who made it.
+pub(super) fn hide_wish(c: &Ctx) -> Result<Value, String> {
+    let day = c.text(0);
+    if !crate::pets::has_come(day, now_ms()) {
+        return Err(i18n::t("error.bad_request"));
+    }
+    commit(c.app, &c.state, |d| d.garden.hide_wish(day).map(|friend| json!(friend)))
+}
+
 /// (local day, x, y, away): the day's wish came true, once the album holds one more of its kind than when
 /// it was made. Its friend grows closer, and now and then sets a gift down at (x, y). Returns
 /// {friend, points, level, up, gift}, the gift null when none came.

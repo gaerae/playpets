@@ -474,6 +474,7 @@ static COMMANDS: &[Command] = &[
     main("makeWish", make_wish),
     main("grantWish", grant_wish),
     main("letGoWish", let_go_wish),
+    main("hideWish", hide_wish),
     main("befriend", befriend),
     // (friends, reason, local day): `befriend` for several friends, saved once (time together).
     main("befriendMany", befriend_many),
@@ -1102,6 +1103,7 @@ mod tests {
         assert!(may_call("main", "grantWish") && !may_call("overlay0", "grantWish"));
         // It is let go from the yard too, where its card and the chat are.
         assert!(may_call("main", "letGoWish") && !may_call("overlay0", "letGoWish"));
+        assert!(may_call("main", "hideWish") && !may_call("overlay0", "hideWish"));
         assert!(may_call("main", "quitApp"));
         assert!(!may_call("overlay1", "quitApp"));
         assert!(!may_call("other", "bootstrap"));

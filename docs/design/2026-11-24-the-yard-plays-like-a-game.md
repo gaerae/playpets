@@ -325,3 +325,10 @@ A small loop that comes back every day: a friend wishes for one thing the yard c
 - **Let go, not granted.** `pets/wish.rs let_go` ends the wish for its day: still the day's one wish, never granted later, kept across a restart (`letGo`, saved only when true).
 - **Fades with the clock only** (`wish-rules.js stillPossible`, once a minute). With the time of day on Auto, a fish or bug that comes at none of the times left today in any weather; a flower with no plant of its kind to bloom before midnight. A time picked by hand or a place without a lake can be changed back, so neither ends a wish.
 
+## Follow-up: a wish tag that rests (2026-12-01)
+
+- **Asked for:** the tag stayed on its friend all day.
+- **Rests after a while.** A new tag shows for `SHOWN_MS` (5 min), then wears `resting` (`wish.js renderWish`, checked with each drawing and once a minute). Its times live on the tag, so a restart shows it again for a while.
+- **Back when wanted.** Like the name tag, it shows under the pointer or the keyboard and while its card is open: one hiding rule in `friends.css`, so the tag still hides while its friend speaks or plays.
+- **Back by itself.** `wakeWish('fish')` when a friend starts fishing (`catch.js`); `lookAgain` once a minute when the wished kind is among `wishChoices` again after a minute without it, and once when `stillPossible` holds now but not `LAST_CALL_MS` (30 min) later, within the same day.
+- **Hide for today.** The card's **Hide for today** calls `hideWish` (`pets/wish.rs hide_wish`): the wish stays open and is still granted, the tag stays off for its day, kept across a restart (`hidden`, saved only when true).

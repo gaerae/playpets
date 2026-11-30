@@ -1253,6 +1253,7 @@ export const strings = {
   'wish.about_flower': 'If it blooms today, the wish comes true.',
   'wish.let_go': 'Let the wish go',
   'wish.let_go_ask': 'Let {name}’s wish go for today?',
+  'wish.hide_today': 'Hide for today',
   'wish.let_go_said': ['That’s okay, I’ll wish again another day!', 'Okay! Let’s just play today.'],
   'wish.faded': [
     'Looks like it won’t come today. I’ll wish again tomorrow!',

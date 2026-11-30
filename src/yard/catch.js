@@ -31,7 +31,7 @@ import { cue } from './sound.js';
 import { forPerson, isFree, nearestFree, release, rest, sendTo, setDoing, stay } from './trips.js';
 import { bubble, cheer, place, settle } from './views.js';
 import { groundSpot, walkHere } from './walk-here.js';
-import { wishAnswered } from './wish.js';
+import { wakeWish, wishAnswered } from './wish.js';
 import { scene, scenery } from './world.js';
 import { worldAllows } from './worlds.js';
 
@@ -93,6 +93,8 @@ function startFishing(x, friend, solo = false) {
   for (const name of ['cast', 'wait', 'reel', 'discover']) prepareCompanionAction(v.asset, name);
   sendTo(v, standAt(v, x), { arrive: fishArrived, cancel: stopFishing, own: solo });
   fishing = { v, x, y: floatY(l, x), width: field().width, solo, world: scene.world };
+  // A wish for a fish shows its tag again while the rod is out (wish.js).
+  wakeWish('fish');
 }
 // Where a friend stands to fish at `x` along the lake: an authored stance keeps it on a dock or bank;
 // otherwise it stands beside the visible shore.

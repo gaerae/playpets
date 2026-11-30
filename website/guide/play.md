@@ -345,6 +345,8 @@ A friend only wishes for something the yard can give right then, by the hour, th
 
 Press the **Wish** tag to see what the friend hopes for and how to find it. **Talk** opens a chat with that friend, who knows about its wish; tell it you can't make it happen today and it takes it kindly, then asks you to confirm before the wish goes. **Let the wish go** on the card does the same at once. A wish the day can no longer give, like a morning fish after dark, fades by itself and the friend says it will wish again another day.
 
+The tag shows for a few minutes after the wish, then tucks itself away; point at the friend to see it again. It comes back by itself while a friend is fishing for the wished fish, when the wished thing can turn up again, and once shortly before the day passes it by. **Hide for today** on the card keeps the tag away until the day ends, and the wish still comes true if you find it.
+
 There is one wish at a time, and it is fine to let it pass: nobody asks twice, and the wish quietly ends with the day. The desktop shows the wish and the thanks too, and it all works without an AI connection.
 
 ## Digging and trees
