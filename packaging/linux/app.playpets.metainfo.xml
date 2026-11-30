@@ -73,6 +73,30 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.10.2" date="2026-11-30">
+      <description>
+        <p>A friend's wish now opens a card you can talk over, let go or hide for the day. Finds set out from the album stand at a size that fits beside a friend.</p>
+        <ul>
+          <li>Press a friend's Wish tag for a card: what it wants, how it comes true and where to look.</li>
+          <li>From the card, talk about the wish, let it go, or hide the tag for the day.</li>
+          <li>The tag rests after a few minutes and comes back when the wish can come true.</li>
+          <li>A wish the day can no longer give fades, and the friend wishes again another day.</li>
+          <li>Pointing at a tag shows the wish again; in a small window the tag shows only its picture.</li>
+          <li>Finds set out from the album stand at a size that fits beside a friend.</li>
+          <li>A bauble on the Christmas tree shows the find it stands for.</li>
+          <li>Decorate the tree and the Album ask for a bigger window when the window is small.</li>
+          <li>Friends asked how the app works know about wishes, the snowman and flower viewing.</li>
+          <li>Fishing hints and fish wishes say the water, not the lake.</li>
+          <li>In winter, Play → Group games keeps all five games on one row.</li>
+          <li>A friend pressed on its way somewhere stops where it is instead of jumping back.</li>
+          <li>In the Garden workshop, friends walk round the furniture instead of across it.</li>
+          <li>On Christmas night the light round the grand tree fades into the snow.</li>
+          <li>The snowman's dress tray keeps clear of a friend's speech bubble.</li>
+          <li>In Settings, switch rows light up in honey under the pointer.</li>
+        </ul>
+      </description>
+      <url type="details">https://playpets.gaerae.com/releases/1.10.2</url>
+    </release>
     <release version="1.10.1" date="2026-11-29">
       <description>
         <p>The rainy season and falling leaves join the year's events, friends make small wishes, and every flower can bloom as a patch. A click on a flower, a tree or a gift gets a little answer.</p>

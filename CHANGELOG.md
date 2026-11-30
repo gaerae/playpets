@@ -10,6 +10,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-11-30
+
 ### Changed
 
 - Pressing a friend's **Wish** tag opens a card: what it wished for, how the wish comes true and the album's clues for finding it, with **Talk** and **Let the wish go**. In a chat the friend knows its wish of the day; say you can't grant it and it takes it kindly, then you are asked before the wish goes. This works in every language.
