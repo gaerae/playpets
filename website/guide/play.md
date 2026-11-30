@@ -343,6 +343,8 @@ Now and then, after you have spent a few minutes with the yard, a friend makes a
 
 A friend only wishes for something the yard can give right then, by the hour, the weather, the season and the place. Catch that fish or bug, or let that flower bloom, the same day, and the friend jumps for joy, thanks you and grows a little closer. Sometimes it brings you a gift as well.
 
+Press the **Wish** tag to see what the friend hopes for and how to find it. **Talk** opens a chat with that friend, who knows about its wish; tell it you can't make it happen today and it takes it kindly, then asks you to confirm before the wish goes. **Let the wish go** on the card does the same at once. A wish the day can no longer give, like a morning fish after dark, fades by itself and the friend says it will wish again another day.
+
 There is one wish at a time, and it is fine to let it pass: nobody asks twice, and the wish quietly ends with the day. The desktop shows the wish and the thanks too, and it all works without an AI connection.
 
 ## Digging and trees

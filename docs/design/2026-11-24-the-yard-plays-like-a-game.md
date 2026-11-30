@@ -315,3 +315,13 @@ A small loop that comes back every day: a friend wishes for one thing the yard c
 
 - A small window's yard is crowded, so there the tag is its picture alone (`body.compact .wish-mark`). It still shows all day: it is the only reminder of the wish.
 - The tag takes the pointer: pointing at it shows the friend's line (its title), and a press has the friend say it again (`wish.js sayAgain`), which a touch screen and a picture-only tag need. It used to let the pointer through, so the title never showed.
+
+## Follow-up: a wish explained, talked about and let go (2026-12-01)
+
+- **Asked for:** a wish the person cannot grant can be said so in the chat, and the wish explained.
+- **The card.** A press on the tag opens `#wish-card` beside it (`wish.js openCard`): the friend's wish, the picture and name, how it comes true, the album's clues (`album.js findHint`, injected by `setupWish`), **Talk** and **Let the wish go**. A small window drops the clues. It closes on a press outside or Escape; while it is open the tag is `aria-expanded`, so the press that closes it walks nobody (`walk-here.js`).
+- **The friend knows.** The page sends its local day with `chat`; `chat/mod.rs wish_turn` adds the open wish (`today.wish`, a fixed sentence with a catalogue name) and the rule for `<let-wish-go/>` to the owner's own turns only. Group chatter never hears of it and drops the mark.
+- **The person decides.** A reply with the mark only raises `wish-let-go`; the page asks with a toast (`heardLetGo`) before calling `letGoWish`. An AI that mishears changes nothing.
+- **Let go, not granted.** `pets/wish.rs let_go` ends the wish for its day: still the day's one wish, never granted later, kept across a restart (`letGo`, saved only when true).
+- **Fades with the clock only** (`wish-rules.js stillPossible`, once a minute). With the time of day on Auto, a fish or bug that comes at none of the times left today in any weather; a flower with no plant of its kind to bloom before midnight. A time picked by hand or a place without a lake can be changed back, so neither ends a wish.
+

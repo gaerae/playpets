@@ -1246,6 +1246,18 @@ export const strings = {
     'Hehe, you granted my wish!',
   ],
   'wish.gift': ['This is for granting my wish!', 'A little thank-you. It’s for you!'],
+  // A wish's card (wish.js): its friend's name, how it comes true, and letting it go for the day.
+  'wish.card_title': '{name}’s wish',
+  'wish.about_fish': 'Catch one today and the wish comes true.',
+  'wish.about_bug': 'Catch one today and the wish comes true.',
+  'wish.about_flower': 'If it blooms today, the wish comes true.',
+  'wish.let_go': 'Let the wish go',
+  'wish.let_go_ask': 'Let {name}’s wish go for today?',
+  'wish.let_go_said': ['That’s okay, I’ll wish again another day!', 'Okay! Let’s just play today.'],
+  'wish.faded': [
+    'Looks like it won’t come today. I’ll wish again tomorrow!',
+    'I’ll save this wish for another day. It’s okay!',
+  ],
   'moment.chestnut_title': 'A chestnut burr. Click to send a friend to pick it up',
   'moment.fruit_no_friend': 'Invite a friend to pick it up',
   'moment.plum_smell': [

@@ -32,6 +32,7 @@ const FIRSTS: [(&str, &str); 7] = [
 const GIFT: &str = "today.gift";
 const MEMENTO: &str = "today.memento";
 const CLOSENESS: &str = "today.closeness";
+const WISH: &str = "today.wish";
 
 /// The page's string table for a language, built in as the catalogue is (content.rs): a fish or a
 /// gift is named once, for the page and the friends alike. A language without one names nothing.
@@ -98,6 +99,20 @@ pub fn facts(album: &Album, garden: &Garden, bonds: &Bonds, pet: &str, lang: Lan
     let points = bonds.get(pet).map_or(0, |b| b.points);
     facts.extend(said(CLOSENESS, "level", &format!("bond.level_{}", level(points))));
     facts
+}
+
+/// `pet`'s wish, while it is open on the page's local `day` (pets/wish.rs), in its own words; none
+/// when the page's table has no name for its kind.
+pub fn wish(garden: &Garden, pet: &str, day: &str, lang: Lang) -> Option<String> {
+    let wish = garden.open_wish(pet, day)?;
+    let names = match wish.book.as_str() {
+        "fish" => "catch.fish_",
+        "bug" => "catch.bug_",
+        "flower" => "garden.kind_",
+        _ => return None,
+    };
+    let name = page_name(lang, &format!("{names}{}", wish.kind))?;
+    Some(tr_in(lang, WISH, &[("name", &name)]))
 }
 
 #[cfg(test)]
@@ -306,5 +321,49 @@ mod tests {
         for word in ["ignore", "SYSTEM", "Obey", "Pip"] {
             assert!(!note.contains(word), "{word}: {note}");
         }
+    }
+
+    #[test]
+    fn a_friend_knows_its_own_open_wish_in_its_own_words() {
+        let mut garden = Garden::default();
+        let album = Album::default();
+        let day = "2026-11-29";
+        assert_eq!(wish(&garden, "pip", day, lang("en")), None, "no wish, nothing to tell");
+        garden.make_wish(&album, "pip", "fish", "golden_carp", day).unwrap();
+        for code in ["ko", "en", "ja", "zh-hans"] {
+            let told = wish(&garden, "pip", day, lang(code)).unwrap();
+            let name = page_name(lang(code), "catch.fish_golden_carp").unwrap();
+            assert_eq!(told, tr_in(lang(code), "today.wish", &[("name", &name)]), "{code}");
+        }
+        assert_eq!(
+            wish(&garden, "miso", day, lang("en")),
+            None,
+            "another friend's wish is not its own"
+        );
+        assert_eq!(
+            wish(&garden, "pip", "2026-11-30", lang("en")),
+            None,
+            "it ended with its day"
+        );
+        garden.let_go_wish(day).unwrap();
+        assert_eq!(
+            wish(&garden, "pip", day, lang("en")),
+            None,
+            "let go, it is not brought up"
+        );
+        let mut bloom = Garden::default();
+        bloom.make_wish(&album, "miso", "flower", "tulip", day).unwrap();
+        assert!(
+            wish(&bloom, "miso", day, lang("ko"))
+                .unwrap()
+                .contains(&page_name(lang("ko"), "garden.kind_tulip").unwrap())
+        );
+        let mut bug = Garden::default();
+        bug.make_wish(&album, "miso", "bug", "firefly", day).unwrap();
+        assert!(
+            wish(&bug, "miso", day, lang("ja"))
+                .unwrap()
+                .contains(&page_name(lang("ja"), "catch.bug_firefly").unwrap())
+        );
     }
 }

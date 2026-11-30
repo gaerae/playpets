@@ -270,6 +270,17 @@ function hintFor(b, kind, tag, className) {
   if (!how) el.textContent = b.hint(kind);
   return el;
 }
+/** How `kindId` of album book `id` is found, as its card says it (a friend's wish card,
+ * yard/wish.js), or null for a kind the book does not have. */
+export function findHint(id, kindId) {
+  const b = BOOKS[id],
+    kind = b?.kinds.find(k => k.id === kindId);
+  if (!kind) return null;
+  const how = clues(id, kind),
+    el = how ? clueRow(how, b.hint(kind)) : document.createElement('small');
+  if (!how) el.textContent = b.hint(kind);
+  return el;
+}
 // The Rare tag, on a card and in the left page's picture alike.
 function rareTag() {
   const rare = document.createElement('span');

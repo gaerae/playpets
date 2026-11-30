@@ -24,6 +24,7 @@ import {
 } from '../core/state.js';
 import { blocks, spoken, waitingLine } from '../core/text.js';
 import { befriendAll } from '../yard/bond.js';
+import { localDay } from '../yard/growth.js';
 import {
   CLI_LABELS,
   cliChoice,
@@ -541,7 +542,8 @@ export function setupChat() {
     rounds.add(round);
     try {
       if (group.length) await call('chatWith', round.friends, text);
-      else await call('chat', id, text);
+      // The page's own day: the friend knows its wish of the day (chat/mod.rs wish_turn).
+      else await call('chat', id, text, localDay(new Date()));
       // Talking is time together too, with each friend in the conversation: one call, one save.
       befriendAll([id, ...group], 'chat');
       temporaryMessages.delete(id);

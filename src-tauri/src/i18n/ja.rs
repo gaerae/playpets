@@ -257,4 +257,5 @@ const TABLE: &[(&str, &str)] = &[
     ("today.gift", "{name}、プレゼントに持ってきたよ！"),
     ("today.memento", "{name}、思い出のプレゼントに持ってきたよ！"),
     ("today.closeness", "いまのなかよし度：{level}"),
+    ("today.wish", "今日は{name}が見たいってお願いしたよ。まだ見てないんだ。"),
 ];

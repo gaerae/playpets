@@ -257,4 +257,5 @@ const TABLE: &[(&str, &str)] = &[
     ("today.gift", "{name}: I brought it as a gift!"),
     ("today.memento", "{name}: I brought it as my memento!"),
     ("today.closeness", "Our closeness right now: {level}"),
+    ("today.wish", "I wished to see {name} today. It hasn't come yet."),
 ];

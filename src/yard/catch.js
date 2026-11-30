@@ -375,7 +375,7 @@ const catchBug = guard(async (caught, chosen = null) => {
 
 // What in the yard is not open ground: a friend, its name, what grows or stands there, the float, a
 // button, and the first-run card, whose words a press on sent the friend walking (render.js renderSteps).
-const NOT_GROUND = '.yard-pet, .pet-tag, .plant, .decor, .bobber, button, .empty-yard';
+const NOT_GROUND = '.yard-pet, .pet-tag, .plant, .decor, .bobber, button, .empty-yard, .wish-card';
 // What a point in the yard can be caught at: a creature in the air, a falling petal, or the lake.
 function free(e) {
   return !aiming && !game && data.pets.length && !e.target.closest(NOT_GROUND);

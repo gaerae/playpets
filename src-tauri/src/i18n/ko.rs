@@ -259,4 +259,5 @@ const TABLE: &[(&str, &str)] = &[
     ("today.gift", "{name}, 내가 선물로 가져왔어!"),
     ("today.memento", "{name}, 내 추억의 선물로 가져왔어!"),
     ("today.closeness", "지금 우리 친밀도: {level}"),
+    ("today.wish", "오늘 {name} 보고 싶다고 소원 빌었어. 아직 못 봤어."),
 ];

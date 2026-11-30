@@ -30,7 +30,7 @@ import {
 import { applyBusy, applyStatus, fadedBetween } from './core/status.js';
 import { clip, plain, spoken } from './core/text.js';
 import { every, everyMinute } from './core/ticker.js';
-import { booksDone, openAlbum, renderAlbum, setupAlbum } from './panel/album.js';
+import { booksDone, findHint, openAlbum, renderAlbum, setupAlbum } from './panel/album.js';
 import { chatEvent, refreshChat, setupChat, syncBusy } from './panel/chat.js';
 import { setupConnection } from './panel/connection.js';
 import { openFriendSettings, setupFriendSettings } from './panel/friend-settings.js';
@@ -103,7 +103,7 @@ import { bubble, place, setupViews, syncView, syncViews } from './yard/views.js'
 import { setupWalkHere } from './yard/walk-here.js';
 import { drawWelcome, setupWelcome } from './yard/welcome.js';
 import { setupWinter } from './yard/winter.js';
-import { setupWish } from './yard/wish.js';
+import { heardLetGo, setupWish } from './yard/wish.js';
 import { scene, scenery } from './yard/world.js';
 
 // Whether the yard can be seen. The backend says so in a `window` event as it hides, shows or
@@ -367,7 +367,7 @@ setupCatch({ wish: wishAt });
 setupWalkHere({ busy: fishingNow });
 setupViewing();
 setupPetals();
-setupWish();
+setupWish({ talk: openChat, hint: findHint });
 setupAlbum();
 setupDecorating();
 setupCard({ openAlbum });
@@ -491,6 +491,8 @@ const ON_EVENT = {
     lastBubbleAt = Date.now() + wait;
     if (v) setTimeout(() => bubble(v, clip(plain(e.message), 80)), wait);
   },
+  // A friend said in the chat that its wish of the day can go: the person is asked (wish.js).
+  'wish-let-go': e => heardLetGo(e.petId),
   play: react,
 };
 api.onEvent(event => {

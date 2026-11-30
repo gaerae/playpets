@@ -10,7 +10,7 @@
 import { list, t } from '../core/i18n.js';
 import { pick } from '../core/math.js';
 import { inTurn, unseen } from '../core/seen.js';
-import { aiming, call, data, game, views } from '../core/state.js';
+import { $, aiming, call, data, game, name, toast, views } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
 import { previewSvg } from './art.js';
 import { celebrate } from './bond.js';
@@ -19,10 +19,21 @@ import { BUGS, FISH, FLOWERS } from './catalog.js';
 import { bugSvg, fishSvg } from './creatures.js';
 import { giftSpot, showBrought } from './decor.js';
 import { localDay } from './growth.js';
+import { chosenPeriod } from './sky.js';
 import { cue } from './sound.js';
 import { isFree, release, rest, stay, strolling } from './trips.js';
 import { bubble, effect, pose } from './views.js';
-import { answers, dayEnds, mayWish, pickWish, wishChoices, wishLine, wishOpen } from './wish-rules.js';
+import {
+  answers,
+  dayEnds,
+  mayWish,
+  pickWish,
+  stillPossible,
+  wishChoices,
+  wishLine,
+  wishName,
+  wishOpen,
+} from './wish-rules.js';
 import { scene } from './world.js';
 import { worldAllows } from './worlds.js';
 
@@ -34,11 +45,14 @@ const THANK_AFTER = 1600;
 const GIFT_AFTER = 2200;
 const LEVEL_AFTER = 4400;
 const KINDS = { fish: FISH, bug: BUGS, flower: FLOWERS };
+// How each book's wish comes true, on its card.
+const ABOUT = { fish: 'wish.about_fish', bug: 'wish.about_bug', flower: 'wish.about_flower' };
 
 // Minutes the yard has been seen today, and the day they count for.
 let seen = { day: '', minutes: 0 };
 let asking = false;
 let granting = false;
+let fading = false;
 
 // The wished thing's picture: its album preview, or the drawing of a fish or bug that has none.
 function picture(wish) {
@@ -67,8 +81,101 @@ function sayAgain(event) {
   event.stopPropagation?.();
   // The tag is there only while its wish is open (renderWish).
   const wish = data.garden?.wish,
-    v = wish && !wish.granted && views.get(wish.friend);
-  if (v) bubble(v, wishLine(wish), WISH_MS);
+    v = wish && !wish.granted && !wish.letGo && views.get(wish.friend);
+  if (!v) return;
+  bubble(v, wishLine(wish), WISH_MS);
+  openCard(v, wish);
+}
+
+// The card a press on the tag opens beside it: whose wish, what for, how it comes true and how that
+// is found (the album's clues), then Talk and Let the wish go. Filled each time it opens; the
+// album's clues and the chat come from app.js (setupWishCard).
+let talk = () => {};
+let hint = () => null;
+function openCard(v, wish) {
+  const card = $('wish-card');
+  if (!card) return;
+  $('wish-card-title').textContent = t('wish.card_title', { name: name(v.pet) });
+  $('wish-card-art').innerHTML = picture(wish);
+  $('wish-card-name').textContent = wishName(wish);
+  $('wish-card-about').textContent = t(ABOUT[wish.book]);
+  const how = hint(wish.book, wish.kind);
+  $('wish-card-hint').replaceChildren(...(how ? [how] : []));
+  const talkButton = $('wish-talk'),
+    letGoButton = $('wish-let-go');
+  talkButton.textContent = t('friend.talk_short');
+  talkButton.onclick = () => {
+    closeWishCard();
+    talk(wish.friend);
+  };
+  letGoButton.textContent = t('wish.let_go');
+  letGoButton.onclick = () => letGo(wish, 'wish.let_go_said');
+  card.hidden = false;
+  placeCard(card, v.wishMark);
+  // Open over the yard: the press that closes it only closes it (walk-here.js pressClosed).
+  shownFrom = v.wishMark;
+  shownFrom?.setAttribute('aria-expanded', 'true');
+}
+let shownFrom = null;
+// Beside the tag, kept inside the yard.
+function placeCard(card, mark) {
+  const yard = $('yard')?.getBoundingClientRect?.(),
+    at = mark?.getBoundingClientRect?.();
+  if (!yard?.width || !at) return;
+  const width = card.offsetWidth || 0,
+    height = card.offsetHeight || 0,
+    left = Math.min(Math.max(8, at.left - yard.left - width / 2 + at.width / 2), yard.width - width - 8),
+    below = at.bottom - yard.top + 6,
+    top = below + height > yard.height - 8 ? Math.max(8, at.top - yard.top - height - 6) : below;
+  card.style.left = `${Math.round(left)}px`;
+  card.style.top = `${Math.round(top)}px`;
+}
+/** Closes the wish's card. */
+export function closeWishCard() {
+  const card = $('wish-card');
+  if (card) card.hidden = true;
+  shownFrom?.removeAttribute('aria-expanded');
+  shownFrom = null;
+}
+
+// The day's wish ends without coming true (commands/friends.rs let_go_wish): its tag comes off and
+// its friend says one of `lines`, as it does when the person lets it go and when the day cannot give
+// it any more.
+function letGo(wish, lines) {
+  return call('letGoWish', wish.day)
+    .then(() => {
+      wish.letGo = true;
+      closeWishCard();
+      renderWish(wish.day);
+      const v = views.get(wish.friend);
+      if (v) bubble(v, pick(list(lines)), WISH_MS);
+    })
+    .catch(() => {});
+}
+
+/** The friend `id` said in the chat that its wish can go (chat/mod.rs `wish-let-go`): the person is
+ * asked first, since an AI may mishear. Only while that friend's wish is open on `today`. */
+export function heardLetGo(id, today = localDay(new Date())) {
+  const wish = data.garden?.wish;
+  if (!wishOpen(wish, today) || wish.friend !== id) return;
+  const pet = views.get(id)?.pet ?? data.pets?.find(p => p.id === id);
+  toast(t('wish.let_go_ask', { name: name(pet) }), {
+    action: { label: t('wish.let_go'), run: () => letGo(wish, 'wish.let_go_said') },
+  });
+}
+
+/** Once a minute: the day's wish fades once the day cannot give it any more (wish-rules.js
+ * stillPossible), and its friend says so. `at` is the yard as it is: the season, event, chosen time
+ * of day and plants. */
+export function fadeLost(now, at) {
+  const today = localDay(now),
+    wish = data.garden?.wish;
+  if (!wishOpen(wish, today) || granting || fading) return;
+  if (stillPossible(wish, { ...at, hour: now.getHours(), now: now.getTime(), dayEnds: dayEnds(now) })) return;
+  fading = true;
+  return letGo(wish, 'wish.faded').finally(() => {
+    fading = false;
+  });
 }
 
 /** Puts the tag on the friend whose wish is open on `today`, and takes it off everyone else. Called
@@ -197,11 +304,32 @@ export function wishAnswered(book, kind) {
     });
 }
 
-/** Wiring: the minute that offers the day's wish and takes the tag off when the day ends. Called
- * once, by app.js. */
-export function setupWish() {
+/** The card's wiring: `talk(id)` opens the chat with a friend, `hint(book, kind)` draws how a kind
+ * is found (the album's clues) or null. It closes on a press outside it and on Escape. */
+export function setupWishCard({ talk: chat, hint: how }) {
+  talk = chat;
+  hint = how;
+  const card = $('wish-card');
+  globalThis.document?.addEventListener('pointerdown', event => {
+    if (!card?.hidden && !card.contains?.(event.target) && !event.target?.closest?.('.wish-mark')) closeWishCard();
+  });
+  globalThis.document?.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !card?.hidden) closeWishCard();
+  });
+}
+
+/** Wiring: the minute that offers the day's wish, fades one the day cannot give any more and takes
+ * the tag off when the day ends. Called once, by app.js, with the card's `talk` and `hint`. */
+export function setupWish(card) {
+  setupWishCard(card);
   everyMinute(now => {
     renderWish(localDay(now));
+    fadeLost(now, {
+      season: scene.season,
+      event: scene.event,
+      period: chosenPeriod(),
+      plants: data.garden?.plants ?? [],
+    });
     offer(now);
   });
 }
