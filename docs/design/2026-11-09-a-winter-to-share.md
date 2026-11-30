@@ -153,3 +153,9 @@ Follow-up (2026-11-10): the letter has its own chip (`#letter-chip`) beside the 
 
 - The little tree and its grand version are redrawn in gold and cream; the twelve hooks and Christmas night stay, measured again on the new drawing. Ten more winter-lights gifts come after Santa ([winter decorations](2026-11-21-winter-decor.md)).
 - With the gift box gone, a Christmas gift put away waits on its own album card, as a memento does ([album in and out](2026-11-20-album-in-and-out.md)).
+
+## Follow-up: the tree's size, baubles and light (2026-11-30)
+
+- The Christmas tree now stands as tall as a cherry tree, and its grand look on Christmas night half again as tall, set by its own `night.size`: [sizes beside a friend](./2026-11-19-album-take-out.md#follow-up-sizes-beside-a-friend-2026-11-30).
+- Each bauble draws the find it stands for inside its ball (`ornaments.js` BOOKS `path`). A ball under 9 px across keeps only its tint (`worn.css` container query). The desktop loads the drawings before it hangs them again (`ornamentArts`).
+- The halo's box reaches a fifth of the tree below its foot, so the pool of light fades out on the snow instead of at the box's edge.

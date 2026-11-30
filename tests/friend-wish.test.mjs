@@ -185,6 +185,38 @@ test('the friend who wished wears a picture and one word until it comes true or 
   );
 });
 
+// Feedback: in a small window the tag crowds the yard. There it shows only the picture, and a press
+// on the tag (or pointing at it) gives the friend's own words again; the tag used to let the pointer
+// through, so pointing at it showed nothing.
+test('a press on the wish tag makes its friend say the wish again', ctx => {
+  installDom(ctx, { anyId: true });
+  const before = state.data,
+    label = document.createElement('div'),
+    bubble = document.createElement('div');
+  bubble.hidden = true;
+  const v = { pet: { id: 'pip', name: 'pip' }, label, bubble, px: 0, py: 0 };
+  state.views.set('pip', v);
+  ctx.after(() => {
+    clearTimeout(v.bubbleTimer);
+    state.setData(before);
+    state.views.delete('pip');
+  });
+  const wish = { day: '2026-07-15', friend: 'pip', book: 'fish', kind: 'carp', since: 0, granted: false };
+  state.setData({ ...before, garden: { wish } });
+  renderWish('2026-07-15');
+  const mark = label.children.find(node => node.classList?.contains('wish-mark'));
+  mark.dispatch('click');
+  assert.equal(bubble.hidden, false, 'the friend speaks');
+  assert.match(bubble.textContent, new RegExp(rules.wishLine(wish).slice(0, 8)));
+});
+
+test('the wish tag takes the pointer, and a small window shows only its picture', () => {
+  const css = readFileSync(new URL('../src/styles/friends.css', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+  const tag = css.match(/\.wish-mark \{([^}]*)\}/)?.[1] || '';
+  assert.match(tag, /pointer-events: auto/);
+  assert.match(css, /body\.compact \.wish-mark > span \{[^}]*display: none/);
+});
+
 // A wish that comes true while the yard is not seen and its friend is out on the desktop is told
 // there (commands/friends.rs wish_granted): the desktop thanks, sets its gift out and cheers a level,
 // and the yard, unseen, does none of it again.

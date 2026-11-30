@@ -213,8 +213,11 @@ test("in a room, a gift is drawn at the picture's own scale while friends keep t
 });
 
 test('a gift dropped inside a room’s furniture goes back, and shows it may not stand there while dragged', async t => {
-  const workshop = shipped.find(w => w.id === 'workshop'),
-    [desk] = workshop.geometry.blocks;
+  // The first desk's outline: across its middle, under the open book, and its front legs' foot.
+  const outline = shipped.find(w => w.id === 'workshop').geometry.blocks[0].shape,
+    xs = outline.map(([x]) => x),
+    front = Math.max(...outline.map(([, y]) => y)),
+    desk = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: front - 0.06, front };
   // A yard the picture's size, so its fractions are the yard's.
   const nodes = yardOf(t, {
     world: 'workshop',
@@ -241,7 +244,7 @@ test('a gift dropped inside a room’s furniture goes back, and shows it may not
   // An arrow key that would take it into the furniture leaves it where it is: a step below the desk.
   requests = [];
   const f = field(),
-    below = ((desk.y + desk.ry * 1.08) * 1024 - f.top) / (f.bottom - f.top);
+    below = ((desk.front + 0.005) * 1024 - f.top) / (f.bottom - f.top);
   state.data.garden.decor[0] = { id: 'room-lantern', kind: 'lantern', x: (desk.x * 1536 - 14) / (1536 - 28), y: below };
   renderDecor();
   await button.dispatch('keydown', { key: 'ArrowUp', preventDefault() {} });

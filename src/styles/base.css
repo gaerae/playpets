@@ -289,6 +289,8 @@ dialog {
   --sheet: var(--garden-paper);
   --field-surface: var(--garden-field);
   --soft: var(--garden-paper-deep);
+  /* a switch row lit on hover, a help box: not the page's grey-green */
+  --paper: var(--garden-paper-deep);
   --portrait: var(--garden-paper-deep);
   --control-hover: var(--garden-hover);
   --control-selected: var(--garden-selected);

@@ -73,3 +73,10 @@ Replaces the displays first built on this branch (a fishbowl, a bug jar, a speci
 ## Follow-up (2026-11-22)
 
 - A footprint animal seen whole comes out too (`track_out`): the whole drawing (`"drawing": "whole"`), never the tail, and once each, after the third follow (`"onceAfter": 3`, the album's `SEEN_WHOLE`; backend `Album::count`). It hops when poked.
+
+## Follow-up: the smallest finds (2026-11-30)
+
+- Sized by length, a freshwater pearl came out 29px tall, beside a friend about 110px tall.
+- The small end of the treasures' `grow` is raised from 0.65 to 0.85. The large end stays, so the order by length is kept. The smallest find of every book but the bugs is now at least 36px tall before the yard's zoom (`tests/finds-come-alive.test.mjs`).
+- Bugs keep their size: a small bug is right, and one grown on the desktop is unwelcome.
+- A size chosen per find (small, medium, large) was looked at and left out for now.

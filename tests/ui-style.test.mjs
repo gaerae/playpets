@@ -324,6 +324,20 @@ test('a low window draws Play as tiles with the picture beside the word, the sec
   );
 });
 
+// Winter's snowman made Together five tiles: Let them chat fell to a row of its own, stretched across
+// the board, and the board scrolled. Squeezing the tiles broke their names in English and Japanese,
+// which a full window keeps on one line (e2e menuCopy). In a full window Play is as wide as a sheet,
+// so the five fit at their names' width; a font wider still wraps the row as before, not the names.
+test("Play's Together tiles share one row in a full window, each name whole", async () => {
+  const css = await styles();
+  assert.match(
+    css,
+    /body:not\(\.compact\) ?\.play-board\{[^}]*max-width:none;[^}]*width:min\(var\(--sheet-width\),calc\(100% - 24px\)\)/,
+  );
+  assert.doesNotMatch(css, /#play-games\{[^}]*flex-wrap:nowrap/);
+  assert.doesNotMatch(css, /#play-games \.play-action\{/, "a tile keeps its name's width");
+});
+
 // A card's number and its Rare mark were a bold number stamped on the picture and a pill caught on
 // its frame's corner, and a rare card not found yet had a second gold box inside its frame. Both are
 // now the same small paper tag inside the picture's top corners, Rare with its painted star.
@@ -1427,6 +1441,10 @@ test('paper surfaces take the paper colours for the page green marks and ink sha
     for (const token of ['--green-soft', '--green-ink', '--green-line', '--ink-8', '--ink-12', '--ink-20', '--white'])
       assert.match(body, new RegExp(`${token}:var\\(--garden-`), `${token} in ${scope}`);
   }
+  // A Settings or dialog row lit on hover, a help box: the page's grey-green paper read as green on
+  // the honey paper (the switch rows in Language & startup and Friends & AI).
+  assert.match(css.match(scopes[0])[1], /--paper:var\(--garden-/);
+  assert.match(css, /\.wander-toggle:hover\{[^}]*background:var\(--control-hover\)/);
   assert.match(css, /\.empty-yard\{[^}]*background:var\(--garden-frame\)/);
   assert.match(css, /--shadow-sheet:var\(--shadow-garden\),0 12px 36px var\(--garden-ink-20\)/);
   assert.doesNotMatch(css, /--scene-green/);
@@ -1585,14 +1603,16 @@ test("the yard's menu is as wide as its longest choice, and the AI cards break J
 });
 
 // At 760 by 520 the fourth place was cut and the panel scrolled: four places fit in a row, what a place
-// is for is its card's title, and each atmosphere row is a picture and a word beside its name.
+// is for is its card's title, and each atmosphere row is a picture and a word beside its name. On
+// Windows the page's scrollbar gutter leaves the row 303px, so a card may be 68px (four take 296).
 test('Place & atmosphere fits four places and shows the atmosphere as pictures', async () => {
   const [css, html, ui] = await Promise.all([
     styles(),
     readFile('src/index.html', 'utf8'),
     readFile('src/yard/background-ui.js', 'utf8'),
   ]);
-  assert.match(css, /grid-auto-columns:minmax\(72px,calc\(\(100% - 24px\) ?\/ ?4\)\)/);
+  assert.match(css, /grid-auto-columns:minmax\(68px,calc\(\(100% - 24px\) ?\/ ?4\)\)/);
+  assert.doesNotMatch(css, /grid-auto-columns:minmax\(72px,/, 'no card asks for more than a Windows row leaves');
   assert.match(ui, /button\.title = /, "a place's card says what it is for");
   assert.doesNotMatch(html, /id="world-note"/);
   for (const art of [

@@ -57,10 +57,18 @@ function markOf(wish, key) {
   mark.dataset.kind = wish.kind;
   art.innerHTML = picture(wish);
   word.textContent = t('wish.mark');
-  // The friend's own words for it, on hover, for whoever missed the bubble.
+  // The friend's own words for it, on hover, for whoever missed the bubble; a press (a small window
+  // shows only the picture, a touch screen has no hover) has the friend say them again.
   mark.title = wishLine(wish);
   mark.append(art, word);
   return mark;
+}
+function sayAgain(event) {
+  event.stopPropagation?.();
+  // The tag is there only while its wish is open (renderWish).
+  const wish = data.garden?.wish,
+    v = wish && !wish.granted && views.get(wish.friend);
+  if (v) bubble(v, wishLine(wish), WISH_MS);
 }
 
 /** Puts the tag on the friend whose wish is open on `today`, and takes it off everyone else. Called
@@ -76,6 +84,7 @@ export function renderWish(today = localDay(new Date())) {
     v.wishMark = null;
     if (!wanted) continue;
     v.wishMark = markOf(wish, key);
+    v.wishMark.addEventListener('click', sayAgain);
     v.label.append(v.wishMark);
   }
 }

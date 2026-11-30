@@ -77,6 +77,8 @@
   | Sheet beside the yard: a friend, Invite | `--sheet-width` (440px) | `--shadow-sheet` |
   | Settings over the yard | `--settings-width` × `--settings-height` (720 × 560px) | `--shadow-settings` |
 
+- Play in a full window is a dock panel as wide as a sheet (`--sheet-width`): winter's five Together tiles share one row there, every name whole.
+
 - A media query on the window's size uses one of these tiers:
 
   | Tier | Query | What changes |

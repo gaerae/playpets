@@ -23,19 +23,35 @@ export function stationAt(point) {
   return { x: f.x + point.x * f.width, y: f.y + point.y * f.height };
 }
 
-// The furniture as ellipses of the yard now, in pixels.
+// The furniture of the yard now, in pixels: an outline (`shape`, the picture's points around it) or
+// an ellipse. Either has its box's middle (`x`, `y`) and half its width and height (`rx`, `ry`).
 function blocksNow() {
   const blocks = shape().blocks;
   if (!blocks?.length) return [];
   const f = frame();
-  return blocks.map(b => ({
-    x: f.x + b.x * f.width,
-    y: f.y + b.y * f.height,
-    rx: b.rx * f.width,
-    ry: b.ry * f.height,
-  }));
+  return blocks.map(b => {
+    if (!b.shape) return { x: f.x + b.x * f.width, y: f.y + b.y * f.height, rx: b.rx * f.width, ry: b.ry * f.height };
+    const poly = b.shape.map(([x, y]) => ({ x: f.x + x * f.width, y: f.y + y * f.height })),
+      xs = poly.map(p => p.x),
+      ys = poly.map(p => p.y),
+      [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    return { poly, x: (x0 + x1) / 2, y: (y0 + y1) / 2, rx: (x1 - x0) / 2, ry: (y1 - y0) / 2 };
+  });
 }
-const inside = (p, e) => ((p.x - e.x) / e.rx) ** 2 + ((p.y - e.y) / e.ry) ** 2 <= 1;
+// Whether a point is inside an outline: a ray to its right crosses the outline an odd number of times.
+function inPolygon(p, poly) {
+  let odd = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i],
+      b = poly[j];
+    if (a.y > p.y !== b.y > p.y && p.x < a.x + ((p.y - a.y) * (b.x - a.x)) / (b.y - a.y)) odd = !odd;
+  }
+  return odd;
+}
+const inside = (p, e) => (e.poly ? inPolygon(p, e.poly) : ((p.x - e.x) / e.rx) ** 2 + ((p.y - e.y) / e.ry) ** 2 <= 1);
+// Whether segments ab and cd cross.
+const side = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+const cross = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 
 // In a window wider than the picture, its sides are the picture's edge out of focus
 // (environment.js paintSides), not floor: the field's own sides (field.js across), which a painted
@@ -48,17 +64,32 @@ function offPicture(px) {
  * where a stroll does not end. */
 export const blocked = (px, py) => offPicture(px) || blocksNow().some(e => inside({ x: px, y: py }, e));
 
-// Pixels between two points looked at along a walk: less than the thinnest furniture is deep.
+// Pixels between two points looked at along a walk past an ellipse: less than the thinnest is deep.
 const STEP_PX = 8;
 // Whether the walk from `a` to `b` passes over any of `blocks` but one either end is on: a friend
-// set down on furniture walks off it, and one going to a seat there walks onto it.
+// set down on furniture walks off it, and one going to a seat there walks onto it. An outline is
+// crossed where the walk crosses one of its sides; an ellipse is looked at along the walk.
 function crossesIn(blocks, a, b) {
-  const open = blocks.filter(e => !inside(a, e) && !inside(b, e));
+  const open = blocks.filter(
+    e =>
+      Math.max(a.x, b.x) >= e.x - e.rx &&
+      Math.min(a.x, b.x) <= e.x + e.rx &&
+      Math.max(a.y, b.y) >= e.y - e.ry &&
+      Math.min(a.y, b.y) <= e.y + e.ry &&
+      !inside(a, e) &&
+      !inside(b, e),
+  );
   if (!open.length) return false;
+  if (open.some(e => e.poly?.some((c, i, poly) => cross(a, b, c, poly[(i + 1) % poly.length])))) return true;
+  // A walk exactly through two corners crosses no side, but its middle is on the piece.
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  if (open.some(e => e.poly && inPolygon(mid, e.poly))) return true;
+  const round = open.filter(e => !e.poly);
+  if (!round.length) return false;
   const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / STEP_PX);
   for (let i = 1; i < steps; i++) {
     const p = { x: a.x + ((b.x - a.x) * i) / steps, y: a.y + ((b.y - a.y) * i) / steps };
-    if (open.some(e => inside(p, e))) return true;
+    if (round.some(e => inside(p, e))) return true;
   }
   return false;
 }
@@ -96,12 +127,33 @@ export function wayAround(a, b, room = ROOM) {
   if (!route) return [];
   return [...(out ? [out] : []), ...route, ...(into ? [into] : [])];
 }
+// An ellipse's way round: the corners of its box, `room` off it (half that up and down).
+const boxCorners = (e, room) =>
+  [-1, 1].flatMap(sx => [-1, 1].map(sy => ({ x: e.x + sx * (e.rx + room), y: e.y + sy * (e.ry + room / 2) })));
+// An outline's way round: each corner moved out along both its sides' outward normals (a square
+// corner `room` out each way, half that up and down; a straight run of sides `room` straight out).
+// A corner that turns inward moves into the furniture, and the way leaves it out (free).
+function outerCorners(e, room) {
+  const poly = e.poly,
+    n = poly.length;
+  const normals = poly.map((a, i) => {
+    const b = poly[(i + 1) % n],
+      len = Math.hypot(b.x - a.x, b.y - a.y) || 1,
+      out = { x: (b.y - a.y) / len, y: -(b.x - a.x) / len },
+      mid = { x: (a.x + b.x) / 2 + out.x, y: (a.y + b.y) / 2 + out.y };
+    return inside(mid, e) ? { x: -out.x, y: -out.y } : out;
+  });
+  return poly.map((p, i) => {
+    const m = normals[(i + n - 1) % n],
+      k = normals[i],
+      bend = Math.max(0.5, 1 + m.x * k.x + m.y * k.y);
+    return { x: p.x + ((m.x + k.x) / bend) * room, y: p.y + ((m.y + k.y) / bend) * (room / 2) };
+  });
+}
 // The shortest way from `a` to `b` by the corners of the furniture, each `room` off it (half that
 // up and down, as the floor is seen at a slant): the corners passed, or null when none leads there.
 function shortestWay(blocks, a, b, room, free) {
-  const corners = blocks.flatMap(e =>
-    [-1, 1].flatMap(sx => [-1, 1].map(sy => ({ x: e.x + sx * (e.rx + room), y: e.y + sy * (e.ry + room / 2) }))),
-  );
+  const corners = blocks.flatMap(e => (e.poly ? outerCorners(e, room) : boxCorners(e, room)));
   const nodes = [a, ...corners.filter(free), b],
     last = nodes.length - 1,
     far = nodes.map(() => Infinity),

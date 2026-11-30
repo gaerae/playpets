@@ -699,12 +699,15 @@
   }
 }
 
+/* In a full window Play is as wide as a sheet: winter's snowman makes Together five tiles, which
+   share one row there with every name whole (English and Japanese need more than a dock panel). */
 body:not(.compact) .play-board {
   top: auto;
   right: 12px;
   bottom: 64px;
   left: auto;
-  width: min(var(--dock-panel-width), calc(100% - 24px));
+  max-width: none;
+  width: min(var(--sheet-width), calc(100% - 24px));
   margin-inline: 0;
 }
 

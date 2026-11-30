@@ -47,3 +47,23 @@
 
 - A card now brings things back too, and sets out no more of a kind than the album found: [Album cards that set out and bring back](./2026-11-20-album-in-and-out.md).
 - The field now holds 12 flowers and the yard 12 trees, as every kind: [Hold twelve of every kind in the yard](../decisions/2026-11-20-twelve-of-each.md).
+
+## Follow-up: sizes beside a friend (2026-11-30)
+
+- Sizes are read against a friend's painted height at the same depth (Daisy = 1).
+- Feedback: a Christmas tree should be as tall as a tree, since its baubles are hung on it; things other than bugs read too small.
+- Raised, only at the small end, so each book keeps its order:
+
+| What | Was (Daisy = 1) | Now | How |
+|---|---|---|---|
+| Christmas tree | 0.74 | 1.5, as a cherry | `size` 49 × 72 → 99.3 × 145.9; a bauble is 9 to 14 px, was 5 to 7 |
+| Ribbon and retro trees, small / big | 0.78 / 1.41 | 1.3 / 2.0 | `size` |
+| Christmas night's grand tree | 1.62 | about 2.3 | `night.size` 161 × 223.7; the drawing's own 2.2 times would make it 3.3 |
+| The eight smallest trees | 1.01 to 1.25 | 1.3 to 1.44 | `stature`, the lowest now 0.84 |
+| Signpost, birdhouse, mailbox, lamp | 0.48 to 0.74 | 0.85 to 0.92 | `size` |
+| Rake, pinwheel | 0.66, 0.49 | 0.8, 0.66 | `size` |
+| Watermelon, pumpkin, flowerpot, stump, cherry sapling | 0.36 to 0.49 | 0.46 to 0.6 | `size` |
+| Hydrangea, camellia, flowering kale (one bloom) | 0.46 to 0.59 | 0.56 to 0.69 | `stature` |
+
+- Left as they were: bugs (small is right, and a big one on the desktop is unwelcome), fish, keepsakes, footprint animals, patches and the larger gifts.
+- The desktop reads the same catalogue sizes, so it changes alike. `tests/set-out-sizes.test.mjs` keeps the floors.

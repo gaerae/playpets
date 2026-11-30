@@ -11,7 +11,7 @@ import { giftKind } from '../yard/catalog.js';
 import { dressLayers } from '../yard/dress-layers.js';
 import { decorName, drawHeld, findOutKind, heldArt } from '../yard/find-out.js';
 import { grandLayers, RISE_MS } from '../yard/grand-tree.js';
-import { drawTreeOrnaments } from '../yard/ornaments.js';
+import { drawTreeOrnaments, ornamentArts } from '../yard/ornaments.js';
 
 /** The drawings a gift of `kind` needs out on the desktop: its own, then what it can wear and its
  * night look. */
@@ -58,7 +58,8 @@ function standGrand(view, grand) {
 
 /** Brings what the desktop gift `view` ({ id, kind, button }) wears in line with `garden`, as of
  * `now`: what a snowman wears, drawn again only when that changed, and what hangs on the tree and
- * whether it stands grand (`night`: the kinds the yard shows in their night look). */
+ * whether it stands grand (`night`: the kinds the yard shows in their night look). For the tree, it
+ * resolves once the drawings of what hangs on it are in and drawn inside their baubles. */
 export function wear(view, garden, now = new Date(), night = []) {
   if (findOutKind(view.kind)) showHeld(view, garden?.decor?.find(d => d.id === view.id)?.holds || []);
   if (giftKind(view.kind)?.dress) {
@@ -76,4 +77,11 @@ export function wear(view, garden, now = new Date(), night = []) {
   if (view.kind !== 'xmas_tree') return;
   standGrand(view, night.includes('xmas_tree'));
   drawTreeOrnaments(view.button, garden, now);
+  // Drawn at once as tinted baubles, then again with the finds inside once their drawings are in
+  // (ornaments.js keys a tree's layer by its drawings' sizes, so a drawing already in changes nothing).
+  // Only the latest call draws again: an older load must not hang back what was taken off meanwhile.
+  const turn = (view.wearTurn = (view.wearTurn || 0) + 1);
+  return loadArt(ornamentArts(garden, now)).then(() => {
+    if (view.wearTurn === turn) drawTreeOrnaments(view.button, garden, now);
+  });
 }

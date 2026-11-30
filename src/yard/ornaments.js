@@ -10,16 +10,17 @@
 // `baubles`), and the hung ball covers it at about its size, so an ornament reads as that bauble in
 // a new tint rather than a sticker beside it; the small tree's other hooks are gaps between them.
 //
-// In the yard a bauble is tint, rim and shine only (garden.css "Ornaments"): in a full-width yard
-// it is about 6 px on the small tree and 8 on the grand one, where the item's drawing would be
-// noise. The view that hangs them is large enough to draw it inside. Each tree's layer is rebuilt
-// only when what hangs on it changed, not at every drawing of the gifts. A tree out on the desktop
-// wears them too (overlay.js), so this module keeps to the catalogue and the drawings: no yard.
+// A bauble is tinted by its book and holds the find's drawing, as in the view that hangs them: the
+// tree stands as tall as a tree, so in a full-width yard a bauble is 9 to 14 px on the small tree.
+// One under 9 px (a small window) shows its tint alone (worn.css "Ornaments"). Each tree's layer is
+// rebuilt only when what hangs on it changed, or a drawing in it has come in, not at every drawing
+// of the gifts. A tree out on the desktop wears them too (overlay/wear.js, which loads the drawings
+// first), so this module keeps to the catalogue and the drawings: no yard.
 
 import { span } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { percent } from '../core/math.js';
-import { artSvg } from './art.js';
+import { artSize, artSvg } from './art.js';
 import { FLOWERS, GIFTS, TREASURES, TREES, flowerKind, giftKind, treasureKind, treeKind } from './catalog.js';
 import { flowerSvg, giftSvg } from './creatures.js';
 
@@ -33,6 +34,7 @@ const BOOKS = {
     kinds: FLOWERS,
     found: d => Object.keys(d.album?.flowers || {}),
     kind: flowerKind,
+    path: k => k.art,
     art: k => flowerSvg(k.id),
     name: k => `garden.kind_${k.id}`,
     tab: 'catch.tab_flowers',
@@ -41,6 +43,7 @@ const BOOKS = {
     kinds: TREES,
     found: d => Object.keys(d.album?.trees || {}),
     kind: treeKind,
+    path: k => k.seasonArt?.autumn || matureArt(k),
     art: k => artSvg(k.seasonArt?.autumn || matureArt(k)),
     name: k => `tree.${k.id}`,
     tab: 'album.trees',
@@ -49,6 +52,7 @@ const BOOKS = {
     kinds: GIFTS,
     found: d => d.garden?.received || [],
     kind: giftKind,
+    path: k => k.art,
     art: k => giftSvg(k),
     name: k => `decor.kind_${k.id}`,
     tab: 'catch.tab_gifts',
@@ -57,6 +61,7 @@ const BOOKS = {
     kinds: TREASURES,
     found: d => Object.keys(d.album?.treasures || {}),
     kind: treasureKind,
+    path: k => k.art,
     art: k => artSvg(k.art),
     name: k => `treasure.${k.id}`,
     tab: 'album.treasures',
@@ -65,6 +70,12 @@ const BOOKS = {
 // A saved book is looked up only among the four, so one such as "constructor" finds nothing.
 const bookOf = book => (Object.hasOwn(BOOKS, book) ? BOOKS[book] : null);
 const known = o => !!bookOf(o.book)?.kind(o.id);
+
+// The drawing an ornament holds.
+const pathOf = o => bookOf(o.book)?.path(bookOf(o.book).kind(o.id));
+/** The drawings of what hangs on the tree at `date`, for a window to load before it draws them (the
+ * yard has every drawing from the start). */
+export const ornamentArts = (garden, date) => treeOrnaments(garden, date).filter(known).map(pathOf);
 
 /** A book's name as the album calls it ("Flowers", "Keepsakes"); empty for one not of the four. */
 export const bookName = book => (bookOf(book) ? t(bookOf(book).tab) : '');
@@ -129,12 +140,14 @@ function layerIn(parent) {
 // list as last time changes nothing.
 function hang(layer, hanging, hooks, season) {
   const shown = hanging.filter(o => Number.isInteger(o.hook) && hooks[o.hook] && known(o)),
-    key = `${season}|${shown.map(o => `${o.book}:${o.id}:${o.hook}`).join(',')}`;
+    // A drawing's size is in the key: one that came in since (the desktop loads them) draws again in
+    // its own box.
+    key = `${season}|${shown.map(o => `${o.book}:${o.id}:${o.hook}:${artSize(pathOf(o))}`).join(',')}`;
   if (layer.dataset.key === key) return;
   layer.dataset.key = key;
   layer.replaceChildren(
     ...shown.map(o => {
-      const node = bauble(o),
+      const node = bauble(o, { art: true }),
         [x, y, width] = hooks[o.hook];
       node.style.left = percent(x);
       node.style.top = percent(y);

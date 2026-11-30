@@ -310,3 +310,8 @@ A small loop that comes back every day: a friend wishes for one thing the yard c
 - **The backend decides** (`pets/wish.rs`, `makeWish` and `grantWish`). The wish is kept in the garden with the album count at the time it was made; it is granted once, on its own day, only after the album holds one more of that kind. A day ahead is forgotten with the other days.
 - **The reward** uses what exists: the friend jumps with hearts and thanks it, closeness rises by the `wish` reason (4 points, inside the day's cap), and one time in three or so (`GIFT_ODDS`, 35%) it brings the next everyday gift through the gift path.
 - **No AI needed.** The wish and thanks are fixed lines in the string tables; the line is chosen by the friend and the day, so the yard and the desktop say the same one. The desktop says the wish and the thanks in its bubble; granting happens in the yard.
+
+## Follow-up: the wish tag in a small window (2026-11-30)
+
+- A small window's yard is crowded, so there the tag is its picture alone (`body.compact .wish-mark`). It still shows all day: it is the only reminder of the wish.
+- The tag takes the pointer: pointing at it shows the friend's line (its title), and a press has the friend say it again (`wish.js sayAgain`), which a touch screen and a picture-only tag need. It used to let the pointer through, so the title never showed.

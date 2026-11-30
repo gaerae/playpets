@@ -92,7 +92,7 @@ To trace one:
 | `stations.desks` | One `{x, y}` per seat: where a working friend's feet stand |
 | `stations.approval` | Where a waiting friend stands; others line up beside it |
 | `stations.rest` | The corner a friend rests in once its agent is done |
-| `blocks` | `{x, y, rx, ry}` ellipses a stroll does not end on and a gift is not set down on (furniture) |
+| `blocks` | Furniture friends walk round, where a stroll does not end and a gift is not set down: an outline `{shape: [[x, y], …]}` traced on the picture's floor, or an `{x, y, rx, ry}` ellipse. A long table needs an outline; an ellipse leaves its corners open |
 | `fronts` | `{x, y, width, height, foot, shape}`: a piece cut from the picture and drawn over friends whose feet are above `foot` |
 | `depthFar` | How small a friend at the back is drawn (default 0.84; about 0.6 for a deep room) |
 

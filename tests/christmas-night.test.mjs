@@ -757,6 +757,28 @@ function blocks(css, head) {
   return found;
 }
 
+// Feedback (2026-11-30): at night the pool at the tree's foot ended in a straight line below it.
+// The halo's box reached only a tenth of the tree below the foot, and the pool's ellipse ran past it.
+test("the halo's pool of light fades out on every side, centred on the tree's foot", async () => {
+  const garden = uncommented(await readFile('src/styles/garden.css', 'utf8'));
+  const [{ body }] = blocks(garden, /^\.xmas-halo\s*(?=\{)/gm);
+  const num = name => Number(body.match(new RegExp(`(?:^|[\\s;])${name}:\\s*(-?[\\d.]+)%`))[1]);
+  const bottom = num('bottom'),
+    height = num('height');
+  const ellipses = [...body.matchAll(/ellipse ([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%/g)].map(m =>
+    m.slice(1).map(Number),
+  );
+  assert.equal(ellipses.length, 2, 'the pool and the glow');
+  for (const [rx, ry, x, y] of ellipses) {
+    assert.ok(x - rx >= 0 && x + rx <= 100, 'inside the box across');
+    assert.ok(y - ry >= 0 && y + ry <= 100, `inside the box up and down: ${y} ± ${ry}`);
+  }
+  // The pool is the lower one; its centre, in the tree's heights above the foot.
+  const [, , , y] = ellipses.reduce((a, b) => (b[3] > a[3] ? b : a));
+  const above = bottom + height * (1 - y / 100);
+  assert.ok(Math.abs(above) <= 2, `the pool sits ${above}% of the tree above its foot`);
+});
+
 test('the keyframes move only transform and opacity and read no variables, and only the lit tree in the yard loops, slowly', async () => {
   const garden = uncommented(await readFile('src/styles/garden.css', 'utf8'));
   const worn = uncommented(await readFile('src/styles/worn.css', 'utf8'));

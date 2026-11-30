@@ -1,5 +1,6 @@
-// What hangs on the Christmas tree this December, and the small tinted baubles the yard draws on
-// the small and the grand tree's own hooks (src/yard/ornaments.js).
+// What hangs on the Christmas tree this December, and the baubles the yard draws on the small and
+// the grand tree's own hooks, each tinted by its book and holding the find's drawing
+// (src/yard/ornaments.js).
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -13,11 +14,11 @@ globalThis.playPets = {
 const state = await import('../src/core/state.js');
 const { t } = await import('../src/core/i18n.js');
 const { artHref } = await import('../src/yard/art.js');
-const { giftKind, treeKind } = await import('../src/yard/catalog.js');
+const { flowerKind, giftKind, treasureKind, treeKind } = await import('../src/yard/catalog.js');
 const { renderDecor, shownDecor } = await import('../src/yard/decor.js');
 const { christmasNightCheck, setupChristmasNight } = await import('../src/yard/christmas-night.js');
 const { percent } = await import('../src/core/math.js');
-const { drawTreeOrnaments, freeHooks, hangable, ornamentLook, ornamentSeason, treeOrnaments } =
+const { drawTreeOrnaments, freeHooks, hangable, ornamentArts, ornamentLook, ornamentSeason, treeOrnaments } =
   await import('../src/yard/ornaments.js');
 const { drawYard } = await import('./support/yard.mjs');
 
@@ -181,12 +182,34 @@ test('the small tree wears its ornaments where its hooks are', async ctx => {
   assert.equal(baubles[1].style.top, percent(hooks[11][1]));
   assert.equal(baubles[0].style.width, percent(hooks[0][2]), 'as wide as its hook says');
   assert.equal(baubles[1].style.width, percent(hooks[11][2]));
-  for (const b of baubles) {
+  // Now that the tree stands as tall as a tree, a bauble is 9 to 14px: big enough to show what hangs
+  // there, and twelve of one book no longer read as twelve of the same ball.
+  const drawn = [flowerKind('camellia').art, treasureKind('pinecone').art];
+  for (const [i, b] of baubles.entries()) {
     const [ball] = named(b, 'bauble-ball');
-    assert.equal(kids(ball).length, 0, 'tint, rim and shine only: no art at this size');
-    assert.ok(!ball.innerHTML);
+    assert.ok(ball.innerHTML.includes(artHref(drawn[i])), `${drawn[i]} inside its bauble`);
   }
   assert.equal(find(button, 'xmas-night'), null, 'no grand tree by day');
+});
+
+test('a bauble too small to show a drawing shows its tint alone', async () => {
+  const css = await readFile(new URL('../src/styles/worn.css', import.meta.url), 'utf8');
+  // The bauble is its own size container (cqi), so a small window's tree hides the drawings.
+  assert.match(css, /@container \(width < 9px\) \{\s*\.decor \.ornaments \.bauble-ball > svg \{\s*display: none;/);
+  // Lit as the tree is, not once more by the prop light every drawing in the yard takes.
+  assert.match(css, /\.decor \.ornaments \.bauble-ball > svg \{[^}]*filter: none;/);
+});
+
+test('the drawings of what hangs this Christmas, for a window that has not loaded them', () => {
+  const garden = {
+    ornaments: [camellia(0), pinecone(11), { book: 'flower', id: 'nothing', hook: 3 }],
+    ornamentYear: 2026,
+  };
+  assert.deepEqual(ornamentArts(garden, new Date(2026, 11, 20)), [
+    flowerKind('camellia').art,
+    treasureKind('pinecone').art,
+  ]);
+  assert.deepEqual(ornamentArts(garden, new Date(2027, 11, 2)), [], 'last Christmas hangs nothing');
 });
 
 test('the grand tree wears the same ornaments on its own hooks', async ctx => {

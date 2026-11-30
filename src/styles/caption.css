@@ -326,8 +326,9 @@
   .background-gallery {
     grid-template-columns: none;
     grid-auto-flow: column;
-    /* the four built-in places side by side; an imported one scrolls in after them */
-    grid-auto-columns: minmax(72px, calc((100% - 24px) / 4));
+    /* the four built-in places side by side; an imported one scrolls in after them. 68px fits four
+       beside Windows' scrollbar gutter (a 303px row), where 72px scrolled; less cuts English names. */
+    grid-auto-columns: minmax(68px, calc((100% - 24px) / 4));
     overflow-x: auto;
     overscroll-behavior-x: contain;
   }

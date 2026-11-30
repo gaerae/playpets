@@ -11,11 +11,16 @@ import { giftKind } from './catalog.js';
 /** How long the change takes (worn.css .xmas-rise). */
 export const RISE_MS = 2600;
 
-/** The small tree's drawing's size and the grand one's, in their own units, and the grand look
- * (catalog.json `night`). */
+/** The small tree's size and the grand one's, in the catalogue's units, and the grand look
+ * (catalog.json `night`). Each is its own `size`, else its drawing's: the small tree stands as tall
+ * as a tree and the grand one half again, not the drawings' own 2.2 times. */
 export function treeSizes() {
   const gift = giftKind('xmas_tree');
-  return { small: gift.size || artSize(gift.art), big: artSize(gift.night.art), night: gift.night };
+  return {
+    small: gift.size || artSize(gift.art),
+    big: gift.night.size || artSize(gift.night.art),
+    night: gift.night,
+  };
 }
 // How many glints light bulbs in a run (christmas-night.js), and how many sparkles climb the tree
 // as it grows.

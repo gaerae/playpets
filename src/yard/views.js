@@ -45,7 +45,7 @@ import {
 } from './field.js';
 import { hint } from './hint.js';
 import { beginDrag, dragPoint, endDrag } from './props.js';
-import { release, rest } from './trips.js';
+import { release, rest, stay } from './trips.js';
 import { friendAt, friendGone } from './veil.js';
 
 // The yard's dot is about agent work; see core/status.js.
@@ -519,9 +519,13 @@ function createView(p) {
       return;
     }
     on.select(p.id);
+    const going = !!v.target;
     release(v);
     rest(v);
     unglide(v);
+    // Stopped on its way, it keeps that spot as its place: the backend still has where it set out
+    // from, and the next state pushed (the pat's, say) would put it back there.
+    if (going && !v.spot) stay(v);
     v.drag = beginDrag(e.currentTarget, e, v, {
       talk: onTag(e),
       foot: footOf(v),

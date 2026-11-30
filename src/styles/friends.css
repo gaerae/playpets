@@ -504,8 +504,17 @@
   font-weight: 650;
   line-height: 1;
   white-space: nowrap;
-  pointer-events: none;
+  /* pointed at, it says the wish (its title); pressed, the friend says it again (wish.js) */
+  pointer-events: auto;
+  cursor: pointer;
   animation: wish-mark 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* A small window's yard is crowded: the tag is its picture alone, the word left to its title. */
+body.compact .wish-mark {
+  padding: 0 3px;
+}
+body.compact .wish-mark > span {
+  display: none;
 }
 .wish-mark i {
   display: block;
