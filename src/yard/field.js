@@ -150,7 +150,7 @@ export const sizeOf = p => p.size * currentZoom().friends;
 // How big a friend at the ridge looks next to one at the front edge. Only the drawing shrinks,
 // about its feet (views.js place): the box, the place and the tag stay as they are, so where a
 // friend stands, what it walks to and where it is clicked do not change with it.
-// A deep room (an agent workspace) says its own (geometry.depthFar in worlds.json).
+// A place drawn deeper or shallower says its own (geometry.depthFar in worlds.json).
 export const DEPTH_FAR = 0.84;
 /** How big a friend looks where it stands (its place's y, 0 the ridge to 1 the front edge). */
 export function depthScale(y) {

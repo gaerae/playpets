@@ -1986,7 +1986,7 @@ const expect = [
   ],
   [
     /^albumSmall=asks-for-room-opens-bigger-closes-small$/,
-    'small-window collection remains reachable with a single category chooser and visible content scroller',
+    'in a small window the album asks for room, opens once the window is bigger and closes when it is small again',
   ],
   [/^windowResize=one-responsive-window$/, 'one resizable window keeps its controls and native drag boundaries'],
   [/^windowFit=limited-and-reset$/, 'a window is limited to its screen and Reset window size brings it back'],

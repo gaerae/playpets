@@ -1,8 +1,9 @@
 // Games: one at a time. Positions during a game are never saved; friends walk home when it ends.
 // The rules (where to hide, who to chase) live in games.js; each game here is one object in
 // RULES saying what happens when it starts, each frame, when a friend arrives or is pressed, and
-// when it ends. Adding a game is one such object, a button with data-game in index.html and its
-// strings; this file moves the friends and keeps the toolbar in step.
+// when it ends. Adding a game is one such object (with its `icon`), its name in games.js GAMES and
+// its `game.<kind>` strings; setupPlay makes its button. This file moves the friends and keeps the
+// Play panel's buttons in step.
 
 import { put, replay } from '../core/dom.js';
 import { joinList, t } from '../core/i18n.js';

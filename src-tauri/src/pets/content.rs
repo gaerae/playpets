@@ -331,7 +331,7 @@ impl Catalog {
         Some((w * k, h * k))
     }
     /// How much taller a flower stands `age_ms` after it was planted: its stature once it buds
-    /// (src/yard/growth.js plantStature), as tall as the others before.
+    /// (src/yard/growth.js plantLook `tall`), as tall as the others before.
     pub fn stature_at(&self, id: &str, age_ms: u64) -> f64 {
         let bud = self
             .garden

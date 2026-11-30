@@ -1,7 +1,8 @@
 //! The kinds of AI a friend can be connected to, and what differs between them: two
 //! subscription CLIs spoken to through their binaries, and four HTTP servers with their own
 //! request and reply shapes. Adding a kind is a variant here, a form in src/panel/connection.js
-//! and an option in index.html; everything else reads this table.
+//! and a choice card (`.ai-type`) in index.html's connection dialog; everything else reads this
+//! table.
 use super::http::OLLAMA_DEFAULT;
 use serde_json::{Value, json};
 

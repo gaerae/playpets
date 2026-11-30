@@ -327,3 +327,13 @@ test('a friend whose line would fall under the tray leaves it to one in the clea
   assert.equal(near.bubble.hidden, true);
   assert.equal(far.bubble.hidden, false);
 });
+
+// The tray keeps clear of a friend's line by the bubble's own width (friends.css .yard-bubble),
+// which grew from 190 to 200 px; a half-width set from the old one let the tray cover its edge.
+test('the tray keeps clear of a whole speech bubble, as wide as friends.css draws it', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../src/styles/friends.css', import.meta.url), 'utf8');
+  const widest = Number(css.match(/\.yard-bubble \{[^}]*?max-width: (\d+)px/)?.[1]);
+  const tray = readFileSync(new URL('../src/yard/snowman-dress.js', import.meta.url), 'utf8');
+  assert.equal(Number(tray.match(/BUBBLE_HALF = (\d+)/)?.[1]), widest / 2);
+});

@@ -678,7 +678,7 @@ export function booksDone() {
     );
   }
 }
-/** Opens the album (the tools' button), at a given book when a card asks for it. */
+/** Opens the album (Play's Album button), at a given book when a card asks for it. */
 export function openAlbum(open = null) {
   // A small window has no room for its pages: a card, its clues and the books together.
   if (needsRoom(t('album.bigger'), () => openAlbum(open))) return;

@@ -1181,7 +1181,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   outline-offset: -2px;
 }
 /* On the book's page a card shows its picture, its number and its name; where to look is read on
-   the left page (and still heard on the card). A small window has no left page: there they show. */
+   the left page, and on the card it stays only for a screen reader. */
 .album-card .album-hint,
 .album-card.unknown strong {
   position: absolute;

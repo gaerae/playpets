@@ -24,7 +24,7 @@ class Sheet {
   }
 }
 // The sheet's pixels cannot be read here (the fake canvas has no context), so a walk keeps the
-// drawn order: passing cells 2 and 6 (sprites.js DRAWN_ORDER).
+// drawn order: passing cells 2 and 6 (core/gait.js DRAWN_GAIT).
 const ORDER = { contact: 0, passing: 2 };
 const PASSING = new Set([2, 6]);
 

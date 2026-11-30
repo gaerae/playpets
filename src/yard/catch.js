@@ -557,7 +557,7 @@ export function endFishing() {
   for (const net of nets) net.remove();
   $('yard').classList.remove('can-catch');
 }
-/** The yard changed size (the mini window, a drag on the window's edge): the lake is drawn again at
+/** The yard changed size (a small window, a drag on the window's edge): the lake is drawn again at
  * the new size, and a fishing trip goes on at the same place along it. The friend on its way is
  * sent there; the friend at the lake stands there again with its float on the water, its bite still
  * coming. Only where no water shows at that size does the trip end. A reel in progress ends as

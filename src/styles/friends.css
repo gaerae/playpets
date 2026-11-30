@@ -553,8 +553,8 @@ body.compact .wish-mark > span {
   }
 }
 /* The card a press on the wish tag opens beside it (yard/wish.js): whose wish, the wished thing's
-   picture and name, how it comes true and the album's clues for finding it, then Talk and Let the
-   wish go. It wears the catch card's frame, so a wish reads as the yard's own notice. */
+   picture and name, how it comes true and the album's clues for finding it, then Talk, Let the
+   wish go and Hide for today. It wears the catch card's frame, so a wish reads as the yard's own notice. */
 .wish-card {
   position: absolute;
   z-index: 6;

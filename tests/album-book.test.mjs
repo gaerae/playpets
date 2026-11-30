@@ -49,8 +49,8 @@ test('the left page shows the first find large, with its name and record', ctx =
   assert.equal(cards[0].getAttribute('aria-current'), null);
 });
 
-// A small window has no left page, so each card said where to look only in a sentence; it has the
-// same pictures as the left page, and the same sentence heard.
+// Each card keeps where to look as the left page's pictures, with the same sentence for a screen
+// reader.
 test('a card not found yet says where to look in pictures, its sentence heard', ctx => {
   const nodes = album(ctx, {});
   const where = part(nodes.get('album-grid').children[1], 'album-hint');

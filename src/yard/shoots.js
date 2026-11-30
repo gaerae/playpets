@@ -57,7 +57,7 @@ const shown = new Map();
 // task ({ v, end, pending }).
 const digs = errands(shown);
 // What stood in the garden at the last look on soil ({ garden, key, at }); null until the first one
-// after setupShoots, which only notes it (the app may start in the mini window).
+// after setupShoots, which only notes it (the app may start in a small window).
 let standing = null;
 
 /** Whether a friend is going for a shoot or digging one up (a flower viewing waits for it). */

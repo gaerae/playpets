@@ -11,7 +11,7 @@ import { groundAllows, tileOf } from './discovery-rules.js';
 export const BLOCK_MS = 1200000;
 const HOUR_MS = 3600000;
 // A trail's prints and the bush at its end shrink with the yard nearly as far as the friends do
-// (field.js zoomFor, 0.35): any smaller, in the mini window, the prints are specks in the snow's
+// (field.js zoomFor, 0.35): any smaller, in the smallest windows, the prints are specks in the snow's
 // grain and the tail peeking from the bush is lost. Held higher, they stood twice a friend's size.
 export const TRAIL_ZOOM_MIN = 0.45;
 /** The scale of a trail end's bush and tail in a yard drawn at `zoom`. */

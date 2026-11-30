@@ -336,7 +336,7 @@ pub(super) fn grant_wish(c: &Ctx) -> Result<Value, String> {
         Ok(answer)
     })
 }
-/// The day's wish come true (garden.rs grant_wish): its friend grows closer, and sometimes brings a
+/// The day's wish come true (pets/wish.rs grant_wish): its friend grows closer, and sometimes brings a
 /// gift, set down at `at` in the yard or out on the desktop as an everyday gift is (brought_out).
 /// The answer for the page says whether the desktop told it; what the desktop is told goes with it.
 fn wish_granted(

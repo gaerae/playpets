@@ -77,7 +77,8 @@ function markOf(wish, key) {
   art.innerHTML = picture(wish);
   word.textContent = t('wish.mark');
   // The friend's own words for it, on hover, for whoever missed the bubble; a press (a small window
-  // shows only the picture, a touch screen has no hover) has the friend say them again.
+  // shows only the picture, a touch screen has no hover) has the friend say them again and opens the
+  // wish's card.
   mark.title = wishLine(wish);
   mark.append(art, word);
   return mark;
@@ -93,8 +94,8 @@ function sayAgain(event) {
 }
 
 // The card a press on the tag opens beside it: whose wish, what for, how it comes true and how that
-// is found (the album's clues), then Talk and Let the wish go. Filled each time it opens; the
-// album's clues and the chat come from app.js (setupWishCard).
+// is found (the album's clues), then Talk, Let the wish go and Hide for today. Filled each time it
+// opens; the album's clues and the chat come from app.js (setupWishCard).
 let talk = () => {};
 let hint = () => null;
 function openCard(v, wish) {
