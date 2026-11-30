@@ -1,5 +1,5 @@
-// Smaller copies of the pictures the site shows before anything else: its scenes as WebP (the app
-// keeps the lossless 1536×1024 PNGs, about 3 MB each) and a 96 px icon for the tab, the top bar and
+// Smaller copies of the pictures the site shows before anything else: its scenes as WebP (from the
+// lossless 1536×1024 source PNGs in assets/, about 3 MB each) and a 96 px icon for the tab, the top bar and
 // search results (assets/icon.svg wraps the whole 1024 px PNG). Each scene also gets a half-size
 // copy, for pictures drawn at card size (the landing's places).
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -33,7 +33,7 @@ export function siteImagePlan(sources) {
 }
 
 // Returns the scenes written, for generated.json. Without a browser the site still builds: the
-// scenes then show the PNGs and the icon is the app's own 1024 px one.
+// scenes then show the app's own WebP and the icon is the app's own 1024 px one.
 export async function exportSiteImages(launch = launchBrowser) {
   const folder = 'assets/art/environments';
   const sources = (await readdir(folder)).filter(name => name.endsWith('.png')).map(name => `${folder}/${name}`);

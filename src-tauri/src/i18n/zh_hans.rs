@@ -239,6 +239,7 @@ const TABLE: &[(&str, &str)] = &[
     ("guide.words.bugs", "虫|蝴蝶|萤火虫|蜻蜓|蟋蟀"),
     ("guide.words.garden", "花园|花|种子|种花|种树|挖|树苗|树"),
     ("guide.words.gifts", "礼物|纪念品|装饰"),
+    ("guide.words.wish", "心愿|愿望"),
     ("guide.words.games", "游戏|捉迷藏|抓人|游行|野餐"),
     ("guide.words.closeness", "亲密|爱心|等级|变亲"),
     ("guide.words.invite", "邀请|导入|新朋友|添加朋友"),

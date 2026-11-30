@@ -224,7 +224,7 @@ mod tests {
         assert_eq!(
             en,
             [
-                "Golden carp: we caught our first one at the lake!",
+                "Golden carp: we caught our first one!",
                 "Cherry tree: our first one grew all the way up!",
                 "Bench: I brought it as a gift!",
                 "Our closeness right now: Warm",
@@ -311,7 +311,7 @@ mod tests {
         assert_eq!(
             said,
             [
-                "Carp: we caught our first one at the lake!",
+                "Carp: we caught our first one!",
                 "Bench: I brought it as a gift!",
                 "Our closeness right now: Just met",
             ]

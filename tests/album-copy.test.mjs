@@ -59,6 +59,17 @@ test("the album's numbers in the README, the guide and a friend's facts are the 
   }
 });
 
+// The album button's title counts the books rather than naming a few of them, so it stays true
+// as books are added.
+test("the album button's title counts every book in every language", async () => {
+  const { NAME_KEYS } = await import('../src/yard/catalog.js');
+  const books = Object.keys(NAME_KEYS).length;
+  for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
+    const { strings } = await import(`../src/core/strings/${lang}.js`);
+    assert.match(strings['catch.album_title'], new RegExp(`(^|\\D)${books}(\\D|$)`), lang);
+  }
+});
+
 // The gift box above the Gifts book is gone (1.10.0): a gift waiting for room waits on its own
 // card. What a person reads says so; the stack of gift boxes is a decoration, and the release
 // pages of earlier versions keep what those versions did.

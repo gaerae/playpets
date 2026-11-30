@@ -915,9 +915,7 @@ mod tests {
         assert_eq!(lines.len(), 2, "{notes}");
         assert_eq!(lines[0], "Do not claim to have run tools or observed work.");
         assert!(lines[1].starts_with("What happened in the yard over the last day"));
-        assert!(
-            lines[1].ends_with("Golden carp: we caught our first one at the lake! · Our closeness right now: Just met")
-        );
+        assert!(lines[1].ends_with("Golden carp: we caught our first one! · Our closeness right now: Just met"));
         assert!(!notes.contains("SYSTEM") && !notes.contains("Pip"));
         d.prefs.language = i18n::Lang::parse("ko").unwrap();
         assert!(

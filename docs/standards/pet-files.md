@@ -127,7 +127,7 @@ The reader accepts these optional PlayPets fields; an ordinary import does not n
 - `actionsPath` names a JSON file of drawings for four yard games: digging, planting, showing a find and fishing.
 - A pet without it, or with an invalid file, plays its ordinary rows in those games; nothing else about it changes.
 - Read by `pets/actions.rs`, served by the `petActions` command, and played by `src/core/companion-actions.js`.
-- The four bundled pets ship theirs in this format; the creator kit makes them (`pack-pet --actions`).
+- The four bundled pets ship theirs in this format; the creator kit makes the game poses, walks and runs (`pack-pet --actions`), not `sit` or `stretch`.
 - Design: [Game poses for every pet](../design/2026-11-23-game-poses-for-every-pet.md).
 
 ```json
@@ -182,7 +182,7 @@ The reader accepts these optional PlayPets fields; an ordinary import does not n
 - Importing a different pet folder adds another asset.
 - It does not replace an existing friend's look.
 - The runtime currently has nine action states and, in v2, sixteen gaze directions.
-- Extra design poses do not add runtime states; game poses play only in the four games above.
+- Extra design poses do not add runtime states; game poses play in the four games above, and `sit`, `stretch` and the walks also in an idle rest and a stroll.
 - Appearance IDs that creators name freely are still a proposal in the [companions design](../design/2026-10-11-companions.md).
 
 ### Portable downloads

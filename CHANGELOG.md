@@ -23,6 +23,10 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - A bauble on the Christmas tree shows what hangs there: the flower, tree, gift or treasure it stands for is drawn inside it, in the yard and on the desktop. On a tree too small to read it, the bauble keeps only its colour.
 - **Decorate the tree** and the **Album** open only when the window is big enough for them. In a small window they tell you so and offer **Reset window size**, and open once the window is bigger; making the window small closes them. The album's one-page small-window layout and its book chooser are gone. In a short window the tree picture gives way, so decorating fits without scrolling.
 - In a small window a friend's **Wish** tag shows only its picture. Pressing the tag, in any window, has the friend say its wish again.
+- A friend asked how the app works now knows about wishes, the winter snowman and flower viewing, the snails and tree frogs of summer rain, and where closeness hearts, the desktop buttons and a coding agent's friend are.
+- Fishing hints and a friend's fish wishes say the water, not the lake: only Lakeside has one.
+- In Japanese, the garden section of **Play** is called **ガーデン**, so it is no longer named like the whole yard. In Korean and Chinese, every mention of the yard uses the yard's own word.
+- The **Album** button's tooltip counts all eight books instead of naming four.
 
 ### Fixed
 
@@ -42,6 +46,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The landing page and the guide catch up with the app: closeness hearts are in the Friends panel and a friend's menu (not on the name tag), the yard's window buttons show at its top, the update button is **Try again**, a friend's menu is a bar with **Talk** and **Play**, and menu paths name their section (**Play → Garden → Plant a seed**).
 - The privacy page lists the yard facts a friend's AI may hear: first finds, a gift it brought, closeness and its wish of the day.
 - The guide says the album and tree decorating ask for a bigger window when the window is small.
+- The guide and the landing page say fish come up in the water (only Lakeside has a lake) and use the Japanese garden section's new name.
+- The issue forms find the version in **Settings → About PlayPets**, and the creator skill's install note names what the commands install from.
 
 ## [1.10.1] - 2026-11-29
 

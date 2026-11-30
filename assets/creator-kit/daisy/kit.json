@@ -94,8 +94,8 @@
       "sha256": "b4d3ecd01b2b6c0db9510c0279e5b7f5074b4504305777d3df6898d2bc1c9227"
     },
     "prompts/05-canonical-export.txt": {
-      "bytes": 2495,
-      "sha256": "81075109ec7c2fd1ea4d4a68296cc054354a297be0865f6947a3947cdd58186d"
+      "bytes": 2585,
+      "sha256": "9eeaa92d1b706e5e14c544cce88e6cc76b332eeb87bcdf06ae03f082f020750d"
     },
     "pet.json": {
       "bytes": 589,

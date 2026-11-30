@@ -241,6 +241,7 @@ const TABLE: &[(&str, &str)] = &[
     ("guide.words.bugs", "벌레|곤충|나비|반딧불|잠자리|귀뚜라미"),
     ("guide.words.garden", "정원|꽃|씨앗|묘목|나무|땅 파|땅파|파 볼까|파기|발굴"),
     ("guide.words.gifts", "선물|기념품|장식"),
+    ("guide.words.wish", "소원"),
     ("guide.words.games", "놀이|게임|숨바꼭질|술래|퍼레이드|행진|소풍|피크닉"),
     ("guide.words.closeness", "친밀|친해|가까워|하트|레벨"),
     ("guide.words.invite", "초대|새 친구|친구 추가|가져오기|가져와|펫 파일"),

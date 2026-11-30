@@ -201,9 +201,11 @@ test(
   },
 );
 
-test('MSIX test hand-off describes aligned versions and the pre-1.0 downgrade boundary', () => {
+test('MSIX test hand-off describes aligned versions and where the app explains updates', () => {
   const text = readFileSync('packaging/windows/msix/README-test.txt', 'utf8');
   assert.match(text, /1\.0\.0\.0/);
-  assert.match(text, /1\.2\.0\.0/);
+  // Every version since 1.10 is above the old 1.2.0.0 test package, so its downgrade note is gone.
+  assert.doesNotMatch(text, /1\.2\.0\.0/);
   assert.doesNotMatch(text, /differs from the app version/);
+  assert.match(text, /Settings > App updates explains/);
 });

@@ -5,7 +5,7 @@
 - Rules each language follows are in [Store setup](../../docs/how-to/store-and-apple-signing.md#prepare-the-listing-and-request-certification):
   - the generative-AI disclosure (policy 11.16) and the dependencies (policy 10.2.4) come first;
   - the category is Entertainment, so PlayPets is a desktop pet app, not a game (policy 10.1.1);
-  - a person reports an AI reply with **Report an AI reply** in the app's About tab, which opens the public [AI reply form](https://github.com/gaerae/playpets/issues/new?template=ai-reply.yml), or through the listing's support link, the repository's issue chooser that lists the same form.
+  - a person reports an AI reply with **Report an AI reply** under Settings → About PlayPets in the app, which opens the public [AI reply form](https://github.com/gaerae/playpets/issues/new?template=ai-reply.yml), or through the listing's support link, the repository's issue chooser that lists the same form.
 - Features stay as they are in Partner Center.
 
 ## English (en-us)

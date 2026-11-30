@@ -54,7 +54,7 @@ output/poses/base/dig.png  plant.png  discover.png  fish.png  points.json
 - `dig.ground`, `plant.ground`: optional, where the tool meets the ground in any of tiles 0–5; only its x is used. Without it the hole appears at the feet.
 - `feet` (any batch): optional, six points. The helper otherwise takes the middle of the lowest 12 pixels of each figure, which a tool or pot on the ground can pull aside.
 
-`render-actions --actions output/poses --idle-height 163 --output output/poses-review.png` packs the folder the same way and draws each frame with the feet (blue cross), the 192×208 cell (purple), ground points (green) and rod tips (red). Use the idle height `pack-pet` reports. The ZIP then adds `actions.json` (version 1, clips `dig`, `plant`, `discover`, `cast`, `wait`, `reel` per outfit, with the built-in friends' timings, and any walks below) and `actions/<outfit>/<batch>.png`, and `pet.json` gains `"actionsPath": "actions.json"`. The app checks every number again and leaves out a clip that fails.
+`render-actions --actions output/poses --idle-height 163 --output output/poses-review.png` packs the folder the same way and draws each frame with the feet (blue cross), the 192×208 cell (purple), ground points (green) and rod tips (red). Use the idle height `pack-pet` reports. The ZIP then adds `actions.json` (version 1, clips `dig`, `plant`, `discover`, `cast`, `wait`, `reel` per outfit, with the built-in friends' timings, and any walks below; the helper makes no `sit` or `stretch`, which the built-in friends also have) and `actions/<outfit>/<batch>.png`, and `pet.json` gains `"actionsPath": "actions.json"`. The app checks every number again and leaves out a clip that fails.
 
 ### Walks and runs
 

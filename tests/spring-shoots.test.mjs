@@ -240,8 +240,8 @@ test('a smaller window hides a shoot beside a gift but keeps it', async ctx => {
   const taken = p => !groundAllows(p, groundProfile()) || behind(p, groundProfile());
   assert.ok(!taken(beside), 'free beside the bench in the wide window');
   size(460, 320);
-  assert.ok(taken(beside), "the bench's feet reach it in the mini window");
-  // The app may start in the mini window: its first look drops nothing.
+  assert.ok(taken(beside), "the bench's feet reach it in a small window");
+  // The app may start in a small window: its first look drops nothing.
   shootsMinute();
   shootsMinute();
   assert.deepEqual(

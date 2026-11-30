@@ -57,7 +57,7 @@ export const sections = {
   play: {
     title: 'What you can do in the yard',
     lead: 'Every picture here is from the app. None of it needs an AI account: start from Play at the bottom of the yard.',
-    reel: 'Filmed in the app: a find from digging, a catch at the lake, a chat, and a show in the night sky.',
+    reel: 'Filmed in the app: a find from digging, a catch at the pond, a chat, and a show in the night sky.',
     shots: [
       [
         'play-garden',
@@ -129,7 +129,7 @@ export const sections = {
       shoots: 'A few shoots come up. Click one to dig it up before it goes, six hours later.',
       rainy: 'Rain comes often, and snails and tree frogs come out in it. A friend brings an umbrella stand.',
       fireflies: 'More fireflies, a golden one among them. A friend brings a watermelon.',
-      harvest: 'A big golden moon rises, and moonlight carp come to the lake. A friend brings a pumpkin.',
+      harvest: 'A big golden moon rises, and moonlight carp come up in the water. A friend brings a pumpkin.',
       leaves: 'Leaf piles lie on the grass, and friends jump in. A friend brings a leaf rake.',
       lights: 'Lights glow along the trees. Friends bring a little tree, a baby reindeer and Santa.',
       ornaments: 'Click the tree to hang album finds on its free spots.',
