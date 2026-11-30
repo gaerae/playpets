@@ -5,7 +5,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: [packaging/licenses/**, website/**, docs/**, assets/**, src/art/**, src/core/animation.js, src/core/season.js, src/yard/background-pack.js, src-tauri/icons/**, src-tauri/pets/**, CHANGELOG.md, scripts/**, .node-version, pnpm-workspace.yaml, package.json, pnpm-lock.yaml, .github/workflows/pages.yml]
+    paths: [packaging/licenses/**, website/**, docs/**, assets/**, src/art/**, src/content/**, src/core/animation.js, src/core/limits.js, src/core/season.js, src/core/strings.js, src/core/strings/**, src/yard/background-pack.js, src/yard/catalog.js, src/yard/discovery-rewards.js, src/yard/event-dates.js, src/yard/sky-moments.js, src-tauri/icons/**, src-tauri/pets/**, CHANGELOG.md, scripts/**, .node-version, pnpm-workspace.yaml, package.json, pnpm-lock.yaml, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:

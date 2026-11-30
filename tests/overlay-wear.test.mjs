@@ -55,8 +55,11 @@ test('the Christmas tree out on the desktop wears this December’s ornaments; a
     ],
     ornamentYear: 2026,
   };
-  wear(tree, garden, december);
+  // The desktop has only the drawings of what is out: what hangs on the tree is loaded, then drawn
+  // in its own box inside its bauble (camellia is 40 x 54).
+  await wear(tree, garden, december);
   const baubles = kids(layer(tree.button, 'ornaments'));
+  assert.match(kids(baubles[0])[0].innerHTML, /viewBox="0 0 40 54"/);
   assert.deepEqual(
     baubles.map(b => b.className),
     ['bauble flower', 'bauble treasure'],
@@ -66,4 +69,29 @@ test('the Christmas tree out on the desktop wears this December’s ornaments; a
   const bench = desktopGift('b', 'bench');
   wear(bench, { decor: [{ id: 'b', kind: 'bench', x: 0.2, y: 0.7 }] });
   assert.deepEqual(kids(bench.button), []);
+});
+
+// Review: a tree changed while its drawings were still loading kept the older baubles once they
+// came in, and two quick changes fetched the same drawing twice.
+test('the desktop tree shows what hangs on it now, whatever an older load brings, and fetches a drawing once', async t => {
+  const december = new Date(2026, 11, 20, 12);
+  await drawYard(t, { now: december.getTime(), art: ART });
+  const fetched = [],
+    real = globalThis.fetch;
+  globalThis.fetch = async path => {
+    fetched.push(path);
+    return real(path);
+  };
+  const tree = desktopGift('t', 'xmas_tree');
+  const hung = {
+    decor: [{ id: 't', kind: 'xmas_tree', x: 0.5, y: 0.6 }],
+    ornaments: [{ book: 'flower', id: 'tulip', hook: 0 }],
+    ornamentYear: 2026,
+  };
+  const first = wear(tree, hung, december);
+  const again = wear(tree, hung, december);
+  const bare = wear(tree, { ...hung, ornaments: [] }, december);
+  await Promise.all([first, again, bare]);
+  assert.equal(kids(layer(tree.button, 'ornaments')).length, 0, 'taken off while it loaded');
+  assert.equal(fetched.filter(p => p.includes('tulip')).length, 1);
 });

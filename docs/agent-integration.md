@@ -174,7 +174,7 @@ flowchart LR
 | `react` | `action` (required), `pet` | Reaction |
 
 ## Environment and touchpoints
-- The Settings tab's "Connect" writes the settings into the file below; "Copy settings" tells you which file to paste into.
+- **Settings → Coding tools → Connect** writes the settings into the file below; "Copy settings" tells you which file to paste into.
 
 | Agent | Settings file | What you paste |
 |---|---|---|
@@ -188,9 +188,9 @@ flowchart LR
 | Other MCP tools | Each tool's MCP settings | The `playpets mcp` server |
 
 ### Settings snippets
-- Built by `connection_snippet` when you press "Copy settings" in the Settings tab.
+- Built by `connection_snippet` when you press "Copy settings" in **Settings → Coding tools**.
 - Contains the executable path and the `bridge.json` path.
-- If a friend was picked for that agent in the Settings tab, it adds `--pet <friend id>` (`PLAYPETS_PET` for MCP).
+- If a friend was picked for that agent in **Settings → Coding tools**, it adds `--pet <friend id>` (`PLAYPETS_PET` for MCP).
 - The assignment is saved in `AppData.agent_pets` and removed when that friend is sent away.
 
 ### Connect

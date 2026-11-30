@@ -153,3 +153,16 @@ Follow-up (2026-11-10): the letter has its own chip (`#letter-chip`) beside the 
 
 - The little tree and its grand version are redrawn in gold and cream; the twelve hooks and Christmas night stay, measured again on the new drawing. Ten more winter-lights gifts come after Santa ([winter decorations](2026-11-21-winter-decor.md)).
 - With the gift box gone, a Christmas gift put away waits on its own album card, as a memento does ([album in and out](2026-11-20-album-in-and-out.md)).
+
+## Follow-up: the tree's size, baubles and light (2026-11-30)
+
+- The Christmas tree now stands as tall as a cherry tree, and its grand look on Christmas night half again as tall, set by its own `night.size`: [sizes beside a friend](./2026-11-19-album-take-out.md#follow-up-sizes-beside-a-friend-2026-11-30).
+- Each bauble draws the find it stands for inside its ball (`ornaments.js` BOOKS `path`). A ball under 9 px across keeps only its tint (`worn.css` container query). The desktop loads the drawings before it hangs them again (`ornamentArts`).
+- The halo's box reaches a fifth of the tree below its foot, so the pool of light fades out on the snow instead of at the box's edge.
+
+## Follow-up: decorating needs a bigger window (2026-12-01)
+
+- The decorating view opens only outside a small window (window.js `compact`: 640 px wide or 480 px tall and under). There, the tree, the tray and the card did not fit: at the smallest size no find showed, and above it the tray scrolled inside a scrolling dialog.
+- A press on the tree in a small window says so (`decorating.bigger`) with **Reset window size**; once the window has its usual size, the view opens. A window made small closes the view.
+- The album keeps the same rule (`album.bigger`), so its one-page small-window layout and book chooser are gone. Both use `src/core/window-size.js` (`needsRoom`, `closeWhenSmall`).
+- In short windows the stage gives way (`min(300px, 44vh, 70vh - 180px)` in dialog.css), so from 481 px up the dialog fits without a scrollbar of its own.

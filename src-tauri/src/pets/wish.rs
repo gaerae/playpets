@@ -29,6 +29,23 @@ pub struct Wish {
     pub since: u32,
     #[serde(default, deserialize_with = "super::or_default")]
     pub granted: bool,
+    /// Let go for its day: the person said it could not come true, or it could not any more (the
+    /// page's wish.js). Still the day's one wish, and never granted.
+    #[serde(
+        default,
+        deserialize_with = "super::or_default",
+        skip_serializing_if = "std::ops::Not::not",
+        rename = "letGo"
+    )]
+    pub let_go: bool,
+    /// Its tag taken off for its day (the card's Hide for today, wish.js): still open, and still
+    /// granted when it comes true.
+    #[serde(
+        default,
+        deserialize_with = "super::or_default",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
+    pub hidden: bool,
 }
 
 /// Whether the catalogue has `kind` in the wishable `book`.
@@ -75,6 +92,8 @@ impl Garden {
             kind: kind.into(),
             since: album.count(book, kind),
             granted: false,
+            let_go: false,
+            hidden: false,
         };
         self.wish = Some(wish.clone());
         Ok(wish)
@@ -86,10 +105,40 @@ impl Garden {
         let wish = self
             .wish
             .as_mut()
-            .filter(|w| w.day == day && !w.granted && album.count(&w.book, &w.kind) > w.since)
+            .filter(|w| w.day == day && !w.granted && !w.let_go && album.count(&w.book, &w.kind) > w.since)
             .ok_or_else(|| i18n::t("error.bad_request"))?;
         wish.granted = true;
         Ok(wish.friend.clone())
+    }
+
+    /// `friend`'s wish, while it is open on the page's local `day`: made then, not granted, not let go.
+    pub fn open_wish(&self, friend: &str, day: &str) -> Option<&Wish> {
+        self.wish
+            .as_ref()
+            .filter(|w| w.friend == friend && w.day == day && !w.granted && !w.let_go)
+    }
+
+    /// The day's wish is let go: still open on the page's local `day`. Returns the friend who made it.
+    pub fn let_go_wish(&mut self, day: &str) -> Result<String, String> {
+        let wish = self.open_today(day)?;
+        wish.let_go = true;
+        Ok(wish.friend.clone())
+    }
+
+    /// The day's wish keeps its tag off for the rest of the page's local `day`, still open. Returns
+    /// the friend who made it.
+    pub fn hide_wish(&mut self, day: &str) -> Result<String, String> {
+        let wish = self.open_today(day)?;
+        wish.hidden = true;
+        Ok(wish.friend.clone())
+    }
+
+    // The wish still open on `day`, to change.
+    fn open_today(&mut self, day: &str) -> Result<&mut Wish, String> {
+        self.wish
+            .as_mut()
+            .filter(|w| w.day == day && !w.granted && !w.let_go)
+            .ok_or_else(|| i18n::t("error.bad_request"))
     }
 }
 
@@ -149,6 +198,46 @@ mod tests {
     }
 
     #[test]
+    fn a_wish_let_go_ends_for_its_day_and_is_never_granted() {
+        let mut g = Garden::default();
+        let mut a = album();
+        g.make_wish(&a, "pip", "fish", "carp", "2026-11-29").unwrap();
+        assert_eq!(g.open_wish("pip", "2026-11-29").map(|w| w.kind.as_str()), Some("carp"));
+        assert!(g.open_wish("miso", "2026-11-29").is_none(), "only its own friend's");
+        assert!(g.let_go_wish("2026-11-28").is_err(), "not another day's");
+        assert_eq!(g.let_go_wish("2026-11-29").as_deref(), Ok("pip"));
+        assert!(g.open_wish("pip", "2026-11-29").is_none(), "let go, it is not open");
+        assert!(g.let_go_wish("2026-11-29").is_err(), "let go once");
+        a.catch("fish", "carp", 20.0, 5).unwrap();
+        assert!(
+            g.grant_wish(&a, "2026-11-29").is_err(),
+            "a catch after it grants nothing"
+        );
+        assert!(
+            g.make_wish(&a, "miso", "bug", "firefly", "2026-11-29").is_err(),
+            "still the day's one wish"
+        );
+        g.make_wish(&a, "pip", "fish", "carp", "2026-11-30").unwrap();
+        a.catch("fish", "carp", 20.0, 6).unwrap();
+        g.grant_wish(&a, "2026-11-30").unwrap();
+        assert!(g.let_go_wish("2026-11-30").is_err(), "a wish come true is not let go");
+    }
+
+    #[test]
+    fn a_wish_hidden_for_its_day_stays_open_and_still_comes_true() {
+        let mut g = Garden::default();
+        let mut a = album();
+        g.make_wish(&a, "pip", "fish", "carp", "2026-11-29").unwrap();
+        assert!(g.hide_wish("2026-11-28").is_err(), "not another day's");
+        assert_eq!(g.hide_wish("2026-11-29").as_deref(), Ok("pip"));
+        assert!(g.wish.as_ref().is_some_and(|w| w.hidden));
+        assert!(g.open_wish("pip", "2026-11-29").is_some(), "hidden, it is still open");
+        a.catch("fish", "carp", 20.0, 5).unwrap();
+        assert!(g.grant_wish(&a, "2026-11-29").is_ok(), "and still comes true");
+        assert!(g.hide_wish("2026-11-29").is_err(), "a wish come true is not hidden");
+    }
+
+    #[test]
     fn a_wish_comes_true_once_and_only_for_one_found_after_it() {
         let mut g = Garden::default();
         let mut a = album();
@@ -192,7 +281,15 @@ mod tests {
             &json!({"day": "2026-11-29", "friend": "pip", "book": "fish", "kind": "carp", "since": 0}),
         ))
         .unwrap();
-        assert!(!open.granted);
+        assert!(!open.granted && !open.let_go);
+        let gone = json!({"day": "2026-11-29", "friend": "pip", "book": "fish", "kind": "carp", "since": 0, "granted": false, "letGo": true});
+        let wish = restore(Some(&gone)).unwrap();
+        assert!(wish.let_go, "a wish let go stays let go after a restart");
+        assert_eq!(serde_json::to_value(&wish).unwrap(), gone);
+        let tucked = json!({"day": "2026-11-29", "friend": "pip", "book": "fish", "kind": "carp", "since": 0, "granted": false, "hidden": true});
+        let wish = restore(Some(&tucked)).unwrap();
+        assert!(wish.hidden, "a wish hidden stays hidden after a restart");
+        assert_eq!(serde_json::to_value(&wish).unwrap(), tucked);
         for odd in [
             json!({"day": "soon", "friend": "pip", "book": "fish", "kind": "carp", "since": 0}),
             json!({"day": "2026-11-29", "friend": "", "book": "fish", "kind": "carp", "since": 0}),

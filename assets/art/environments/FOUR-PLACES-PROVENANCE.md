@@ -186,3 +186,8 @@
 | `lakeside-green.png` | `efab1830ad140ae5496f7131b52b73293d3420abc70b943fe3dda833375267aa` |
 | `lakeside-autumn.png` | `86968cfcdaeac9bb512ec9abb93a8c2f4bf5fd33846856b1352bb7cc3a87f1c6` |
 | `lakeside-winter.png` | `56f8e2be65bdaf9d8e449283e43d6ca3d6f444de5ea65f84b236a4c4199b327f` |
+
+## Follow-up: the kit's interior example (2026-12-01)
+
+- Since #134 the creator kit's interior reference is `workshop.png` (`BACKGROUND_REFERENCES.interior` in `scripts/background-specs.mjs`), not `studio-cozy-day.png`.
+- `assets/sources/environments/studio-cozy-day.png` stays only as an opaque indoor picture for the background helper's tests, as `README.md` in this folder says.

@@ -14,8 +14,8 @@ The yard follows the clock, the weather and the seasons, and grows a little each
 | To | Do this | More |
 |---|---|---|
 | Change the place, season, time or weather | **Place & atmosphere** in the dock | [Time of day and weather](#weather) |
-| Find seeds, saplings and keepsakes | **Play → Dig**, then click open ground | [Digging](#digging) |
-| Grow flowers and trees | **Play → Plant a seed** or **Plant a tree** | [The garden](#the-garden) |
+| Find seeds, saplings and keepsakes | **Play → Find → Dig**, then click open ground | [Digging](#digging) |
+| Grow flowers and trees | **Play → Garden → Plant a seed** or **Plant a tree** | [The garden](#the-garden) |
 | Get gifts | Do something with a friend that day | [Gifts](#gifts) |
 | Fill the album | Fish, catch bugs, dig, grow flowers and trees | [Album](#album) |
 | See a seasonal event any day | Pick its season by hand, with the time and weather it asks for | [Seasonal events](#seasonal-events) |
@@ -41,7 +41,7 @@ The scenery fills the window, and the dock at the bottom opens one panel at a ti
 
 - **Yard sounds** and **Volume**: **Place & atmosphere → Atmosphere**.
 - Sounds start after your first interaction and play only while the yard is visible.
-- The yard is mostly quiet. Now and then a bird sings, cicadas buzz on summer days, geese pass over in autumn, frogs call by the lake on spring and summer nights, crickets chirp on autumn evenings, and a raindrop falls. Indoors they come softly through the window.
+- The yard is mostly quiet. Now and then a bird sings, cicadas buzz on summer days, geese pass over in autumn, frogs call by the water on spring and summer nights, crickets chirp on autumn evenings, and a raindrop falls. Indoors they come softly through the window.
 - Friends chatting on their own is a separate setting: **Friends & settings → Settings → Friends & AI**.
 
 ## Time of day and weather <Since v="0.1.0" /> {#weather}
@@ -196,7 +196,7 @@ Friends use what they get. They sit on the bench, the swing and the stump, gathe
 | Way | How |
 |---|---|
 | By hand | Click visible water; the nearest free friend casts. When the float dips and **!** appears, click it. Too early or too late and the catch gets away |
-| **Play → Fish** | The selected friend goes and finishes the trip on its own |
+| **Play → Find → Fish** | The selected friend goes and finishes the trip on its own |
 
 - Both use that background's fishing spot.
 - The rod also brings up freshwater prawns, crayfish, pond snails, mitten crabs, mussels and, now and then, a softshell turtle. The album keeps them with the fish under **Aquatic life**.
@@ -221,6 +221,7 @@ Only outdoors in clear weather; rain and snow stop them, apart from the rainy se
 ### Album
 
 - **Play → Find → Album**. It opens as a book with a ribbon tab for each of its eight books: Flowers, Aquatic life, Bugs, Gifts, Trees, Keepsakes, Footprints, Spring shoots.
+- In a small window the album asks for more room instead of opening: press **Reset window size** and it opens there.
 - Every kind is listed, and the card you pick shows large on the left page. Caught: how many, and the biggest fish. Not yet: a pencil outline.
 - How to find a kind shows in pictures, each with one word: **How**, **When** and **Best in**. Point at them to read it as a sentence.
 - A fish, bug or flower not found yet that the yard could give right now wears a green **Now** tag, and the book opens on the first one.
@@ -252,9 +253,9 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 | Event | In the yard | Gift, on its dates only |
 |---|---|---|
 | Cherry blossom festival | Petals drift everywhere and more butterflies come out; friends gather for [flower viewing](#flower-viewing) | A cherry sapling |
-| Rainy season | Rain comes more often, and snails and tree frogs come out in it (now and then on a clear morning too). Pale chub come up in the lake, and seeds planted now may grow lacecap hydrangeas | An umbrella stand |
+| Rainy season | Rain comes more often, and snails and tree frogs come out in it (now and then on a clear morning too). Pale chub come up in the water, and seeds planted now may grow lacecap hydrangeas | An umbrella stand |
 | Firefly nights | More fireflies at night, and a golden one to catch | A watermelon |
-| Harvest moon | The moonlight carp comes to the lake at night. Called up by hand, the full moon shows. On its own, the moon rises big and golden on the nights around the event's first full moon (two days either side, as at Chuseok and the Mid-Autumn Festival) and keeps its phase on the others | A pumpkin |
+| Harvest moon | The moonlight carp comes up in the water at night. Called up by hand, the full moon shows. On its own, the moon rises big and golden on the nights around the event's first full moon (two days either side, as at Chuseok and the Mid-Autumn Festival) and keeps its phase on the others | A pumpkin |
 | Falling leaves | Piles of leaves lie on the grass. Now and then a friend jumps into one and the leaves fly; click a pile to send one in | A leaf rake |
 | Winter lights | Little lights along the trees, glowing from evening on | A small Christmas tree, then a baby reindeer, then Santa, then ten more decorations |
 | New Year | Friends greet the new year | A kite |
@@ -285,7 +286,7 @@ In Hill garden, Wild garden or Lakeside cottage, with the little Christmas tree 
 
 ### Decorating the Christmas tree
 
-Press the Christmas tree to decorate it.
+Press the Christmas tree to decorate it. In a small window it asks for more room first: press **Reset window size** and it opens.
 
 - Hang things you've found in the album on the tree's free spots, as many as there are: flowers, trees, gifts and keepsakes. Aquatic life and bugs stay in the water and the grass.
 - Each becomes a small ornament tinted by kind; point at one to see what it is.
@@ -338,9 +339,13 @@ The **Friends** panel shows how close a friend is to you: its level, a bar towar
 
 ### Wishes {#wishes}
 
-Now and then, after you have spent a few minutes with the yard, a friend makes a small wish for the day: a fish from the lake, a firefly tonight, a flower that is about to open. It says so once in its bubble and wears a small **Wish** tag with a picture of what it hopes for.
+Now and then, after you have spent a few minutes with the yard, a friend makes a small wish for the day: a fish from the water, a firefly tonight, a flower that is about to open. It says so once in its bubble and wears a small **Wish** tag with a picture of what it hopes for.
 
 A friend only wishes for something the yard can give right then, by the hour, the weather, the season and the place. Catch that fish or bug, or let that flower bloom, the same day, and the friend jumps for joy, thanks you and grows a little closer. Sometimes it brings you a gift as well.
+
+Press the **Wish** tag to see what the friend hopes for and how to find it. **Talk** opens a chat with that friend, who knows about its wish; tell it you can't make it happen today and it takes it kindly, then asks you to confirm before the wish goes. **Let the wish go** on the card does the same at once. A wish the day can no longer give, like a morning fish after dark, fades by itself and the friend says it will wish again another day.
+
+The tag shows for a few minutes after the wish, then tucks itself away; point at the friend to see it again. It comes back by itself while a friend is fishing for the wished fish, when the wished thing can turn up again, and once shortly before the day passes it by. **Hide for today** on the card keeps the tag away until the day ends, and the wish still comes true if you find it.
 
 There is one wish at a time, and it is fine to let it pass: nobody asks twice, and the wish quietly ends with the day. The desktop shows the wish and the thanks too, and it all works without an AI connection.
 
@@ -356,7 +361,7 @@ There is one wish at a time, and it is fine to let it pass: nobody asks twice, a
 - Water, furniture and roots aren't digging spots. Take the friend away before it arrives and there's no find.
 - The tool stays in your hand: each spot you choose sends the next free friend, and a friend that just dug rests a moment.
 - The strip that replaces the dock switches to **Plant a tree** or **Plant a seed** in one press. Its close button or **Esc** puts the tool away.
-- A tool in hand never hides the lake or the creatures: pressing water or a creature puts the tool away and fishes or catches.
+- A tool in hand never hides the water or the creatures: pressing water or a creature puts the tool away and fishes or catches.
 
 | A dig finds | Rules |
 |---|---|
@@ -429,7 +434,7 @@ Everything the yard tells you (a game, a find, a notice) shows in that same line
 
 ## A window beside your work
 
-Drag any edge or corner to resize the window, down to 300 × 210, and drag the narrow transparent strip along the top to move it. Position and size are remembered, and every size keeps friends, chat, Invite, Settings, scene controls and games. To use the whole desktop as a yard, turn on [Desktop mode](./desktop.md); it works with any window size.
+Drag any edge or corner to resize the window, down to 300 × 210, and drag the narrow transparent strip along the top to move it. Position and size are remembered, and every size keeps friends, chat, Invite, Settings, scene controls and games. The album and tree decorating ask for a bigger window. To use the whole desktop as a yard, turn on [Desktop mode](./desktop.md); it works with any window size.
 
 <Shot name="mini" caption="A small yard window beside your work." />
 
@@ -449,7 +454,7 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 | Where | What it does |
 |---|---|
 | A friend's name tag | Talk to it (tooltip: **Talk to** and its name) |
-| Right-click a friend | **Talk to**, **Play with** (the Play panel for it), **Ask … to dig** (picks up the dig tool, that friend first), **Show on desktop**, **Edit** (Friend settings) |
+| Right-click a friend | A bar over it with its name and closeness hearts: **Talk**, **Play** (the Play panel for it), **Ask to dig** (picks up the dig tool, that friend first), **Show on desktop**, **Edit** (Friend settings). In a small window it is a list named after the friend, like **Talk to Clover** |
 | Right-click empty scenery, or the corner button | The short action menu beside the pointer. It stays inside the window and scrolls when needed |
 | Friends, plants and gifts | Their own right-click actions |
 | Close, **Esc** or a click outside | Back to the scenery |

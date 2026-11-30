@@ -31,7 +31,7 @@ import { cue } from './sound.js';
 import { forPerson, isFree, nearestFree, release, rest, sendTo, setDoing, stay } from './trips.js';
 import { bubble, cheer, place, settle } from './views.js';
 import { groundSpot, walkHere } from './walk-here.js';
-import { wishAnswered } from './wish.js';
+import { wakeWish, wishAnswered } from './wish.js';
 import { scene, scenery } from './world.js';
 import { worldAllows } from './worlds.js';
 
@@ -93,6 +93,8 @@ function startFishing(x, friend, solo = false) {
   for (const name of ['cast', 'wait', 'reel', 'discover']) prepareCompanionAction(v.asset, name);
   sendTo(v, standAt(v, x), { arrive: fishArrived, cancel: stopFishing, own: solo });
   fishing = { v, x, y: floatY(l, x), width: field().width, solo, world: scene.world };
+  // A wish for a fish shows its tag again while the rod is out (wish.js).
+  wakeWish('fish');
 }
 // Where a friend stands to fish at `x` along the lake: an authored stance keeps it on a dock or bank;
 // otherwise it stands beside the visible shore.
@@ -375,7 +377,7 @@ const catchBug = guard(async (caught, chosen = null) => {
 
 // What in the yard is not open ground: a friend, its name, what grows or stands there, the float, a
 // button, and the first-run card, whose words a press on sent the friend walking (render.js renderSteps).
-const NOT_GROUND = '.yard-pet, .pet-tag, .plant, .decor, .bobber, button, .empty-yard';
+const NOT_GROUND = '.yard-pet, .pet-tag, .plant, .decor, .bobber, button, .empty-yard, .wish-card';
 // What a point in the yard can be caught at: a creature in the air, a falling petal, or the lake.
 function free(e) {
   return !aiming && !game && data.pets.length && !e.target.closest(NOT_GROUND);
@@ -555,7 +557,7 @@ export function endFishing() {
   for (const net of nets) net.remove();
   $('yard').classList.remove('can-catch');
 }
-/** The yard changed size (the mini window, a drag on the window's edge): the lake is drawn again at
+/** The yard changed size (a small window, a drag on the window's edge): the lake is drawn again at
  * the new size, and a fishing trip goes on at the same place along it. The friend on its way is
  * sent there; the friend at the lake stands there again with its float on the water, its bite still
  * coming. Only where no water shows at that size does the trip end. A reel in progress ends as

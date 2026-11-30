@@ -73,6 +73,7 @@
       "season": "summer",
       "art": "flowers/hydrangea.svg",
       "foot": 0.882,
+      "stature": 1.23,
       "colors": {
         "petal": "#8fb4e8",
         "petal-hi": "#c6dbf7",
@@ -112,7 +113,7 @@
       "season": "winter",
       "art": "flowers/camellia.svg",
       "foot": 0.82,
-      "stature": 1.15,
+      "stature": 1.36,
       "colors": {
         "petal": "#d8435a",
         "petal-hi": "#f07386",
@@ -422,6 +423,7 @@
       "season": "winter",
       "art": "flowers/flowering_kale.svg",
       "foot": 0.808,
+      "stature": 1.2,
       "colors": {
         "petal": "#f4f0dc",
         "petal-hi": "#fffdf2",
@@ -583,7 +585,7 @@
     {
       "id": "lantern",
       "art": "decor/sculpted/lantern.svg",
-      "size": [30, 72],
+      "size": [36.5, 87.6],
       "foot": 0.968,
       "shade": [0.82, 0.07, 0.95],
       "effects": ["glow"],
@@ -592,7 +594,7 @@
     {
       "id": "birdhouse",
       "art": "decor/sculpted/birdhouse.svg",
-      "size": [36, 74],
+      "size": [49.8, 102.5],
       "foot": 0.897,
       "shade": [0.66, 0.07, 0.88, 0.51]
     },
@@ -605,7 +607,7 @@
     {
       "id": "mailbox",
       "art": "decor/mailbox.svg",
-      "size": [45, 70],
+      "size": [63.8, 99.2],
       "foot": 0.871,
       "shade": [0.5, 0.07, 0.855, 0.525]
     },
@@ -621,7 +623,7 @@
     {
       "id": "pinwheel",
       "art": "decor/sculpted/pinwheel.svg",
-      "size": [30, 64],
+      "size": [39.8, 84.9],
       "foot": 0.846,
       "shade": [0.5, 0.06, 0.835, 0.51],
       "part": {
@@ -664,14 +666,14 @@
     {
       "id": "flowerpot",
       "art": "decor/sculpted/flowerpot.svg",
-      "size": [32, 44],
+      "size": [39, 53.7],
       "foot": 0.914,
       "shade": [0.62, 0.08, 0.895]
     },
     {
       "id": "stump",
       "art": "decor/sculpted/stump.svg",
-      "size": [61.6, 44.8],
+      "size": [69.1, 50.3],
       "foot": 0.975,
       "shade": [0.9, 0.22, 0.93],
       "stand": "on"
@@ -686,7 +688,7 @@
     {
       "id": "signpost",
       "art": "decor/sculpted/signpost.svg",
-      "size": [40, 68],
+      "size": [75, 127.5],
       "foot": 0.82,
       "shade": [0.68, 0.08, 0.8]
     },
@@ -714,7 +716,7 @@
     {
       "id": "cherry_sapling",
       "art": "decor/sculpted/cherry_sapling.svg",
-      "size": [36, 58],
+      "size": [45, 72.5],
       "foot": 0.867,
       "shade": [0.48, 0.06, 0.855, 0.48],
       "event": "blossom"
@@ -722,7 +724,7 @@
     {
       "id": "watermelon",
       "art": "decor/sculpted/watermelon.svg",
-      "size": [60, 34],
+      "size": [75, 42.5],
       "foot": 0.976,
       "shade": [0.6, 0.18, 0.93],
       "flat": true,
@@ -731,7 +733,7 @@
     {
       "id": "pumpkin",
       "art": "decor/sculpted/pumpkin.svg",
-      "size": [46, 40],
+      "size": [53.5, 46.5],
       "foot": 0.975,
       "shade": [0.82, 0.18, 0.94],
       "event": "harvest"
@@ -856,7 +858,7 @@
     {
       "id": "leaf_rake",
       "art": "decor/leaf_rake.svg",
-      "size": [48.6, 60],
+      "size": [58.9, 72.7],
       "foot": 0.992,
       "shade": [0.9, 0.08, 0.975],
       "event": "leaves"
@@ -864,7 +866,7 @@
     {
       "id": "xmas_tree",
       "art": "decor/xmas_tree.svg",
-      "size": [49, 72],
+      "size": [99.3, 145.9],
       "foot": 0.961,
       "shade": [0.42, 0.06, 0.955],
       "event": "lights",
@@ -892,6 +894,7 @@
       ],
       "night": {
         "art": "decor/xmas_tree_grand.svg",
+        "size": [161, 223.7],
         "star": [0.518, 0.072],
         "bulbs": [
           [0.568, 0.194],
@@ -970,7 +973,7 @@
     {
       "id": "ribbon_tree",
       "art": "decor/ribbon_tree.svg",
-      "size": [44.3, 76],
+      "size": [73.8, 126.7],
       "foot": 0.961,
       "shade": [0.5, 0.06, 0.955],
       "effects": ["glow"],
@@ -1038,7 +1041,7 @@
     {
       "id": "retro_tree",
       "art": "decor/retro_tree.svg",
-      "size": [41.3, 76],
+      "size": [68.8, 126.7],
       "foot": 0.962,
       "shade": [0.55, 0.06, 0.955],
       "effects": ["glow"],
@@ -1073,7 +1076,7 @@
     {
       "id": "ribbon_tree_big",
       "art": "decor/ribbon_tree_big.svg",
-      "size": [69.2, 132],
+      "size": [98.2, 187.2],
       "foot": 0.978,
       "shade": [0.85, 0.1, 0.96],
       "effects": ["glow"],
@@ -1084,7 +1087,7 @@
     {
       "id": "retro_tree_big",
       "art": "decor/retro_tree_big.svg",
-      "size": [70.8, 132],
+      "size": [99.7, 185.9],
       "foot": 0.98,
       "shade": [0.85, 0.1, 0.965],
       "effects": ["glow"],
@@ -1122,7 +1125,7 @@
     {
       "id": "treasure_out",
       "grow": [
-        [1, 0.65],
+        [1, 0.85],
         [12, 1.25]
       ],
       "list": "treasures",
@@ -2424,7 +2427,7 @@
     },
     {
       "id": "crape_myrtle",
-      "stature": 0.85,
+      "stature": 0.95,
       "stages": [
         {
           "name": "seedling",
@@ -2482,7 +2485,7 @@
     },
     {
       "id": "wisteria",
-      "stature": 0.9,
+      "stature": 1.06,
       "stages": [
         {
           "name": "seedling",
@@ -2511,7 +2514,7 @@
     },
     {
       "id": "fringe_tree",
-      "stature": 0.85,
+      "stature": 0.97,
       "stages": [
         {
           "name": "seedling",
@@ -2540,7 +2543,7 @@
     },
     {
       "id": "fig",
-      "stature": 0.8,
+      "stature": 0.95,
       "stages": [
         {
           "name": "seedling",
@@ -2646,7 +2649,7 @@
     },
     {
       "id": "red_plum",
-      "stature": 0.85,
+      "stature": 0.96,
       "stages": [
         {
           "name": "seedling",
@@ -2691,7 +2694,7 @@
     },
     {
       "id": "yuzu",
-      "stature": 0.75,
+      "stature": 0.89,
       "stages": [
         {
           "name": "seedling",
@@ -2753,7 +2756,7 @@
     },
     {
       "id": "lilac",
-      "stature": 0.75,
+      "stature": 0.86,
       "stages": [
         {
           "name": "seedling",
@@ -2782,7 +2785,7 @@
     },
     {
       "id": "silk_tree",
-      "stature": 0.95,
+      "stature": 1.22,
       "stages": [
         {
           "name": "seedling",
@@ -2811,7 +2814,7 @@
     },
     {
       "id": "osmanthus",
-      "stature": 0.8,
+      "stature": 0.84,
       "stages": [
         {
           "name": "seedling",

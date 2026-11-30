@@ -68,7 +68,7 @@ export function release(v) {
   doing?.end?.(v);
 }
 /** Keeps where a friend stopped, mid-stroll perhaps, as its place, as the stroll's end would have
- * been, so the yard drawn again (views.js renderViews) does not take it back. */
+ * been, so the yard drawn again (views.js syncViews) does not take it back. */
 export function stay(v) {
   const p = v.pet;
   if (!p || (p.x === v.x && p.y === v.y)) return;

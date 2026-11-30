@@ -2,7 +2,7 @@
 
 ## Supported versions
 - Only the latest release gets security fixes.
-- Get updates from the app's Settings tab or [GitHub Releases](https://github.com/gaerae/playpets/releases).
+- Get updates from **Settings → App updates** in the app or [GitHub Releases](https://github.com/gaerae/playpets/releases).
 
 ## Reporting a vulnerability
 - Do not post it as a public issue.

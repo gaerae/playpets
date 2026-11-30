@@ -310,3 +310,25 @@ A small loop that comes back every day: a friend wishes for one thing the yard c
 - **The backend decides** (`pets/wish.rs`, `makeWish` and `grantWish`). The wish is kept in the garden with the album count at the time it was made; it is granted once, on its own day, only after the album holds one more of that kind. A day ahead is forgotten with the other days.
 - **The reward** uses what exists: the friend jumps with hearts and thanks it, closeness rises by the `wish` reason (4 points, inside the day's cap), and one time in three or so (`GIFT_ODDS`, 35%) it brings the next everyday gift through the gift path.
 - **No AI needed.** The wish and thanks are fixed lines in the string tables; the line is chosen by the friend and the day, so the yard and the desktop say the same one. The desktop says the wish and the thanks in its bubble; granting happens in the yard.
+
+## Follow-up: the wish tag in a small window (2026-11-30)
+
+- A small window's yard is crowded, so there the tag is its picture alone (`body.compact .wish-mark`). It still shows all day: it is the only reminder of the wish.
+- The tag takes the pointer: pointing at it shows the friend's line (its title), and a press has the friend say it again (`wish.js sayAgain`), which a touch screen and a picture-only tag need. It used to let the pointer through, so the title never showed.
+
+## Follow-up: a wish explained, talked about and let go (2026-12-01)
+
+- **Asked for:** a wish the person cannot grant can be said so in the chat, and the wish explained.
+- **The card.** A press on the tag opens `#wish-card` beside it (`wish.js openCard`): the friend's wish, the picture and name, how it comes true, the album's clues (`album.js findHint`, injected by `setupWish`), **Talk** and **Let the wish go**. A small window drops the clues. It closes on a press outside or Escape; while it is open the tag is `aria-expanded`, so the press that closes it walks nobody (`walk-here.js`).
+- **The friend knows.** The page sends its local day with `chat`; `chat/mod.rs wish_turn` adds the open wish (`today.wish`, a fixed sentence with a catalogue name) and the rule for `<let-wish-go/>` to the owner's own turns only. Group chatter never hears of it and drops the mark.
+- **The person decides.** A reply with the mark only raises `wish-let-go`; the page asks with a toast (`heardLetGo`) before calling `letGoWish`. An AI that mishears changes nothing.
+- **Let go, not granted.** `pets/wish.rs let_go` ends the wish for its day: still the day's one wish, never granted later, kept across a restart (`letGo`, saved only when true).
+- **Fades with the clock only** (`wish-rules.js stillPossible`, once a minute). With the time of day on Auto, a fish or bug that comes at none of the times left today in any weather; a flower with no plant of its kind to bloom before midnight. A time picked by hand or a place without a lake can be changed back, so neither ends a wish.
+
+## Follow-up: a wish tag that rests (2026-12-01)
+
+- **Asked for:** the tag stayed on its friend all day.
+- **Rests after a while.** A new tag shows for `SHOWN_MS` (5 min), then wears `resting` (`wish.js renderWish`, checked with each drawing and once a minute). Its times live on the tag, so a restart shows it again for a while.
+- **Back when wanted.** Like the name tag, it shows under the pointer or the keyboard and while its card is open: one hiding rule in `friends.css`, so the tag still hides while its friend speaks or plays.
+- **Back by itself.** `wakeWish('fish')` when a friend starts fishing (`catch.js`); `lookAgain` once a minute when the wished kind is among `wishChoices` again after a minute without it, and once when `stillPossible` holds now but not `LAST_CALL_MS` (30 min) later, within the same day.
+- **Hide for today.** The card's **Hide for today** calls `hideWish` (`pets/wish.rs hide_wish`): the wish stays open and is still granted, the tag stays off for its day, kept across a restart (`hidden`, saved only when true).

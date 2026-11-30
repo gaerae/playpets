@@ -225,7 +225,7 @@ function draw(n, track, path, followed) {
     width = yardWidth(),
     points = path.points.map(toYard),
     [w, h] = artSize(track.print),
-    // Prints shrink with their depth as the friends do, no smaller than the mini window's least.
+    // Prints shrink with their depth as the friends do, no smaller than the least a small window shows.
     printed = printZoom(zoom()),
     depth = p => Math.max(scaleAt(p) || 1, TRAIL_ZOOM_MIN / printed),
     marks = stamps(points, track.gait, printed, depth).filter(s => s.x >= 0 && s.x <= width);

@@ -250,7 +250,7 @@ What each arrow in the diagram carries, path by path.
 
 1. **Page commands:**
    - The page calls something like `window.playPets.addPet(id)`, and Tauri passes it to `commands::call`.
-   - `call` checks that the calling window may use that command (the overlay may use only five), then handles it on a worker thread.
+   - `call` checks that the calling window may use that command (the overlay may use only its `overlay` rows), then handles it on a worker thread.
    - The handler changes `AppData` inside the app state lock and saves to `state.json`.
    - The result is `{ok, data}` or `{ok: false, error}`.
    - The error sentence is already in the current language.
@@ -299,12 +299,14 @@ What each arrow in the diagram carries, path by path.
 ## Interfaces
 | Touchpoint | Source | Summary |
 |---|---|---|
-| Page → backend commands | The `COMMANDS` table in `src-tauri/src/commands.rs` (see Commands in [Components](#components)) | [Commands by area](#commands-by-area). The overlay gets only `bootstrap`, `play`, `openChat`, `desktopMenu`, `dragStart`, `setBody`, `dragStop`, `setGrass`, `grassMenu` |
-| Backend → page | `app::changed`, `app::push_event` | `change` (full state), `event` (status, say, play, chat-message, select, window, update, update-status, check-update, open-panel, persona-saved, history-reset, import-request, pet-moved) |
+| Page → backend commands | The `COMMANDS` table in `src-tauri/src/commands.rs` (see Commands in [Components](#components)) | [Commands by area](#commands-by-area). The overlay gets only `bootstrap`, `play`, `noteProblem`, `openChat`, `desktopMenu`, `dragStart`, `setBody`, `dragStop`, `setGrass`, `grassMenu` |
+| Backend → page | `app::changed`, `app::push_event` | `change` (full state), `event` (the main ones: status, say, play, chat-message, select, window, update, update-status, check-update, open-panel, persona-saved, history-reset, import-request, pet-moved, wished, wish-let-go); the page handles each in `ON_EVENT` (`src/app.js`) |
 | Sprites and imported backgrounds' pictures | `app::sprite_response` | The `pet-asset` custom protocol |
 | Coding agents | [Architecture: coding agent integration](agent-integration.md) | CLI commands, hooks, MCP, HTTP bridge |
 
 ### Commands by area
+- The main commands of each area; `COMMANDS` in `src-tauri/src/commands.rs` is the full list.
+
 | Area | Commands |
 |---|---|
 | Friends | `addPet`, `updatePet`, `removePet`, `play` |
@@ -315,7 +317,11 @@ What each arrow in the diagram carries, path by path.
 | The garden and its gifts | `plant`, `pullPlant`, `setSingleBloom`, `receiveGift`, `moveDecor`, `putAway` |
 | The scene and imported backgrounds | `setScene`, `listBackgrounds`, `saveBackground`, `removeBackground` |
 | Discoveries and trees | `dig`, `plantTree`, `moveTree`, `removeTree`, `growTrees` |
-| The album | `catch`, `bloomed` |
+| The album | `catch`, `bloomed`, `foundSecret`, `followTracks`, `gatherShoot` |
+| A friend's wish | `makeWish`, `grantWish`, `letGoWish`, `hideWish` |
+| Year-end letters | `writeLetter`, `answerLetter`, `deleteLetter`, `letterBack`, `clearLetters` |
+| Winter and the Christmas tree | `answerWinter`, `endWinter`, `hangOrnament`, `takeDownOrnament`, `buildSnowman`, `dressDecor` |
+| Taking finds out of the album | `takeOut`, `takeOutFlower`, `takeOutFind`, `takeOutTree`, `albumOnDesktop` |
 | Closeness | `befriend` |
 | Copying agent settings, choosing which friend an agent reports to | `copyConnection`, `assignAgent` |
 | Also | Desktop and windows, language, update, quit |

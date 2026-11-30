@@ -88,7 +88,7 @@ function bands(ctx, ridge, h, c, lit, rng) {
   }
 }
 
-/** A few clumps of flowers, where flowers grow: at the foot of trees and along the path. */
+/** A few clumps of flowers, where flowers grow: at the foot of trees and on the near hill, where yard.json sets them. */
 function flowerClumps(ctx, w, h, pal, rng, places) {
   for (const [fx, fy, size] of places) {
     const x = fx * w,

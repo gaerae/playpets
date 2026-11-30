@@ -287,6 +287,28 @@ fn wish_made(d: &mut AppData, friend: &str, book: &str, kind: &str, day: &str) -
     garden.make_wish(album, friend, book, kind, day).map(|w| json!(w))
 }
 
+/// (local day): the day's wish is let go, from its card or after the chat (src/yard/wish.js); it
+/// ends without coming true. Returns the friend who made it.
+pub(super) fn let_go_wish(c: &Ctx) -> Result<Value, String> {
+    let day = c.text(0);
+    if !crate::pets::has_come(day, now_ms()) {
+        return Err(i18n::t("error.bad_request"));
+    }
+    commit(c.app, &c.state, |d| {
+        d.garden.let_go_wish(day).map(|friend| json!(friend))
+    })
+}
+
+/// (local day): the day's wish keeps its tag off until the day ends, from its card's Hide for today
+/// (src/yard/wish.js); it stays open. Returns the friend who made it.
+pub(super) fn hide_wish(c: &Ctx) -> Result<Value, String> {
+    let day = c.text(0);
+    if !crate::pets::has_come(day, now_ms()) {
+        return Err(i18n::t("error.bad_request"));
+    }
+    commit(c.app, &c.state, |d| d.garden.hide_wish(day).map(|friend| json!(friend)))
+}
+
 /// (local day, x, y, away): the day's wish came true, once the album holds one more of its kind than when
 /// it was made. Its friend grows closer, and now and then sets a gift down at (x, y). Returns
 /// {friend, points, level, up, gift}, the gift null when none came.
@@ -314,7 +336,7 @@ pub(super) fn grant_wish(c: &Ctx) -> Result<Value, String> {
         Ok(answer)
     })
 }
-/// The day's wish come true (garden.rs grant_wish): its friend grows closer, and sometimes brings a
+/// The day's wish come true (pets/wish.rs grant_wish): its friend grows closer, and sometimes brings a
 /// gift, set down at `at` in the yard or out on the desktop as an everyday gift is (brought_out).
 /// The answer for the page says whether the desktop told it; what the desktop is told goes with it.
 fn wish_granted(

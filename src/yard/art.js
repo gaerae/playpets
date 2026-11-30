@@ -7,6 +7,8 @@
 
 const NS = 'http://www.w3.org/2000/svg';
 const sizes = new Map(),
+  // Drawings on their way, each to the promise that settles once it is in the sprite.
+  loading = new Map(),
   // How each drawing sets its crop in its box (a tree stands on the box's floor).
   aligns = new Map();
 const idOf = path => `art-${path.replace(/\.svg$/, '').replace(/[^a-z0-9]+/gi, '-')}`;
@@ -23,10 +25,19 @@ function inert(node) {
 
 /** Loads the drawings at these paths (under src/art/) into the sprite. */
 export async function loadArt(paths, base = 'art/') {
-  const defs = document.querySelector('#art defs'),
-    unique = [...new Set(paths)].filter(p => !sizes.has(p));
+  const unique = [...new Set(paths)].filter(p => !sizes.has(p)),
+    fresh = unique.filter(p => !loading.has(p));
+  // A drawing already on its way is waited for, not fetched again and added twice.
+  if (fresh.length) {
+    const added = addArt(fresh, base).finally(() => fresh.forEach(p => loading.delete(p)));
+    for (const p of fresh) loading.set(p, added);
+  }
+  await Promise.all(unique.map(p => loading.get(p)));
+}
+async function addArt(paths, base) {
+  const defs = document.querySelector('#art defs');
   const texts = await Promise.all(
-    unique.map(p =>
+    paths.map(p =>
       fetch(base + p)
         .then(r => (r.ok ? r.text() : ''))
         .catch(() => ''),
@@ -37,13 +48,13 @@ export async function loadArt(paths, base = 'art/') {
     if (svg?.nodeName !== 'svg') continue;
     const box = svg.getAttribute('viewBox') || '0 0 40 40',
       symbol = document.createElementNS(NS, 'symbol');
-    symbol.id = idOf(unique[i]);
+    symbol.id = idOf(paths[i]);
     symbol.setAttribute('viewBox', box);
     symbol.append(...[...inert(svg).childNodes].map(n => document.importNode(n, true)));
     defs.append(symbol);
-    aligns.set(unique[i], svg.querySelector?.('svg')?.getAttribute('preserveAspectRatio') || 'xMidYMid meet');
+    aligns.set(paths[i], svg.querySelector?.('svg')?.getAttribute('preserveAspectRatio') || 'xMidYMid meet');
     sizes.set(
-      unique[i],
+      paths[i],
       box
         .trim()
         .split(/[\s,]+/)

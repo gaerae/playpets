@@ -653,7 +653,7 @@ const scenario = `(async()=>{
       capacityGifts.push(result.data);
     }
     await until(()=>document.querySelectorAll('.decor').length===12);
-    $('album-button').click();$('album-select').value='gift';$('album-select').dispatchEvent(new Event('change'));
+    $('album-button').click();document.querySelector('.album-tabs [data-book="gift"]').click();
     const boxedGift=(await giftOn(0.5,0.5,'2026-03-26')).data,fullGiftState=(await playPets.bootstrap()).data.garden;
     const waitingButton=()=>document.querySelector('[data-card="gift:'+boxedGift.kind+'"] [data-role="yard"]');
     const boxShown=await until(()=>!$('album-box')&&waitingButton()?.getAttribute('aria-disabled')==='true'&&waitingButton().getAttribute('aria-pressed')==='false');
@@ -965,7 +965,7 @@ const scenario = `(async()=>{
     const blockedLedger=rareSeed?.kind==='quartz'&&rareSeed.petId==='previous-friend'&&rareSeed.world==='courtyard'&&Date.now()<rareSeed.at+86400000;
     const actualOdds=rewardOdds.common===22&&rewardOdds.uncommon===3&&rewardOdds.sapling===20;
     const inspectRewardAlbum=(book,checkLayout=false,selectBook=true)=>{
-      if(selectBook){$('album-select').value=book;$('album-select').dispatchEvent(new Event('change'));}
+      if(selectBook){document.querySelector('.album-tabs [data-book="'+book+'"]').click();}
       const context={season:rewardScene.season,weather:rewardScene.weather,place:rewardScene.world};
       const kinds=book==='tree'?rewardCatalog.TREES:rewardCatalog.TREASURES,cards=[...$('album-grid').querySelectorAll('.album-card')];
       let correct=cards.length===kinds.length;
@@ -990,11 +990,11 @@ const scenario = `(async()=>{
       return correct;
     };
     const inspectConditionsOnly=book=>{
-      $('album-select').value=book;$('album-select').dispatchEvent(new Event('change'));
+      document.querySelector('.album-tabs [data-book="'+book+'"]').click();
       return !$('album-odds-button')&&!document.querySelector('.album-chance')&&visibleNode($('album-total'))&&noWrap($('album-total'));
     };
     const inspectIndoorRewards=book=>{
-      $('album-select').value=book;$('album-select').dispatchEvent(new Event('change'));
+      document.querySelector('.album-tabs [data-book="'+book+'"]').click();
       return !document.querySelector('.album-chance')&&$('album-grid').children.length===(book==='tree'?rewardCatalog.TREES:rewardCatalog.TREASURES).length&&$('album-dig-status').textContent===localeUi.t('discovery.indoors')&&!$('album-dig-status').hidden;
     };
     const rewardScene=(await import('./yard/world.js')).scene,rewardChoices={world:$('world').value,season:$('scene-season').value,weather:$('weather').value};
@@ -1087,24 +1087,33 @@ const scenario = `(async()=>{
         }
         menuCopyFits&&=climateFits;menuCopyTrace.push([lang,innerWidth,'atmosphere',climateFits,...(!climateFits?[climateTrace]:[])]);
         $('scene-close').click();
-        $('album-button').click();
-        for(const book of ['tree','treasure']){const correct=inspectRewardAlbum(book,true);rewardLocaleFits&&=correct;if(!correct)rewardTrace.push([lang,innerWidth,book,'layout-or-copy-failed']);const toggled=inspectConditionsOnly(book);conditionsOnlyFits&&=toggled;}
-        $('album-select').value='gift';$('album-select').dispatchEvent(new Event('change'));
-        const giftStatus=$('album-dig-status'),giftRule=giftStatus.textContent===localeUi.t('album.gift_rule')&&!giftStatus.hidden&&visibleNode(giftStatus)&&!$('album-odds-button')&&!document.querySelector('.album-chance');
-        giftRuleFits&&=giftRule;if(!giftRule)rewardTrace.push(['gift-rule',lang,innerWidth,giftStatus.textContent]);
-        $('close-album').click();
-        const outsideWorld=$('world').value;$('world').value='workshop';$('world').dispatchEvent(new Event('change'));
-        $('album-button').click();
-        for(const book of ['tree','treasure']){const correct=inspectIndoorRewards(book);indoorRewardFits&&=correct;if(!correct)rewardTrace.push([lang,innerWidth,book,'indoor-odds-or-status-failed']);}
-        $('close-album').click();$('world').value=outsideWorld;$('world').dispatchEvent(new Event('change'));
+        // A small window has no room for the album: its button says so, with Reset window size.
+        if(document.body.classList.contains('compact')){
+          $('album-button').click();
+          const asked=[...$('toast').children].find(line=>line.dataset.words===localeUi.t('album.bigger')),fit=asked?.querySelector('.toast-action');
+          const asksForRoom=!$('album-dialog').open&&!!asked&&visibleNode(asked)&&fit?.textContent===localeUi.t('win.fit')&&fit.scrollWidth<=fit.clientWidth+1;
+          rewardLocaleFits&&=asksForRoom;if(!asksForRoom)rewardTrace.push([lang,innerWidth,'album-asks-for-room',asked?.textContent||null]);
+          asked?.querySelector('.toast-close')?.click();
+        }else{
+          $('album-button').click();
+          for(const book of ['tree','treasure']){const correct=inspectRewardAlbum(book,true);rewardLocaleFits&&=correct;if(!correct)rewardTrace.push([lang,innerWidth,book,'layout-or-copy-failed']);const toggled=inspectConditionsOnly(book);conditionsOnlyFits&&=toggled;}
+          document.querySelector('.album-tabs [data-book="gift"]').click();
+          const giftStatus=$('album-dig-status'),giftRule=giftStatus.textContent===localeUi.t('album.gift_rule')&&!giftStatus.hidden&&visibleNode(giftStatus)&&!$('album-odds-button')&&!document.querySelector('.album-chance');
+          giftRuleFits&&=giftRule;if(!giftRule)rewardTrace.push(['gift-rule',lang,innerWidth,giftStatus.textContent]);
+          $('close-album').click();
+          const outsideWorld=$('world').value;$('world').value='workshop';$('world').dispatchEvent(new Event('change'));
+          $('album-button').click();
+          for(const book of ['tree','treasure']){const correct=inspectIndoorRewards(book);indoorRewardFits&&=correct;if(!correct)rewardTrace.push([lang,innerWidth,book,'indoor-odds-or-status-failed']);}
+          $('close-album').click();$('world').value=outsideWorld;$('world').dispatchEvent(new Event('change'));
+        }
 
 
       }
     }
     await localeUi.setLanguageForTests('ko');localeUi.apply();
     await L('menuCopy='+(menuCopyFits?'four-locales-fit-small-and-wide':'err:'+JSON.stringify(menuCopyTrace)));
-    await L('digRewardLocales='+(rewardLocaleFits?'four-locales-small-wide-hints-status':'err:'+JSON.stringify(rewardTrace)));
-    await L('albumConditionsOnly='+(conditionsOnlyFits?'no-numbers-or-toggle-four-locales-small-wide':'err:'+JSON.stringify(rewardTrace)));
+    await L('digRewardLocales='+(rewardLocaleFits?'four-locales-small-asks-wide-hints-status':'err:'+JSON.stringify(rewardTrace)));
+    await L('albumConditionsOnly='+(conditionsOnlyFits?'no-numbers-or-toggle-four-locales-wide':'err:'+JSON.stringify(rewardTrace)));
     await L('giftAlbumRule='+(giftRuleFits?'every-other-day-four-locales-small-wide':'err:'+JSON.stringify(rewardTrace)));
     await L('digRewardCustom='+(customRewardProof?.correct?'localized-fallback-without-untranslated-key':'err'));
     await L('digRewardCustomDetail='+JSON.stringify(customRewardProof));
@@ -1173,15 +1182,17 @@ const scenario = `(async()=>{
     await nativeWindow({...fullAt,width:300,height:210});await wait(120);
     document.querySelector('.yard-pet').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
     document.querySelector('[data-context-action="play-friend"]').click();await until(()=>!$('play-panel').hidden);
-    $('album-button').click();
-    await until(()=>$('album-dialog').open);
-    $('album-select').value='treasure';$('album-select').dispatchEvent(new Event('change'));
-    await wait(80);
-    const albumCompact=visibleNode($('album-select'))&&getComputedStyle($('album-tabs')).display==='none'&&$('album-grid').getBoundingClientRect().height>=40&&document.querySelectorAll('.album-card').length===rewardCatalog.TREASURES.length;
-    const albumMetrics={select:$('album-select').getBoundingClientRect().toJSON(),tabs:getComputedStyle($('album-tabs')).display,grid:$('album-grid').getBoundingClientRect().toJSON(),cards:document.querySelectorAll('.album-card').length,dialog:$('album-dialog').getBoundingClientRect().toJSON(),viewport:[innerWidth,innerHeight]};
-    $('close-album').click();
+    // In a small window the album asks for room; Reset window size gives the window its usual size and opens it there.
+    $('album-button').click();await wait(40);
+    const roomAsked=[...$('toast').children].find(line=>line.dataset.words===localeUi.t('album.bigger'));
+    const closedSmall=!$('album-dialog').open&&!!roomAsked;
+    await roomAsked?.querySelector('.toast-action')?.onclick({stopPropagation(){}});
+    const openedBigger=await until(()=>!document.body.classList.contains('compact')&&$('album-dialog').open,4000);
+    const albumMetrics={asked:!!roomAsked,closedSmall,openedBigger:!!openedBigger,compact:document.body.classList.contains('compact'),open:$('album-dialog').open,viewport:[innerWidth,innerHeight]};
+    await nativeWindow({...fullAt,width:300,height:210});await until(()=>document.body.classList.contains('compact'));await wait(80);
+    const closedOnShrink=!$('album-dialog').open;
     await nativeWindow(fullAt);await wait(100);
-    await L('albumSmall='+(albumCompact?'chooser-and-scroll':'err:'+JSON.stringify(albumMetrics)));
+    await L('albumSmall='+(closedSmall&&openedBigger&&closedOnShrink?'asks-for-room-opens-bigger-closes-small':'err:'+JSON.stringify({...albumMetrics,closedOnShrink})));
     await L('windowResize='+(small?'one-responsive-window':'err'));
     // Quitting acts at once (as from the tray and the menu bar), so it is checked by place and name, not pressed.
     openMenu();await wait(30);$('menu-quit').scrollIntoView({block:'nearest'});await wait(20);
@@ -1829,7 +1840,7 @@ const expect = [
     'a full 12-gift yard explains capacity, keeps the next gift in the box, frees space without losing its album record and sets the boxed gift out',
   ],
   [
-    /^albumConditionsOnly=no-numbers-or-toggle-four-locales-small-wide$/,
+    /^albumConditionsOnly=no-numbers-or-toggle-four-locales-wide$/,
     'discovery books show conditions without exact percentages or their control in all locales and sizes',
   ],
   [
@@ -1853,7 +1864,7 @@ const expect = [
     'all36 live place, season and weather combinations show habitat conditions and persisted rare waiting status',
   ],
   [
-    /^digRewardLocales=four-locales-small-wide-hints-status$/,
+    /^digRewardLocales=four-locales-small-asks-wide-hints-status$/,
     'tree and treasure habitat conditions and rolling rare status fit both sizes in every language',
   ],
   [
@@ -1974,8 +1985,8 @@ const expect = [
     'friend-led digging commits at arrival, replays safely and saves a visible scene-owned tree',
   ],
   [
-    /^albumSmall=chooser-and-scroll$/,
-    'small-window collection remains reachable with a single category chooser and visible content scroller',
+    /^albumSmall=asks-for-room-opens-bigger-closes-small$/,
+    'in a small window the album asks for room, opens once the window is bigger and closes when it is small again',
   ],
   [/^windowResize=one-responsive-window$/, 'one resizable window keeps its controls and native drag boundaries'],
   [/^windowFit=limited-and-reset$/, 'a window is limited to its screen and Reset window size brings it back'],

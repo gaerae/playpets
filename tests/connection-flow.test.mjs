@@ -25,6 +25,10 @@ const { t } = await import('../src/core/i18n.js');
 const { setupChat, renderChat } = await import('../src/panel/chat.js');
 const { arrived, invite, setupInvite } = await import('../src/panel/invite.js');
 
+// What the page asked the backend for, a chat's local day (its fourth word) as whether it is one.
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const asked = () =>
+  calls.filter(c => c[0] !== 'getChat').map(c => (c[0] === 'chat' ? [...c.slice(0, 3), DAY.test(c[3])] : c));
 const friend = (id, providerId) => ({ id, assetId: 'cat', name: id, providerId });
 const claude = { id: 'one', type: 'claude', model: '', endpoint: '' };
 function page(t2, state, first = () => {}) {
@@ -83,13 +87,10 @@ test('writing to a friend with no AI uses the shared connection instead of askin
   renderChat(b);
   get('message').value = 'Hello';
   await get('chat-form').onsubmit({ preventDefault() {} });
-  assert.deepEqual(
-    calls.filter(c => c[0] !== 'getChat'),
-    [
-      ['updatePet', 'b', { providerId: 'one' }],
-      ['chat', 'b', 'Hello'],
-    ],
-  );
+  assert.deepEqual(asked(), [
+    ['updatePet', 'b', { providerId: 'one' }],
+    ['chat', 'b', 'Hello', true],
+  ]);
 });
 
 test('a failed answer is said aloud while the chat cannot be seen', async t => {
@@ -166,13 +167,10 @@ test('sending twice before the first word leaves sends it once', async t => {
   get('message').value = 'Hello';
   const submit = () => get('chat-form').onsubmit({ preventDefault() {} });
   await Promise.all([submit(), submit()]);
-  assert.deepEqual(
-    calls.filter(c => c[0] !== 'getChat'),
-    [
-      ['updatePet', 'b', { providerId: 'one' }],
-      ['chat', 'b', 'Hello'],
-    ],
-  );
+  assert.deepEqual(asked(), [
+    ['updatePet', 'b', { providerId: 'one' }],
+    ['chat', 'b', 'Hello', true],
+  ]);
 });
 
 test('editing a connection from Settings opens it as it is now, not as it was when listed', async t => {

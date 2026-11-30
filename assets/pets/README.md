@@ -35,9 +35,9 @@
 ## Optional game actions
 
 - The portable baseline sheets stay complete for every starter pet.
-- Extra game actions are app-owned artwork, selected separately in
-  `src/content/companion-actions.json`. They add no requirements to imported
-  pet files and do not replace the baseline sheets.
+- Game poses are each pet's own, through the optional `actionsPath` in
+  `pet.json` ([game poses](../../docs/standards/pet-files.md#game-poses)). They
+  add no requirement to a pet file and do not replace the baseline sheets.
 - Daisy, Clover, Pip and Miso have dedicated digging, planting, casting,
   waiting, reeling and find-reaction clips in all four seasons.
 - Daisy, Pip and Miso use three matching outfit sets: the baseline in spring
@@ -45,8 +45,8 @@
 - Clover shares the approved teal short overalls and straw hat in spring,
   summer and autumn; in winter, a dark teal coat, ivory scarf and knitted
   beanie.
-- Imported pets keep their original canonical sheets, format and activity
-  fallback.
+- An imported pet without `actionsPath` keeps its canonical sheets and plays
+  its ordinary rows in those games.
 - Accepted action sources, normalization maps, packing plans and provenance:
   `../sources/companion-actions-2026-10-19/`, grouped by character and outfit.
 - Packed atlases: each friend's `actions/<outfit>/`, named by its `actions.json`

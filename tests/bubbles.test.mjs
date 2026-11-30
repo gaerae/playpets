@@ -45,7 +45,7 @@ test('a bubble near a side of the yard moves over to stay inside it, by the leas
   assert.equal(bubbleShift(400, 180, 0), 0, 'a yard not measured: left as it is');
 });
 
-test('a bubble shown at the right edge of the mini window is moved inside it', t => {
+test('a bubble shown at the right edge of a small window is moved inside it', t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { nodes } = installDom(t, { ids: ['yard'], anyId: true });
   nodes.get('yard').getBoundingClientRect = () => ({ left: 0, top: 0, width: 460, height: 320 });
@@ -58,7 +58,7 @@ test('a bubble shown at the right edge of the mini window is moved inside it', t
   setData({ pets: [pip.pet], assets: [] });
   t.after(() => views.clear());
   bubble(pip, 'Shall we have a picnic under the blossoms?');
-  // Centred over the friend at 380 + 40 (its size at the mini window's zoom), it would end past 460.
+  // Centred over the friend at 380 + 40 (its size at a 460 px window's zoom), it would end past 460.
   assert.ok(Number.parseFloat(pip.bubble.style['--bubble-shift']) < 0, 'moved left');
   t.mock.timers.tick(10_000);
   assert.equal(pip.bubble.style['--bubble-shift'], undefined, 'hidden: nothing kept for the next line');

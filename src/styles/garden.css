@@ -638,15 +638,16 @@
 .xmas-halo {
   position: absolute;
   left: 50%;
-  bottom: -10%;
+  bottom: -20%;
   width: 270%;
-  height: 140%;
+  height: 150%;
   translate: -50% 0;
   pointer-events: none;
-  /* the pool on the snow at its foot, and the glow round the tree, in one layer that breathes */
+  /* the pool on the snow at its foot, and the glow round the tree, in one layer that breathes; the
+     box reaches a fifth of the tree below the foot so the pool fades out there, not at an edge */
   background:
-    radial-gradient(ellipse 50% 13% at 50% 93%, #ffdc94e6, #ffc86673 55%, #ffd27a00),
-    radial-gradient(ellipse 50% 44% at 50% 47%, #ffe2a3e6, #ffd58aa1 30%, #ffcf7a42 62%, #ffcf7a00);
+    radial-gradient(ellipse 50% 12.1% at 50% 86.7%, #ffdc94e6, #ffc86673 55%, #ffd27a00),
+    radial-gradient(ellipse 50% 41.1% at 50% 43.9%, #ffe2a3e6, #ffd58aa1 30%, #ffcf7a42 62%, #ffcf7a00);
   opacity: 0.85;
 }
 .xmas-lights,

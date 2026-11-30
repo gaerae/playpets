@@ -188,6 +188,18 @@ fn turn_notes(d: &AppData, id: &str, now: u64) -> String {
     with_facts(&prompt::activity_notes(activity, now), &prompt::yard_today(&yard))
 }
 
+/// A friend's wish of the page's local `day`, for a conversation with its owner only: what it
+/// wished for and how it lets the wish go (prompt.rs `wish_note`). Empty with no open wish.
+fn wish_turn(d: &AppData, id: &str, day: &str) -> String {
+    today::wish(&d.garden, id, day, d.prefs.language).map_or_else(String::new, |w| prompt::wish_note(&w))
+}
+
+/// Whether a reply that `said` the wish goes (prompt.rs `take_let_go`) asks the page to let `id`'s
+/// wish of `day` go: only while that wish is still open. The page asks the owner first.
+fn lets_wish_go(d: &AppData, id: &str, day: &str, said: bool) -> bool {
+    said && d.garden.open_wish(id, day).is_some()
+}
+
 /// The app's facts on what the owner asked (guide.rs), knowing which secrets have been found.
 fn facts(d: &AppData, message: &str) -> String {
     let found: Vec<&str> = d.album.secrets.keys().map(String::as_str).collect();
@@ -349,17 +361,19 @@ fn saved_persona(app: &AppHandle, unsaved: Option<crate::app::Unsaved>, id: &str
 
 pub fn chat(app: &AppHandle, state: &State<Shared>, cli: &cli::CliManager, args: &[Value]) -> Result<Value, String> {
     let id = text(args, 0).to_string();
+    // The page's local day (src/panel/chat.js), for the friend's wish of the day.
+    let day = text(args, 2).to_string();
     let text = checked_message(text(args, 1))?;
-    let (mut speaker, facts) = {
+    let (mut speaker, facts, wish) = {
         let d = lock(state);
         require_pet(&d, &id)?;
         if d.talks.busy(&id) {
             return Err(i18n::t("chat.still_answering"));
         }
-        (speaker(&d, &id, false)?, facts(&d, &text))
+        (speaker(&d, &id, false)?, facts(&d, &text), wish_turn(&d, &id, &day))
     };
     unlock(std::slice::from_mut(&mut speaker))?;
-    speaker.notes = with_facts(&speaker.notes, &facts);
+    speaker.notes = with_facts(&with_facts(&speaker.notes, &facts), &wish);
     let (messages, at, cancel) = {
         let mut d = lock(state);
         still_ready(&d, &speaker)?;
@@ -383,6 +397,7 @@ pub fn chat(app: &AppHandle, state: &State<Shared>, cli: &cli::CliManager, args:
     let cancelled = cancel.load(Ordering::SeqCst);
     match answer {
         Ok(answer) if !cancelled => {
+            let (answer, let_go) = prompt::take_let_go(&answer);
             let (answer, persona) = prompt::take_persona(&answer);
             let persona = persona.and_then(|persona| save_persona(app, &mut d, &id, persona));
             // The friend may have been sent away while it was thinking.
@@ -392,6 +407,9 @@ pub fn chat(app: &AppHandle, state: &State<Shared>, cli: &cli::CliManager, args:
                 chat_status(app, &mut d, &id, "done", &preview(&answer));
                 // A person who closed the panel to watch the yard hears it from the friend.
                 push_event(app, &json!({"type": "chat-message", "petId": id, "message": answer}));
+                if lets_wish_go(&d, &id, &day, let_go) {
+                    push_event(app, &json!({"type": "wish-let-go", "petId": id}));
+                }
             } else {
                 // Sent away meanwhile: its leaving was shown already, only its wait is left.
                 push_event(app, &busy_event(&d.talks));
@@ -649,7 +667,9 @@ fn one_turn(
     }
     // Among friends a <persona> line is dropped, not saved: only the owner, in a conversation of
     // their own, can change who a friend is.
-    let (answer, _) = prompt::take_persona(&answer?);
+    // So is a wish's mark: only a conversation with the owner hears of the wish (`wish_turn`).
+    let (answer, _) = prompt::take_let_go(&answer?);
+    let (answer, _) = prompt::take_persona(&answer);
     let mut d = lock(state);
     // A language change can occur after the provider returns but before this lock.
     if cancel.load(Ordering::SeqCst) {
@@ -895,9 +915,7 @@ mod tests {
         assert_eq!(lines.len(), 2, "{notes}");
         assert_eq!(lines[0], "Do not claim to have run tools or observed work.");
         assert!(lines[1].starts_with("What happened in the yard over the last day"));
-        assert!(
-            lines[1].ends_with("Golden carp: we caught our first one at the lake! · Our closeness right now: Just met")
-        );
+        assert!(lines[1].ends_with("Golden carp: we caught our first one! · Our closeness right now: Just met"));
         assert!(!notes.contains("SYSTEM") && !notes.contains("Pip"));
         d.prefs.language = i18n::Lang::parse("ko").unwrap();
         assert!(
@@ -906,6 +924,29 @@ mod tests {
         );
         let later = super::turn_notes(&d, "a", now + super::today::RECENT_MS);
         assert!(!later.contains("황금잉어"), "a day later it is not news");
+    }
+
+    #[test]
+    fn a_friend_talking_with_its_owner_knows_its_wish_and_may_let_it_go_once() {
+        let mut d = crate::app::tests::yard(json!([
+            {"id": "a", "assetId": "x", "name": "Pip", "size": 96, "x": 0.5, "y": 0.5, "providerId": ""},
+            {"id": "b", "assetId": "x", "name": "Miso", "size": 96, "x": 0.4, "y": 0.5, "providerId": ""}
+        ]));
+        let day = "2026-11-29";
+        assert_eq!(super::wish_turn(&d, "a", day), "", "no wish, nothing added");
+        d.garden.make_wish(&d.album, "a", "fish", "golden_carp", day).unwrap();
+        let note = super::wish_turn(&d, "a", day);
+        assert!(
+            note.contains("I wished to see Golden carp today") && note.contains(super::prompt::LET_GO_MARK),
+            "{note}"
+        );
+        assert_eq!(super::wish_turn(&d, "b", day), "", "only the friend who wished");
+        assert_eq!(super::wish_turn(&d, "a", ""), "", "a page that sent no day");
+        assert!(super::lets_wish_go(&d, "a", day, true));
+        assert!(!super::lets_wish_go(&d, "a", day, false), "only when its reply said so");
+        assert!(!super::lets_wish_go(&d, "b", day, true), "a reply of another friend's");
+        d.garden.let_go_wish(day).unwrap();
+        assert!(!super::lets_wish_go(&d, "a", day, true), "let go already");
     }
 
     #[test]

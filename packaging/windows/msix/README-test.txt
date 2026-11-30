@@ -9,8 +9,6 @@ Before installing
 
   Use a disposable Windows x64 account or VM and fully quit other PlayPets instances.
   Back up existing data before testing on an account you normally use.
-  An old local 1.2.0.0 test package cannot upgrade to 1.0.0.0. Remove only that test
-  package using the publisher-filtered command below before installing this version.
   WebView2 Runtime is required. Its loader DLL is included, but the runtime itself is not.
   Verify the package and certificate hashes against the supplied SHA256SUMS.txt, when provided.
 
@@ -32,7 +30,7 @@ What to check
 
   [ ] Yard, friends, backgrounds, window resizing and full screen work
   [ ] Tray, always-on-top and desktop overlays work; Close and Quit behave as documented
-  [ ] Settings > About explains Microsoft Store/package-managed updates, with no EXE install button
+  [ ] Settings > App updates explains Microsoft Store/package-managed updates, with no EXE install button
   [ ] The tray update action opens that explanation, including while offline
   [ ] MSIX uses package-managed updates rather than the GitHub installer updater
   [ ] A saved AI connection works; remove test connections before uninstalling to remove saved keys

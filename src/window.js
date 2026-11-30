@@ -60,7 +60,9 @@ export const nearTop = (y, target = null) => y < 56 && !target?.closest?.(TOP_SU
 
 // Window movement and resizing use native gestures, so every platform keeps its own edge behavior.
 export function setupWindow() {
+  // The platform, for the few rules that differ: macOS's window buttons, Windows' scrollbars (base.css).
   if (/Mac/.test(navigator.userAgent)) document.documentElement.classList.add('mac');
+  else if (/Windows/.test(navigator.userAgent)) document.documentElement.classList.add('windows');
   renderFullscreen(false);
   $('fullscreen').onclick = guard(() => setFullscreen(!fullscreen));
   $('always-on-top').onclick = guard(() => setAlwaysOnTop($('always-on-top').getAttribute('aria-pressed') !== 'true'));

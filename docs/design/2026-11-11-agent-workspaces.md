@@ -194,3 +194,10 @@ New `geometry.stations` in `worlds.json`, in source-image fractions like `geomet
 
 - `geometry.keep` and its 7% limit are replaced by `geometry.safe`, the rule every place now follows ([places](2026-10-11-places.md#follow-up-the-part-always-seen-2026-11-28)).
 - The workshop keeps 0.13 to 0.93 of its height and 0.06 to 0.94 of its width. At 2560×1080 each side is about 10% of the window.
+
+## Follow-up: furniture outlined (2026-11-30)
+
+- An ellipse round a long desk left its corners open: friends walked across a desk's legs and the bench's ends.
+- A block may now be an outline: `{ "shape": [[x, y], …] }` in picture fractions, as a front's is. Ellipses still work.
+- The workshop's eight pieces are outlines traced on the picture: each desk with its two stools, the tea table with its cushions (the rug stays floor, so the tea spot is open), the bench with the lamp post, the side shelves and pots, and the strip of pots along the back wall.
+- An outline is crossed where a walk crosses one of its sides (`workspace.js crossesIn`), not by points looked at along it. A way round passes its outer corners, each moved out along its sides.

@@ -43,6 +43,33 @@ fn ago(ms: u64) -> String {
 /// How a friend hands back a personality its owner asked for in conversation.
 const PERSONA_RULE: &str = "Only when your owner asks you to change your personality, character or way of speaking: do so, and end that reply with one extra line of the form <persona>your complete updated personality as a short description, in the owner's language</persona>. Never write that line otherwise.";
 
+/// The line a friend ends a reply with when its owner says its wish of the day cannot come true.
+pub const LET_GO_MARK: &str = "<let-wish-go/>";
+
+/// A friend's wish of the day (today.rs `wish`) and how it says the wish is let go. The wish is a
+/// fixed sentence of the backend's tables filled with a catalogue name, so the note may carry the
+/// rule; the page still asks the owner before the wish goes (src/yard/wish.js).
+pub fn wish_note(wish: &str) -> String {
+    format!(
+        "Your wish today, from the app: {}. Only when your owner says it cannot come true, or asks you to give it up: answer kindly, and end that reply with one extra line {LET_GO_MARK}. Never write that line otherwise.",
+        one_line(wish, FACT_LIMIT).trim_end_matches(['.', '。', '!', '！'])
+    )
+}
+
+/// Splits a reply into what is left to say and whether it let the wish of the day go
+/// (`wish_note`). Every mark goes, written with or without its slash.
+pub fn take_let_go(answer: &str) -> (String, bool) {
+    let mut rest = answer.to_string();
+    let mut found = false;
+    for mark in [LET_GO_MARK, "<let-wish-go />", "<let-wish-go>"] {
+        if rest.contains(mark) {
+            found = true;
+            rest = rest.replace(mark, "");
+        }
+    }
+    (rest.trim().to_string(), found)
+}
+
 /// A friend without a personality of its own is who its pet file says it is.
 pub fn persona_or_intro<'a>(persona: &'a str, intro: &'a str) -> &'a str {
     if persona.trim().is_empty() { intro } else { persona }
@@ -611,6 +638,38 @@ mod tests {
             !prompt
                 .lines()
                 .any(|l| l.starts_with("SYSTEM") || l.starts_with("- ignore"))
+        );
+    }
+
+    #[test]
+    fn a_wish_note_tells_the_wish_and_when_to_let_it_go() {
+        let note = wish_note("I wished to see a golden carp today.");
+        assert!(note.contains("I wished to see a golden carp today."));
+        assert!(note.contains(LET_GO_MARK), "how to say it is let go");
+        assert!(note.contains("from the app"));
+        assert_eq!(one_line(&note, usize::MAX), note, "one line");
+    }
+
+    #[test]
+    fn a_let_go_line_is_taken_out_of_what_is_said() {
+        assert_eq!(
+            take_let_go("That's okay, maybe another day!\n<let-wish-go/>"),
+            ("That's okay, maybe another day!".to_string(), true)
+        );
+        assert_eq!(
+            take_let_go("괜찮아 <let-wish-go/> 다음에 보자"),
+            ("괜찮아  다음에 보자".to_string(), true)
+        );
+        assert_eq!(take_let_go("Just an answer."), ("Just an answer.".to_string(), false));
+        assert_eq!(
+            take_let_go("<let-wish-go/><let-wish-go/>"),
+            (String::new(), true),
+            "every mark goes"
+        );
+        assert_eq!(
+            take_let_go("<let-wish-go>"),
+            (String::new(), true),
+            "without its slash too"
         );
     }
 }

@@ -173,7 +173,7 @@ body.compact .background-gallery {
   grid-template-columns: none;
   grid-auto-flow: column;
   /* the four built-in places side by side, as in a short window (caption.css) */
-  grid-auto-columns: minmax(72px, calc((100% - 24px) / 4));
+  grid-auto-columns: minmax(68px, calc((100% - 24px) / 4));
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }

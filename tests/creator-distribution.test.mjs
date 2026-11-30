@@ -86,6 +86,18 @@ test('install commands target the self-contained source and stay scoped to the c
   assert.throws(() => installCommand('untrusted; command'));
 });
 
+// The note under the commands names what they install from (the repository, not a URL or a chosen
+// ref), so its local-copy advice says what to replace.
+test('the install note names the source the commands use', async () => {
+  const { installCommand } = await import('../website/.vitepress/theme/skill-install.mjs');
+  const { creationCopy } = await import('../website/.vitepress/theme/creation-copy.js');
+  const source = installCommand('codex').match(/ add (\S+) /)[1];
+  for (const [lang, copy] of Object.entries(creationCopy)) {
+    assert.ok(copy.installPending.includes(source), lang);
+    assert.doesNotMatch(copy.installPending, /URL|ref\b|버전에|バージョンに|版本必须/, lang);
+  }
+});
+
 test('plugin metadata permits the exact compatibility manifest without allowing hidden or parent paths', () => {
   assert.ok(zipStore([{ name: '.claude-plugin/plugin.json', bytes: Buffer.from('{}') }]).length);
   for (const name of ['.env', '.claude-plugin/../outside', '.claude-plugin/other.json', '../outside'])

@@ -1,6 +1,6 @@
 // What a built snowman wears: a hat, a scarf and a carrot nose, drawn over it from the catalogue's
 // anchors (dress-layers.js), and the small tray that puts each on or takes it off. The tray opens from the snowman's menu (Dress up) or a press on it, stands above it inside
-// the yard, and saves every change at once (garden.rs dress_decor); a refused one comes off again.
+// the yard, and saves every change at once (the dressDecor command, garden.rs dress); a refused one comes off again.
 // It closes with Done, Escape, a press elsewhere, a change of place, or the snowman going. While it
 // is open the friends' labels paint above it (garden.css), so a line said then is read whole.
 
@@ -22,9 +22,9 @@ const DRESS_KEYS = { hat: 'snowman.dress_hat', scarf: 'snowman.dress_scarf', nos
 const SAY_EVERY = 4000;
 // Room between the tray and the top of the hat, worn or not (px).
 const ABOVE = 4;
-// About where a friend's line shows, from its label's corner (yard px): views.js .yard-bubble is
-// at most 190 px wide and sits on the head.
-const BUBBLE_HALF = 95,
+// About where a friend's line shows, from its label's corner (yard px): friends.css .yard-bubble is
+// at most 200 px wide and sits on the head.
+const BUBBLE_HALF = 100,
   BUBBLE_UP = 48;
 
 const decorOf = id => data.garden?.decor.find(d => d.id === id) || null;

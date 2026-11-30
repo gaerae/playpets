@@ -10,6 +10,42 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed
+
+- Pressing a friend's **Wish** tag opens a card: what it wished for, how the wish comes true and the album's clues for finding it, with **Talk** and **Let the wish go**. In a chat the friend knows its wish of the day; say you can't grant it and it takes it kindly, then you are asked before the wish goes. This works in every language.
+- A wish the day can no longer give, like a morning fish after dark or a flower whose plant was pulled up, fades by itself, and its friend says it will wish again another day.
+- A friend's **Wish** tag shows for a few minutes, then tucks away instead of staying all day. Pointing at the friend shows it, and it comes back by itself while a friend fishes for a wished fish, when the wished thing can turn up again, and once before the day passes it. **Hide for today** on the wish card keeps it away until the day ends; the wish still comes true.
+- The smallest keepsakes set out from the album come out bigger: a freshwater pearl or a glass marble now reads beside a friend. Larger ones keep their size, and smaller things are still smaller than big ones. Bugs stay small.
+- What the album sets out stands at a size that fits beside a friend. The Christmas trees are as tall as a tree, so the baubles hung on them can be seen, and the grand tree on Christmas night grows by half again. The smallest trees stand clearly taller than a friend. A signpost, a birdhouse, a mailbox and a lamp come up to a friend's shoulder, and a watermelon, a flowerpot, a hydrangea or a camellia no longer looks like a crumb.
+- A bauble on the Christmas tree shows what hangs there: the flower, tree, gift or treasure it stands for is drawn inside it, in the yard and on the desktop. On a tree too small to read it, the bauble keeps only its color.
+- **Decorate the tree** and the **Album** open only when the window is big enough for them. In a small window they tell you so and offer **Reset window size**, and open once the window is bigger; making the window small closes them. The album's one-page small-window layout and its book chooser are gone. In a short window the tree picture gives way, so decorating fits without scrolling.
+- In a small window a friend's **Wish** tag shows only its picture. Pressing the tag, in any window, has the friend say its wish again.
+- A friend asked how the app works now knows about wishes, the winter snowman and flower viewing, the snails and tree frogs of summer rain, and where closeness hearts, the desktop buttons and a coding agent's friend are.
+- Fishing hints and a friend's fish wishes say the water, not the lake: only Lakeside has one.
+- In Japanese, the garden section of **Play** is called **ガーデン**, so it is no longer named like the whole yard. In Korean and Chinese, every mention of the yard uses the yard's own word.
+- The **Album** button's tooltip counts all eight books instead of naming four.
+
+### Fixed
+
+- The snowman's dress tray keeps clear of a friend's whole speech bubble; it could cover the bubble's edge since bubbles grew wider.
+- On Christmas night the pool of light round the grand tree's foot fades out on the snow; it used to end in a straight line just below the tree.
+- A friend pressed on its way somewhere stops where it is; it used to jump back to where it set out from.
+- On Windows, **Place & atmosphere** in a window up to 720 px tall shows all four places in one row again; the panel's scrollbar left too little room and the row scrolled sideways.
+- Pointing at a friend's **Wish** tag shows what it wished for again; the pointer used to pass through it.
+- In the garden workshop friends no longer walk across a desk's legs, a stool, the bench's ends or the tea cushions: each piece of furniture keeps its own outline, and friends walk round it.
+- In winter, **Play → Group games** keeps all five games on one row, every name whole: **Play** is a little wider in a full window, and **Let them chat** no longer drops to a wide row of its own that made the panel scroll.
+- In Settings, the switch rows under **Language & startup** and **Friends & AI** light up in the panel's honey color under the pointer, not green.
+
+### Website and docs
+
+- The guide says how to read a friend's wish, talk about it and let it go.
+- The guide says when a wish's tag shows and how to hide it for the day.
+- The landing page and the guide catch up with the app: closeness hearts are in the Friends panel and a friend's menu (not on the name tag), the yard's window buttons show at its top, the update button is **Try again**, a friend's menu is a bar with **Talk** and **Play**, and menu paths name their section (**Play → Garden → Plant a seed**).
+- The privacy page lists the yard facts a friend's AI may hear: first finds, a gift it brought, closeness and its wish of the day.
+- The guide says the album and tree decorating ask for a bigger window when the window is small.
+- The guide and the landing page say fish come up in the water (only Lakeside has a lake) and use the Japanese garden section's new name.
+- The issue forms find the version in **Settings → About PlayPets**, and the creator skill's install note names what the commands install from.
+
 ## [1.10.1] - 2026-11-29
 
 ### Added

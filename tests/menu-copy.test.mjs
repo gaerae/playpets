@@ -20,16 +20,14 @@ test('Play labels keep their intrinsic width and wrap whole actions rather than 
 });
 
 // The Korean line read as a game the friend owns ("Daisy's play"), not "Play with Daisy" as the other
-// languages and the dock's own Play button say it; and the Japanese album hint named two of its four
-// books.
-test('playing with a friend and the album say the same in every language', () => {
+// languages and the dock's own Play button say it. (The album button's title counts its books:
+// album-copy.test.mjs.)
+test('playing with a friend says the same in every language', () => {
   assert.equal(ko['controls.play_with'], '{name:과/와} 놀기');
   for (const [lang, strings] of Object.entries({ en, ko, ja, zh })) {
     assert.match(strings['controls.play_with'], /\{name(?::[^}]+)?\}/, lang);
     assert.ok(strings['controls.play_with'].includes(strings['controls.play']), `${lang}: the dock's own word`);
   }
-  for (const book of ['花', 'プレゼント', '水中の生きもの', '虫'])
-    assert.ok(ja['catch.album_title'].includes(book), book);
 });
 
 test('compact management destinations reserve width for every localized label', async () => {
@@ -103,6 +101,33 @@ test('the corner button is named for the yard menu it opens', () => {
   for (const [lang, strings] of Object.entries({ en, ko, ja, zh })) {
     assert.ok(strings['controls.launcher'].includes(strings['controls.yard']), lang);
     assert.ok(!strings['controls.launcher'].includes(strings['controls.play']), `${lang} lists no destination`);
+  }
+});
+
+// The yard has one word in each language (the glossary's Yard, `yard.aria`): the corner menu says
+// it, no other string uses a synonym, and the Play panel's garden is not named like the whole yard.
+test('the yard is called by its one word, and the Play panel garden by another', () => {
+  const synonyms = { ko: /마당/, zh: /庭院/ };
+  for (const [lang, strings] of Object.entries({ en, ko, ja, zh })) {
+    assert.equal(strings['controls.yard'], strings['yard.aria'], lang);
+    assert.notEqual(strings['play.garden'], strings['yard.aria'], `${lang}: Play panel garden`);
+    for (const [key, value] of Object.entries(strings))
+      if (synonyms[lang]) assert.doesNotMatch(JSON.stringify(value), synonyms[lang], `${lang}.${key}`);
+  }
+});
+
+// Fish bite in every outdoor place, and only Lakeside has a lake (the Hill garden and the Wild garden
+// have ponds), so what is said about fishing names the water, not a lake.
+test('fishing copy says the water, since only Lakeside has a lake', async () => {
+  const lake = /lake|호수|湖/i;
+  const own = key => key.startsWith('world.lakeside') || key === 'decor.visit_signpost';
+  for (const [lang, strings] of Object.entries({ en, ko, ja, zh }))
+    for (const [key, value] of Object.entries(strings))
+      if (!own(key)) assert.doesNotMatch(JSON.stringify(value), lake, `${lang}.${key}`);
+  for (const lang of ['en', 'ko', 'ja', 'zh_hans']) {
+    const table = await readFile(`src-tauri/src/i18n/${lang}.rs`, 'utf8');
+    for (const line of table.split('\n').filter(l => l.trim().startsWith('("')))
+      assert.doesNotMatch(line, lake, `${lang}.rs: ${line.trim().slice(0, 40)}`);
   }
 });
 

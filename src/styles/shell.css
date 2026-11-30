@@ -17,7 +17,7 @@ body {
   animation: wander-in 0.22s ease;
 }
 .wander-toggle:hover {
-  background: var(--paper);
+  background: var(--control-hover);
 }
 .wander-toggle input {
   position: absolute;

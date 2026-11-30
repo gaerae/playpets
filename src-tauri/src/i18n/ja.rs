@@ -239,6 +239,7 @@ const TABLE: &[(&str, &str)] = &[
     ("guide.words.bugs", "虫|蝶|ホタル|蛍|トンボ|コオロギ"),
     ("guide.words.garden", "庭|花|種|植え|掘|苗|木"),
     ("guide.words.gifts", "プレゼント|贈り物|ギフト|飾り"),
+    ("guide.words.wish", "願い事|願いごと|おねがいごと|おねがいタグ"),
     ("guide.words.games", "ゲーム|かくれんぼ|鬼ごっこ|パレード|ピクニック|遊び"),
     ("guide.words.closeness", "仲良|親密|ハート|レベル"),
     ("guide.words.invite", "招待|インポート|新しい友達|友達を増|取り込"),
@@ -257,4 +258,5 @@ const TABLE: &[(&str, &str)] = &[
     ("today.gift", "{name}、プレゼントに持ってきたよ！"),
     ("today.memento", "{name}、思い出のプレゼントに持ってきたよ！"),
     ("today.closeness", "いまのなかよし度：{level}"),
+    ("today.wish", "今日は{name}が見たいってお願いしたよ。まだ見てないんだ。"),
 ];

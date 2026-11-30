@@ -76,7 +76,7 @@ test('a room without weather names only the place and the time of day', context 
 });
 
 // Outdoors the caption keeps its weather and time of day ("A sunny day") and names the place too, so
-// the hill garden, the courtyard, the lakeside and a background of the person's own each read as
+// the hill garden, the wild garden, the lakeside and a background of the person's own each read as
 // themselves.
 test('every outdoor place names itself in its caption, a background of your own by its name', context => {
   useWorlds([...definitions, { id: 'custom-1', custom: true, name: 'Rooftop', label: 'background.custom' }]);

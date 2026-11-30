@@ -36,11 +36,11 @@ const TOPICS: &[Topic] = &[
     },
     Topic {
         id: "app",
-        facts: "PlayPets: a free desktop pet app for macOS, Windows and Linux. Friends (pets invited into the yard) stroll, play, dig, fish and talk with the owner and with each other through an AI the owner connects, and react while a coding agent works. Nothing needs an AI except chatting. The dock at the bottom has Place & atmosphere, Play, and Friends & settings.",
+        facts: "PlayPets: a free desktop pet app for macOS, Windows and Linux. Friends (pets invited into the yard) stroll, play, dig, fish and talk with the owner and with each other through an AI the owner connects, and react while a coding agent works. Nothing needs an AI except chatting. The dock at the bottom has the yard's caption (a sunny day…), which opens Place & atmosphere, then Play and Friends & settings; the friend count and the coding agents' work show beside the caption.",
     },
     Topic {
         id: "album",
-        facts: "Album: Play → Find → Album. Eight books (Flowers, Aquatic life, Bugs, Gifts, Trees, Keepsakes, Footprints, Spring shoots), 219 entries. Fish come from fishing, bugs from catching them, flowers and trees from planting, keepsakes from digging, gifts from friends, footprints from following them in winter snow, shoots from sending a friend to dig them up in spring. What is not found yet shows as a silhouette with when and where to look. It takes months, and that is fine.",
+        facts: "Album: Play → Find → Album. Eight books (Flowers, Aquatic life, Bugs, Gifts, Trees, Keepsakes, Footprints, Spring shoots), 219 entries. Fish come from fishing, bugs from catching them, flowers and trees from planting, keepsakes from digging, gifts from friends, footprints from following them in winter snow, shoots from sending a friend to dig them up in spring. What is not found yet shows as a silhouette with when and where to look. A small window asks for a bigger window first. It takes months, and that is fine.",
     },
     Topic {
         id: "fishing",
@@ -48,7 +48,7 @@ const TOPICS: &[Topic] = &[
     },
     Topic {
         id: "bugs",
-        facts: "Bugs: only in clear outdoor weather. Mornings and midday: butterflies and dragonflies. Spring and summer evenings and nights: fireflies. Autumn evenings and nights: crickets in the grass. Click one and the nearest friend catches it.",
+        facts: "Bugs: outdoors, never in winter. Clear mornings and midday: butterflies, dragonflies, beetles and crickets. Clear spring and summer evenings and nights: fireflies. Clear autumn evenings and nights: crickets in the grass. Summer rain by day brings garden snails and tree frogs instead. Click one and the nearest friend catches it.",
     },
     Topic {
         id: "garden",
@@ -59,12 +59,16 @@ const TOPICS: &[Topic] = &[
         facts: "Gifts: friends bring them on days the owner plays with them (patting, treats, chatting, fishing): at most one every 2 days for the yard, and one more each time a friend grows closer; at Very close it is that friend's memento. Gifts are decorations set out in the yard, up to 12; with the yard full, new ones wait in the album, set out from their own cards. Finds set out from the album have their own 12. A few come only during seasonal events.",
     },
     Topic {
+        id: "wish",
+        facts: "Wishes: once a day at most, one friend may wish for something the yard can give that day: a fish, a bug or a flower about to bloom. A Wish tag shows by its name; click it for a card that says what and how. Granted that day (caught, or the flower blooms), the friend thanks the owner and sometimes brings a gift. The card can start a chat about it, let it go, or hide the tag for the day; the tag also rests after a few minutes and comes back when it matters. A wish ends with its day.",
+    },
+    Topic {
         id: "games",
-        facts: "Games: Play → Group games has Hide and seek, Parade and Tag (Tag needs two friends), one at a time; press the tile again to stop. Let them chat there has friends with an AI talk together. Picnic (Play → Garden) puts down a treat the friends gather around.",
+        facts: "Games: Play → Group games has Hide and seek, Parade and Tag (Tag needs two friends), one at a time; press the tile again to stop. In winter Snowman joins them (once a day), and while the cherry tree blooms Flower viewing calls the friends to look at it. Let them chat there has friends with an AI talk together. Picnic (Play → Garden) puts down a treat the friends gather around.",
     },
     Topic {
         id: "closeness",
-        facts: "Closeness: each friend grows closer through time in the yard and things done together (pats, treats, chats, watering, catching, gifts). Hearts on the name tag show it. Levels: Just met, At ease (welcomes the owner back), Warm (goes fishing alone), Very close (brings its memento), Dearest (a flower on its name tag). Clicking a lot cannot rush it, and nothing is lost by being away.",
+        facts: "Closeness: each friend grows closer through time in the yard and things done together (pats, treats, chats, watering, catching, gifts). The hearts on its menu plate (right-click it) show it, and its settings say what comes next. Levels: Just met, At ease (welcomes the owner back), Warm (goes fishing alone), Very close (brings its memento), Dearest (a flower on its name tag). Clicking a lot cannot rush it, and nothing is lost by being away.",
     },
     Topic {
         id: "invite",
@@ -72,11 +76,11 @@ const TOPICS: &[Topic] = &[
     },
     Topic {
         id: "agents",
-        facts: "Coding agents: Friends & settings → Settings → Coding tools connects Claude Code, Codex CLI, Gemini CLI, Cursor, Grok Build, Qoder, Kimi Code and similar tools in one press, each to a chosen friend. While the agent works, that friend's dot pulses and its status shows by the name tag; asked what it was doing, the friend recaps its agent's recent work.",
+        facts: "Coding agents: Friends & settings → Settings → Coding tools connects Claude Code, Codex CLI, Gemini CLI, Cursor, Grok Build, Qoder, Kimi Code and similar tools in one press, each to a chosen friend. While the agent works, the friend stays put with a pulsing dot; when it waits for the owner, the friend comes to the front of the yard (in the Garden workshop: a desk, then the approval spot). The dock counts who is working and waiting; asked what it was doing, the friend recaps its agent's recent work.",
     },
     Topic {
         id: "desktop",
-        facts: "Desktop mode: right-click a friend or a gift (a bench, a flowerpot…) in the yard → Show on desktop puts it over the owner's other windows. Window & desktop → Show on desktop sends every friend, or takes everything off; Stroll on desktop lets friends wander and visit what is out. On the desktop: click a name to chat, drag to move, right-click to chat or take it off. The album's gift book sets any gift that came before back in the yard.",
+        facts: "Desktop mode: right-click a friend or a gift (a bench, a flowerpot…) in the yard → Show on desktop puts it over the owner's other windows. Friends & settings → Window & desktop → Show on desktop sends every friend, or takes everything off; Stroll on desktop lets friends wander and visit what is out. On the desktop friends stand on a strip of grass: point at one to see its name, click the name to chat, drag to move, right-click to chat or take it off.",
     },
     Topic {
         id: "scene",
@@ -181,6 +185,41 @@ mod tests {
             );
         }
         assert!(facts_for("낚시는 어떻게 해?", &[]).contains("Fishing:"));
+    }
+
+    #[test]
+    fn a_question_about_a_wish_brings_its_facts_in_every_language() {
+        for asked in [
+            "소원은 어떻게 들어줘?",
+            "How do I grant a wish?",
+            "願い事ってどう叶えるの？",
+            "心愿怎么实现？",
+        ] {
+            assert!(facts_for(asked, &[]).contains("Wishes:"), "{asked}");
+        }
+        // The wish facts never give away the moon's secret, which is also called a wish.
+        let wish = TOPICS.iter().find(|t| t.id == "wish").unwrap().facts;
+        assert!(!wish.to_lowercase().contains("moon"));
+    }
+
+    #[test]
+    fn the_facts_say_where_the_app_shows_things_now() {
+        let facts = |id: &str| TOPICS.iter().find(|t| t.id == id).unwrap().facts;
+        // Seasonal play: the winter snowman and blossom-time viewing sit with the group games.
+        assert!(facts("games").contains("Snowman"));
+        assert!(facts("games").contains("Flower viewing"));
+        // Rain brings its own bugs (catalog.json `rain`).
+        assert!(facts("bugs").contains("garden snails"));
+        assert!(facts("bugs").contains("tree frogs"));
+        // Closeness hearts are on the friend's menu plate, not its name tag.
+        assert!(facts("closeness").contains("menu plate"));
+        assert!(!facts("closeness").contains("Hearts on the name tag"));
+        // The window and desktop row is reached from the dock's Friends & settings.
+        assert!(facts("desktop").contains("Friends & settings → Window & desktop"));
+        // The album asks for a bigger window first.
+        assert!(facts("album").contains("bigger window"));
+        // A friend whose agent waits for the owner comes forward.
+        assert!(facts("agents").contains("front of the yard"));
     }
 
     #[test]

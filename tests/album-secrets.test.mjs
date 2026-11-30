@@ -90,11 +90,10 @@ test('the album opens at the latest book with something new, whose tab carries a
   assert.equal(fish.getAttribute('aria-selected'), 'true', 'with nothing new, it opens where it was');
 });
 
-test("the compact chooser lists the secrets' book before anything in it is found, last", t => {
-  const books = () => document.getElementById('album-select').children.map(option => option.value);
-  album(t, {});
-  assert.equal(books().at(-1), 'secret');
-  assert.ok(books().includes('flower'));
+test("the row of books holds the secrets' book last, before anything in it is found", t => {
+  const { tabs } = album(t, {});
+  assert.equal(tabs.at(-1).dataset.book, 'secret');
+  assert.ok(tabs.some(tab => tab.dataset.book === 'flower'));
 });
 
 test('the page and the backend keep the same secrets', () => {

@@ -968,3 +968,41 @@ test('every part of a hang is over before its classes come off', async () => {
       `the arc's ${wrapper} takes ARC_MS`,
     );
 });
+
+// A small window has no room for the tree, the tray and the card together: the view would scroll
+// inside a scrolling dialog, and at the smallest size no find shows at all.
+test('in a small window a press on the tree asks for a bigger window and opens once it is', async ctx => {
+  const v = await decorating(ctx);
+  const fits = [];
+  globalThis.playPets.windowFit = async () => {
+    fits.push(true);
+    return answer();
+  };
+  ctx.after(() => delete globalThis.playPets.windowFit);
+  document.body.classList.add('compact');
+  await v.press();
+  await flush();
+  assert.ok(!v.dialog.open, 'not opened in a small window');
+  const line = kids(v.$('toast')).find(l => l.dataset.words === t('decorating.bigger'));
+  assert.ok(line, 'says why');
+  const fit = find(line, 'toast-action');
+  assert.equal(fit.textContent, t('win.fit'));
+  await fit.onclick();
+  assert.equal(fits.length, 1, 'the button sizes the window');
+  // window.js marks the page as the new size comes, then the view opens on it.
+  document.body.classList.remove('compact');
+  await window.dispatch('resize');
+  assert.ok(v.dialog.open, 'opened in the bigger window');
+});
+
+test('a window made small closes the view; a later resize never opens it by itself', async ctx => {
+  const v = await decorating(ctx);
+  openDecorating();
+  assert.ok(v.dialog.open);
+  document.body.classList.add('compact');
+  await window.dispatch('resize');
+  assert.ok(!v.dialog.open, 'closed in a small window');
+  document.body.classList.remove('compact');
+  await window.dispatch('resize');
+  assert.ok(!v.dialog.open, 'not opened again without a press');
+});

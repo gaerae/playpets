@@ -1,5 +1,5 @@
 // One frame of yard life: friends walk to where they are headed, idle ones entertain themselves.
-// What happens when a friend arrives belongs to whoever sent it (views.js sendTo).
+// What happens when a friend arrives belongs to whoever sent it (trips.js sendTo).
 
 import { poseClock } from '../core/animation.js';
 import { clearCompanionAction, companionAction, gaitClip } from '../core/companion-actions.js';

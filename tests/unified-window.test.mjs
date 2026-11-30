@@ -230,3 +230,20 @@ test('Escape leaves an open management task to its own handler before fullscreen
   await window.dispatch('keydown', { key: 'Escape' });
   assert.deepEqual(calls, [], 'closing management must not also leave fullscreen');
 });
+
+// Windows draws classic scrollbars, which base.css dresses in the page's colours; macOS keeps its
+// own overlay ones, which a styled scrollbar would turn into bars always shown.
+test('the page is marked with its platform: windows or mac, never both', async t => {
+  keepGlobals(t, 'navigator');
+  for (const [agent, mark, other] of [
+    ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Edg/131.0', 'windows', 'mac'],
+    ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', 'mac', 'windows'],
+  ]) {
+    Object.defineProperty(globalThis, 'navigator', { value: { userAgent: agent }, configurable: true });
+    const { document } = page(t);
+    document.documentElement = element('html');
+    windowUi.setupWindow();
+    assert.equal(document.documentElement.classList.contains(mark), true, agent);
+    assert.equal(document.documentElement.classList.contains(other), false, agent);
+  }
+});

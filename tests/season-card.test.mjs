@@ -115,7 +115,7 @@ test('the news is told by a friend standing free, or one strolling, which stops 
     'a stroll is let go of',
   );
   assert.equal(stroller.target, null, 'it stops to hop where it stands');
-  // That is its place now, so the yard drawn again (views.js renderViews) does not take it back.
+  // That is its place now, so the yard drawn again (views.js syncViews) does not take it back.
   assert.deepEqual([stroller.pet.x, stroller.pet.y], [0.3, 0.6]);
   assert.deepEqual(saved, [['stroller', { x: 0.3, y: 0.6 }]], 'and kept');
   assert.ok(stroller.nextWander > 0, 'and rests before wandering on');

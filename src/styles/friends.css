@@ -504,8 +504,17 @@
   font-weight: 650;
   line-height: 1;
   white-space: nowrap;
-  pointer-events: none;
+  /* pointed at, it says the wish (its title); pressed, the friend says it again (wish.js) */
+  pointer-events: auto;
+  cursor: pointer;
   animation: wish-mark 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* A small window's yard is crowded: the tag is its picture alone, the word left to its title. */
+body.compact .wish-mark {
+  padding: 0 3px;
+}
+body.compact .wish-mark > span {
+  display: none;
 }
 .wish-mark i {
   display: block;
@@ -522,6 +531,17 @@
 .yard.playing .wish-mark {
   visibility: hidden;
 }
+/* A few minutes after the wish the tag rests (wish.js renderWish): like the name tag it comes under
+   the pointer or the keyboard, lingering a moment so the pointer can reach it, and stays while its
+   card is open. Only a hiding rule, so the ones above still hide it while the friend speaks or plays. */
+.pet-label:not(.pointing, .focused) .wish-mark.resting:not(:hover, [aria-expanded="true"]) {
+  visibility: hidden;
+  opacity: 0;
+  animation: none;
+  transition:
+    opacity 0.2s ease 0.35s,
+    visibility 0s linear 0.55s;
+}
 @keyframes wish-mark {
   from {
     opacity: 0;
@@ -532,8 +552,69 @@
     transform: none;
   }
 }
+/* The card a press on the wish tag opens beside it (yard/wish.js): whose wish, the wished thing's
+   picture and name, how it comes true and the album's clues for finding it, then Talk, Let the
+   wish go and Hide for today. It wears the catch card's frame, so a wish reads as the yard's own notice. */
+.wish-card {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: min(280px, calc(100% - 16px));
+  padding: 12px 14px;
+  border: var(--garden-message-border);
+  border-radius: var(--radius-garden);
+  background: var(--garden-frame);
+  box-shadow: var(--message-shadow);
+  color: var(--ink);
+  text-align: center;
+  text-wrap: pretty;
+  animation: wish-mark 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wish-card[hidden] {
+  display: none;
+}
+.wish-card > strong {
+  font-size: var(--font-md);
+}
+.wish-card-art {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 52px;
+}
+.wish-card-art svg {
+  width: 100%;
+  height: 100%;
+}
+.wish-card-name {
+  font-weight: 650;
+}
+.wish-card-about {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-sm);
+}
+.wish-card-hint:empty {
+  display: none;
+}
+/* A small window's yard is short: the card keeps to the wish and its buttons, the album's clues left
+   to the album, so it covers less of the yard. */
+body.compact .wish-card-hint {
+  display: none;
+}
+.wish-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
 @media (prefers-reduced-motion: reduce) {
-  .wish-mark {
+  .wish-mark,
+  .wish-card {
     animation: none;
   }
 }

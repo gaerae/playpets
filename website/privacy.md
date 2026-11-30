@@ -4,7 +4,7 @@ description: What PlayPets keeps on your device, what reaches the services you c
 ---
 # Privacy policy
 
-- Last updated: November 10, 2026.
+- Last updated: December 1, 2026.
 - Maintainer: gaerae, the maintainer of [PlayPets](https://github.com/gaerae/playpets).
 - Covers the desktop app and this website.
 - Takes effect when this version of the policy is published.
@@ -36,6 +36,7 @@ With an AI connection on, prompts can include:
 - friend names and personas
 - relationship settings
 - relevant agent information
+- a few facts about the yard lately: first finds in the album, a gift that friend brought, how close it is to you, and its wish for the day
 - for a year-end letter written by a friend with an AI connection: a few facts about your year in the yard and your answer to last year's letter
 
 They go to the provider or local server you selected. Automatic chatter uses the same connection while it's on. Without an AI connection, the year-end letter is written on your device and nothing is sent.

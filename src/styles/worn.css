@@ -69,9 +69,9 @@
    tinted by its book with a gold rim, a cap and a shine; the rim and the shine grow with the bauble
    (cqi of its own width), so a small one is not all rim. A bauble stands centred on its hook, at the
    width the hook gives: most hooks are a bauble painted on the tree, and the hung one covers it. On
-   a tree there is no drawing inside: about 6 px wide on the small tree and 8 on the grand one in a
-   full-width yard, it would be noise, and its rim is a hairline so it reads like the painted ones
-   beside it. A tree's layer covers its drawing, as hooks are shares of it. The tints are the
+   a tree its rim is a hairline so it reads like the painted ones beside it, and it holds the find's
+   drawing once it is 9 px or more (the tree stands as tall as a tree, so 9 to 14 px in a full-width
+   yard); a smaller one shows its tint alone. A tree's layer covers its drawing, as hooks are shares of it. The tints are the
    decorating view's too (dialog.css): its books' swatches and the tray's chips. */
 .bauble {
   position: absolute;
@@ -133,6 +133,22 @@
   }
   .bauble-ball::after {
     border-top-width: clamp(0.5px, 9cqi, 1.5px);
+  }
+}
+/* The find's drawing inside a bauble on a tree, a little low, under the shine, as in the decorating
+   view. Lit as the tree is: the prop light every drawing in the yard takes would light it twice. */
+.decor .ornaments .bauble-ball > svg {
+  position: absolute;
+  left: 14%;
+  top: 19%;
+  width: 72%;
+  height: 72%;
+  filter: none;
+  transform: none;
+}
+@container (width < 9px) {
+  .decor .ornaments .bauble-ball > svg {
+    display: none;
   }
 }
 .bauble.flower,

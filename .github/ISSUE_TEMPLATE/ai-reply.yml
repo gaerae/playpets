@@ -37,4 +37,4 @@ body:
     id: version
     attributes:
       label: PlayPets version
-      description: It is at the bottom of the Settings tab.
+      description: It is next to the name at the top of Settings → About PlayPets.

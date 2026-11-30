@@ -74,7 +74,19 @@ test('bugs, treasures and footprint animals come out sized by their length, as f
   const ladybug = giftSize('bug_out', undefined, ['ladybug']),
     lantern = giftSize('lantern');
   assert.ok(ladybug.w <= lantern.w && ladybug.h < lantern.h, 'a ladybug is smaller than a lantern');
-  assert.equal(s('treasure_out', 'freshwater_pearl'), 0.65, 'the smallest treasure');
+  assert.equal(s('treasure_out', 'freshwater_pearl'), 0.85, 'the smallest treasure');
+  // Feedback: a pearl came out 29px beside a friend about 110px tall. The smallest find of every book
+  // but the bugs comes out at least 36px tall before the yard's zoom; order by length stays. A bug
+  // stays small: one as big as a hand on the desktop is unwelcome (feedback, 2026-11-30).
+  for (const [book, kind] of [
+    ['fish', 'fish_out'],
+    ['treasures', 'treasure_out'],
+    ['tracks', 'track_out'],
+  ]) {
+    const box = catalog.findsOut.find(k => k.id === kind).size[1];
+    for (const found of catalog[book])
+      assert.ok(box * s(kind, found.id) >= 36, `${found.id}: ${box * s(kind, found.id)}px`);
+  }
   assert.ok(s('treasure_out', 'old_coin') < s('treasure_out', 'toy_robot'));
   assert.equal(s('track_out', 'water_deer'), 1.3, 'the largest animal');
   assert.ok(s('track_out', 'sparrow') < s('track_out', 'cat'));

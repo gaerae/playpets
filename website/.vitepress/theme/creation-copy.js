@@ -6,7 +6,7 @@ export const creationCopy = {
     installScope:
       'Installs the complete skill into this project only. It does not provide image generation or install Python dependencies.',
     installPending:
-      'The selected GitHub ref must contain this skill. For a local or unpublished version, download and unzip the skill and replace the URL with its folder path in quotes. Standards compatibility does not mean official directory approval.',
+      'The commands install the skill as published in gaerae/playpets on GitHub. For a local or unpublished version, download and unzip the skill and put its folder path, in quotes, in place of gaerae/playpets. Standards compatibility does not mean official directory approval.',
     installCopied: 'Install command copied.',
     studioTitle: 'Studio',
     studios: 'Creation tools',
@@ -73,7 +73,7 @@ export const creationCopy = {
     installCopy: '설치 명령 복사',
     installScope: '현재 프로젝트에만 전체 스킬을 설치해요. 이미지 생성 기능이나 Python 의존성을 설치하지는 않아요.',
     installPending:
-      '선택한 GitHub 버전에 스킬이 공개되어 있어야 해요. 로컬, 공개 전 버전은 스킬을 받고 압축을 푼 뒤 URL을 따옴표로 감싼 폴더 경로로 바꿔요. 표준 형식 지원과 공식 목록 승인은 별개예요.',
+      '명령은 GitHub의 gaerae/playpets에 공개된 스킬을 설치해요. 로컬, 공개 전 버전은 스킬을 받고 압축을 푼 뒤 gaerae/playpets 자리에 따옴표로 감싼 폴더 경로를 넣어요. 표준 형식 지원과 공식 목록 승인은 별개예요.',
     installCopied: '설치 명령을 복사했어요.',
     studioTitle: '제작실',
     studios: '제작 도구',
@@ -140,7 +140,7 @@ export const creationCopy = {
     installCopy: 'インストールコマンドをコピー',
     installScope: 'このプロジェクトだけにスキル全体を配置します。画像生成機能やPython依存関係はインストールしません。',
     installPending:
-      '指定したGitHubのバージョンにスキルが公開されている必要があります。ローカル版や未公開版はスキルを解凍し、URLを引用符で囲んだフォルダーのパスに置き換えてください。標準形式への対応は公式一覧の承認とは別です。',
+      'コマンドはGitHubのgaerae/playpetsで公開されているスキルをインストールします。ローカル版や未公開版はスキルを解凍し、gaerae/playpetsの部分を引用符で囲んだフォルダーのパスに置き換えてください。標準形式への対応は公式一覧の承認とは別です。',
     installCopied: 'インストールコマンドをコピーしました。',
     studioTitle: '制作室',
     studios: '制作ツール',
@@ -206,7 +206,7 @@ export const creationCopy = {
     installCopy: '复制安装命令',
     installScope: '仅向当前项目安装完整技能，不提供图像生成，也不安装Python依赖。',
     installPending:
-      '所选GitHub版本必须已包含此技能。本地或未发布版本请先下载并解压技能，将URL替换为用引号括起的文件夹路径。兼容标准格式不代表获得官方目录批准。',
+      '这些命令会安装GitHub上gaerae/playpets中已发布的技能。本地或未发布版本请先下载并解压技能，把gaerae/playpets换成用引号括起的文件夹路径。兼容标准格式不代表获得官方目录批准。',
     installCopied: '已复制安装命令。',
     studioTitle: '制作室',
     studios: '制作工具',

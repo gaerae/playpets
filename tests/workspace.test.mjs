@@ -443,6 +443,119 @@ test('a friend sent across furniture walks around it and arrives', t => {
   assert.equal(arrived, 1);
 });
 
+// Feedback: an ellipse round a desk left its corners open, and friends walked across a desk's legs
+// and the bench's ends. Furniture may be an outline (`shape`, picture fractions), as the workshop's is.
+test('furniture drawn as an outline blocks its corners, and a walk past them goes round', t => {
+  inRoom(t);
+  room.geometry.blocks.push({
+    shape: [
+      [0.5, 0.7],
+      [0.7, 0.7],
+      [0.7, 0.8],
+      [0.5, 0.8],
+    ],
+  });
+  t.after(() => room.geometry.blocks.pop());
+  // Its corners, which an ellipse in the same box leaves open, are on it; just outside is not.
+  for (const [x, y] of [
+    [0.505, 0.705],
+    [0.695, 0.795],
+    [0.6, 0.75],
+  ])
+    assert.equal(blocked(...Object.values(P(x, y))), true, `${x},${y}`);
+  for (const [x, y] of [
+    [0.49, 0.75],
+    [0.6, 0.81],
+    [0.71, 0.69],
+  ])
+    assert.equal(blocked(...Object.values(P(x, y))), false, `${x},${y}`);
+  // Across a corner is across it.
+  assert.equal(crossesFurniture(P(0.48, 0.72), P(0.52, 0.68)), true);
+  const way = wayAround(P(0.6, 0.85), P(0.6, 0.65));
+  assert.ok(way.length >= 2, 'by two corners');
+  assert.ok(clearAll([P(0.6, 0.85), ...way, P(0.6, 0.65)]));
+  for (const p of way) assert.equal(blocked(p.x, p.y), false);
+});
+
+// Review: a walk exactly through two opposite corners crosses no side, yet goes over the piece.
+// These corners land on whole pixels, so the walk meets them exactly.
+test('a walk from corner to corner of an outline is over it', t => {
+  inRoom(t);
+  room.geometry.blocks.push({
+    shape: [
+      [0.5, 0.5],
+      [0.75, 0.5],
+      [0.75, 0.75],
+      [0.5, 0.75],
+    ],
+  });
+  t.after(() => room.geometry.blocks.pop());
+  assert.equal(crossesFurniture(P(0.375, 0.375), P(0.875, 0.875)), true);
+  assert.equal(crossesFurniture(P(0.375, 0.375), P(0.875, 0.3)), false, 'a walk past it is clear');
+});
+
+// The shipped workshop: every piece is an outline, each desk's legs and the bench's ends are on it,
+// the floor between them is not, and a friend reaches each seat and crosses the room without its
+// feet ever on a piece.
+test("the garden workshop's furniture is outlined to its legs, and friends walk round all of it", t => {
+  inRoom(t);
+  scene.world = 'workshop';
+  const { geometry: shape } = shipped.find(w => w.id === 'workshop');
+  for (const b of shape.blocks) assert.ok(b.shape?.length >= 4, `${JSON.stringify(b).slice(0, 40)} is an outline`);
+  const on = (x, y) => blocked(1536 * x, 1024 * y);
+  // Desks' legs, front and back, at both ends; the bench's legs and its plants; the lamp post;
+  // the tea table and its cushions.
+  for (const [x, y] of [
+    [0.165, 0.65],
+    [0.375, 0.65],
+    [0.16, 0.62],
+    [0.49, 0.65],
+    [0.7, 0.65],
+    [0.155, 0.92],
+    [0.29, 0.92],
+    [0.13, 0.9],
+    [0.335, 0.91],
+    [0.855, 0.6],
+    [0.78, 0.61],
+    [0.94, 0.56],
+    [0.06, 0.58],
+  ])
+    assert.ok(on(x, y), `${x},${y} is furniture`);
+  // The floor between the desks, in front of them, before the bench and on the tea rug's edge.
+  for (const [x, y] of [
+    [0.43, 0.6],
+    [0.3, 0.7],
+    [0.6, 0.7],
+    [0.22, 0.96],
+    [0.42, 0.885],
+    [0.855, 0.655],
+    [0.74, 0.6],
+  ])
+    assert.ok(!on(x, y), `${x},${y} is floor`);
+  for (const desk of shape.stations.desks) {
+    const seat = stationAt(desk),
+      front = P(desk.x, 0.75),
+      into = wayAround(front, seat);
+    assert.ok(into.length, `${desk.x}: a way to the seat`);
+    assert.ok(clearAll([front, ...into]), `${desk.x}: the way in is clear`);
+  }
+  const a = friend('a');
+  Object.assign(a, at(a, 0.27, 0.75));
+  const { w, h, top } = geometry(a.pet, a.x);
+  a.px = EDGE + a.x * w;
+  a.py = top + a.y * h;
+  let arrived = 0;
+  sendTo(a, at(a, 0.6, 0.47), { save: false, arrive: () => arrived++ });
+  a.leftAt = 0;
+  let now = 1000;
+  for (let i = 0; i < 3000 && !arrived; i++) {
+    moveFriends((now += 16), 16);
+    const feet = footOf(a);
+    assert.equal(blocked(feet.x, feet.y), false, `step ${i} at ${Math.round(feet.x)},${Math.round(feet.y)}`);
+  }
+  assert.equal(arrived, 1);
+});
+
 test("a desk's front is drawn over a friend whose feet are behind its foot line", async t => {
   inRoom(t);
   const [front] = frontsIn(1536, 1024);
@@ -681,11 +794,11 @@ test('a way round furniture by the edge of a very wide workshop keeps to the pic
   assert.ok(left > 0, 'the window has sides');
   let routes = 0;
   for (const [ax, ay, bx, by] of [
-    [0.03, 0.64, 0.03, 0.45],
-    [0.0, 0.62, 0.1, 0.5],
-    [0.12, 0.62, 0.0, 0.5],
-    [0.97, 0.53, 0.92, 0.38],
-    [0.9, 0.52, 1.0, 0.4],
+    // past the left shelf's front and the right crate's planter, from open floor to open floor
+    [0.005, 0.68, 0.17, 0.455],
+    [0.12, 0.62, 0.005, 0.68],
+    [0.985, 0.56, 0.93, 0.49],
+    [0.9, 0.52, 0.99, 0.6],
   ]) {
     const way = wayAround(stationAt({ x: ax, y: ay }), stationAt({ x: bx, y: by }));
     routes += way.length ? 1 : 0;

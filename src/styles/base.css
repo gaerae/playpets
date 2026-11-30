@@ -289,6 +289,8 @@ dialog {
   --sheet: var(--garden-paper);
   --field-surface: var(--garden-field);
   --soft: var(--garden-paper-deep);
+  /* a switch row lit on hover, a help box: not the page's grey-green */
+  --paper: var(--garden-paper-deep);
   --portrait: var(--garden-paper-deep);
   --control-hover: var(--garden-hover);
   --control-selected: var(--garden-selected);
@@ -339,6 +341,33 @@ dialog {
 }
 * {
   box-sizing: border-box;
+}
+/* Windows draws grey, square scrollbars, the one cold thing on a warm page. There they take the
+   panel's wood: a rounded thumb inset on a clear track, honey under the pointer, all from the
+   theme's colours so dark mode follows: the page's own scrollbar (the root) and every inner one. Only
+   Windows (window.js marks it): on macOS a styled
+   scrollbar would stop being an overlay and always show. No arrows, as Windows 11's own have none. */
+:is(.windows, .windows *)::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+:is(.windows, .windows *)::-webkit-scrollbar-track,
+:is(.windows, .windows *)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+:is(.windows, .windows *)::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--garden-rim) padding-box;
+}
+:is(.windows, .windows *)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--garden-honey-deep);
+}
+:is(.windows, .windows *)::-webkit-scrollbar-thumb:active {
+  background-color: var(--garden-honey);
+}
+:is(.windows, .windows *)::-webkit-scrollbar-button {
+  display: none;
 }
 button,
 input,

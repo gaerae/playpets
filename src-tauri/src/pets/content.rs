@@ -331,7 +331,7 @@ impl Catalog {
         Some((w * k, h * k))
     }
     /// How much taller a flower stands `age_ms` after it was planted: its stature once it buds
-    /// (src/yard/growth.js plantStature), as tall as the others before.
+    /// (src/yard/growth.js plantLook `tall`), as tall as the others before.
     pub fn stature_at(&self, id: &str, age_ms: u64) -> f64 {
         let bud = self
             .garden
@@ -612,7 +612,7 @@ mod tests {
         // (tests/finds-come-alive.test.mjs).
         assert_eq!(scale("bug_out", "ladybug"), 0.55);
         assert!(scale("bug_out", "firefly") < scale("bug_out", "swallowtail"));
-        assert_eq!(scale("treasure_out", "freshwater_pearl"), 0.65);
+        assert_eq!(scale("treasure_out", "freshwater_pearl"), 0.85);
         assert_eq!(scale("track_out", "water_deer"), 1.3);
         assert!(scale("track_out", "sparrow") < scale("track_out", "cat"));
         assert_eq!(scale("bug_out", "no-such-bug"), 1.0);
@@ -766,7 +766,7 @@ mod tests {
         // tree halfway there.
         let (meta, lilac) = (c.tree_size("metasequoia", 2).unwrap(), c.tree_size("lilac", 2).unwrap());
         assert!((meta.1 - 170.0 * 1.45).abs() < 1e-9 && (meta.0 - 160.0 * 1.45).abs() < 1e-9);
-        assert!((lilac.1 - 170.0 * 0.75).abs() < 1e-9);
+        assert!((lilac.1 - 170.0 * 0.86).abs() < 1e-9);
         assert_eq!(c.tree_size("metasequoia", 0), Some((35.0, 40.0)));
         assert!((c.tree_size("metasequoia", 1).unwrap().1 - 95.0 * 1.225).abs() < 1e-9);
         assert_eq!(c.stature("sunflower"), 1.4);

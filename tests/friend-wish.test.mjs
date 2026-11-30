@@ -8,12 +8,25 @@ import test from 'node:test';
 import './support/content.mjs';
 import { installDom } from './support/dom.mjs';
 
+// The backend's answer to a wish let go: the friend who made it.
+const calls = [];
+globalThis.playPets = {
+  letGoWish: async day => {
+    calls.push(['letGoWish', day]);
+    return { ok: true, data: 'pip' };
+  },
+  hideWish: async day => {
+    calls.push(['hideWish', day]);
+    return { ok: true, data: 'pip' };
+  },
+};
 const state = await import('../src/core/state.js');
-const { setLanguageForTests, t } = await import('../src/core/i18n.js');
+const { list, setLanguageForTests, t } = await import('../src/core/i18n.js');
 const { BUGS, bugChances, fishHere } = await import('../src/yard/catalog.js');
 const { STAGES } = await import('../src/yard/growth.js');
 const rules = await import('../src/yard/wish-rules.js');
-const { renderWish } = await import('../src/yard/wish.js');
+const wishes = await import('../src/yard/wish.js');
+const { renderWish } = wishes;
 
 const MIN = 60_000;
 const NOON = new Date(2026, 6, 15, 12).getTime();
@@ -102,6 +115,8 @@ test('a wish is open on its own day until granted, and only what it asked for an
   assert.ok(rules.wishOpen(wish, '2026-07-15'));
   assert.ok(!rules.wishOpen(wish, '2026-07-16'), 'it ends with its day');
   assert.ok(!rules.wishOpen({ ...wish, granted: true }, '2026-07-15'));
+  assert.ok(!rules.wishOpen({ ...wish, letGo: true }, '2026-07-15'), 'let go, it ends');
+  assert.ok(!rules.answers({ ...wish, letGo: true }, '2026-07-15', 'bug', 'firefly'));
   assert.ok(!rules.wishOpen(undefined, '2026-07-15'));
   assert.ok(rules.answers(wish, '2026-07-15', 'bug', 'firefly'));
   assert.ok(!rules.answers(wish, '2026-07-15', 'bug', 'heike_firefly'));
@@ -185,6 +200,38 @@ test('the friend who wished wears a picture and one word until it comes true or 
   );
 });
 
+// Feedback: in a small window the tag crowds the yard. There it shows only the picture, and a press
+// on the tag (or pointing at it) gives the friend's own words again; the tag used to let the pointer
+// through, so pointing at it showed nothing.
+test('a press on the wish tag makes its friend say the wish again', ctx => {
+  installDom(ctx, { anyId: true });
+  const before = state.data,
+    label = document.createElement('div'),
+    bubble = document.createElement('div');
+  bubble.hidden = true;
+  const v = { pet: { id: 'pip', name: 'pip' }, label, bubble, px: 0, py: 0 };
+  state.views.set('pip', v);
+  ctx.after(() => {
+    clearTimeout(v.bubbleTimer);
+    state.setData(before);
+    state.views.delete('pip');
+  });
+  const wish = { day: '2026-07-15', friend: 'pip', book: 'fish', kind: 'carp', since: 0, granted: false };
+  state.setData({ ...before, garden: { wish } });
+  renderWish('2026-07-15');
+  const mark = label.children.find(node => node.classList?.contains('wish-mark'));
+  mark.dispatch('click');
+  assert.equal(bubble.hidden, false, 'the friend speaks');
+  assert.match(bubble.textContent, new RegExp(rules.wishLine(wish).slice(0, 8)));
+});
+
+test('the wish tag takes the pointer, and a small window shows only its picture', () => {
+  const css = readFileSync(new URL('../src/styles/friends.css', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+  const tag = css.match(/\.wish-mark \{([^}]*)\}/)?.[1] || '';
+  assert.match(tag, /pointer-events: auto/);
+  assert.match(css, /body\.compact \.wish-mark > span \{[^}]*display: none/);
+});
+
 // A wish that comes true while the yard is not seen and its friend is out on the desktop is told
 // there (commands/friends.rs wish_granted): the desktop thanks, sets its gift out and cheers a level,
 // and the yard, unseen, does none of it again.
@@ -223,4 +270,265 @@ test('a wish granted while nobody sees the yard is thanked when it is seen', () 
   assert.doesNotMatch(wish, /setTimeout\(/, 'no step on a timer of its own');
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
   assert.match(app, /seenNow\(\)/, 'the app says when the yard is seen again');
+});
+
+// Feedback: a wish the person sees cannot come today stayed until midnight. Only the clock ends
+// one: a time of day picked by hand can be picked again, and a place with no lake can be left.
+test('a wish stays while the day can still give it, and fades once the clock has passed it', () => {
+  const wish = (book, kind) => ({ day: '2026-07-15', friend: 'pip', book, kind, since: 0, granted: false });
+  const at = (hour, more = {}) => ({
+    season: 'summer',
+    event: null,
+    period: 'auto',
+    hour,
+    plants: [],
+    now: new Date(2026, 6, 15, hour).getTime(),
+    dayEnds: rules.dayEnds(new Date(2026, 6, 15)),
+    ...more,
+  });
+  // A bitterling bites in the morning and by day, a cabbage white flies then, a firefly at night.
+  assert.ok(rules.stillPossible(wish('fish', 'bitterling'), at(12)), 'by day there is still the day');
+  assert.ok(!rules.stillPossible(wish('fish', 'bitterling'), at(18)), 'by evening its time has gone');
+  assert.ok(!rules.stillPossible(wish('bug', 'cabbage_white'), at(19)));
+  assert.ok(rules.stillPossible(wish('bug', 'firefly'), at(23)), 'the night lasts until midnight');
+  assert.ok(rules.stillPossible(wish('bug', 'cabbage_white'), at(9, { period: 'day' })), 'any weather may come');
+  assert.ok(
+    rules.stillPossible(wish('fish', 'bitterling'), at(18, { period: 'evening' })),
+    'a time picked by hand can change',
+  );
+  const bloomsAt = STAGES.at(-1).at,
+    tulip = bloomsIn => ({ id: 't', kind: 'tulip', planted: at(12).now - bloomsAt + bloomsIn });
+  assert.ok(rules.stillPossible(wish('flower', 'tulip'), at(12, { plants: [tulip(30 * MIN)] })));
+  assert.ok(!rules.stillPossible(wish('flower', 'tulip'), at(12)), 'pulled up, it cannot bloom');
+  const late = at(23);
+  assert.ok(bloomsAt > 60 * MIN);
+  const seed = { id: 't', kind: 'tulip', planted: late.now };
+  assert.ok(
+    !rules.stillPossible(wish('flower', 'tulip'), { ...late, plants: [seed] }),
+    'planted late, it blooms tomorrow',
+  );
+  assert.ok(!rules.stillPossible(wish('flower', 'tulip'), at(12, { plants: [{ ...tulip(-MIN), bloomed: true }] })));
+});
+
+// The yard and its friends for the card tests: one friend, Pip, who wished for a carp today.
+function wished(ctx, more = {}, now = Date.now()) {
+  installDom(ctx, { anyId: true });
+  const before = state.data,
+    label = document.createElement('div'),
+    bubble = document.createElement('div');
+  bubble.hidden = true;
+  const v = { pet: { id: 'pip', name: 'Pip' }, label, bubble, px: 0, py: 0 };
+  state.views.set('pip', v);
+  const wish = { day: '2026-07-15', friend: 'pip', book: 'fish', kind: 'carp', since: 0, granted: false, ...more };
+  state.setData({ ...before, pets: [{ id: 'pip', name: 'Pip' }], garden: { wish } });
+  ctx.after(() => {
+    clearTimeout(v.bubbleTimer);
+    state.setData(before);
+    state.views.delete('pip');
+  });
+  renderWish('2026-07-15', now);
+  const mark = label.children.find(node => node.classList?.contains('wish-mark'));
+  return { v, wish, mark };
+}
+
+test('a press on the wish tag opens a card that says what the wish is and how it comes true', ctx => {
+  const talked = [];
+  const { mark } = wished(ctx);
+  wishes.setupWishCard({ talk: id => talked.push(id), hint: () => document.createElement('div') });
+  mark.dispatch('click');
+  const card = document.getElementById('wish-card');
+  assert.equal(card.hidden, false, 'the card opens');
+  assert.equal(document.getElementById('wish-card-title').textContent, t('wish.card_title', { name: 'Pip' }));
+  assert.equal(document.getElementById('wish-card-name').textContent, t('catch.fish_carp'));
+  assert.equal(document.getElementById('wish-card-about').textContent, t('wish.about_fish'));
+  assert.equal(document.getElementById('wish-talk').textContent, t('friend.talk_short'));
+  assert.equal(document.getElementById('wish-let-go').textContent, t('wish.let_go'));
+  document.getElementById('wish-talk').onclick();
+  assert.deepEqual(talked, ['pip'], 'Talk opens the chat with the friend who wished');
+  assert.equal(card.hidden, true, 'and the card closes');
+});
+
+test('letting a wish go from its card ends it for the day, and its friend takes it kindly', async ctx => {
+  const { mark, wish, v } = wished(ctx);
+  wishes.setupWishCard({ talk: () => {}, hint: () => null });
+  calls.length = 0;
+  mark.dispatch('click');
+  await document.getElementById('wish-let-go').onclick();
+  assert.deepEqual(calls, [['letGoWish', '2026-07-15']], 'for its own day');
+  assert.equal(wish.letGo, true);
+  assert.ok(mark.removed, 'the tag comes off');
+  assert.equal(document.getElementById('wish-card').hidden, true);
+  assert.ok(list('wish.let_go_said').includes(v.bubble.textContent), 'its friend takes it kindly');
+});
+
+test('a friend that says in the chat it can let its wish go asks before the wish goes', async ctx => {
+  const { wish } = wished(ctx);
+  calls.length = 0;
+  wishes.heardLetGo('pip', '2026-07-15');
+  const line = document
+    .getElementById('toast')
+    .children.find(l => typeof l === 'object' && l.dataset.words === t('wish.let_go_ask', { name: 'Pip' }));
+  assert.ok(line, 'asks the owner');
+  assert.deepEqual(calls, [], 'nothing goes before the answer');
+  const go = line.children.find(c => c.className === 'toast-action');
+  assert.equal(go.textContent, t('wish.let_go'));
+  await go.onclick({ stopPropagation() {} });
+  assert.deepEqual(calls, [['letGoWish', '2026-07-15']]);
+  assert.equal(wish.letGo, true);
+  calls.length = 0;
+  wishes.heardLetGo('miso', '2026-07-15');
+  wishes.heardLetGo('pip', '2026-07-15');
+  assert.equal(
+    document
+      .getElementById('toast')
+      .children.filter(l => typeof l === 'object' && l.dataset.words === t('wish.let_go_ask', { name: 'Pip' })).length,
+    0,
+    'the answered line is gone, and none comes for another friend or a wish let go already',
+  );
+});
+
+test('a wish the day cannot give any more fades, and its friend says so', async ctx => {
+  const { mark, wish, v } = wished(ctx, { kind: 'bitterling' });
+  calls.length = 0;
+  const evening = new Date(2026, 6, 15, 19);
+  await wishes.fadeLost(evening, { season: 'summer', event: null, period: 'auto', plants: [] });
+  assert.deepEqual(calls, [['letGoWish', '2026-07-15']]);
+  assert.equal(wish.letGo, true);
+  assert.ok(mark.removed);
+  assert.ok(list('wish.faded').includes(v.bubble.textContent), 'its friend says so');
+});
+
+// Feedback: the tag stayed on its friend all day. It shows for a few minutes after the wish, then
+// rests: it comes back under the pointer or the keyboard (as the name tag does), when the rod is in
+// hand for a fish, when what it asks for comes back to the yard, and once when the day is about to
+// pass it. Hide for today on the card keeps it off until the day ends.
+const at = (hour, minute = 0) => new Date(2026, 6, 15, hour, minute);
+const resting = mark => mark.classList.contains('resting');
+
+test('the wish tag shows for a few minutes, then rests until it is wanted', ctx => {
+  const { mark } = wished(ctx, {}, at(12).getTime());
+  assert.ok(!resting(mark), 'it shows when the wish comes');
+  renderWish('2026-07-15', at(12, 4).getTime());
+  assert.ok(!resting(mark), 'for a few minutes');
+  renderWish('2026-07-15', at(12, 6).getTime());
+  assert.ok(resting(mark), 'then it rests');
+  const css = readFileSync(new URL('../src/styles/friends.css', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+  // Hidden unless pointed at, focused or its card is open; one hiding rule, so the tag still hides
+  // while its friend speaks or plays.
+  assert.match(
+    css,
+    /\.pet-label:not\(\.pointing, \.focused\) \.wish-mark\.resting:not\(:hover, \[aria-expanded="true"\]\) \{[^}]*visibility: hidden/,
+  );
+  assert.doesNotMatch(css, /\.wish-mark\.resting[^{]*\{[^}]*visibility: visible/);
+});
+
+test('a resting fish wish comes back while a friend fishes', ctx => {
+  const { mark } = wished(ctx, {}, at(12).getTime());
+  renderWish('2026-07-15', at(12, 6).getTime());
+  wishes.wakeWish('bug', at(12, 6).getTime());
+  assert.ok(resting(mark), 'not for another book');
+  wishes.wakeWish('fish', at(12, 6).getTime());
+  assert.ok(!resting(mark), 'the rod is in hand');
+  renderWish('2026-07-15', at(12, 10).getTime());
+  assert.ok(!resting(mark), 'for a few minutes');
+  renderWish('2026-07-15', at(12, 12).getTime());
+  assert.ok(resting(mark));
+  const fishing = readFileSync(new URL('../src/yard/catch.js', import.meta.url), 'utf8');
+  assert.match(fishing, /wakeWish\('fish'\)/, 'catch.js wakes it when fishing starts');
+});
+
+test('a resting tag comes back when its wish can come again, and once before the day passes it', ctx => {
+  const { mark } = wished(ctx, { kind: 'bitterling' }, at(12).getTime());
+  const place = (fishing, more = {}) => ({
+    season: 'summer',
+    period: 'day',
+    weather: 'clear',
+    event: null,
+    fishing,
+    wildlife: true,
+    plants: [],
+    chosen: 'auto',
+    ...more,
+  });
+  renderWish('2026-07-15', at(12, 6).getTime());
+  wishes.lookAgain(at(12, 6), place(false));
+  assert.ok(resting(mark), 'away from the water it stays resting');
+  wishes.lookAgain(at(12, 7), place(true));
+  assert.ok(!resting(mark), 'back by the water, the bitterling can bite again');
+  renderWish('2026-07-15', at(12, 13).getTime());
+  wishes.lookAgain(at(12, 13), place(true));
+  assert.ok(resting(mark), 'still there, it rests again');
+  // A bitterling bites in the morning and by day: past five the evening has come.
+  wishes.lookAgain(at(16, 40), place(true));
+  assert.ok(!resting(mark), 'the last half hour it can come');
+  renderWish('2026-07-15', at(16, 46).getTime());
+  wishes.lookAgain(at(16, 46), place(true));
+  assert.ok(resting(mark), 'said once');
+  wishes.lookAgain(at(16, 40), place(true, { chosen: 'day' }));
+  assert.ok(resting(mark), 'a time of day picked by hand does not end it');
+});
+
+test('Hide for today takes the tag off until the day ends, and the wish can still come true', async ctx => {
+  const { mark, wish } = wished(ctx);
+  wishes.setupWishCard({ talk: () => {}, hint: () => null });
+  calls.length = 0;
+  mark.dispatch('click');
+  const hide = document.getElementById('wish-hide');
+  assert.equal(hide.textContent, t('wish.hide_today'));
+  await hide.onclick();
+  assert.deepEqual(calls, [['hideWish', '2026-07-15']], 'for its own day');
+  assert.equal(wish.hidden, true);
+  assert.ok(mark.removed, 'the tag comes off');
+  assert.equal(document.getElementById('wish-card').hidden, true);
+  assert.ok(rules.answers(wish, '2026-07-15', 'fish', 'carp'), 'still open');
+  renderWish('2026-07-15');
+  wishes.wakeWish('fish');
+  assert.ok(!state.views.get('pip').wishMark, 'nothing brings it back that day');
+});
+
+test('every wish line and word is in all four languages', async () => {
+  try {
+    for (const language of ['ko', 'en', 'ja', 'zh-hans']) {
+      await setLanguageForTests(language);
+      for (const key of [
+        'wish.card_title',
+        'wish.about_fish',
+        'wish.about_bug',
+        'wish.about_flower',
+        'wish.let_go',
+        'wish.let_go_ask',
+        'wish.hide_today',
+      ])
+        assert.notEqual(t(key, { name: 'Pip' }), key, `${language} ${key}`);
+      assert.ok(t('wish.card_title', { name: 'Pip' }).includes('Pip'));
+      assert.ok(t('wish.let_go_ask', { name: 'Pip' }).includes('Pip'));
+      assert.ok(list('wish.let_go_said').length >= 2 && list('wish.faded').length >= 2, language);
+    }
+  } finally {
+    await setLanguageForTests('en');
+  }
+});
+
+test("the card is wired once, the chat sends its day, and the friend's word reaches the yard", () => {
+  const source = name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
+  const app = source('app.js');
+  assert.match(app, /setupWish\(\{ talk: openChat, hint: findHint \}\)/);
+  assert.match(app, /'wish-let-go': e => heardLetGo\(e\.petId\)/);
+  assert.match(source('panel/chat.js'), /call\('chat', [^)]*localDay\(new Date\(\)\)\)/, "the page's own day");
+  const html = source('index.html');
+  for (const id of [
+    'wish-card',
+    'wish-card-title',
+    'wish-card-art',
+    'wish-card-name',
+    'wish-card-about',
+    'wish-card-hint',
+    'wish-talk',
+    'wish-let-go',
+    'wish-hide',
+  ])
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  assert.match(html, /id="wish-card"[^>]*role="dialog"[^>]*aria-labelledby="wish-card-title"[^>]*hidden/);
+  const css = source('styles/friends.css').replace(/\s+/g, ' ');
+  assert.match(css, /\.wish-card \{[^}]*position: absolute/);
 });

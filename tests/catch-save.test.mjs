@@ -220,7 +220,7 @@ for (const reeled of [false, true])
     }
   });
 
-// Making the window smaller or larger (the mini window, a drag on its edge) keeps the fishing going:
+// Making the window smaller or larger (a small window, a drag on its edge) keeps the fishing going:
 // the friend still walks to the lake, or stays at it with its float on the water.
 test('fishing goes on when the window changes size, on the way to the lake and at it', async context => {
   context.mock.timers.enable({ apis: ['setTimeout'] });

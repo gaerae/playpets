@@ -239,6 +239,7 @@ const TABLE: &[(&str, &str)] = &[
     ("guide.words.bugs", "bug|bugs|insect|insects|butterfly|butterflies|firefly|fireflies|dragonfly|dragonflies|cricket|crickets"),
     ("guide.words.garden", "garden|gardening|flower|flowers|seed|seeds|plant|planting|dig|digging|sapling|saplings|tree|trees|keepsake|keepsakes"),
     ("guide.words.gifts", "gift|gifts|present|presents|memento|decoration|decorations"),
+    ("guide.words.wish", "a wish|wishes|wish tag|my wish|your wish|the wish|its wish|grant a wish"),
     ("guide.words.games", "game|games|hide and seek|hide-and-seek|parade|play tag|picnic"),
     ("guide.words.closeness", "closeness|close|closer|level|levels|hearts"),
     ("guide.words.invite", "invite|inviting|import|importing|new friend|new friends|add a friend|pet file"),
@@ -247,7 +248,7 @@ const TABLE: &[(&str, &str)] = &[
     ("guide.words.scene", "weather|season|seasons|background|backgrounds"),
     ("guide.words.ai", "ollama|api key|model|models|connect an ai|ai connection"),
     // What happened in the yard lately, in a friend's own words (chat/today.rs).
-    ("today.first_fish", "{name}: we caught our first one at the lake!"),
+    ("today.first_fish", "{name}: we caught our first one!"),
     ("today.first_bug", "{name}: we caught our first one in the yard!"),
     ("today.first_flower", "{name}: our first one bloomed in the garden!"),
     ("today.first_tree", "{name}: our first one grew all the way up!"),
@@ -257,4 +258,5 @@ const TABLE: &[(&str, &str)] = &[
     ("today.gift", "{name}: I brought it as a gift!"),
     ("today.memento", "{name}: I brought it as my memento!"),
     ("today.closeness", "Our closeness right now: {level}"),
+    ("today.wish", "I wished to see {name} today. It hasn't come yet."),
 ];

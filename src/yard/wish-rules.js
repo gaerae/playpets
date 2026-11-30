@@ -8,6 +8,7 @@ import { lines, t } from '../core/i18n.js';
 import { fnv1a } from '../core/math.js';
 import { bugChances, fishHere, fishWeight, nameKey, weighted } from './catalog.js';
 import { stageOf, untilBloom } from './growth.js';
+import { periodFor, WEATHERS } from './scene.js';
 
 /** Minutes the yard is seen on a day before a friend may wish. */
 export const WISH_AFTER = 3;
@@ -17,8 +18,8 @@ export const WISH_CHANCE = 0.25;
 const LISTS = { fish: 'fish', bug: 'bugs', flower: 'flowers' };
 const LINES = { fish: 'wish.fish', bug: 'wish.bug', flower: 'wish.flower' };
 
-/** Whether `wish` is still open on `today`: made that day and not granted yet. */
-export const wishOpen = (wish, today) => !!wish && wish.day === today && !wish.granted;
+/** Whether `wish` is still open on `today`: made that day, not granted yet and not let go. */
+export const wishOpen = (wish, today) => !!wish && wish.day === today && !wish.granted && !wish.letGo;
 /** Whether `kind` of `book`, just caught or in bloom, is what the open wish asked for. */
 export const answers = (wish, today, book, kind) => wishOpen(wish, today) && wish.book === book && wish.kind === kind;
 
@@ -46,6 +47,24 @@ export function wishChoices({ season, period, weather, event = null, fishing, wi
       buds.add(plant.kind);
   const flowers = [...buds].map(kind => ({ book: 'flower', kind, weight: 1 }));
   return [...fish, ...bugs, ...flowers];
+}
+
+// The times of day still to come from `hour` to midnight.
+const periodsLeft = hour => new Set(Array.from({ length: 24 - hour }, (_, i) => periodFor(hour + i)));
+/** Whether the day can still give what `wish` asked for. Only the clock ends one: with the time of
+ * day on Auto (`period`), a fish or bug that comes at none of the times left today (in any weather,
+ * which may change), or a flower with no plant of its kind to bloom before the day ends (`dayEnds`,
+ * ms). A time picked by hand can be picked again, and a place with no lake can be left, so neither
+ * ends it. */
+export function stillPossible(wish, { season, event = null, period, hour, plants = [], now, dayEnds }) {
+  if (wish.book === 'flower')
+    return plants.some(p => p.kind === wish.kind && !p.bloomed && now + untilBloom(p.planted, now) < dayEnds);
+  if (period !== 'auto') return true;
+  const left = [...periodsLeft(hour)];
+  if (wish.book === 'fish') return left.some(p => fishHere(season, p, event).some(f => f.id === wish.kind));
+  return left.some(p =>
+    Object.keys(WEATHERS).some(w => bugChances(season, p, w, event).some(b => b.id === wish.kind && b.chance > 0)),
+  );
 }
 
 /** One of `choices`: a book first, each as likely (a firefly wish is not drowned by every fish),

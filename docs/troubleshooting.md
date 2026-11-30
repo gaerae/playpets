@@ -13,7 +13,7 @@
 | CI fails on only one environment | Only a specific runner (Windows, Linux arm64, and so on) in the `build` workflow is red |
 | A Windows user reports a problem | A console window appears, SmartScreen warns, a folder does not open, or AI chat does not work |
 | The release workflow fails or files are missing | A `release` or `distribute` run fails, or the draft is missing files |
-| The installed app cannot find updates | "Check for updates" in the Settings tab shows an error or does not find the new version |
+| The installed app cannot find updates | "Check for updates" in **Settings → App updates** shows an error or does not find the new version |
 | A signing key is lost or leaked | The key file and backup are gone, or a secret exposure alert arrives |
 | The app is slow or uses a lot of battery | User reports, fan noise, high CPU in the activity monitor |
 
@@ -63,7 +63,7 @@
 - First check whether that release has `latest.json`.
   - No: the updater signing secret was missing. Add the secret and rebuild.
   - Yes: check the user's install method. Linux deb and AppImage each need a file in their own format in `latest.json`.
-- The Settings tab shows "Couldn't check for updates": check the network, and check that the latest GitHub release is not a draft.
+- **Settings → App updates** shows "Couldn't check for updates": check the network, and check that the latest GitHub release is not a draft.
   - Drafts and pre-releases never count as "latest".
 
 **A signing key is lost or leaked**

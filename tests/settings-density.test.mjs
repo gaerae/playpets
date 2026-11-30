@@ -65,7 +65,11 @@ test('every panel takes the width of its kind from one token', async () => {
   const dock = 'width:min\\(var\\(--dock-panel-width\\),calc\\(100% - 24px\\)\\)';
   assert.match(await readCss('caption'), new RegExp(`(?:^|\\})\\.scene-menu\\{[^}]*${dock}`));
   assert.match(await readCss('shell'), new RegExp(`(?:^|\\})\\.yard-controls-panel\\{[^}]*${dock}`));
-  assert.match(await readCss('play'), new RegExp(`body:not\\(\\.compact\\)\\.play-board\\{[^}]*${dock}`));
+  // Play in a full window is as wide as a sheet: winter's five Together tiles share one row.
+  assert.match(
+    await readCss('play'),
+    /body:not\(\.compact\)\.play-board\{[^}]*width:min\(var\(--sheet-width\),calc\(100% - 24px\)\)/,
+  );
   const panel = await readCss('panel');
   assert.match(panel, /\.layout\.panel-open \.side-panel\{[^}]*width:min\(var\(--sheet-width\),calc\(100% - 24px\)\)/);
   assert.doesNotMatch(panel, /panel-invite[^{]*\{[^}]*width:min\(480px/, "Invite is a sheet like a friend's");
