@@ -529,9 +529,6 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   flex: 1;
   min-height: 0;
 }
-.album-picker {
-  display: none;
-}
 /* The whole collection's count, with a thin line that fills as the books do. */
 .album-total {
   margin: 2px 0 0;
@@ -1324,7 +1321,9 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 .decorating-stage {
   position: relative;
   z-index: 1;
-  height: min(300px, 44vh);
+  /* Short windows give the room to the tray: the heading, the status, the books and the padding
+     take about 150px (more in Segoe UI), the tray up to 30vh, and the dialog then fits without a scrollbar of its own. */
+  height: min(300px, 44vh, calc(70vh - 180px));
   margin-top: 10px;
   border-radius: var(--radius-card);
   background: radial-gradient(120% 80% at 50% 30%, #2a3766, #141c38 70%);
@@ -1728,31 +1727,6 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
     --ornament-button-line: #4a4f6b;
   }
 }
-@media (max-width: 640px), (max-height: 480px) {
-  .decorating-dialog {
-    width: calc(100vw - 16px);
-    max-width: none;
-    padding: 12px;
-  }
-  .decorating-stage {
-    height: min(230px, 38vh);
-  }
-  /* A column holds six full-width characters on one line (チューリップ) at the smallest size;
-     longer names still wrap to two. */
-  .decorating-tray {
-    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
-  }
-  .ornament-chip {
-    padding-inline: 2px;
-  }
-  .ornament-chip-name {
-    font-size: var(--font-xs);
-  }
-  .ornament-card-art,
-  .ornament-card-art svg {
-    height: 48px;
-  }
-}
 .connection-help {
   padding: 10px 12px;
   border-radius: var(--radius-card);
@@ -1915,146 +1889,6 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
     filter: brightness(0) invert(0.16) drop-shadow(1px 0 0 var(--album-sketch))
       drop-shadow(-1px 0 0 var(--album-sketch)) drop-shadow(0 1px 0 var(--album-sketch))
       drop-shadow(0 -1px 0 var(--album-sketch));
-  }
-}
-
-/* A compact collection uses one familiar chooser instead of two rows of tabs. */
-@media (max-width: 640px), (max-height: 480px) {
-  .album-tabs {
-    display: none;
-  }
-  /* One page: no left page, the heading back on top and each card's words on it. */
-  .album-dialog[open] {
-    display: flex;
-    flex-direction: column;
-    background: var(--album-page);
-  }
-  .album-dialog[open]::before,
-  .album-dialog[open]::after,
-  .album-detail {
-    display: none;
-  }
-  .album-dialog .dialog-heading {
-    display: flex;
-  }
-  .album-dialog .dialog-heading > div:first-child,
-  .album-heading-actions,
-  .album-dig-status,
-  .album-grid {
-    padding: 0;
-  }
-  .album-dig-status {
-    margin: 0 0 6px;
-    font-size: var(--font-xs);
-  }
-  .album-card .album-hint,
-  .album-card.unknown strong {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-  }
-  .album-picker {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-block: 6px;
-    font-size: var(--font-sm);
-  }
-  .album-picker select {
-    flex: 1;
-    min-width: 0;
-    min-height: 36px;
-  }
-  .album-dialog {
-    padding: 12px;
-  }
-  /* One column is a list, not rows of cards side by side: each card keeps its own height, or the
-     book's tallest would leave one card to a 320px window. */
-  .album-grid {
-    grid-template-columns: 1fr;
-    gap: 6px;
-    grid-auto-rows: auto;
-  }
-  /* A narrow page lists the specimens as rows: the drawing on its ground, then the words. */
-  .album-card {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    justify-items: start;
-    align-content: center;
-    gap: 2px 10px;
-    padding: 6px 8px 6px 6px;
-    text-align: left;
-  }
-  .album-specimen {
-    grid-row: 1 / span 4;
-    width: 56px;
-    height: 56px;
-    margin: 0;
-  }
-  .album-specimen svg {
-    max-width: 50px;
-    height: 46px;
-  }
-  .album-specimen > .tail-peek {
-    --u: 1px;
-  }
-  /* The words take the second column; the corner tags stay where they are put on the card. */
-  .album-card > :not(.album-specimen, .album-no, .album-heart) {
-    grid-column: 2;
-  }
-  .album-no {
-    top: 4px;
-    left: auto;
-    right: 8px;
-  }
-  .album-heart {
-    top: 44px;
-    right: auto;
-    left: 46px;
-  }
-  .album-hint {
-    margin-bottom: 0;
-  }
-  /* Where to look, on the card: each row its word, then its pictures, smaller, from the left. */
-  .album-card .album-clues {
-    align-items: start;
-    gap: 3px;
-  }
-  .album-card .album-clues .clue-row {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 6px;
-  }
-  .album-card .album-clues .clue-items {
-    justify-content: start;
-    gap: 2px 6px;
-  }
-  .album-card .album-clues .clue > i {
-    width: 22px;
-    height: 22px;
-  }
-  .album-card .album-clues .clue-arrow {
-    margin-top: 8px;
-  }
-  .album-record {
-    margin-top: 2px;
-  }
-  .album-rare,
-  .album-now {
-    position: static;
-    width: fit-content;
-  }
-  .album-dialog .dialog-heading h2 {
-    font-size: var(--font-lg);
-  }
-}
-/* A short window keeps its height for the list: the chooser already shows each book's count. */
-@media (max-height: 480px) {
-  .album-total::after {
-    display: none;
   }
 }
 

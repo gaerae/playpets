@@ -8,6 +8,7 @@ import { joinList, joinSentences, language, t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
 import { systemSouth } from '../core/season.js';
 import { $, call, data, name, recall, remember } from '../core/state.js';
+import { closeWhenSmall, needsRoom } from '../core/window-size.js';
 import { previewSvg, sharpen } from '../yard/art.js';
 import { albumSeen, bookSeen, newBooks, rareKind, showCard, stampOf } from '../yard/card.js';
 import {
@@ -290,8 +291,8 @@ function card(b, kind, entry, index, current, now) {
   stage.setAttribute('aria-label', kindName(b, kind, entry));
   stage.setAttribute('aria-controls', 'album-detail');
   el.append(stage);
-  // Where to look, as the left page shows it: a small window, which has no left page, shows it on
-  // the card.
+  // Where to look, as the left page shows it, kept on the card for a screen reader (dialog.css
+  // hides it there).
   const name = document.createElement('strong'),
     hint = hintFor(b, kind, 'small', 'album-hint');
   name.textContent = kindName(b, kind, entry);
@@ -453,7 +454,6 @@ export function renderAlbum() {
     share[id] = count / b.kinds.length;
     tally.textContent = `${count}/${b.kinds.length}`;
   }
-  if ($('album-select')) listBooks($('album-select'));
   $('album-total').textContent = t('catch.total', { caught: found, total });
   $('album-total').style.setProperty('--album-found', found / total);
   const news = newBooks();
@@ -562,7 +562,7 @@ function moveAmongCards(e) {
   picks[Math.min(Math.max(next, 0), picks.length - 1)].focus();
 }
 // The book's left page: the chosen kind's drawing, large, its name and its record, or where to look
-// for one not found yet. In a small window the book is one page and this one is not shown (dialog.css).
+// for one not found yet.
 function leftPage(b, kind, entry, index) {
   const page = $('album-detail');
   if (!page) return;
@@ -604,8 +604,8 @@ function leftPage(b, kind, entry, index) {
   // Found, it still says where more of it are.
   if (entry) parts.push(hintFor(b, kind, 'small', 'album-detail-hint'));
   page.replaceChildren(...parts);
-  // Large, the card's preview would blur: it turns into the drawing once its sheet is decoded. A
-  // small window shows no left page, and decodes nothing for it.
+  // Large, the card's preview would blur: it turns into the drawing once its sheet is decoded; a
+  // page not shown decodes nothing.
   if (page.getClientRects?.().length) sharpen(stage);
 }
 // Only the cards that changed take their new drawing: the rest of the book, and the pictures in it,
@@ -631,27 +631,6 @@ function toFirstNow() {
 }
 // Whether `id` names a book (a saved or asked-for one may not, any more).
 const isBook = id => Object.hasOwn(BOOKS, id);
-// The compact chooser holds every book, as the row of tabs does.
-function listBooks(picker) {
-  const ids = Object.keys(BOOKS);
-  if (picker.dataset.books !== ids.join()) {
-    picker.dataset.books = ids.join();
-    picker.replaceChildren(
-      ...ids.map(id => {
-        const option = document.createElement('option');
-        option.value = id;
-        option.textContent = t(BOOKS[id].tab);
-        return option;
-      }),
-    );
-  }
-  // Each option carries its book's count, once the tabs that keep it are there.
-  for (const option of picker.options || []) {
-    const tally = document.querySelector(`[data-count="${option.value}"]`)?.textContent;
-    option.textContent = tally ? `${t(BOOKS[option.value].tab)} ${tally}` : t(BOOKS[option.value].tab);
-  }
-  picker.value = book;
-}
 // The books whose every kind has been found, so far as this yard has seen; books full before it
 // first looked count as seen, so an old yard is not told about them late.
 const DONE = 'album-books-done';
@@ -690,12 +669,11 @@ export function booksDone() {
 }
 /** Opens the album (the tools' button), at a given book when a card asks for it. */
 export function openAlbum(open = null) {
+  // A small window has no room for its pages: a card, its clues and the books together.
+  if (needsRoom(t('album.bigger'), () => openAlbum(open))) return;
   // From its own button, at the latest book with something new in it.
   open ??= newBooks().findLast(isBook);
-  if (open && isBook(open)) {
-    book = open;
-    if ($('album-select')) $('album-select').value = open;
-  }
+  if (open && isBook(open)) book = open;
   $('album-dialog').showModal();
   renderAlbum();
   toFirstNow();
@@ -714,16 +692,6 @@ export function setupAlbum() {
     if (document.activeElement === document.body)
       $(document.body.classList.contains('compact') ? 'yard' : 'play-button').focus();
   });
-  const picker = $('album-select');
-  if (picker) {
-    listBooks(picker);
-    picker.onchange = () => {
-      if (!isBook(picker.value)) return;
-      book = picker.value;
-      renderAlbum();
-      toFirstNow();
-    };
-  }
   $('album-tabs').replaceChildren(
     ...Object.entries(BOOKS).map(([id, b]) => {
       const tab = document.createElement('button'),
@@ -769,6 +737,7 @@ export function setupAlbum() {
     evenCards();
   });
   $('close-album').onclick = () => $('album-dialog').close();
+  closeWhenSmall($('album-dialog'));
   closeOnBackdrop($('album-dialog'));
   const tabs = [...document.querySelectorAll('.album-tabs [data-book]')];
   for (const tab of tabs) {

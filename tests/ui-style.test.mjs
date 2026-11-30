@@ -284,15 +284,11 @@ test('the menu sets its three places side by side in every window, so Close wind
 
 // A row of cards not found yet was shorter than a row with a find. Every row is at least the
 // book's tallest card (album.js evenCards), and grows if a card is taller still, so nothing is cut.
-// A small window's one column is a list, not rows of cards: there each card keeps its own height,
-// or one card would fill a 320px window.
-test("every row of album cards is at least the book's tallest card, where cards stand side by side", async () => {
+// The album opens only outside a small window (core/window-size.js), so it has no one-page layout.
+test("every row of album cards is at least the book's tallest card", async () => {
   const css = await styles();
   assert.match(css, /(?:^|\})\.album-grid\{[^}]*grid-auto-rows:minmax\(var\(--album-card,auto\),auto\)/);
-  const small = css.match(
-    /@media\(max-width:640px\),\(max-height:480px\)\{\.album-tabs\{display:none;?\}(.*?)\}\}/,
-  )?.[1];
-  assert.match(small, /\.album-grid\{grid-template-columns:1fr;[^}]*grid-auto-rows:auto/);
+  assert.doesNotMatch(css, /\.album-picker|\{\.album-tabs\{display:none/);
 });
 
 // At 760 by 520 the album's large picture pushed the hint on where to find a kind below the left
@@ -1727,13 +1723,6 @@ test("the album's Now tag is leaf green, apart from the tan of a find's record",
   assert.doesNotMatch(now, /--green-soft/);
 });
 
-// In a small window a card's words take its second column, but its corner tags (the number, a
-// memento's heart) stay where they are put on the card, not offset from that column.
-test("a small window's album card keeps its corner tags out of the words' column", async () => {
-  const css = await styles();
-  assert.match(css, /\.album-card>:not\(\.album-specimen,\.album-no,\.album-heart\)\{grid-column:2;?\}/);
-});
-
 // The corner button of a small window carries the album's dot, and stays in sight while it does.
 test("a small window's corner button wears the new-find dot and stays in sight with it", async () => {
   const css = await styles();
@@ -1759,4 +1748,25 @@ test('a still answer brightens the drawing without an animation', async () => {
 // Catch a bug wears the bug book's picture, not Play's own, so Find's four tools are told apart.
 test('Catch a bug has a picture of its own in Play', async () => {
   assert.match(await styles(), /#bug-tool \[data-icon\]\{background-image:url\("\.\.\/art\/ui\/book-bug\.webp"\)/);
+});
+
+// Windows' grey, square scrollbars were the one cold thing on the warm page. There they take the
+// panel's wood: a rounded thumb on a clear track, honey under the pointer, from the theme's own
+// colours so dark mode follows. Only on Windows (window.js marks it): on macOS a styled scrollbar
+// would no longer be an overlay.
+test("Windows' scrollbars wear the page's colours, and only Windows'", async () => {
+  const css = await styles();
+  const on = String.raw`:is\(\.windows,\.windows \*\)::-webkit-scrollbar`;
+  assert.match(css, new RegExp(`(?:^|\\})${on}\\{width:12px;height:12px;?\\}`));
+  assert.match(
+    css,
+    new RegExp(`${on}-thumb\\{[^}]*border-radius:var\\(--radius-pill\\);[^}]*background:var\\(--garden-rim\\)`),
+  );
+  assert.match(css, new RegExp(`${on}-thumb:hover\\{background-color:var\\(--garden-honey-deep\\)`));
+  assert.match(css, new RegExp(`${on}-track,${on}-corner\\{background:transparent`));
+  // Every scrollbar rule is Windows' own, and none sets the standard properties, which would turn
+  // the dressed ones off in Chromium.
+  for (const [rule] of css.matchAll(/[^{}]*::-webkit-scrollbar[^{]*\{/g))
+    assert.match(rule, new RegExp(`^(?:${on}[\\w:-]*,?)+\\{$`), rule);
+  assert.doesNotMatch(css, /scrollbar-(?:color|width):/);
 });

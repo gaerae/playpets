@@ -221,6 +221,7 @@ Only outdoors in clear weather; rain and snow stop them, apart from the rainy se
 ### Album
 
 - **Play → Find → Album**. It opens as a book with a ribbon tab for each of its eight books: Flowers, Aquatic life, Bugs, Gifts, Trees, Keepsakes, Footprints, Spring shoots.
+- In a small window the album asks for more room instead of opening: press **Reset window size** and it opens there.
 - Every kind is listed, and the card you pick shows large on the left page. Caught: how many, and the biggest fish. Not yet: a pencil outline.
 - How to find a kind shows in pictures, each with one word: **How**, **When** and **Best in**. Point at them to read it as a sentence.
 - A fish, bug or flower not found yet that the yard could give right now wears a green **Now** tag, and the book opens on the first one.
@@ -285,7 +286,7 @@ In Hill garden, Wild garden or Lakeside cottage, with the little Christmas tree 
 
 ### Decorating the Christmas tree
 
-Press the Christmas tree to decorate it.
+Press the Christmas tree to decorate it. In a small window it asks for more room first: press **Reset window size** and it opens.
 
 - Hang things you've found in the album on the tree's free spots, as many as there are: flowers, trees, gifts and keepsakes. Aquatic life and bugs stay in the water and the grass.
 - Each becomes a small ornament tinted by kind; point at one to see what it is.

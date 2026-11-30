@@ -48,7 +48,7 @@ export const strings = {
   'discovery.no_saplings': '苗木がありません。穴を掘って探してみましょう。',
   'discovery.sapling_source': '穴を掘ると苗木が見つかります。植えると1本使います。',
   'discovery.tree_pick': '植える木を選ぶ',
-  'album.category': '図鑑の種類',
+  'album.bigger': 'ウィンドウを大きくすると図鑑を開けます。',
   'discovery.tree_total': '植えた木は合計{limit}本です。先に1本片づけてください。',
 
   'discovery.explore': '探す',
@@ -460,6 +460,7 @@ export const strings = {
   'decor.memento_title': '{name}の思い出のプレゼント、{kind}。ドラッグで動かせます',
   'decor.title_decorate': '{kind}、押すと飾りつけ、ドラッグで動かせます',
   'decorating.title': 'ツリーを飾ろう',
+  'decorating.bigger': 'ウィンドウを大きくするとツリーを飾れます。',
   'decorating.all': 'すべて',
   'decorating.left': 'ツリーにはあと{count}か所飾れます。',
   'decorating.full': 'ツリーがいっぱいです。ひとつ外すと入れ替えられます。',

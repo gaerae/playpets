@@ -44,7 +44,7 @@ export const strings = {
   'discovery.no_saplings': 'No saplings yet. Try digging to find one.',
   'discovery.sapling_source': 'Find saplings by digging. Planting uses one.',
   'discovery.tree_pick': 'Choose a tree to plant',
-  'album.category': 'Collection',
+  'album.bigger': 'Make the window bigger to open the album.',
   'discovery.tree_total': 'You have {limit} planted trees. Remove one before planting another.',
 
   'discovery.explore': 'Explore',
@@ -459,6 +459,7 @@ export const strings = {
   'decor.memento_title': '{kind}, {name}’s memento: drag to move it',
   'decor.title_decorate': '{kind}, press to decorate it or drag to move it',
   'decorating.title': 'Decorate the tree',
+  'decorating.bigger': 'Make the window bigger to decorate the tree.',
   'decorating.all': 'All',
   'decorating.left': 'Spots left on the tree: {count}.',
   'decorating.full': 'The tree is full. Take one down to change it.',

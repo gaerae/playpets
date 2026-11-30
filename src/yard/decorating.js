@@ -22,6 +22,7 @@ import { clamp, percent, pick } from '../core/math.js';
 import { canvas, drawStill, reduced } from '../core/sprites.js';
 import { $, call, data, toast, views } from '../core/state.js';
 import { spoken } from '../core/text.js';
+import { closeWhenSmall, needsRoom } from '../core/window-size.js';
 import { artSize, artSvg } from './art.js';
 import { giftKind } from './catalog.js';
 import { shownDecor } from './decor.js';
@@ -96,6 +97,8 @@ export function openDecorating() {
   const dialog = $('decorating-dialog'),
     found = shownDecor('xmas_tree');
   if (!found || dialog.open) return;
+  // A small window has no room for the tree, the tray and the card together.
+  if (needsRoom(t('decorating.bigger'), openDecorating)) return;
   const grand = found.button.classList.contains('xmas-grand'),
     gift = giftKind('xmas_tree'),
     art = grand ? gift.night.art : gift.art,
@@ -670,6 +673,7 @@ export function setupDecorating() {
     dialog.close();
   });
   card.addEventListener('keydown', tabFromCard);
+  closeWhenSmall(dialog);
   dialog.addEventListener('close', () => {
     const button = view?.button;
     hideCard();

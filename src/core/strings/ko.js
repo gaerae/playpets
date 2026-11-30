@@ -45,7 +45,7 @@ export const strings = {
   'discovery.no_saplings': '묘목이 없어요. 땅파기로 찾아보세요.',
   'discovery.sapling_source': '땅파기로 묘목을 얻어요. 심을 때 하나를 써요.',
   'discovery.tree_pick': '심을 나무 고르기',
-  'album.category': '도감 분류',
+  'album.bigger': '창을 키우면 도감을 볼 수 있어요.',
   'discovery.tree_total': '심은 나무가 모두 {limit}그루예요. 먼저 한 그루를 정리해 주세요.',
 
   'discovery.explore': '탐색',
@@ -456,6 +456,7 @@ export const strings = {
   'decor.memento_title': '{name}의 추억의 선물 {kind}, 끌어서 옮길 수 있어요',
   'decor.title_decorate': '{kind}, 눌러서 꾸미거나 끌어서 옮길 수 있어요',
   'decorating.title': '트리 꾸미기',
+  'decorating.bigger': '창을 키우면 트리를 꾸밀 수 있어요.',
   'decorating.all': '전체',
   'decorating.left': '트리에 {count}자리 더 걸 수 있어요.',
   'decorating.full': '트리가 가득 찼어요. 하나를 내리면 바꿀 수 있어요.',

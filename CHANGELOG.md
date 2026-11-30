@@ -15,6 +15,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The smallest keepsakes set out from the album come out bigger: a freshwater pearl or a glass marble now reads beside a friend. Larger ones keep their size, and smaller things are still smaller than big ones. Bugs stay small.
 - What the album sets out stands at a size that fits beside a friend. The Christmas trees are as tall as a tree, so the baubles hung on them can be seen, and the grand tree on Christmas night grows by half again. The smallest trees stand clearly taller than a friend. A signpost, a birdhouse, a mailbox and a lamp come up to a friend's shoulder, and a watermelon, a flowerpot, a hydrangea or a camellia no longer looks like a crumb.
 - A bauble on the Christmas tree shows what hangs there: the flower, tree, gift or treasure it stands for is drawn inside it, in the yard and on the desktop. On a tree too small to read it, the bauble keeps only its colour.
+- **Decorate the tree** and the **Album** open only when the window is big enough for them. In a small window they tell you so and offer **Reset window size**, and open once the window is bigger; making the window small closes them. The album's one-page small-window layout and its book chooser are gone. In a short window the tree picture gives way, so decorating fits without scrolling.
 - In a small window a friend's **Wish** tag shows only its picture. Pressing the tag, in any window, has the friend say its wish again.
 
 ### Fixed
@@ -26,6 +27,10 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - In the garden workshop friends no longer walk across a desk's legs, a stool, the bench's ends or the tea cushions: each piece of furniture keeps its own outline, and friends walk round it.
 - In winter, **Play → Group games** keeps all five games on one row, every name whole: **Play** is a little wider in a full window, and **Let them chat** no longer drops to a wide row of its own that made the panel scroll.
 - In Settings, the switch rows under **Language & startup** and **Friends & AI** light up in the panel's honey colour under the pointer, not green.
+
+### Website and docs
+
+- The guide says the album and tree decorating ask for a bigger window when the window is small.
 
 ## [1.10.1] - 2026-11-29
 

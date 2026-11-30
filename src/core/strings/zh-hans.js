@@ -46,7 +46,7 @@ export const strings = {
   'discovery.no_saplings': '还没有树苗，试试挖土寻找吧。',
   'discovery.sapling_source': '挖土可以找到树苗，种植时消耗一棵。',
   'discovery.tree_pick': '选择要种的树',
-  'album.category': '图鉴分类',
+  'album.bigger': '把窗口放大就能打开图鉴。',
   'discovery.tree_total': '总共已种{limit}棵树，请先移除一棵。',
 
   'discovery.explore': '探索',
@@ -456,6 +456,7 @@ export const strings = {
   'decor.memento_title': '{name}的纪念礼物{kind}，可以拖动',
   'decor.title_decorate': '{kind}，点一下可以装饰，也可以拖动',
   'decorating.title': '装饰圣诞树',
+  'decorating.bigger': '把窗口放大就能装饰圣诞树。',
   'decorating.all': '全部',
   'decorating.left': '树上还能挂{count}个。',
   'decorating.full': '树已经挂满了。取下一个就能换上别的。',
