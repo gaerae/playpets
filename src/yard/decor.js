@@ -37,6 +37,7 @@ import {
   yardToDecor,
 } from './field.js';
 import { decorName, drawHeld, findOutEffects, findOutKind, giftsOut, visitLines } from './find-out.js';
+import { grandBox } from './grand-tree.js';
 import { FIRST_GIFT, GIFT_WAIT, giftDue, giftWait, localDay } from './growth.js';
 import { giftLayers, poke, quietLook, showLamp } from './poke.js';
 import { answer } from './press-answer.js';
@@ -122,8 +123,10 @@ const drawnPlace = (kind, point, holds) => {
   return yardToDecor(at.x, at.y);
 };
 function position(v, x, y) {
-  const at = placement(v.kind, { x, y }, v.holds);
-  setDown(v.button, at.x, at.y, at.w, at.h, flat(v.kind) ? 0 : depthAt(at.y), at.foot);
+  const at = placement(v.kind, { x, y }, v.holds),
+    // Standing grand on Christmas night, the tree covers friends by the grand drawing.
+    drawn = v.button.classList.contains('xmas-grand') ? grandBox(at.w, at.h, at.foot) : null;
+  setDown(v.button, at.x, at.y, at.w, at.h, flat(v.kind) ? 0 : depthAt(at.y), at.foot, drawn);
   return at;
 }
 

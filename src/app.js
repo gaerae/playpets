@@ -86,6 +86,7 @@ import { petalTick, setupPetals, wishAt } from './yard/petals.js';
 import { removeTree, renderTrees, setupTrees } from './yard/planted-trees.js';
 import { after, endGame, gameTap, judge, playGame, setupPlay, startGame, syncGameUi } from './yard/play.js';
 import { idleChatter } from './yard/remarks.js';
+import { settleSoon } from './yard/resettle.js';
 import { setupRest } from './yard/rest.js';
 import { cancelShootDigs, renderShoots, setupShoots, shootsMinute } from './yard/shoots.js';
 import { setupShowHow } from './yard/show-how.js';
@@ -288,6 +289,8 @@ setupSky({
     syncTreeMoments();
     syncDiscovery();
     hint();
+    // A place's saved friends may stand where its furniture is in this window (resettle.js).
+    settleSoon();
   },
   // The land was drawn the other way (its picture, or the painted land when the picture could not
   // be loaded): the field may begin at another height (field.js fieldTop), so the fishing ends and
@@ -300,6 +303,7 @@ setupSky({
     resizePicnic();
     redrawGround();
     renderLiving();
+    settleSoon();
   },
 });
 // Hidden for a while, the yard lets go of its paintings and is not drawn; seen again, it is painted
@@ -335,6 +339,10 @@ setupViews({
     resizeTrails();
     resizePicnic();
     redrawGround();
+    // The glints on the water are yard pixels, and the friends' places are the field's while the
+    // picture is framed anew: both follow the new size (living.js, resettle.js).
+    renderLiving();
+    settleSoon();
     // The hand tapping the water moves with the water (show-how.js).
     hint();
   },

@@ -3,10 +3,10 @@
 // lifts onto a stack of three beside them. The rest of the friends stand by the stack and watch.
 //
 // - The numbers are snowman-rules.js's; this file draws the balls and moves the friends.
-// - Nothing is saved while the balls roll: stopping halfway takes every ball away and leaves the day
-//   unspent.
+// - Nothing is saved while the balls roll: stopping halfway takes every ball away.
 // - The third ball on, the stack fades into the snowman's drawing, an old snowman melts, and only
-//   then is the new one saved (garden.rs build_snowman); its dress tray opens once it is.
+//   then is the new one saved (garden.rs build_snowman); its dress tray opens once it is. A snowman
+//   can be built as often as anyone likes: the new one always takes the old one's place.
 // - Its timers are the round's (play.js after, given to setupSnowman), so they end with it.
 // - It runs only inside the game's own frame; the trail behind the ball is snow-trail.js's.
 
@@ -96,7 +96,7 @@ const SAY_EVERY_MS = 2000;
 const PUFFS = [-160, -125, -90, -55, -20];
 const MOTION = { push: 220, settle: 260, appear: 200 };
 // The two lines a friend says when building cannot start; outside winter the row is not shown.
-const REFUSALS = ['snowman.built_today', 'snowman.full'];
+const REFUSALS = ['snowman.full'];
 // The finish (ms): the stack's fade into the drawing (play.css .leaving), the sparkles, an old
 // snowman's melt (garden.css .melting; with reduced motion it only fades), and how long the friends
 // stay by the new one before they go home.
@@ -115,7 +115,7 @@ const SPARKLE_FAN = 140;
 const SPARKLE_OUT = 0.5;
 
 // A friend suggests a snowman every 4 to 9 minutes at most, half the time, and once a day as far as
-// this page remembers (the build itself is once a day in the backend, so a restart costs nothing).
+// this page remembers, so a yard that already has one is not asked again and again.
 const SUGGEST_EVERY = [4 * 60 * 1000, 9 * 60 * 1000];
 const SUGGEST_CHANCE = 0.5;
 const START_AFTER_MS = 1200;
@@ -131,7 +131,7 @@ export function snowmanTick(now) {
   const today = localDay(new Date());
   if (suggested === today || ![...views.values()].every(isFree)) return;
   const why = offered();
-  if (why === 'not_winter' || why === 'built_today') return;
+  if (why === 'not_winter') return;
   const ids = [...views.keys()].filter(id => stateOf(data, id) === 'idle');
   if (!ids.length) return;
   const id = pick(ids);
@@ -153,7 +153,6 @@ export function snowmanTick(now) {
 }
 const offered = () =>
   snowmanOffer({
-    date: new Date(),
     season: yardSeason(scene),
     // Finds out of the album have their own room; a snowman takes a gift's.
     garden: { ...data.garden, decor: giftsOut(data.garden?.decor) },
@@ -580,16 +579,10 @@ function nearest(at, ids) {
   }
   return best;
 }
-// Saves the snowman where it was stacked, counting the day at once (as the backend will) and keeping
-// the day before, so a stop or a refusal gives it back (snowmanGame.end). An answer that comes after
-// the game ended leaves the yard alone: the backend's state event brings the snowman.
+// Saves the snowman where it was stacked. An answer that comes after the game ended leaves the yard
+// alone: the backend's state event brings the snowman.
 function save(round) {
-  const garden = data.garden,
-    day = localDay(new Date());
-  round.dayBefore = garden.snowmanDay ?? '';
-  round.garden = garden;
-  garden.snowmanDay = day;
-  call('buildSnowman', round.spot.x, round.spot.y, day)
+  call('buildSnowman', round.spot.x, round.spot.y)
     .then(made => {
       round.saved = true;
       if (game !== round) return;
@@ -701,8 +694,8 @@ export const snowmanGame = {
     trailFrame(now);
   },
   // Stopped at any point: every ball and what came with them go, an old snowman stops melting and
-  // stays, the trail fades back into the snow, and a day the finish had counted but not yet saved
-  // (`dayBefore`) is given back. After a save, the yard already draws the new snowman.
+  // stays, and the trail fades back into the snow. After a save, the yard already draws the new
+  // snowman.
   end(over) {
     for (const node of $('garden-layer').querySelectorAll('.snowball, .snow-puff, .snowman-preview, .snow-sparkle'))
       node.remove();
@@ -713,10 +706,6 @@ export const snowmanGame = {
       setTimeout(() => node.classList.remove('unmelting'), UNMELT_MS);
     }
     if (!over.saved) unsay(over.goodbye);
-    // Only on the garden `save` wrote the day to: a state event that already arrived replaced it
-    // with the backend's, which has counted the day and holds the new snowman.
-    if (over.dayBefore !== undefined && !over.saved && over.garden && data.garden === over.garden)
-      over.garden.snowmanDay = over.dayBefore;
     fadeTrail();
   },
 };

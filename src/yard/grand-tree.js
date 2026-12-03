@@ -22,6 +22,14 @@ export function treeSizes() {
     night: gift.night,
   };
 }
+/** The grand tree's drawing over a small tree drawn `w` by `h`, its foot `foot` of the way down:
+ * as grandLayers sizes it, on the bottom of the small one's box, so its foot is the same point. */
+export function grandBox(w, h, foot = 1) {
+  const { small, big } = treeSizes(),
+    width = (w * big[0]) / small[0],
+    height = (h * big[1]) / small[1];
+  return { w: width, h: height, foot: (height - h * (1 - foot)) / height };
+}
 // How many glints light bulbs in a run (christmas-night.js), and how many sparkles climb the tree
 // as it grows.
 export const GLINTS = 3;

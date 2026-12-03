@@ -427,7 +427,7 @@ Everything the yard tells you (a game, a find, a notice) shows in that same line
 3. Three balls stack into a snowman, with a few sparkles.
 4. Choose its hat, scarf and carrot nose. To change them later, press the snowman or choose **Dress up** in its menu.
 
-- One a day. Ask again and a friend says they built one already.
+- Build one as often as you like.
 - A new snowman replaces the old one, which melts away; with company, a friend says goodbye to it.
 - It stays in the yard only while the yard shows winter. **Show on desktop** in its menu takes it out, dressed the same, while the yard shows winter. Putting it away melts it.
 - With 12 decorations in the yard and no snowman, a friend says the yard is full, and the game doesn't start.

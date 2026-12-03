@@ -64,7 +64,7 @@ const TOPICS: &[Topic] = &[
     },
     Topic {
         id: "games",
-        facts: "Games: Play → Group games has Hide and seek, Parade and Tag (Tag needs two friends), one at a time; press the tile again to stop. In winter Snowman joins them (once a day), and while the cherry tree blooms Flower viewing calls the friends to look at it. Let them chat there has friends with an AI talk together. Picnic (Play → Garden) puts down a treat the friends gather around.",
+        facts: "Games: Play → Group games has Hide and seek, Parade and Tag (Tag needs two friends), one at a time; press the tile again to stop. In winter Snowman joins them (a new snowman replaces the old one), and while the cherry tree blooms Flower viewing calls the friends to look at it. Let them chat there has friends with an AI talk together. Picnic (Play → Garden) puts down a treat the friends gather around.",
     },
     Topic {
         id: "closeness",
@@ -207,6 +207,9 @@ mod tests {
         let facts = |id: &str| TOPICS.iter().find(|t| t.id == id).unwrap().facts;
         // Seasonal play: the winter snowman and blossom-time viewing sit with the group games.
         assert!(facts("games").contains("Snowman"));
+        // A snowman can be built again any time; a new one takes the old one's place.
+        assert!(!facts("games").contains("once a day"));
+        assert!(facts("games").contains("replaces the old one"));
         assert!(facts("games").contains("Flower viewing"));
         // Rain brings its own bugs (catalog.json `rain`).
         assert!(facts("bugs").contains("garden snails"));

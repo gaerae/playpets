@@ -126,6 +126,9 @@ const sceneWhen = (scene: { before?: string; weather: string; periods: string[];
         <p>{{ t.moments.closenessLead }}</p>
         <ol class="closeness-ladder"><li v-for="(text, level) in t.moments.levels" :key="level"><span class="hearts" aria-hidden="true">{{ '♥'.repeat(level + 1) }}</span><b>{{ appWord(lang, `bond.level_${level + 1}`) }}</b><p>{{ text }}</p></li></ol>
         <p class="play-more"><a class="more" :href="path('/guide/play#closeness')">{{ t.moments.link }} →</a></p>
+        <h3>{{ t.moments.wishTitle }}</h3>
+        <p>{{ t.moments.wish }}</p>
+        <p class="play-more"><a class="more" :href="path('/guide/play#wishes')">{{ t.moments.wishLink }} →</a></p>
       </div>
       <p class="moments-secret">{{ t.moments.secret }}</p>
     </section>

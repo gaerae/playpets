@@ -90,6 +90,16 @@
   transform: scale(1.06, 0.92);
   transition-duration: 0.08s;
 }
+/* A friend the furniture moved under when the window changed size stands on the floor beside it
+   (yard/resettle.js), fading in there instead of walking down off a desk. */
+.yard-pet.resettled {
+  animation: resettled 0.32s ease-out;
+}
+@keyframes resettled {
+  from {
+    opacity: 0;
+  }
+}
 /* A friend spun round three times (touches.js) turns once more on its own, wobbles to a stop and
    sees stars for a moment. */
 .yard-pet.dizzy > canvas {

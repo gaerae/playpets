@@ -87,9 +87,6 @@ pub fn forget_days_after(bonds: &mut bond::Bonds, garden: &mut garden::Garden, l
     if garden.ornament_day.day.as_str() > latest {
         garden.ornament_day = garden::OrnamentDay::default();
     }
-    if garden.snowman_day.as_str() > latest {
-        garden.snowman_day.clear();
-    }
     if garden.wish.as_ref().is_some_and(|w| w.day.as_str() > latest) {
         garden.wish = None;
     }
@@ -206,15 +203,5 @@ mod tests {
         assert!(garden.wish.is_some(), "the day itself has come");
         forget_days_after(&mut bonds, &mut garden, "2026-12-20");
         assert!(garden.wish.is_none());
-    }
-
-    #[test]
-    fn a_snowman_day_ahead_is_forgotten() {
-        let mut bonds = bond::Bonds::restore(None, &[]);
-        let mut garden = garden::Garden::restore(Some(&serde_json::json!({"snowmanDay": "2026-12-25"})), 0);
-        forget_days_after(&mut bonds, &mut garden, "2026-12-25");
-        assert_eq!(garden.snowman_day, "2026-12-25", "the day itself has come");
-        forget_days_after(&mut bonds, &mut garden, "2026-12-20");
-        assert!(garden.snowman_day.is_empty());
     }
 }

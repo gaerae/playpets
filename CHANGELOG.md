@@ -10,6 +10,22 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed
+
+- A snowman can be built as often as you like, not once a day; a new one replaces the one standing.
+
+### Fixed
+
+- On Christmas night a friend walking behind the grand tree no longer cuts it down to a box with only part of the tree showing; the tree stays whole and only fades a little round the friend.
+- After the window grows or shrinks, the glints on the lake stay on the water instead of floating in the sky or over the roofs.
+- After the window changes size, friends in the garden workshop no longer end up standing on a table, the bench or a shelf. Once the size settles, a friend at a desk or in line sits where that is now, a walk finds its way round the furniture again, and a friend left on furniture fades in on the floor beside it.
+- On Christmas night friends no longer end a stroll inside the grand tree; they keep clear of the whole tree, not only the small tree it grows from.
+
+### Website and docs
+
+- The landing page says what granting a friend's wish brings: it grows a little closer and sometimes brings a gift.
+- The guide says a snowman can be built as often as you like.
+
 ## [1.10.2] - 2026-11-30
 
 ### Changed

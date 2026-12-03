@@ -155,6 +155,9 @@ export const sections = {
       meteors: ['Shooting stars', 'They fall often, all night long.'],
       flock: ['Birds', 'Now and then a flock crosses the sky.'],
     },
+    wishTitle: 'A wish for the day',
+    wish: 'Now and then a friend wishes for something the yard can give today: a fish, a bug or a flower about to bloom. Find it the same day and the friend jumps for joy, grows a little closer, and sometimes brings you a gift.',
+    wishLink: 'How wishes work',
     closenessTitle: 'Growing closer',
     closenessLead:
       'Hearts in the Friends panel and a friend’s right-click menu show how close it is. Time in the yard and things you do together count, a little each day.',

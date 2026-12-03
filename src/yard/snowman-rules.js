@@ -6,8 +6,6 @@
 // 1.2 widths at about 0.03/s, then about 20 s and about 3 s). A press is 1/16 of the base. A drag
 // can be up to five times as fast as the friends, so a big ball still lags the pointer.
 
-import { localDay } from './growth.js';
-
 export const SNOWMAN = 'snowman';
 /** The three balls' sizes, base first. */
 export const BALLS = Object.freeze([1, 0.7, 0.46]);
@@ -81,10 +79,8 @@ export function stackSpot(taken) {
 }
 
 /** Why building is not offered now, or null when it is. `season` is the yard's own (null in a room). */
-export function snowmanOffer({ date, season, garden, decorMax }) {
+export function snowmanOffer({ season, garden, decorMax }) {
   if (season !== 'winter') return 'not_winter';
-  // A day at or before the last snowman's is spent, as the backend refuses it (a clock set back).
-  if (garden?.snowmanDay && garden.snowmanDay >= localDay(date)) return 'built_today';
   const decor = garden?.decor ?? [];
   if (!decor.some(d => d.kind === SNOWMAN) && decor.length >= decorMax) return 'full';
   return null;

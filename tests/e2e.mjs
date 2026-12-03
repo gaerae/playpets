@@ -630,13 +630,13 @@ const scenario = `(async()=>{
     await L('ornamentDown='+(takenDown?'hook-freed':'err:'+JSON.stringify([down,downAgain,afterDown.ornaments,afterDown.ornamentDay])));
     // A snowman: one a day, dressed in its own parts only, and a new one replaces the old.
     await window.__TAURI__.core.invoke('call',{name:'e2eFreshGifts',args:[]});
-    const snowA=await playPets.buildSnowman(0.5,0.7,'2025-12-30'),snowTwice=await playPets.buildSnowman(0.4,0.7,'2025-12-30');
+    const snowA=await playPets.buildSnowman(0.5,0.7);
     const dressed=await playPets.dressDecor(snowA.data.id,['hat','scarf']),dressBad=await playPets.dressDecor(snowA.data.id,['crown']);
     const snowDress=(await playPets.bootstrap()).data.garden.decor.find(d=>d.id===snowA.data.id)?.dress;
-    const snowB=await playPets.buildSnowman(0.4,0.7,'2025-12-31'),snowGarden=(await playPets.bootstrap()).data.garden;
-    const snowOk=snowA.ok&&snowTwice.ok===false&&dressed.ok&&dressBad.ok===false&&JSON.stringify(snowDress)==='["scarf","hat"]'&&snowB.ok&&snowGarden.decor.filter(d=>d.kind==='snowman').length===1&&snowGarden.snowmanDay==='2025-12-31';
+    const snowB=await playPets.buildSnowman(0.4,0.7),snowGarden=(await playPets.bootstrap()).data.garden;
+    const snowOk=snowA.ok&&dressed.ok&&dressBad.ok===false&&JSON.stringify(snowDress)==='["scarf","hat"]'&&snowB.ok&&snowGarden.decor.filter(d=>d.kind==='snowman').map(d=>d.id).join()===snowB.data.id&&snowGarden.snowmanDay===undefined;
     await window.__TAURI__.core.invoke('call',{name:'e2eFreshGifts',args:[]});
-    await L('snowman='+(snowOk?'once-a-day-dressed-replaced':'err:'+JSON.stringify([snowA,snowTwice,dressed,dressBad,snowDress,snowB])));
+    await L('snowman='+(snowOk?'again-same-day-dressed-replaced':'err:'+JSON.stringify([snowA,dressed,dressBad,snowDress,snowB])));
     // The capacity check below starts with an empty box.
     await window.__TAURI__.core.invoke('call',{name:'e2eFreshGifts',args:[]});
     const {scene:now}=await import('./yard/world.js'),chipOk=$('event-chip').hidden===!now.event&&(!now.event||$('event-chip').textContent.length>0);
@@ -2059,7 +2059,7 @@ const expect = [
   ],
   [/^ornamentDown=hook-freed$/, 'an ornament taken down frees its hook'],
   [
-    /^snowman=once-a-day-dressed-replaced$/,
+    /^snowman=again-same-day-dressed-replaced$/,
     'a snowman is built once a day, wears only its own parts in drawing order, and a new one replaces the old',
   ],
   [

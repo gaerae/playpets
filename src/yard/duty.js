@@ -130,6 +130,28 @@ function desk(v, desks) {
   return at;
 }
 
+/** Where the spot a friend holds (`v.spot`) is now that the picture was framed anew (resettle.js): its
+ * desk, or its place in line at the approval spot or the rest corner, measured again and kept as its
+ * spot. Null for no spot, a desk it only stands beside, or a station the window now crops away. */
+export function spotNow(v) {
+  const here = stations(),
+    was = v.spot;
+  if (!here || !was) return null;
+  if (was.kind === 'desk') {
+    const point = v.desk >= 0 ? here.desks?.[v.desk] : null,
+      at = point && station(v, point);
+    if (at) v.spot = { ...was, ...at };
+    return at || null;
+  }
+  const point = was.kind === 'done' ? here.rest : was.kind === 'waiting' ? here.approval : null,
+    at = point && station(v, point);
+  if (!at) return null;
+  // inLine keeps only the kind and the place: what else the spot said (lounge.js `idle`) stays.
+  const placed = inLine(v, was.kind, at);
+  v.spot = { ...was, ...v.spot };
+  return placed;
+}
+
 /** Whether a friend is only sitting somewhere on its own (lounge.js), or on its way there. */
 export const sitting = v => !!v.spot?.idle;
 // A friend only sitting gives way: it lets go of its seat and walks back to its own place.

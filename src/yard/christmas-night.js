@@ -32,7 +32,7 @@ import { between, percent } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
 import { $, call, data, forget, recall, remember, views } from '../core/state.js';
 import { artSvg } from './art.js';
-import { decorShown, yardSeason } from './decor-shown.js';
+import { christmasNight, decorShown, yardSeason } from './decor-shown.js';
 import { renderDecor, shownDecor } from './decor.js';
 import { petHeight, sizeOf } from './field.js';
 import { GLINTS, grandLayers, RISE_MS, treeSizes as sizes } from './grand-tree.js';
@@ -40,6 +40,9 @@ import { localDay } from './growth.js';
 import { isFree } from './trips.js';
 import { gaze, pose } from './views.js';
 import { scene } from './world.js';
+
+// Christmas night itself is the yard's to say (decor-shown.js), as the ground asks it too.
+export { christmasNight };
 
 // How long a nearby friend looks up (the change itself takes RISE_MS).
 const GAZE_MS = 2400;
@@ -115,18 +118,6 @@ const FLIGHT = [
   DUST_FROM = [0.82, 0.55],
   DUST = 18;
 
-/** Whether `scene` (world.js) and the yard's `decor` make Christmas night at `date`: a place with
- * seasons showing winter, evening or night, snow, and the tree out. */
-export function christmasNight(scene, decor, date) {
-  const season = yardSeason(scene);
-  return (
-    season === 'winter' &&
-    (scene.period === 'evening' || scene.period === 'night') &&
-    scene.weather === 'snow' &&
-    decor.some(d => d.kind === 'xmas_tree') &&
-    decorShown('xmas_tree', date, season)
-  );
-}
 /** Whether the sleigh can fly: Christmas night, with the moon up, and every one of `guests` (gift
  * kinds) in the yard's `decor` and shown at `date`. */
 export function sleighReady(scene, decor, date, guests) {

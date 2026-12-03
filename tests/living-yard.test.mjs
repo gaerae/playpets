@@ -61,3 +61,22 @@ test('the living layers move by transform and opacity only, and rest with reduce
     /\.yard:is\(\.period-night, \.period-evening, :not\(\.weather-clear\)\) \.living-shadows\s*\{[^}]*display:\s*none/,
   );
 });
+
+// The glints are yard pixels: placed for the old size, a larger window left them over the roof of
+// the lakeside cottage until the next minute's repaint.
+test('a resized window and a land drawn anew place the glints again', async () => {
+  const app = await readFile('src/app.js', 'utf8');
+  for (const hook of ['resized', 'landChanged']) {
+    const from = app.indexOf(`${hook}:`),
+      body = app.slice(from, app.indexOf('\n  },', from));
+    assert.ok(body.includes('renderLiving();'), hook);
+  }
+  const lakeside = livingPlan('lakeside', 1180, 850).glints,
+    larger = livingPlan('lakeside', 1800, 1100);
+  const lake = environmentLake(1800, 1100, { world: 'lakeside' });
+  assert.ok(
+    lakeside.some(g => !lake.onWater(g.x, g.y)),
+    'the old places are off the water at the new size',
+  );
+  for (const g of larger.glints) assert.ok(lake.onWater(g.x, g.y));
+});

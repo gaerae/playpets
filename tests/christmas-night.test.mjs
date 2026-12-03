@@ -809,3 +809,38 @@ test('the keyframes move only transform and opacity and read no variables, and o
     'with reduced motion no flecks drift',
   );
 });
+
+// A friend behind the grand tree covers it by the grand drawing, not by the little tree's button:
+// a mask there cut the grand tree to the little one's box (the report: a tree caught in a frame).
+test('a friend behind the grand tree opens a window in the grand drawing, which stays whole', async ctx => {
+  const { friendAt, friendGone } = await import('../src/yard/veil.js');
+  const { element } = await import('./support/dom.mjs');
+  const { tree } = await yard(ctx, { before: () => (reduced.matches = true) });
+  const button = tree();
+  assert.ok(has(button, 'xmas-grand'));
+  const box = {
+    w: parseFloat(button.style.width),
+    h: parseFloat(button.style.height),
+    x: parseFloat(button.style.transform.match(/translate\(([-\d.]+)px/)[1]),
+    y: parseFloat(button.style.transform.match(/,([-\d.]+)px\)/)[1]),
+  };
+  // Behind the tree, high up: above the little tree's box, within the grand one's.
+  const v = {
+    pet: { id: 'behind', size: 40 },
+    button: element(),
+    px: box.x + box.w / 2 - 20,
+    py: box.y - 60,
+    z: 0,
+  };
+  ctx.after(() => friendGone('behind'));
+  friendAt(v);
+  assert.ok(has(button, 'veiled'), 'the grand tree covers it');
+  const y = parseFloat(button.style['--veil-y'] ?? button.style.getPropertyValue?.('--veil-y'));
+  assert.ok(y > 0, `the window is measured from the grand drawing's corner, above the button (${y})`);
+  const worn = (await readFile('src/styles/worn.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+  assert.match(worn, /\.decor\.xmas-grand\.veiled \{ -webkit-mask-image: none; mask-image: none; \}/);
+  assert.match(
+    worn,
+    /\.decor\.xmas-grand\.veiled \.xmas-art \{[^}]*mask-image: radial-gradient\( ellipse var\(--veil-rx\)/,
+  );
+});

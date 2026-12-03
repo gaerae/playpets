@@ -812,3 +812,27 @@ test('no site page outside the dated release notes still names the stone courtya
   for (const file of files)
     assert.doesNotMatch(read(`website/${file}`), /stone courtyard|돌집 안뜰|石造りの中庭|石屋庭院/i, file);
 });
+
+// A friend's wish is a daily reason to look around the yard, and granting one is how a friend grows
+// closer outside of play: the landing says what a granted wish gives, beside the closeness ladder.
+test('the landing says what granting a friend’s wish gives, in every language', async () => {
+  const words = {
+    en: [/wish/i, /closer/, /gift/],
+    ko: [/소원/, /가까워/, /선물/],
+    ja: [/おねがい/, /仲良く|なかよく/, /プレゼント/],
+    'zh-hans': [/心愿/, /亲近/, /礼物/],
+  };
+  for (const [lang, marks] of Object.entries(words)) {
+    const { sections } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
+    const { wishTitle, wish, wishLink } = sections.moments;
+    assert.ok(wishTitle?.length && wishLink?.length, `${lang}: wishTitle, wishLink`);
+    for (const mark of marks) assert.match(wish ?? '', mark, `${lang}: ${mark}`);
+    assert.ok(wish.length <= (lang === 'en' ? 240 : 120), `${lang}: ${wish.length}`);
+  }
+  const landing = read('website/.vitepress/theme/Landing.vue');
+  const closeness = landing.slice(landing.indexOf('<div class="closeness">'));
+  assert.ok(
+    closeness.indexOf('t.moments.wish') > 0 && closeness.indexOf('t.moments.wish') < closeness.indexOf('</div>'),
+  );
+  assert.match(landing, /path\('\/guide\/play#wishes'\)/);
+});
