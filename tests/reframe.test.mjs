@@ -28,8 +28,9 @@ const FOLLOWS = {
   'wish.js': { refit: 'placeWishCard' },
   'scenery.js': { refit: 'resize' },
   'resettle.js': { refit: 'settleSoon' },
-  'garden.js': { ground: 'renderGarden', cancelled: 'cancelPlanting' },
-  'decor.js': { ground: 'renderDecor' },
+  'garden.js': { refit: 'letGoOfFlowers', ground: 'renderGarden', cancelled: 'cancelPlanting' },
+  'decor.js': { refit: 'letGoOfGifts', ground: 'renderDecor' },
+  'planted-trees.js': { refit: 'letGoOfTrees', ground: 'renderTrees' },
   'props.js': { ground: 'renderDecor' },
   'veil.js': { ground: 'renderDecor' },
   'christmas-night.js': { ground: 'renderDecor' },
@@ -38,14 +39,17 @@ const FOLLOWS = {
   'leaf-piles.js': { ground: 'renderLeafPiles', cancelled: 'cancelLeafJumps' },
   'discovery.js': { cancelled: 'cancelDiscoveryWork' },
   'work.js': { cancelled: 'cancelDiscoveryWork' },
-  'views.js': { own: 'its ResizeObserver measures the yard and fits every friend before the refit' },
+  'views.js': {
+    own: 'its ResizeObserver measures the yard, fits every friend and stacks their bubbles before the refit',
+  },
   'motion.js': { own: 'measures each step; resettle.js clears the ways it measured' },
   'fronts.js': { own: 'cut again from the picture on every paint (easel.js)' },
   'petals.js': { own: 'petals sit in the friend’s label, which moves with it' },
   'press-answer.js': { own: 'percentages of the pressed thing' },
-  'decorating.js': { own: 'a dialog laid out in percentages of its own stage' },
+  'decorating.js': { refit: 'placeOrnamentCard' },
   'background-ui.js': { own: 'column counts, not positions' },
   'album.js': { own: 'a panel, not the yard' },
+  'sky.js': { own: 'the sun and moon in percentages of the yard; its scenery is scenery.js' },
 };
 // Measures the yard: its size, the field and the picture's frame, or a box on the screen.
 const MEASURES =
@@ -85,6 +89,9 @@ test('the refit, the ground and the yard work hold what each module says they do
     ground = body('redrawGround'),
     work = body('cancelYardWork');
   assert.match(refit, /\bredrawGround\(\);/);
+  // What is in the hand is let go before the ground is drawn, so each thing is drawn at its place.
+  for (const name of ['letGoOfFlowers', 'letGoOfGifts', 'letGoOfTrees'])
+    assert.ok(refit.indexOf(`${name}()`) < refit.indexOf('redrawGround()'), name);
   for (const [name, how] of Object.entries(FOLLOWS)) {
     if (how.refit) {
       assert.match(refit, new RegExp(`\\b${how.refit}\\(\\)`), `${name}: refit() calls ${how.refit}()`);
@@ -92,7 +99,7 @@ test('the refit, the ground and the yard work hold what each module says they do
         text = await readFile(`src/yard/${from}`, 'utf8');
       assert.match(
         text,
-        new RegExp(`export (?:async )?function ${how.refit}\\b|${how.refit}\\(\\)\\s*{|\\b${how.refit},`),
+        new RegExp(`export (?:(?:async )?function|const) ${how.refit}\\b|${how.refit}\\(\\)\\s*{|\\b${how.refit},`),
         name,
       );
     }
@@ -113,13 +120,16 @@ test('the yard places its friends at the new size before the refit, so what foll
     observer.indexOf('fit(v, box, true)') >= 0 &&
       observer.indexOf('fit(v, box, true)') < observer.indexOf('on.resized()'),
   );
+  // Their bubbles, once each stands where it does now.
+  assert.ok(
+    observer.indexOf('fit(v, box, true)') < observer.indexOf('restackBubbles()') &&
+      observer.indexOf('restackBubbles()') < observer.indexOf('on.resized()'),
+  );
 });
 
 // The window's own resize misses the side panel and small or full, and comes before the yard is
-// measured again: only these use it, for what is in the hand or not in the yard.
+// measured again: only these use it, for what is not in the yard.
 const WINDOW_RESIZE = {
-  'decor.js': 'drops a gift being dragged',
-  'planted-trees.js': 'drops a tree being dragged',
   'background-ui.js': 'folds the panel’s sections in a small window',
 };
 test('nothing in the yard is placed again on the window’s own resize', async () => {

@@ -92,7 +92,8 @@ function startFishing(x, friend, solo = false) {
   }
   for (const name of ['cast', 'wait', 'reel', 'discover']) prepareCompanionAction(v.asset, name);
   sendTo(v, standAt(v, x), { arrive: fishArrived, cancel: stopFishing, own: solo });
-  fishing = { v, x, y: floatY(l, x), width: field().width, solo, world: scene.world };
+  // `ends`: the lake's ends the spot was measured by (refitFishing).
+  fishing = { v, x, y: floatY(l, x), ends: l.ends, solo, world: scene.world };
   // A wish for a fish shows its tag again while the rod is out (wish.js).
   wakeWish('fish');
 }
@@ -566,13 +567,17 @@ export function refitFishing() {
   for (const v of reelingFriends) release(v);
   $('yard').classList.remove('can-catch');
   if (!fishing) return;
+  // The same share of the way along the lake: the picture, and its lake, is framed rather than
+  // squeezed (environment.js environmentFrame), so a share of the yard's width is another spot.
   const water = lakeNow(),
-    { width } = field(),
-    middle = (water.ends[0] + water.ends[1]) / 2;
-  const x = [(fishing.x * width) / fishing.width, middle].find(spot => water.onWater(spot, floatY(water, spot)));
+    [from, to] = fishing.ends,
+    [left, right] = water.ends,
+    middle = (left + right) / 2,
+    along = left + ((fishing.x - from) / (to - from || 1)) * (right - left);
+  const x = [along, middle].find(spot => water.onWater(spot, floatY(water, spot)));
   if (x === undefined) return stopFishing();
   const v = fishing.v;
-  fishing.width = width;
+  fishing.ends = water.ends;
   if (!fishing.float) {
     fishing.x = x;
     fishing.y = floatY(water, x);

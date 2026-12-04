@@ -7,7 +7,7 @@ import './support/content.mjs';
 import { element, installDom } from './support/dom.mjs';
 
 globalThis.playPets = {};
-const { movable } = await import('../src/yard/props.js');
+const { letGo, movable } = await import('../src/yard/props.js');
 const { measureYard } = await import('../src/yard/field.js');
 const { scene } = await import('../src/yard/world.js');
 
@@ -96,4 +96,21 @@ test('a drag asks about each spot with the same drag, so the ground it checks ag
     'every move of one drag is asked with that drag',
   );
   assert.deepEqual(asked[0].ground, { built: 1 });
+});
+
+// The yard framed anew in the middle of a drag (the side panel, small or full) measured the drag in
+// the old frame: the thing jumped, and the drop kept a spot never shown. It goes back to its place,
+// and letting go then keeps nothing.
+test('a drag the yard is framed anew under is let go, and its drop keeps nothing', async t => {
+  const { view, button, seen } = fixture(t);
+  await button.dispatch('pointerdown', { button: 0, clientX: 300, clientY: 300, pointerId: 1 });
+  await button.dispatch('pointermove', { clientX: 340, clientY: 300, pointerId: 1 });
+  assert.ok(button.classList.contains('dragging'));
+  letGo(new Map([['p', view]]));
+  assert.equal(view.drag, null);
+  assert.ok(!button.classList.contains('dragging') && !button.classList.contains('invalid'));
+  await button.dispatch('pointermove', { clientX: 380, clientY: 300, pointerId: 1 });
+  await button.dispatch('pointerup', { pointerId: 1 });
+  assert.equal(seen.saved.length, 0);
+  assert.equal(seen.shown.length, 1, 'not drawn at the pointer again');
 });

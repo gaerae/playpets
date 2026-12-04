@@ -32,6 +32,8 @@
   - placed again from the frame as it is now (the glints, the rainbow's end, a card beside its tag);
   - drawn again with the ground (`redrawGround()`);
   - or, for work a friend was sent to in pixels, cancelled through `cancelYardWork()`, and what it held goes back (a seed to the hand).
+- What is in the hand (a flower, a gift or a tree being dragged) is let go in `refit()` before the ground is drawn: the drag measured the old frame, so it goes back to its place and its drop keeps nothing.
+- The friends' bubbles are stacked again by the yard's `ResizeObserver` (`views.js`), after each friend is placed.
 - Something already moving ends gently rather than jumping: a mark fades, a friend left on furniture fades in on the floor beside it (`yard/resettle.js`).
 - A module that measures the yard and writes a position on the screen is listed in `tests/reframe.test.mjs` with how it follows; a new one fails that test until it is.
 

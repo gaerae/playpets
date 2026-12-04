@@ -52,6 +52,7 @@ import {
   awayGiftTick,
   decorButton,
   giftTick,
+  letGoOfGifts,
   putAway,
   refreshShownDecor,
   renderDecor,
@@ -59,7 +60,7 @@ import {
   shownDecor,
   thanksTick,
 } from './yard/decor.js';
-import { openDecorating, renderDecorating, setupDecorating } from './yard/decorating.js';
+import { openDecorating, placeOrnamentCard, renderDecorating, setupDecorating } from './yard/decorating.js';
 import {
   autoDig,
   beginDiscovery,
@@ -74,7 +75,15 @@ import {
 } from './yard/discovery.js';
 import { dutyAfresh } from './yard/duty.js';
 import { cancelFruitPicks, fruitMinute, renderFruit, setupFruit } from './yard/fallen-fruit.js';
-import { bloomChoice, cancelPlanting, pullPlant, renderGarden, setSingleBloom, setupGarden } from './yard/garden.js';
+import {
+  bloomChoice,
+  cancelPlanting,
+  letGoOfFlowers,
+  pullPlant,
+  renderGarden,
+  setSingleBloom,
+  setupGarden,
+} from './yard/garden.js';
 import { hint } from './yard/hint.js';
 import { cancelLeafJumps, leafPileTick, renderLeafPiles, setupLeafPiles } from './yard/leaf-piles.js';
 import { setupLetterCard } from './yard/letter-card.js';
@@ -83,7 +92,7 @@ import { renderLiving } from './yard/living.js';
 import { moveFriends } from './yard/motion.js';
 import { drawTreeOrnaments } from './yard/ornaments.js';
 import { petalTick, setupPetals, wishAt } from './yard/petals.js';
-import { removeTree, renderTrees, setupTrees } from './yard/planted-trees.js';
+import { letGoOfTrees, removeTree, renderTrees } from './yard/planted-trees.js';
 import { after, endGame, gameTap, judge, playGame, setupPlay, startGame, syncGameUi } from './yard/play.js';
 import { placeMark } from './yard/rainbow-end.js';
 import { idleChatter } from './yard/remarks.js';
@@ -253,12 +262,17 @@ function refit() {
   resizeSnowman();
   resizeTrails();
   resizePicnic();
+  // What is in the hand goes back to its place before the ground is drawn again.
+  letGoOfFlowers();
+  letGoOfGifts();
+  letGoOfTrees();
   redrawGround();
   renderLiving();
   placeMark();
   placeWishCard();
   refitViewing();
   liftWalkMark();
+  placeOrnamentCard();
   // The hand tapping the water moves with the water (show-how.js).
   hint();
   settleSoon();
@@ -376,7 +390,6 @@ setupDecor({
 setupDress({ redraw: renderDecor, button: decorButton });
 setupSnowTrail();
 setupDiscovery();
-setupTrees();
 setupCatch({ wish: wishAt });
 setupWalkHere({ busy: fishingNow });
 setupViewing();

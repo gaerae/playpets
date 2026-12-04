@@ -240,6 +240,16 @@ export function movable(view, { current, show, save, menu, remove, settle, allow
     }
   });
 }
+/** The yard was framed anew under a drag (app.js refit): each of `views` in the hand is let go,
+ * drawn at its own place again by the ground's next drawing, and its drop keeps nothing, since the
+ * drag measured the old frame. */
+export function letGo(views) {
+  for (const view of views.values()) {
+    if (!view.drag) continue;
+    view.drag = null;
+    view.button.classList.remove('dragging', 'invalid');
+  }
+}
 /** Ends `view`'s drag and lets the pointer go; returns the drag that was on, or null. */
 export function endDrag(view, target, event) {
   const drag = view.drag;

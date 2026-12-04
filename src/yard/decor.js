@@ -46,6 +46,7 @@ import {
   dragPoint,
   endDrag,
   KEY_STEPS,
+  letGo,
   moveSaved,
   propButton,
   reconcile,
@@ -267,14 +268,9 @@ const save = guard(async (id, at) => {
 export function setupDecor({ drawn = () => {}, press = {} } = {}) {
   afterDrawing = drawn;
   presses = press;
-  globalThis.window?.addEventListener('resize', () => {
-    for (const view of shown.values()) {
-      view.drag = null;
-      view.button.classList.remove('dragging');
-    }
-    renderDecor();
-  });
 }
+/** A gift in the hand when the yard is framed anew goes back to its place (app.js refit). */
+export const letGoOfGifts = () => letGo(shown);
 
 /** Brings the yard's decorations in line with the backend's garden. */
 export function renderDecor() {

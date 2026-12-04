@@ -126,14 +126,16 @@ const STACK_GAP = 10;
 // small window, friends near its top) the newer line takes the place of the ones it would cover,
 // and no bubble starts above the window, where nobody could read it. A line takes the place of one
 // only once that one has been up half its reading time, and never of one that can be pressed (a
-// letter): until then it waits (the time to wait is returned, and nothing is changed).
-function clearOthers(v) {
+// letter): until then it waits (the time to wait is returned, and nothing is changed). `among` are
+// the bubbles it is stacked on; `settled`, the ones already shown being stacked again, which put
+// nothing away and wait for nothing.
+function clearOthers(v, among = views.values(), settled = false) {
   if (!v.bubble.getBoundingClientRect) return 0;
   const mine = v.bubble.getBoundingClientRect();
   const top = ((globalThis.document && $('yard'))?.getBoundingClientRect?.().top || 0) + BUBBLE_EDGE;
   const covered = [];
   let lift = 0;
-  for (const other of views.values()) {
+  for (const other of among) {
     if (other === v || other.bubble?.hidden !== false || !other.bubble.getBoundingClientRect) continue;
     const theirs = other.bubble.getBoundingClientRect();
     if (theirs.right <= mine.left || theirs.left >= mine.right) continue;
@@ -141,7 +143,7 @@ function clearOthers(v) {
     covered.push(other);
     lift = mine.bottom - theirs.top + STACK_GAP;
   }
-  if (covered.length && mine.top - lift < top) {
+  if (!settled && covered.length && mine.top - lift < top) {
     const wait = Math.max(...covered.map(heldFor));
     if (wait > 0) return wait;
     for (const other of covered) hush(other);
@@ -160,6 +162,20 @@ function clearOthers(v) {
   if (mine.top - lift < top) lift = mine.top - top;
   if (lift) v.bubble.style?.setProperty('--bubble-lift', `${Math.round(lift)}px`);
   return 0;
+}
+/** The yard has a new size and its friends stand where they do now (the ResizeObserver below):
+ * the bubbles showing are stacked again, oldest first, each over the ones before it, as when they
+ * were shown. A line already showing is never put away for it. */
+export function restackBubbles() {
+  const showing = [...views.values()]
+    .filter(v => v.bubble?.hidden === false)
+    .sort((a, b) => (a.bubbleShown ?? 0) - (b.bubbleShown ?? 0));
+  const stacked = [];
+  for (const v of showing) {
+    v.bubble.style?.removeProperty('--bubble-lift');
+    clearOthers(v, stacked, true);
+    stacked.push(v);
+  }
 }
 function panelOver(left, right, top, bottom) {
   if (!globalThis.document) return null;
@@ -715,6 +731,7 @@ export function setupViews(handlers) {
     // The friends first, so what follows them (a wish card beside a tag) reads them where they stand.
     const box = dockBox();
     for (const v of views.values()) fit(v, box, true);
+    restackBubbles();
     on.resized();
   }).observe($('yard'));
 }

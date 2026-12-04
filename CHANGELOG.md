@@ -24,6 +24,12 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - When the window changes size, the pin marking where a friend was sent fades instead of marking the old spot, and a friend on its way to plant a seed stops, with the seed back in hand.
 - When the place's picture cannot be shown and the painted land stands in, the glints sparkle on its lake, and the hand showing where to fish follows the water.
 - On Christmas night friends no longer end a stroll inside the grand tree; they keep clear of the whole tree, not only the small tree it grows from.
+- Fireworks and a wished-for shooting star move with the sky when the window changes size, instead of bursting past its edge or beyond the moon.
+- Ladybugs, crickets and other ground bugs stay on the field where friends walk, not in the hills above it, in a short, wide window or on the painted land.
+- A flower, gift or tree being dragged when the yard changes size goes back to its place, and letting go then leaves it there, instead of dropping it somewhere it was never shown.
+- A bauble's card in the Christmas tree view stays beside its bauble when the window changes size.
+- A friend fishing keeps its float at the same spot along the lake when the window changes shape.
+- Friends' speech bubbles stack again when the yard changes size: two friends now apart no longer have a bubble hanging high over nothing, and two brought together no longer talk over each other.
 
 ### Website and docs
 

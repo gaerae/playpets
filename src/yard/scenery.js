@@ -147,7 +147,9 @@ function paintButterfly(ctx, c, scale) {
   ctx.fillStyle = '#5b4a3f';
   ctx.fillRect(c.x - 0.6 * k, c.y - 3.5 * k, 1.2 * k, 6 * k);
 }
-export function createScenery(canvas, reduced, artOptions, ambientOptions, starCanvas = null) {
+/** `fieldTop()`, when given, says where the field begins as a share of the yard's height
+ * (field.js fieldTop), which follows the picture's frame; without it the place's own line is used. */
+export function createScenery(canvas, reduced, artOptions, ambientOptions, starCanvas = null, { fieldTop } = {}) {
   const ctx = canvas.getContext('2d'),
     starCtx = starCanvas?.getContext('2d');
   // In a small yard everything drawn shrinks with it.
@@ -224,14 +226,15 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
     const count = flutter ? (warm ? 3 : 1) : group === 'cricket' ? 2 : 0;
     return { glow, count: Math.round(count * boostOf(event, 'butterflies')) };
   }
-  // The small life of a spell. Arriving, butterflies come in from the sides, fireflies fade in and
-  // petals or leaves start above the yard; at the start they are already about.
+  // Ground bugs keep to the field, where friends stand.
   const groundBounds = () => ({
     width: w,
-    top: h * Math.min(0.9, (worldFor(world).geometry?.fieldTop ?? 0.66) + 0.035),
+    top: h * Math.min(0.9, (fieldTop?.() ?? worldFor(world).geometry?.fieldTop ?? 0.66) + 0.035),
     bottom: h * 0.94,
     scale,
   });
+  // The small life of a spell. Arriving, butterflies come in from the sides, fireflies fade in and
+  // petals or leaves start above the yard; at the start they are already about.
   function spawnLife(arriving) {
     refillAt = 0;
     arriving = arriving && !reduced.matches;
@@ -298,6 +301,21 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
       };
     for (const list of [critters, fallers, drops, stars, splashes, twirls]) for (const p of list) move(p);
     if (flock) move(flock);
+    // A show's sparks and a shooting star go from one point to another: both ends move.
+    for (const s of sparks) {
+      s.cx *= sx;
+      s.tx *= sx;
+      s.cy *= sy;
+      s.ty *= sy;
+      s.fall *= sy;
+    }
+    for (const m of meteors) {
+      m.x *= sx;
+      m.dx *= sx;
+      m.tail *= sx;
+      m.y *= sy;
+      m.dy *= sy;
+    }
     panes = weatherPanes(w, h, environmentFrame(w, h, { world }), worldFor(world).windowPanes);
     drops = sized(drops, precipitation() ? dropCount(weather, w, h) : 0, () => spawnDrop(weather, w, h, Math.random));
     if (stars.length) stars = sized(stars, Math.round(Math.min(90, w / 9)), star);

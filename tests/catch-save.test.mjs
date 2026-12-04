@@ -275,6 +275,54 @@ test('fishing goes on when the window changes size, on the way to the lake and a
   }
 });
 
+// The float's spot was kept as a share of the yard's width, while the place's picture, and its lake
+// with it, is framed to keep its middle in view rather than squeezed: in a narrower window the float
+// came down at a spot the person never chose. It keeps its share along the lake instead.
+test('the float keeps its spot along the lake when the window changes shape', async context => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  context.mock.method(Math, 'random', () => 0);
+  const { lakeNow, measureYard } = await import('../src/yard/field.js');
+  const { refitFishing } = await import('../src/yard/catch.js');
+  const { nodes, view } = page(context);
+  view.label = element();
+  const yard = nodes.get('yard');
+  const resize = (width, height) => {
+    yard.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: width, bottom: height, width, height });
+    measureYard();
+    refitFishing();
+  };
+  setScenery({ catchAt: () => null, catchPetal: () => null });
+  // The place's picture, framed to keep its middle in view.
+  yard.dataset.environment = 'illustrated';
+  try {
+    resize(1400, 500);
+    let point;
+    for (let y = 0; y < 500 && !point; y += 5)
+      for (let x = 1000; x < 1400; x += 5)
+        if (onLake(x, y)) {
+          point = [x, y];
+          break;
+        }
+    yard.dispatch('click', { clientX: point[0], clientY: point[1] });
+    const trip = view.trip;
+    view.trip = null;
+    view.target = null;
+    trip.arrive(view);
+    const float = nodes.get('garden-layer').children.at(-1),
+      along = () => {
+        const [from, to] = lakeNow().ends;
+        return (parseFloat(float.style.left) - from) / (to - from);
+      },
+      wide = along();
+    resize(500, 800);
+    assert.ok(Math.abs(along() - wide) < 0.03, `${along()} against ${wide}`);
+  } finally {
+    delete yard.dataset.environment;
+    endFishing();
+    views.clear();
+  }
+});
+
 // Reeling before the float dips bobs it, rather than a notice; its label already says to wait.
 test('a reel before the bite bobs the float and says nothing on screen', context => {
   context.mock.timers.enable({ apis: ['setTimeout'] });

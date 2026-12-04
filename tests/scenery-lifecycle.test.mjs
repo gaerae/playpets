@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import './support/content.mjs';
 import { WING_BEAT, wingSpread } from '../src/yard/ambient-art.js';
@@ -33,15 +34,15 @@ test('a butterfly or a dragonfly beats its wings over six frames or more, open a
   }
 });
 
-function yard(t, reduce = true, random = 0.5) {
+function yard(t, reduce = true, random = 0.5, options) {
   const dice = { value: random };
   t.mock.method(Math, 'random', () => dice.value);
   t.mock.method(performance, 'now', () => 0);
   globalThis.window = { devicePixelRatio: 1 };
-  return { ...sceneryAt({ width: 1000, height: 600 }, { matches: reduce }), dice };
+  return { ...sceneryAt({ width: 1000, height: 600 }, { matches: reduce }, options), dice };
 }
 // A scenery on a canvas of `size` (which a test may change before scene.resize()).
-function sceneryAt(size, reduced) {
+function sceneryAt(size, reduced, options) {
   const draws = { paints: 0, rotations: 0, fills: [] };
   const target = {
     clearRect() {
@@ -62,6 +63,10 @@ function sceneryAt(size, reduced) {
       getBoundingClientRect: () => size,
     },
     reduced,
+    undefined,
+    undefined,
+    null,
+    options,
   );
   scene.resize();
   return { scene, reduced, draws, size };
@@ -263,29 +268,51 @@ test('new ground families spawn on land and stay catchable with reduced motion',
   }
 });
 
+// Ground bugs walked on the place's own field line, a share of the yard's height, while friends
+// stand on the field as the picture is framed (field.js fieldTop): in a short, wide window, or on
+// the painted land, they crawled in the hills above it. They keep to the field the yard gives.
+test('ground bugs keep to the field the yard gives, not the place’s own line', t => {
+  const { scene } = yard(t, true, 0.82, { fieldTop: () => 0.8 });
+  scene.set('day', 'clear', 'summer');
+  const y = 600 * (0.835 + (0.94 - 0.835) * 0.82),
+    caught = scene.catchAt(820, y);
+  assert.equal(caught?.species, 'ladybug');
+  assert.ok(Math.abs(caught.y - y) < 0.5, `at ${caught.y}, not ${y}`);
+});
+test('the yard’s sky gives its scenery the field as it is framed', async () => {
+  assert.match(await readFile('src/yard/sky.js', 'utf8'), /createScenery\([^;]*\{ fieldTop \}\)/);
+});
+
 // A yard with its sky layer, counting what each canvas draws.
-function layered(t, reduce = false) {
+function layered(t, reduce = false, size = { width: 1000, height: 600 }) {
   t.mock.method(Math, 'random', () => 0.5);
   t.mock.method(performance, 'now', () => 0);
   globalThis.window = { devicePixelRatio: 1 };
   const counting = () => {
-    const calls = { arcs: 0, strokes: 0, clears: 0 };
+    // `xs`: how far across each arc and line begins, since the last clear.
+    const calls = { arcs: 0, strokes: 0, clears: 0, xs: [] };
     const ctx = new Proxy(
       {
-        arc() {
+        arc(x) {
           calls.arcs++;
+          calls.xs.push(x);
+        },
+        moveTo(x) {
+          calls.xs.push(x);
         },
         stroke() {
           calls.strokes++;
         },
         clearRect() {
           calls.clears++;
+          calls.xs = [];
         },
         createLinearGradient: () => ({ addColorStop() {} }),
+        createRadialGradient: () => ({ addColorStop() {} }),
       },
       { get: (object, key) => object[key] ?? (() => {}) },
     );
-    return { calls, canvas: { getContext: () => ctx, getBoundingClientRect: () => ({ width: 1000, height: 600 }) } };
+    return { calls, canvas: { getContext: () => ctx, getBoundingClientRect: () => size } };
   };
   const weather = counting(),
     sky = counting(),
@@ -382,6 +409,38 @@ test('a window resized in the middle of a show (the panel opening) keeps the spa
   scene.frame(1000, 100);
   assert.ok(sky.strokes > before);
   assert.equal(scene.busy(), true);
+});
+
+// A narrower window in the middle of a show or a wish (the panel opening) left the sparks, the
+// rising shells and the shooting star where they were in the wider sky: a burst hung past the
+// edge, or beyond the moon. They move with the sky as the creatures do.
+test('a narrower window carries the sparks in the air with the sky', t => {
+  const size = { width: 1000, height: 600 },
+    { scene } = layered(t, false, size);
+  scene.set('night', 'clear', 'summer');
+  scene.frame(1, 1);
+  const spark = { cx: 800, cy: 300, tx: 900, ty: 240, fall: 30, since: 100, life: 4000, color: '#ffd27a' };
+  scene.flare(() => [spark]);
+  scene.frame(200, 100);
+  size.width = 500;
+  size.height = 300;
+  scene.resize();
+  assert.deepEqual([spark.cx, spark.cy, spark.tx, spark.ty, spark.fall], [400, 150, 450, 120, 15]);
+});
+
+test('a narrower window carries a shooting star with the sky', t => {
+  const size = { width: 1000, height: 600 },
+    { scene, sky } = layered(t, false, size);
+  scene.set('night', 'clear', 'summer');
+  scene.frame(1, 1);
+  assert.ok(scene.shoot({ x: 900, y: 80 }));
+  scene.frame(200, 100);
+  size.width = 500;
+  size.height = 300;
+  scene.resize();
+  scene.frame(900, 100);
+  assert.ok(sky.xs.length > 0, 'the wish is drawn');
+  assert.ok(Math.max(...sky.xs) <= 500, `drawn at ${Math.max(...sky.xs)}`);
 });
 
 // What one frame paints, in rotations (one per petal), or null when the canvas rested.
