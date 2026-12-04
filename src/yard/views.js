@@ -712,8 +712,9 @@ export function setupViews(handlers) {
   on = handlers;
   new ResizeObserver(() => {
     measureYard();
-    on.resized();
+    // The friends first, so what follows them (a wish card beside a tag) reads them where they stand.
     const box = dockBox();
     for (const v of views.values()) fit(v, box, true);
+    on.resized();
   }).observe($('yard'));
 }

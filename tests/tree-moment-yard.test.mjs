@@ -733,17 +733,18 @@ test('the yard wires the moments in with the sky, the garden and the frame loop'
   for (const hook of ['worldChanged', 'landChanged', 'resized']) {
     const from = app.indexOf(`${hook}:`),
       body = app.slice(from, app.indexOf('\n  },', from));
-    assert.ok(body.includes('redrawGround();'), hook);
+    // Through the one refit every new frame runs (tests/reframe.test.mjs), which draws the ground.
+    assert.ok(body.includes('refit();'), hook);
     assert.ok(!body.includes('renderFruit();'), `${hook} draws the ground through redrawGround`);
     if (hook !== 'worldChanged') {
       // A visit's walk and look were worked out in yard pixels: a new size or land ends it, and has
       // nothing else to look up.
       assert.ok(
-        body.indexOf('cancelYardWork();') >= 0 && body.indexOf('cancelYardWork();') < body.indexOf('redrawGround();'),
+        body.indexOf('cancelYardWork();') >= 0 && body.indexOf('cancelYardWork();') < body.indexOf('refit();'),
         hook,
       );
       assert.ok(!body.includes('syncTreeMoments();'), hook);
-    } else assert.ok(body.indexOf('syncTreeMoments();') > body.indexOf('redrawGround();'), hook);
+    } else assert.ok(body.indexOf('syncTreeMoments();') > body.indexOf('refit();'), hook);
   }
   assert.match(app, /const YARD_LIFE = \[[^\]]*treeMomentTick,/);
   // A state change redraws the fruit and looks the moments up only when what they stand on changed:

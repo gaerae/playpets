@@ -74,7 +74,7 @@ import {
 } from './yard/discovery.js';
 import { dutyAfresh } from './yard/duty.js';
 import { cancelFruitPicks, fruitMinute, renderFruit, setupFruit } from './yard/fallen-fruit.js';
-import { bloomChoice, pullPlant, renderGarden, setSingleBloom, setupGarden } from './yard/garden.js';
+import { bloomChoice, cancelPlanting, pullPlant, renderGarden, setSingleBloom, setupGarden } from './yard/garden.js';
 import { hint } from './yard/hint.js';
 import { cancelLeafJumps, leafPileTick, renderLeafPiles, setupLeafPiles } from './yard/leaf-piles.js';
 import { setupLetterCard } from './yard/letter-card.js';
@@ -85,6 +85,7 @@ import { drawTreeOrnaments } from './yard/ornaments.js';
 import { petalTick, setupPetals, wishAt } from './yard/petals.js';
 import { removeTree, renderTrees, setupTrees } from './yard/planted-trees.js';
 import { after, endGame, gameTap, judge, playGame, setupPlay, startGame, syncGameUi } from './yard/play.js';
+import { placeMark } from './yard/rainbow-end.js';
 import { idleChatter } from './yard/remarks.js';
 import { settleSoon } from './yard/resettle.js';
 import { setupRest } from './yard/rest.js';
@@ -99,12 +100,12 @@ import { setupTouches } from './yard/touches.js';
 import { resizeTrails, setupTrails, trailsCheck, trailsSeen } from './yard/trails.js';
 import { cancelTreeVisit, setupTreeMoments, syncTreeMoments, treeMomentTick } from './yard/tree-moments.js';
 import { release } from './yard/trips.js';
-import { setupViewing, viewing, viewingTick } from './yard/viewing.js';
+import { refitViewing, setupViewing, viewing, viewingTick } from './yard/viewing.js';
 import { bubble, place, setupViews, syncView, syncViews } from './yard/views.js';
-import { setupWalkHere } from './yard/walk-here.js';
+import { liftWalkMark, setupWalkHere } from './yard/walk-here.js';
 import { drawWelcome, setupWelcome } from './yard/welcome.js';
 import { setupWinter } from './yard/winter.js';
-import { heardLetGo, setupWish } from './yard/wish.js';
+import { heardLetGo, placeWishCard, setupWish } from './yard/wish.js';
 import { scene, scenery } from './yard/world.js';
 
 // Whether the yard can be seen. The backend says so in a `window` event as it hides, shows or
@@ -220,10 +221,12 @@ setupShoots();
 setupFruit({ visible: () => shown && !document.hidden });
 setupTreeMoments();
 setupLeafPiles();
-// A new window size or land: the work friends were sent to do (a dig, a spring shoot, fallen fruit, a
-// visit to a tree, a jump into a leaf pile) was worked out in yard pixels, so it ends, and each friend is let go where it is.
+// A new window size or land: the work friends were sent to do (a dig, a seed to plant, a spring
+// shoot, fallen fruit, a visit to a tree, a jump into a leaf pile) was worked out in yard pixels, so
+// it ends, and each friend is let go where it is.
 function cancelYardWork() {
   cancelDiscoveryWork();
+  cancelPlanting();
   cancelShootDigs();
   cancelFruitPicks();
   cancelTreeVisit();
@@ -238,6 +241,27 @@ function redrawGround() {
   renderTrees();
   renderFruit();
   renderLeafPiles();
+}
+// The yard framed anew (a new size, the land drawn the other way, another place): everything kept in
+// yard pixels is placed again from the frame as it is now, and the friends are brought in line once
+// it settles. The one list of it; tests/reframe.test.mjs keeps it whole
+// (docs/standards/page-modules.md, Yard pixels).
+function refit() {
+  refitFishing();
+  scenery.resize();
+  resizeTrail();
+  resizeSnowman();
+  resizeTrails();
+  resizePicnic();
+  redrawGround();
+  renderLiving();
+  placeMark();
+  placeWishCard();
+  refitViewing();
+  liftWalkMark();
+  // The hand tapping the water moves with the water (show-how.js).
+  hint();
+  settleSoon();
 }
 // The winter lights' question about the winter yard, checked at each repaint of the scene.
 const winterCheck = setupWinter({ choice: chosenSeason, show: showSeason, visible: () => shown && !document.hidden });
@@ -285,12 +309,10 @@ setupSky({
     }
     enter();
     syncViews();
-    redrawGround();
+    // A place's saved friends may stand where its furniture is in this window (resettle.js).
+    refit();
     syncTreeMoments();
     syncDiscovery();
-    hint();
-    // A place's saved friends may stand where its furniture is in this window (resettle.js).
-    settleSoon();
   },
   // The land was drawn the other way (its picture, or the painted land when the picture could not
   // be loaded): the field may begin at another height (field.js fieldTop), so the fishing ends and
@@ -299,11 +321,7 @@ setupSky({
     cancelYardWork();
     endFishing();
     for (const v of views.values()) place(v);
-    resizeTrails();
-    resizePicnic();
-    redrawGround();
-    renderLiving();
-    settleSoon();
+    refit();
   },
 });
 // Hidden for a while, the yard lets go of its paintings and is not drawn; seen again, it is painted
@@ -332,19 +350,7 @@ setupViews({
   friendMenu: openFriendMenu,
   resized: () => {
     cancelYardWork();
-    refitFishing();
-    scenery.resize();
-    resizeTrail();
-    resizeSnowman();
-    resizeTrails();
-    resizePicnic();
-    redrawGround();
-    // The glints on the water are yard pixels, and the friends' places are the field's while the
-    // picture is framed anew: both follow the new size (living.js, resettle.js).
-    renderLiving();
-    settleSoon();
-    // The hand tapping the water moves with the water (show-how.js).
-    hint();
+    refit();
   },
 });
 setupPlay();

@@ -116,30 +116,33 @@ function desk(v, desks) {
     if (at)
       for (const o of views.values())
         if (o !== v && sitting(o) && o.spot.kind === 'desk' && o.desk === v.desk) standUp(o);
-  } else {
-    const beside = seated.filter(o => o.desk < 0).length;
-    if (beside >= desks.length * 2) return null;
-    const point = desks[beside % desks.length],
-      side = beside < desks.length ? 1 : -1,
-      { x, y } = stationAt(point);
-    at = station(v, point) && footTarget(v, x + side * sizeOf(v.pet), y, 0);
-  }
+  } else at = besideDesk(v, desks, seated.filter(o => o.desk < 0).length);
   // A desk cropped away: the friend works where it stands.
   if (!at) return null;
   v.spot = { kind: 'desk', ...at };
   return at;
 }
 
+// The place beside a desk for the `nth` friend at work without one (0 first), or null past two a
+// desk or where the window crops the desk away.
+function besideDesk(v, desks, nth) {
+  if (nth >= desks.length * 2) return null;
+  const point = desks[nth % desks.length],
+    side = nth < desks.length ? 1 : -1,
+    { x, y } = stationAt(point);
+  return station(v, point) && footTarget(v, x + side * sizeOf(v.pet), y, 0);
+}
+
 /** Where the spot a friend holds (`v.spot`) is now that the picture was framed anew (resettle.js): its
  * desk, or its place in line at the approval spot or the rest corner, measured again and kept as its
- * spot. Null for no spot, a desk it only stands beside, or a station the window now crops away. */
+ * spot. Null for no spot, or a station the window now crops away. */
 export function spotNow(v) {
   const here = stations(),
     was = v.spot;
   if (!here || !was) return null;
   if (was.kind === 'desk') {
     const point = v.desk >= 0 ? here.desks?.[v.desk] : null,
-      at = point && station(v, point);
+      at = point ? station(v, point) : here.desks?.length ? besideDesk(v, here.desks, besideBefore(v)) : null;
     if (at) v.spot = { ...was, ...at };
     return at || null;
   }
@@ -150,6 +153,17 @@ export function spotNow(v) {
   const placed = inLine(v, was.kind, at);
   v.spot = { ...was, ...v.spot };
   return placed;
+}
+
+// How many friends at work beside a desk come before `v` (friends are seen to in the order they
+// were added), so each keeps its own side of its own desk.
+function besideBefore(v) {
+  let n = 0;
+  for (const o of views.values()) {
+    if (o === v) break;
+    if (o.spot?.kind === 'desk' && !sitting(o) && !(o.desk >= 0)) n++;
+  }
+  return n;
 }
 
 /** Whether a friend is only sitting somewhere on its own (lounge.js), or on its way there. */

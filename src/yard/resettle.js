@@ -1,15 +1,20 @@
 // A window that changes size frames the picture anew (environment.js environmentFrame) while each
 // friend keeps its place on the field (0 to 1 each way), and the two do not scale alike: in a room
 // the furniture moved under a friend left standing, the desk a friend sat at moved away from it,
-// and a way measured round the furniture (motion.js aimOf) led across it. Once the size settles,
-// each friend is brought in line with the picture again: one at a seat or in line sits where that
-// is now, a walk measures its way again and ends off the furniture, and one the furniture moved
-// under stands on the free floor nearest it, fading in there instead of walking down off a desk.
-// A friend in the hand, or in a game (whose own rules place it), is left alone.
+// and a way measured round the furniture (motion.js aimOf) led across it. (Outdoors the field
+// always begins below the water, field.js topAt, so no size puts a friend in it.) Once the size
+// settles, each friend is brought in line with the picture again: one at a seat or in line sits
+// where that is now, a walk measures its way again and ends off the furniture, and one the
+// furniture moved under stands on the free floor nearest it, fading in there instead of walking
+// down off a desk. Its own place (where it walks back to) moves off the furniture too, and the
+// backend keeps both, so the next
+// state pushed (views.js syncViews) does not put the friend back. A friend in the hand, busy where
+// it stands (fishing, digging), or in a game (whose own rules place it) is left alone.
 import { reduced } from '../core/sprites.js';
 import { game, views } from '../core/state.js';
 import { spotNow } from './duty.js';
 import { dockBox, feetAt, footTarget, underDock } from './field.js';
+import { stay } from './trips.js';
 import { place, reachOf } from './views.js';
 import { blocked } from './workspace.js';
 
@@ -21,11 +26,14 @@ export const SETTLE_MS = 250;
 const TRIES = [24, 48, 80, 120, 170, 230, 300].flatMap(reach =>
   Array.from({ length: 16 }, (_, i) => [Math.cos((i / 8) * Math.PI) * reach, Math.sin((i / 8) * Math.PI) * reach]),
 );
+// The same place within a hair: a seat measured again is a new number for the same spot.
+const same = (a, b) => !!a && !!b && Math.abs(a.x - b.x) < 0.005 && Math.abs(a.y - b.y) < 0.005;
 
-const onFurniture = (v, at) => {
+// Whether `v` may stand at `at` (a place): its feet off the furniture.
+function clear(v, at) {
   const feet = feetAt(v.pet, at);
-  return blocked(feet.x, feet.y);
-};
+  return !blocked(feet.x, feet.y);
+}
 // The free floor nearest `at` (a place) for `v`, as a place, or null where none is near: off the
 // furniture and not behind the dock.
 function freeNear(v, at) {
@@ -35,7 +43,7 @@ function freeNear(v, at) {
   for (const [dx, dy] of TRIES) {
     const spot = footTarget(v, feet.x + dx, feet.y + dy, 0),
       to = feetAt(v.pet, spot);
-    if (!blocked(to.x, to.y) && !underDock(to.x, to.y, reach, dock)) return spot;
+    if (clear(v, spot) && !underDock(to.x, to.y, reach, dock)) return spot;
   }
   return null;
 }
@@ -58,16 +66,27 @@ export function resettle() {
     // Measured for the old size: measured again on the next step (motion.js).
     v.around = null;
     v.arcGround = null;
-    const seat = spotNow(v);
-    if (seat) {
+    const was = v.spot,
+      seat = spotNow(v);
+    // At its seat or on its way there, it follows the seat; sent elsewhere from it (an errand of
+    // the person's), it keeps to the errand.
+    if (seat && (v.target ? same(v.target, was) : same(v, was))) {
       if (v.target) v.target = seat;
       else if (seat.x !== v.x || seat.y !== v.y) standAt(v, seat);
-      continue;
+    } else {
+      if (v.target && !clear(v, v.target)) v.target = freeNear(v, v.target) ?? v.target;
+      const free = !v.doing && !clear(v, v) && freeNear(v, v);
+      if (free) {
+        standAt(v, free);
+        if (!v.spot && !v.target) stay(v);
+      }
     }
-    if (v.target && onFurniture(v, v.target)) v.target = freeNear(v, v.target) ?? v.target;
-    if (!onFurniture(v, v)) continue;
-    const free = freeNear(v, v);
-    if (free) standAt(v, free);
+    // Its own place, where it walks back to after a seat, a game or its agent's work.
+    const home = { x: v.pet.x, y: v.pet.y };
+    if (!same(home, v) && !clear(v, home)) {
+      const free = freeNear(v, home);
+      if (free) stay(v, free);
+    }
   }
 }
 

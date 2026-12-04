@@ -139,6 +139,11 @@ function placeCard(card, mark) {
   card.style.left = `${Math.round(left)}px`;
   card.style.top = `${Math.round(top)}px`;
 }
+/** Puts an open card beside its tag again, where the yard now shows it (app.js refit). */
+export function placeWishCard() {
+  const card = $('wish-card');
+  if (card && !card.hidden && shownFrom) placeCard(card, shownFrom);
+}
 /** Closes the wish's card. */
 export function closeWishCard() {
   const card = $('wish-card');

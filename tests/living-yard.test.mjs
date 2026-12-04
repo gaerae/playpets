@@ -65,12 +65,10 @@ test('the living layers move by transform and opacity only, and rest with reduce
 // The glints are yard pixels: placed for the old size, a larger window left them over the roof of
 // the lakeside cottage until the next minute's repaint.
 test('a resized window and a land drawn anew place the glints again', async () => {
-  const app = await readFile('src/app.js', 'utf8');
-  for (const hook of ['resized', 'landChanged']) {
-    const from = app.indexOf(`${hook}:`),
-      body = app.slice(from, app.indexOf('\n  },', from));
-    assert.ok(body.includes('renderLiving();'), hook);
-  }
+  // Every new frame runs the whole refit (tests/reframe.test.mjs).
+  const app = await readFile('src/app.js', 'utf8'),
+    from = app.indexOf('function refit()');
+  assert.ok(app.slice(from, app.indexOf('\n}\n', from)).includes('renderLiving();'));
   const lakeside = livingPlan('lakeside', 1180, 850).glints,
     larger = livingPlan('lakeside', 1800, 1100);
   const lake = environmentLake(1800, 1100, { world: 'lakeside' });
@@ -79,4 +77,19 @@ test('a resized window and a land drawn anew place the glints again', async () =
     'the old places are off the water at the new size',
   );
   for (const g of larger.glints) assert.ok(lake.onWater(g.x, g.y));
+});
+
+test('on the painted land the glints sparkle on its own water, and a land drawn anew places them again', async () => {
+  const water = {
+    ends: [300, 700],
+    shoreAt: () => 400,
+    ridgeAt: () => 470,
+    onWater: (x, y) => x > 300 && x < 700 && y > 400 && y < 470,
+  };
+  const { glints } = livingPlan('lakeside', 1180, 850, water);
+  assert.ok(glints.length > 0);
+  for (const g of glints) assert.ok(water.onWater(g.x, g.y), JSON.stringify(g));
+  const source = await readFile('src/yard/living.js', 'utf8');
+  assert.match(source, /lakeNow\(\)/, 'the lake as drawn now (field.js), picture or painted');
+  assert.match(source, /dataset\??\.environment/, 'the land drawn anew is a new plan');
 });

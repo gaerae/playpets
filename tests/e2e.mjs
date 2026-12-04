@@ -1118,6 +1118,24 @@ const scenario = `(async()=>{
     await L('digRewardCustom='+(customRewardProof?.correct?'localized-fallback-without-untranslated-key':'err'));
     await L('digRewardCustomDetail='+JSON.stringify(customRewardProof));
     await L('digRewardIndoors='+(indoorRewardFits?'four-locales-small-wide-no-soil-explained':'err:'+JSON.stringify(rewardTrace)));
+    // A new frame (app.js refit, tests/reframe.test.mjs): once each size settles, no friend stands on the
+    // workshop's furniture and every glint is on the lake.
+    {const reframeWork=await import('./yard/workspace.js'),reframeTrace=[],worldWas=$('world').value;let reframed=true;
+      for(const world of ['workshop','lakeside']){
+        $('world').value=world;$('world').dispatchEvent(new Event('change'));
+        await until(()=>$('yard').dataset.world===world&&$('yard').dataset.environment==='illustrated');
+        for(const shape of [{...fullAt,width:640,height:480},{...fullAt,width:Math.min(fullAt.width,1400),height:600},fullAt]){
+          await nativeWindow(shape);await until(()=>Math.abs(innerWidth-shape.width)<=1);await wait(450);
+          const onFurniture=[...yardState.views.values()].filter(v=>!v.drag&&!v.away&&!v.spot&&!v.doing).filter(v=>{const f=yardField.feetAt(v.pet,v);return reframeWork.blocked(f.x,f.y);}).map(v=>v.pet.id),
+            lake=world==='lakeside'?yardField.lakeNow():null,
+            glints=[...document.querySelectorAll('.living-glint')].map(g=>[parseFloat(g.style.left),parseFloat(g.style.top)]),
+            offWater=lake?glints.filter(([x,y])=>!lake.onWater(x,y)):[],
+            ok=!onFurniture.length&&!offWater.length&&(world!=='lakeside'||glints.length>0);
+          reframed&&=ok;if(!ok)reframeTrace.push([world,innerWidth,innerHeight,onFurniture,offWater,glints.length]);
+        }
+      }
+      $('world').value=worldWas;$('world').dispatchEvent(new Event('change'));
+      await L('reframe='+(reframed?'friends-off-furniture-glints-on-water':'err:'+JSON.stringify(reframeTrace)));}
     await inView('smallPanel');
     let panelFlow=true;const flowTrace=[];const markFlow=step=>flowTrace.push([step,panelFlow]);
     await nativeWindow({...fullAt,width:300,height:210});await wait(200);
@@ -1987,6 +2005,10 @@ const expect = [
   [
     /^albumSmall=asks-for-room-opens-bigger-closes-small$/,
     'in a small window the album asks for room, opens once the window is bigger and closes when it is small again',
+  ],
+  [
+    /^reframe=friends-off-furniture-glints-on-water$/,
+    'at each window size, once it settles, no friend stands on the workshop furniture and every glint is on the lake',
   ],
   [/^windowResize=one-responsive-window$/, 'one resizable window keeps its controls and native drag boundaries'],
   [/^windowFit=limited-and-reset$/, 'a window is limited to its screen and Reset window size brings it back'],

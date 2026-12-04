@@ -11,7 +11,7 @@ import { everyMinute } from '../core/ticker.js';
 import { createEasel } from './easel.js';
 import { byDate, eventStart, rainOf, sceneEvent } from './events.js';
 import { eventChanged, seasonCame } from './festival.js';
-import { clearRainbowEnd, placeMark, placeRainbowEnd } from './rainbow-end.js';
+import { clearRainbowEnd, placeRainbowEnd } from './rainbow-end.js';
 import { cancelRemarks, momentRemark, remark } from './remarks.js';
 import {
   autoWeather,
@@ -276,7 +276,6 @@ export function setupSky(options = {}) {
   const worldChanged = options.worldChanged || (enter => enter()),
     landChanged = options.landChanged || none;
   setScenery(createScenery($('weather-layer'), reduced, undefined, undefined, $('star-layer')));
-  globalThis.window?.addEventListener?.('resize', placeMark);
   easel = createEasel($('yard'), reduced, landChanged);
   // On a screen of another density the backdrop and the weather are painted again at its pixels.
   onDensityChange(() => {

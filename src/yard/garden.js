@@ -274,7 +274,8 @@ export function seedLook(at) {
     scale = propScale(at);
   return { art, width: aw * UNIT * scale, height: ah * UNIT * scale, zoom: clamp(scale, 0.6, 1.2) };
 }
-function cancelPlanting() {
+/** A friend on its way to plant was sent in yard pixels: it is let go, and the seed stays in hand. */
+export function cancelPlanting() {
   for (const v of planting.keys()) release(v);
 }
 function sendPlanting(v, point, kind, clip) {

@@ -31,7 +31,7 @@ export function placeRainbowEnd(
   return end;
 }
 
-/** The glimmer follows its patch when the yard changes size. */
+/** The glimmer follows its patch when the yard is framed anew (app.js refit). */
 export function placeMark() {
   if (!end || !mark) return;
   const pixel = fieldToYard(end);

@@ -348,6 +348,27 @@ test('a press on the wish tag opens a card that says what the wish is and how it
   assert.equal(card.hidden, true, 'and the card closes');
 });
 
+test('the wish card stays beside its tag when the yard changes size', ctx => {
+  const { mark } = wished(ctx);
+  wishes.setupWishCard({ talk() {}, hint: () => document.createElement('div') });
+  const yard = document.getElementById('yard');
+  yard.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 700 });
+  mark.getBoundingClientRect = () => ({ left: 200, top: 300, bottom: 320, width: 40, height: 20 });
+  mark.dispatch('click');
+  const card = document.getElementById('wish-card'),
+    first = [card.style.left, card.style.top];
+  yard.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1400, height: 900 });
+  mark.getBoundingClientRect = () => ({ left: 500, top: 420, bottom: 440, width: 40, height: 20 });
+  wishes.placeWishCard();
+  assert.notDeepEqual([card.style.left, card.style.top], first);
+  assert.equal(card.style.top, '446px', 'under the tag where it is now');
+  wishes.closeWishCard();
+  const closed = [card.style.left, card.style.top];
+  mark.getBoundingClientRect = () => ({ left: 10, top: 10, bottom: 30, width: 40, height: 20 });
+  wishes.placeWishCard();
+  assert.deepEqual([card.style.left, card.style.top], closed, 'a closed card stays put');
+});
+
 test('letting a wish go from its card ends it for the day, and its friend takes it kindly', async ctx => {
   const { mark, wish, v } = wished(ctx);
   wishes.setupWishCard({ talk: () => {}, hint: () => null });

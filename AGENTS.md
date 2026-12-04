@@ -61,6 +61,7 @@ Report what would break for a person using the app or working on it, with the fi
 - a rule changed without its test, or a test that depends on the clock or the machine;
 - text from outside reaching an AI unlabeled;
 - a canvas redrawn every frame, or work added to the frame loop;
+- a position kept in yard pixels that a new window size, land or place leaves behind (not in `app.js` `refit()`; [page-modules](docs/standards/page-modules.md#yard-pixels));
 - a workflow change: actions pinned to a commit with the version as a comment, the least permissions, secrets only in the job that needs them, no `pull_request_target`.
 
 What the formatters and linters already fix is not worth a comment.

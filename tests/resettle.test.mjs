@@ -6,14 +6,21 @@ import test from 'node:test';
 import { worlds as shipped } from './support/content.mjs';
 import { element, installDom } from './support/dom.mjs';
 
-globalThis.playPets = { updatePet: async () => ({ ok: true, data: null }) };
+const saved = [];
+globalThis.playPets = {
+  updatePet: async (id, place) => {
+    saved.push([id, place]);
+    return { ok: true, data: null };
+  },
+};
 const { reduced } = await import('../src/core/sprites.js');
 const { setGame, views } = await import('../src/core/state.js');
 const { feetAt, geometry, measureYard, EDGE } = await import('../src/yard/field.js');
 const { scene } = await import('../src/yard/world.js');
 const { useWorlds, worlds } = await import('../src/yard/worlds.js');
 const { blocked, stations } = await import('../src/yard/workspace.js');
-const { station } = await import('../src/yard/duty.js');
+
+const { station, spotNow } = await import('../src/yard/duty.js');
 const { resettle, settleSoon, SETTLE_MS } = await import('../src/yard/resettle.js');
 
 let size = { width: 1400, height: 900 };
@@ -26,6 +33,7 @@ function workshop(t) {
   reduced.matches = false;
   resize(1400, 900);
   views.clear();
+  saved.length = 0;
   t.after(() => {
     useWorlds(before.list);
     scene.world = before.world;
@@ -85,6 +93,59 @@ test('a friend the furniture moved under steps off it, beside where it stood, an
   const after = feetAt(v.pet, v);
   assert.ok(Math.hypot(after.x - before.x, after.y - before.y) < 260, 'on the floor beside it');
   assert.ok(v.button.classList.contains('resettled'), 'it fades in where it now stands');
+  // The backend keeps where it now stands: the next state pushed (views.js syncViews) would
+  // otherwise put it back on the furniture.
+  assert.deepEqual([v.pet.x, v.pet.y], [v.x, v.y]);
+  assert.deepEqual(saved, [['a', { x: v.x, y: v.y }]]);
+});
+
+test('a friend away at a seat whose own place the furniture moved over gets a place beside it', t => {
+  workshop(t);
+  const at = freeThenBlocked(640, 480),
+    desk = stations().desks[0],
+    v = friend('a', at);
+  Object.assign(v, station(v, desk));
+  v.desk = 0;
+  v.spot = { kind: 'desk', x: v.x, y: v.y };
+  resize(640, 480);
+  resettle();
+  // It walks back there once its agent is done (duty.js) or a game ends (play.js goHome).
+  assert.equal(onFurniture(v, v.pet), false);
+  assert.deepEqual(saved, [['a', { x: v.pet.x, y: v.pet.y }]]);
+  assert.deepEqual([v.x, v.y], [station(v, desk).x, station(v, desk).y], 'still at its seat');
+});
+
+test('a friend at a seat sent on an errand keeps to the errand', t => {
+  workshop(t);
+  const desk = stations().desks[0],
+    v = friend('a', { x: 0.6, y: 0.9 }),
+    errand = { x: 0.5, y: 0.9 };
+  v.desk = 0;
+  v.spot = { kind: 'desk', ...station(v, desk) };
+  v.target = { ...errand };
+  resize(900, 600);
+  resettle();
+  assert.deepEqual(v.target, errand);
+});
+
+test('a friend standing beside a desk, the desks all taken, stands beside it at the new size', t => {
+  workshop(t);
+  const desks = stations().desks,
+    working = desks.map((desk, i) => {
+      const o = friend(`w${i}`, { x: 0.5, y: 0.9 });
+      Object.assign(o, station(o, desk));
+      o.desk = i;
+      o.spot = { kind: 'desk', x: o.x, y: o.y };
+      return o;
+    }),
+    v = friend('beside', { x: 0.5, y: 0.9 });
+  v.desk = -1;
+  v.spot = { kind: 'desk', x: 0.5, y: 0.9 };
+  resize(640, 480);
+  const seat = spotNow(v);
+  assert.ok(seat, 'measured again');
+  const by = station(working[0], desks[0]);
+  assert.ok(Math.abs(seat.y - by.y) < 0.15, JSON.stringify([seat, by]));
 });
 
 test('with reduced motion the friend is only put there', t => {
@@ -182,9 +243,7 @@ test('a resize settles once, a moment after the last change of size', t => {
 test('the yard settles its friends after a new size, a land drawn anew and another place', async () => {
   const { readFile } = await import('node:fs/promises');
   const app = await readFile('src/app.js', 'utf8');
-  for (const hook of ['resized', 'landChanged', 'worldChanged']) {
-    const from = app.indexOf(`${hook}:`),
-      body = app.slice(from, app.indexOf('\n  },', from));
-    assert.ok(body.includes('settleSoon();'), hook);
-  }
+  // Each of them runs the whole refit (tests/reframe.test.mjs), which ends by settling them.
+  const from = app.indexOf('function refit()');
+  assert.ok(app.slice(from, app.indexOf('\n}\n', from)).includes('settleSoon();'));
 });

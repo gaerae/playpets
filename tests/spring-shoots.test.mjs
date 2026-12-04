@@ -362,7 +362,7 @@ test('the yard wires the shoots in before the sky first paints, and draws them w
   const minute = app.indexOf('shootsMinute();'),
     shown = app.indexOf('refreshShownDecor();');
   assert.ok(minute > shown && minute < app.indexOf('seasonPicked'), 'each repaint looks at the shoots');
-  // Each hook draws the ground again (app.js redrawGround), and a new size or land ends the work under
+  // Each hook draws the ground again (app.js refit, redrawGround), and a new size or land ends the work under
   // way (cancelYardWork).
   const helper = name => {
     const from = app.indexOf(`function ${name}() {`);
@@ -376,7 +376,8 @@ test('the yard wires the shoots in before the sky first paints, and draws them w
   for (const hook of ['worldChanged', 'landChanged', 'resized']) {
     const from = app.indexOf(`${hook}:`),
       body = app.slice(from, app.indexOf('\n  },', from));
-    assert.ok(body.includes('redrawGround();'), hook);
+    // Through the one refit every new frame runs (tests/reframe.test.mjs).
+    assert.ok(body.includes('refit();'), hook);
     if (hook !== 'worldChanged') assert.ok(body.includes('cancelYardWork();'), hook);
   }
   assert.ok(render.indexOf('renderShoots();') > render.indexOf('renderTrees();'), 'a state change redraws them');
