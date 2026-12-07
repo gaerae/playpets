@@ -100,12 +100,13 @@ jobs:
           PLAYPETS_PYTHON: python
         run: pnpm test
       # linuxdeploy follows the executable's native library graph. Collect the matching distro
-      # copyright files before AppImage assembly, then audit the finished image below.
+      # copyright files before AppImage assembly, then audit the finished image below. tauri build
+      # compiles it with Tauri's own features, so Build bundles this executable without compiling again.
       - name: Collect AppImage system licenses
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          cargo build --release --target ${{ matrix.target }} --manifest-path src-tauri/Cargo.toml
+          pnpm exec tauri build --no-bundle --target ${{ matrix.target }}
           node scripts/prepare-appimage-licenses.mjs \
             "src-tauri/target/${{ matrix.target }}/release/playpets" \
             src-tauri/target/appimage-license-docs
@@ -151,12 +152,14 @@ jobs:
             export APPLE_PASSWORD="$APPLE_PASSWORD_SECRET"
             export APPLE_TEAM_ID="$APPLE_TEAM_ID_SECRET"
           fi
-          pnpm exec tauri build "${args[@]}"
           if [ "$RUNNER_OS" = "Linux" ]; then
             bundle="src-tauri/target/${{ matrix.target }}/release/bundle"
+            pnpm exec tauri bundle "${args[@]}"
             node scripts/prepare-appimage-licenses.mjs --appimage \
               "$(ls "$bundle"/appimage/*.AppImage)" \
               src-tauri/target/appimage-license-docs
+            pnpm exec tauri bundle "${args[@]}"
+          else
             pnpm exec tauri build "${args[@]}"
           fi
       # Ad hoc or Developer ID, the app's signature has to seal its resources, or a download opens as "damaged".

@@ -74,10 +74,13 @@ test(
   t => {
     const f = fixture(t);
     assert.equal(f.result.status, 0, f.result.stderr);
-    assert.match(f.calls, /cargo build --release/);
+    // One compile: the executable the notices come from is the one both bundling passes package.
+    assert.doesNotMatch(f.calls, /cargo build/);
     const steps = f.calls.trim().split('\n');
+    assert.match(steps[0], /^pnpm exec tauri build --no-bundle$/);
     assert.match(steps[1], /prepare-appimage-licenses\.mjs src-tauri\/target\/release\/playpets/);
-    assert.equal(steps.filter(s => s.startsWith('pnpm exec tauri ')).length, 2);
+    assert.equal(steps.filter(s => s.startsWith('pnpm exec tauri build')).length, 1);
+    assert.equal(steps.filter(s => s.startsWith('pnpm exec tauri bundle --bundles deb,appimage')).length, 2);
     assert.match(steps[3], /prepare-appimage-licenses\.mjs --appimage/);
     assert.match(steps[5], /appimage-license\.mjs/);
     assert.equal(existsSync(path.join(f.root, 'out/PlayPets_0.2.0_aarch64.AppImage')), true);

@@ -201,3 +201,12 @@ New `geometry.stations` in `worlds.json`, in source-image fractions like `geomet
 - A block may now be an outline: `{ "shape": [[x, y], …] }` in picture fractions, as a front's is. Ellipses still work.
 - The workshop's eight pieces are outlines traced on the picture: each desk with its two stools, the tea table with its cushions (the rug stays floor, so the tea spot is open), the bench with the lamp post, the side shelves and pots, and the strip of pots along the back wall.
 - An outline is crossed where a walk crosses one of its sides (`workspace.js crossesIn`), not by points looked at along it. A way round passes its outer corners, each moved out along its sides.
+
+## Follow-up: subagents bring helpers (2026-12-07)
+
+- Claude Code, Qoder, Grok Build, Cursor and Kimi Code report when a subagent starts and ends; several ran at once since background agents became the default.
+- A subagent is shown with a friend the yard already has, as the anti-goals ask: no counter, no badge, no new drawing.
+- For each subagent at work, a friend that is free, idle and has no agent of its own walks over, nearest first, and works a body to the busy friend's side (right, then left, then farther). Its own saved place stays as it was.
+- When the subagent ends, the helper is pleased a moment and strolls back. A drag, a game or a new place lets it go like any other trip.
+- With no free friend, nothing comes; the count waits in `state.helpers` and the next free friend is not called later on its own. The desktop shows nothing.
+- The app keeps up to 4 runs per friend and forgets a run after 30 minutes, so a lost end cannot keep a helper forever ([agent integration](../agent-integration.md#subagents)).

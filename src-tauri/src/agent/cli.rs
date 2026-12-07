@@ -4,7 +4,7 @@
 //   playpets hook codex <json>           (Codex notify; JSON as last argument)
 //   playpets mcp                         (MCP stdio server)
 // Options: --pet <id or name> (default: first pet, or $PLAYPETS_PET), --bridge <bridge.json>
-use super::hooks::{borrowed_by_grok, hook_report};
+use super::hooks::{borrowed_by_grok, helper_report, hook_report};
 use serde_json::{Value, json};
 use std::io::{BufRead, Read, Write};
 use std::path::{Path, PathBuf};
@@ -198,11 +198,15 @@ fn hook(rest: &[&str], send: Send, pets: &dyn Fn() -> Result<Value, String>, pet
     };
     let payload: Value = serde_json::from_str(&raw).unwrap_or(Value::Null);
     let borrowed = borrowed_by_grok(agent, std::env::var_os("GROK_SESSION_ID").is_some());
-    if let Some(body) = hook_report(agent, &payload, borrowed, pet, pets)
-        && let Err(e) = send("/events", body, Duration::from_millis(1500))
-        && std::env::var_os("PLAYPETS_DEBUG").is_some()
-    {
-        eprintln!("[PlayPets] {e}");
+    // A subagent starting or ending also brings a helper or lets one go (yard/helpers.js).
+    let helper = helper_report(agent, &payload, borrowed).map(|body| ("/helpers", body));
+    let status = hook_report(agent, &payload, borrowed, pet, pets).map(|body| ("/events", body));
+    for (route, body) in helper.into_iter().chain(status) {
+        if let Err(e) = send(route, body, Duration::from_millis(1500))
+            && std::env::var_os("PLAYPETS_DEBUG").is_some()
+        {
+            eprintln!("[PlayPets] {e}");
+        }
     }
     // Gemini CLI and Cursor parse stdout as JSON; Claude Code would show it to the model.
     if agent == "gemini" || agent == "cursor" {
@@ -271,14 +275,20 @@ pub fn run(args: &[String]) -> i32 {
 fn mcp_tools() -> Value {
     let pet =
         json!({"type": "string", "description": "Pet instance id or name from list_pets. Omit to use the first pet."});
+    // Hints only (MCP 2025-03-26 on): nothing leaves this computer and nothing is ever deleted.
+    let hints = |read_only: bool, idempotent: bool| json!({"readOnlyHint": read_only, "destructiveHint": false, "idempotentHint": idempotent, "openWorldHint": false});
     json!([
-        {"name": "list_pets", "description": "List active PlayPets instances with their current state.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}},
-        {"name": "set_pet_state", "description": "Show your task status on a desktop pet. Report working when you start, waiting when you need the user, done on completion, error on failure, idle to reset.", "inputSchema": {"type": "object", "properties": {"pet": pet, "petId": {"type": "string", "description": "Alias of pet."}, "state": {"type": "string", "enum": ["idle", "working", "waiting", "done", "error"]}, "message": {"type": "string", "maxLength": 240}}, "required": ["state"], "additionalProperties": false}},
-        {"name": "say", "description": "Show a short speech bubble on a pet without changing its state. Use for milestones the user would like to notice.", "inputSchema": {"type": "object", "properties": {"pet": pet, "message": {"type": "string", "minLength": 1, "maxLength": 240}}, "required": ["message"], "additionalProperties": false}},
-        {"name": "react", "description": "Play a one-shot animation on a pet: wave to greet, jump to celebrate, pet for a happy wiggle.", "inputSchema": {"type": "object", "properties": {"pet": pet, "action": {"type": "string", "enum": ["wave", "jump", "pet"]}}, "required": ["action"], "additionalProperties": false}}
+        {"name": "list_pets", "title": "List pets", "description": "List active PlayPets instances with their current state.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}, "annotations": hints(true, true)},
+        {"name": "set_pet_state", "title": "Show task status", "description": "Show your task status on a desktop pet. Report working when you start, waiting when you need the user, done on completion, error on failure, idle to reset.", "inputSchema": {"type": "object", "properties": {"pet": pet, "petId": {"type": "string", "description": "Alias of pet."}, "state": {"type": "string", "enum": ["idle", "working", "waiting", "done", "error"]}, "message": {"type": "string", "maxLength": 240}}, "required": ["state"], "additionalProperties": false}, "annotations": hints(false, true)},
+        {"name": "say", "title": "Say something", "description": "Show a short speech bubble on a pet without changing its state. Use for milestones the user would like to notice.", "inputSchema": {"type": "object", "properties": {"pet": pet, "message": {"type": "string", "minLength": 1, "maxLength": 240}}, "required": ["message"], "additionalProperties": false}, "annotations": hints(false, false)},
+        {"name": "react", "title": "React", "description": "Play a one-shot animation on a pet: wave to greet, jump to celebrate, pet for a happy wiggle.", "inputSchema": {"type": "object", "properties": {"pet": pet, "action": {"type": "string", "enum": ["wave", "jump", "pet"]}}, "required": ["action"], "additionalProperties": false}, "annotations": hints(false, false)}
     ])
 }
 
+/// The MCP versions the server speaks, newest first: the stateless 2026-07-28 (every request names
+/// its version in `_meta`), then the `initialize` handshake's. The four tools mean the same in all.
+const MCP_VERSIONS: [&str; 5] = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+const MCP_VERSION_KEY: &str = "io.modelcontextprotocol/protocolVersion";
 /// A request to the running app: the route, and a body when it is a POST.
 type BridgeCall<'a> = &'a dyn Fn(&str, Option<Value>) -> Result<Value, String>;
 
@@ -296,12 +306,41 @@ pub fn mcp_reply(line: &str, call: BridgeCall) -> Option<String> {
         );
     };
     let id = message.get("id").cloned()?;
-    let result = match message.get("method").and_then(|v| v.as_str()).unwrap_or("") {
+    let server = json!({"name": "playpets", "version": env!("CARGO_PKG_VERSION")});
+    // A stateless request names its version; one without it follows an `initialize` handshake.
+    let asked = message
+        .pointer("/params/_meta")
+        .and_then(|m| m.get(MCP_VERSION_KEY))
+        .and_then(|v| v.as_str());
+    if let Some(version) = asked
+        && !MCP_VERSIONS.contains(&version)
+    {
+        return Some(
+            json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32022, "message": "Unsupported protocol version", "data": {"supported": MCP_VERSIONS, "requested": version}}})
+                .to_string(),
+        );
+    }
+    // A stateless client may keep these until the app is updated; a day is the hint.
+    let cached = |mut result: Value| {
+        if asked.is_some() {
+            result["ttlMs"] = json!(86_400_000);
+            result["cacheScope"] = json!("public");
+        }
+        result
+    };
+    let mut result = match message.get("method").and_then(|v| v.as_str()).unwrap_or("") {
+        "server/discover" => cached(json!({"supportedVersions": MCP_VERSIONS, "capabilities": {"tools": {}}})),
         "initialize" => {
-            json!({"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "playpets", "version": env!("CARGO_PKG_VERSION")}})
+            // The handshake keeps the client's version when it is one of these, else offers the
+            // newest handshake version.
+            let wanted = message.pointer("/params/protocolVersion").and_then(|v| v.as_str());
+            let version = wanted
+                .filter(|v| MCP_VERSIONS[1..].contains(v))
+                .unwrap_or(MCP_VERSIONS[1]);
+            json!({"protocolVersion": version, "capabilities": {"tools": {}}, "serverInfo": server})
         }
         "ping" => json!({}),
-        "tools/list" => json!({"tools": mcp_tools()}),
+        "tools/list" => cached(json!({"tools": mcp_tools()})),
         "tools/call" => {
             let params = message.get("params").cloned().unwrap_or(Value::Null);
             let name = params.get("name").and_then(|v| v.as_str()).unwrap_or("");
@@ -333,6 +372,12 @@ pub fn mcp_reply(line: &str, call: BridgeCall) -> Option<String> {
             );
         }
     };
+    // 2026-07-28 asks every result for its kind and the server's name; a handshake client gets the
+    // results it knows.
+    if asked.is_some() {
+        result["resultType"] = json!("complete");
+        result["_meta"] = json!({"io.modelcontextprotocol/serverInfo": server});
+    }
     Some(json!({"jsonrpc": "2.0", "id": id, "result": result}).to_string())
 }
 
@@ -415,6 +460,71 @@ mod tests {
             r#"{"type":"agent-turn-complete"}"#,
         ]));
         assert_eq!(h.positional.last().unwrap(), r#"{"type":"agent-turn-complete"}"#);
+    }
+
+    #[test]
+    fn mcp_answers_the_stateless_protocol_and_the_initialize_handshake() {
+        let call = |_: &str, _: Option<Value>| -> Result<Value, String> { Ok(json!({"ok": true})) };
+        let reply = |line: &str| serde_json::from_str::<Value>(&mcp_reply(line, &call).unwrap()).unwrap();
+        let modern = |id: u32, method: &str, version: &str| {
+            reply(&format!(
+                r#"{{"jsonrpc":"2.0","id":{id},"method":"{method}","params":{{"name":"list_pets","_meta":{{"io.modelcontextprotocol/protocolVersion":"{version}"}}}}}}"#
+            ))
+        };
+        // A client of 2026-07-28 probes with server/discover before anything else (stdio fallback).
+        let found = modern(1, "server/discover", "2026-07-28");
+        let result = &found["result"];
+        assert_eq!(result["resultType"], "complete");
+        assert_eq!(result["supportedVersions"][0], "2026-07-28");
+        assert!(
+            result["supportedVersions"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("2024-11-05"))
+        );
+        assert!(result["capabilities"]["tools"].is_object());
+        assert_eq!(
+            result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"],
+            "playpets"
+        );
+        assert!(result["ttlMs"].as_u64().is_some());
+        assert_eq!(result["cacheScope"], "public");
+        let listed = &modern(2, "tools/list", "2026-07-28")["result"];
+        assert_eq!(listed["resultType"], "complete");
+        assert!(listed["ttlMs"].as_u64().is_some());
+        let tools = listed["tools"].as_array().unwrap();
+        assert!(
+            tools
+                .iter()
+                .all(|t| t["title"].is_string() && t["annotations"]["openWorldHint"] == false)
+        );
+        assert_eq!(tools[0]["annotations"]["readOnlyHint"], true);
+        assert!(tools[1..].iter().all(|t| t["annotations"]["readOnlyHint"] == false));
+        assert_eq!(
+            modern(3, "tools/call", "2026-07-28")["result"]["resultType"],
+            "complete"
+        );
+        // A version it does not speak is refused with the ones it does, for the client to retry.
+        let refused = modern(4, "tools/list", "1900-01-01");
+        assert_eq!(refused["error"]["code"], -32022);
+        assert_eq!(refused["error"]["data"]["requested"], "1900-01-01");
+        assert_eq!(refused["error"]["data"]["supported"][0], "2026-07-28");
+        // The handshake keeps a version both know, else offers the newest one it has.
+        let shake = |version: &str| {
+            reply(&format!(
+                r#"{{"jsonrpc":"2.0","id":5,"method":"initialize","params":{{"protocolVersion":"{version}"}}}}"#
+            ))["result"]["protocolVersion"]
+                .clone()
+        };
+        assert_eq!(shake("2024-11-05"), "2024-11-05");
+        assert_eq!(shake("2025-06-18"), "2025-06-18");
+        assert_eq!(shake("2099-01-01"), "2025-11-25");
+        // A client of the handshake gets the results it knows, without the stateless protocol's fields.
+        let legacy = &reply(r#"{"jsonrpc":"2.0","id":6,"method":"tools/list"}"#)["result"];
+        assert!(legacy["tools"].is_array());
+        for key in ["resultType", "_meta", "ttlMs", "cacheScope"] {
+            assert!(legacy.get(key).is_none(), "{key}");
+        }
     }
 
     #[test]

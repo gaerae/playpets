@@ -30,6 +30,8 @@
     moves on the field.
   - `attic.mjs` is a background of your own with no sky, for the rules of a
     room without one.
+  - `creator-workflow.mjs` runs the creator skill's offline helper, reads its
+    ZIPs and holds the pose and walk batches its packing tests draw.
   - `fixture-pet.mjs` writes a self-contained Codex pet (and its ZIP) for the
     e2e run and the CPU measurement.
   - `advice.mjs` holds the words that would tell a person to pick or eat a

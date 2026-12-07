@@ -10,6 +10,10 @@ export const FADE_MS = 30 * 60 * 1000;
 export function applyStatus(data, { petId, state, message, source, at }) {
   data.statuses = { ...data.statuses, [petId]: { state, message, source, at } };
 }
+/** A `helpers` event from the backend: how many subagents a friend's agent has at work now. */
+export function applyHelpers(data, { petId, count }) {
+  data.helpers = { ...data.helpers, [petId]: count };
+}
 /** A `busy` event from the backend: who is waiting for an answer, sent on its own as a chat starts
  * and ends. Gives the friends whose wait began or ended, the only ones drawn again. */
 export function applyBusy(data, { busy }) {

@@ -104,6 +104,8 @@ pub struct AppData {
     pub letters_key_missed: bool,
     pub detected: Value,
     pub activity: HashMap<String, Vec<chat::prompt::Activity>>,
+    /// Each friend's agent's subagents at work (agent/mod.rs tally), not saved.
+    pub helpers: HashMap<String, Vec<crate::agent::HelperRun>>,
     /// The gift kinds the yard hides right now, as it last reported (hideDecor); the desktop leaves
     /// them out too. Not saved; `None` until the yard reports.
     pub hidden_decor: Option<Vec<String>>,
@@ -401,6 +403,8 @@ pub fn public_state(app: &AppHandle, d: &AppData) -> Value {
         "detected": d.detected,
         "warnings": d.warnings,
         "statuses": d.statuses,
+        // How many subagents each friend's agent has at work, for its helpers (yard/helpers.js).
+        "helpers": d.helpers.iter().map(|(id, runs)| (id.clone(), crate::agent::at_work(runs, now_ms()))).filter(|(_, count)| *count > 0).collect::<HashMap<_, _>>(),
         "busy": d.talks.busy_ids().collect::<Vec<_>>(),
         "desktopLayout": layout,
         "desktopGround": ground,
@@ -994,6 +998,7 @@ pub(crate) mod tests {
             letters_key_missed: false,
             detected: json!({}),
             activity: HashMap::new(),
+            helpers: HashMap::new(),
             hidden_decor: None,
             night_decor: Vec::new(),
             folders: Folders::look(&dir, &dir.join("builtin"), &dir.join("codex")),
