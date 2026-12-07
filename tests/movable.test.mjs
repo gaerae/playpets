@@ -7,7 +7,9 @@ import './support/content.mjs';
 import { element, installDom } from './support/dom.mjs';
 
 globalThis.playPets = {};
-const { letGo, movable } = await import('../src/yard/props.js');
+const { letGo, movable, pickable } = await import('../src/yard/props.js');
+const { artHref } = await import('../src/yard/art.js');
+const { setAiming, setGame } = await import('../src/core/state.js');
 const { measureYard } = await import('../src/yard/field.js');
 const { scene } = await import('../src/yard/world.js');
 
@@ -113,4 +115,40 @@ test('a drag the yard is framed anew under is let go, and its drop keeps nothing
   await button.dispatch('pointerup', { pointerId: 1 });
   assert.equal(seen.saved.length, 0);
   assert.equal(seen.shown.length, 1, 'not drawn at the pointer again');
+});
+
+// A shoot, fallen fruit and a leaf pile are made the same way: a labelled button holding its picture,
+// whose press sends a friend, except with a tool in hand or in a game, when the press is the yard's.
+test('a thing a friend picks up is a labelled button with its picture, and leaves a press to a tool or a game', async t => {
+  const { nodes } = installDom(t, { anyId: true, ids: ['yard', 'garden-layer'] });
+  t.after(() => {
+    setAiming(false);
+    setGame(null);
+  });
+  let pressed = 0;
+  const button = pickable('shoot', 'clover', {
+    art: 'shoots/clover',
+    size: [20, 30],
+    title: 'Dig it up',
+    id: 'a',
+    press: () => pressed++,
+  });
+  assert.equal(button.className, 'shoot');
+  assert.equal(button.dataset.kind, 'clover');
+  assert.ok(nodes.get('garden-layer').children.includes(button));
+  assert.equal(button.title, 'Dig it up');
+  assert.equal(button.getAttribute('aria-label'), 'Dig it up');
+  const [svg] = button.children;
+  assert.equal(svg.getAttribute('aria-hidden'), 'true');
+  assert.equal(svg.getAttribute('viewBox'), '0 0 20 30');
+  assert.equal(svg.children[0].getAttribute('href'), artHref('shoots/clover'));
+  let stopped = 0;
+  await button.dispatch('click', { stopPropagation: () => stopped++ });
+  assert.deepEqual([pressed, stopped], [1, 1], 'the press is its own, not the yard’s');
+  setAiming(true);
+  await button.dispatch('click', { stopPropagation: () => stopped++ });
+  setAiming(false);
+  setGame({ kind: 'tag' });
+  await button.dispatch('click', { stopPropagation: () => stopped++ });
+  assert.deepEqual([pressed, stopped], [1, 1], 'with a tool or in a game it goes on to the yard');
 });

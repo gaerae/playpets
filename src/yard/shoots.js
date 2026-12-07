@@ -16,7 +16,7 @@
 import { list, t } from '../core/i18n.js';
 import { pick } from '../core/math.js';
 import { aiming, call, data, game, guard, recall, remember, views } from '../core/state.js';
-import { artHref, artSvg } from './art.js';
+import { artSvg } from './art.js';
 import { showCard } from './card.js';
 import { shootKind } from './catalog.js';
 import { behind, groundAllows, treeStage } from './discovery-rules.js';
@@ -24,7 +24,7 @@ import { errands, friendFor } from './errands.js';
 import { depthAt, depthScaleAt, fieldToYard } from './field.js';
 import { groundProfile } from './ground.js';
 import { localDay } from './growth.js';
-import { propButton, propScale, reconcile, setDown } from './props.js';
+import { pickable, propScale, reconcile, setDown } from './props.js';
 import { rainbowEnd } from './rainbow-end.js';
 import {
   freshShoots,
@@ -43,7 +43,6 @@ import { bubble } from './views.js';
 import { doneDigging, sendToDig, startDig, stopWork } from './work.js';
 import { scene } from './world.js';
 
-const NS = 'http://www.w3.org/2000/svg';
 // The record: { morning, rainAt, out }; null until setupShoots has read it, so a look at the yard
 // before that (the sky's first paint) cannot write over the stored one.
 let kept = null;
@@ -149,24 +148,9 @@ export function shootsMinute(now = new Date()) {
 }
 
 function create(shoot) {
-  const button = propButton('shoot', shoot.kind),
-    svg = document.createElementNS(NS, 'svg'),
-    use = document.createElementNS(NS, 'use');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.append(use);
-  button.append(svg);
-  button.title = t('shoot.title');
-  button.setAttribute('aria-label', button.title);
-  const kind = shootKind(shoot.kind);
-  use.setAttribute('href', artHref(kind.art));
-  svg.setAttribute('viewBox', `0 0 ${kind.size.join(' ')}`);
+  const { art, size } = shootKind(shoot.kind),
+    button = pickable('shoot', shoot.kind, { art, size, title: t('shoot.title'), press: () => gatherShoot(shoot.id) });
   if (made.delete(shoot.id)) button.classList.add('sprouted');
-  // With a tool in hand or in a game the press is the yard's (garden.css lets it through).
-  button.addEventListener('click', event => {
-    if (aiming || game) return;
-    event.stopPropagation();
-    gatherShoot(shoot.id);
-  });
   return { button };
 }
 

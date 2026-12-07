@@ -392,7 +392,10 @@ test('a shoot rises once, stays still for reduced motion, and lets a tool or a g
   for (const [, property] of frames.matchAll(/([a-z-]+):/g))
     assert.ok(['transform', 'opacity'].includes(property), property);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^@]*\.shoot\.sprouted svg \{ animation: none; \}/);
-  assert.match(css, /\.yard\.aiming \.shoot, \.yard\.playing \.shoot \{ pointer-events: none; \}/);
+  assert.match(
+    css,
+    /\.yard:is\(\.aiming, \.playing\) :is\(\.shoot, \.fallen-fruit, \.leaf-pile\) \{ pointer-events: none; \}/,
+  );
 });
 
 // Clicking a shoot (src/yard/shoots.js gatherShoot): a friend walks over, digs it up as for a
@@ -663,9 +666,12 @@ test('the shoot stays when the album cannot keep it', async ctx => {
 
 test('a shoot being dug looks taken, stands out from the grass, and takes the light as the flowers do', async () => {
   const css = (await readFile('src/styles/garden.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
-  assert.match(css, /\.shoot\.picking \{ cursor: default; \}/);
-  assert.match(css, /\.shoot\.picking svg \{ opacity: 0\.7; transition: opacity 0\.3s; \}/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^@]*\.shoot\.picking svg \{ transition: none; \}/);
+  assert.match(css, /:is\(\.shoot, \.fallen-fruit, \.leaf-pile\)\.picking \{ cursor: default; \}/);
+  assert.match(css, /:is\(\.shoot, \.fallen-fruit\)\.picking svg \{ opacity: 0\.7; transition: opacity 0\.3s; \}/);
+  assert.match(
+    css,
+    /@media \(prefers-reduced-motion: reduce\) \{[^@]*:is\(\.shoot, \.fallen-fruit\)\.picking svg \{ transition: none; \}/,
+  );
   assert.match(css, /\.plant svg > use \{[^}]*filter: var\(--drawing-light, none\);/);
   // Green shoots on green grass: a soft shade of soil under the foot and a shadow to the lower right
   // (the light comes from the upper left), both still, and the scene's light on top (morning,

@@ -4,9 +4,12 @@
 // the ground are the test's.
 import './support/content.mjs';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { LIMITS } from '../src/core/limits.js';
 import {
+  CROWN,
+  crownOf,
   FRUIT_APART,
   FRUIT_EVERY,
   FRUIT_FIRST,
@@ -29,6 +32,8 @@ import {
   treeStands,
   visitX,
 } from '../src/yard/tree-moment-rules.js';
+
+const catalog = JSON.parse(await readFile(new URL('../src/content/catalog.json', import.meta.url)));
 
 const T = Date.UTC(2027, 9, 5, 9);
 const seq =
@@ -172,6 +177,25 @@ test("fruit falls from the crown's lower edge to where it lies", () => {
   assert.equal(fruitFall(500, 500, 100), 25);
   assert.equal(fruitFall(510.6, 500, 200), 61, 'whole pixels');
   assert.equal(fruitFall(400, 500, 200), 0, 'never upward');
+  // A kind whose leaves come lower (catalog.json "crown") drops its fruit from there.
+  assert.equal(fruitFall(510, 500, 200, 0.15), 40);
+});
+
+// Most trees' leaves end about a quarter of the way up; an oak, a chestnut and a fig spread lower,
+// measured on their grown drawings, and say so in the catalog. A kind may set only what differs.
+test("a tree's crown is its kind's where the catalog gives it, and the shared one otherwise", () => {
+  assert.deepEqual(crownOf('persimmon'), CROWN);
+  assert.deepEqual(crownOf('nothing'), CROWN);
+  for (const kind of ['oak', 'chestnut', 'fig']) {
+    const crown = crownOf(kind);
+    assert.ok(crown.low < CROWN.low - 0.03 && crown.low > 0.1, `${kind} ${crown.low}`);
+    assert.deepEqual({ ...crown, low: CROWN.low }, CROWN, `${kind} sets only how low its leaves come`);
+  }
+  for (const tree of catalog.trees)
+    for (const [key, value] of Object.entries(tree.crown ?? {})) {
+      assert.ok(key in CROWN, `${tree.id} ${key}`);
+      assert.ok(value > 0 && value < 1, `${tree.id} ${key} ${value}`);
+    }
 });
 
 test('fruit lands at the foot, in front of the trunk, apart from the others', () => {

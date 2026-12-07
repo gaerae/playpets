@@ -14,13 +14,12 @@ import { between, pick, seeded } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
 import { aiming, data, game, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
-import { artHref } from './art.js';
 import { errands, friendFor } from './errands.js';
 import { depthAt, fieldToYard, footTarget } from './field.js';
 import { groundProfile } from './ground.js';
 import { localDay } from './growth.js';
 import { JUMP_CHANCE, JUMP_EVERY, LEAF_BITS, pileSeed, pileSpots, pilesHere } from './leaf-pile-rules.js';
-import { propButton, propScale, reconcile, setDown } from './props.js';
+import { pickable, propScale, reconcile, setDown } from './props.js';
 import { cue } from './sound.js';
 import { release, rest, sendTo } from './trips.js';
 import { freeFriends, viewing, yardBusy } from './viewing.js';
@@ -28,7 +27,6 @@ import { bubble, pose } from './views.js';
 import { holdAtWork, stopWork } from './work.js';
 import { scene } from './world.js';
 
-const NS = 'http://www.w3.org/2000/svg';
 // A gift's unit in yard pixels at the front (props.js giftSize): a pile is sized as a gift is.
 const UNIT = 1.05;
 // The jump every pet has, and how long the leaves fly (garden.css leaf-scatter).
@@ -69,14 +67,13 @@ function lying() {
 
 function create(spot) {
   const piles = pilesHere(scene),
-    button = propButton('leaf-pile', 'leaves', spot.id),
-    svg = document.createElementNS(NS, 'svg'),
-    use = document.createElementNS(NS, 'use');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('viewBox', `0 0 ${piles.size.join(' ')}`);
-  use.setAttribute('href', artHref(piles.art));
-  svg.append(use);
-  button.append(svg);
+    button = pickable('leaf-pile', 'leaves', {
+      art: piles.art,
+      size: piles.size,
+      title: t('leaves.pile'),
+      id: spot.id,
+      press: () => jumpIn(spot.id, true),
+    });
   // The leaves a jump sends up, still until it does (garden.css).
   for (const bit of LEAF_BITS) {
     const leaf = document.createElement('i');
@@ -88,16 +85,8 @@ function create(spot) {
     leaf.style.setProperty('--spin', `${bit.spin}turn`);
     button.append(leaf);
   }
-  button.title = t('leaves.pile');
-  button.setAttribute('aria-label', button.title);
   button.addEventListener('animationend', event => {
     if (event.animationName === 'leaf-pile-squash') button.classList.remove('scatter');
-  });
-  // With a tool in hand or in a game the press is the yard's (garden.css lets it through).
-  button.addEventListener('click', event => {
-    if (aiming || game) return;
-    event.stopPropagation();
-    jumpIn(spot.id, true);
   });
   return { button };
 }

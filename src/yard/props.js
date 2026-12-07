@@ -7,7 +7,7 @@ import { t } from '../core/i18n.js';
 import { clamp } from '../core/math.js';
 import { $, aiming, dropLine, game, toast } from '../core/state.js';
 import { spoken } from '../core/text.js';
-import { artSize } from './art.js';
+import { artHref, artSize } from './art.js';
 import { giftKind } from './catalog.js';
 import { decorFloor, depthScaleAt, field, fieldAcross, fieldToYard, propZoom, yardToDecor } from './field.js';
 import { findScale } from './find-out.js';
@@ -66,6 +66,28 @@ export function propButton(className, kind, id) {
   button.dataset.kind = kind;
   if (id !== undefined) button.style.setProperty('--sway', swayDelay(id));
   $('garden-layer').append(button);
+  return button;
+}
+const NS = 'http://www.w3.org/2000/svg';
+/** A thing a friend is sent to pick up (a spring shoot, fallen fruit, a leaf pile): a propButton
+ * holding its picture (`art`, `size` its viewBox), labelled `title`, whose press calls `press`. With a
+ * tool in hand or in a game the press is the yard's (garden.css lets it through). */
+export function pickable(className, kind, { art, size, title, id, press }) {
+  const button = propButton(className, kind, id),
+    svg = document.createElementNS(NS, 'svg'),
+    use = document.createElementNS(NS, 'use');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('viewBox', `0 0 ${size.join(' ')}`);
+  use.setAttribute('href', artHref(art));
+  svg.append(use);
+  button.append(svg);
+  button.title = title;
+  button.setAttribute('aria-label', title);
+  button.addEventListener('click', event => {
+    if (aiming || game) return;
+    event.stopPropagation();
+    press();
+  });
   return button;
 }
 // How long Undo is offered before a taken-away thing is removed for good.

@@ -31,6 +31,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - A bauble's card in the Christmas tree view stays beside its bauble when the window changes size.
 - A friend fishing keeps its float at the same spot along the lake when the window changes shape.
 - In the Microsoft Store version, a waiting update no longer says the version you already have is new. The Store says an update waits but not which version, so the yard, Settings and the tray now say a new version is ready without a number, and **What's new** opens the list of releases.
+- Fruit under an oak, a chestnut or a fig starts its fall at the lower edge of the leaves, which hang lower than on other trees, not from among them.
 - Friends' speech bubbles stack again when the yard changes size: two friends now apart no longer have a bubble hanging high over nothing, and two brought together no longer talk over each other.
 
 ### Website and docs
