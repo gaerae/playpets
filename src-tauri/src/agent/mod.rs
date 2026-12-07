@@ -16,8 +16,64 @@ use serde_json::{Value, json};
 use std::sync::Arc;
 use tauri::{AppHandle, Manager};
 
+/// A subagent at work for a friend's agent: a friend comes to help while it runs
+/// (src/yard/helpers.js). Not saved.
+#[derive(Clone, Debug)]
+pub struct HelperRun {
+    /// The session it works for (`claude:<session>`), and its run where the agent names one.
+    pub by: String,
+    pub id: String,
+    pub at: u64,
+}
+
+/// A run whose end never came (a hook that failed, an agent that quit) is let go after this long.
+const HELPER_MS: u64 = 30 * 60 * 1000;
+/// Helpers at most for one friend: more would crowd the yard, and few have so many friends.
+const MAX_HELPERS: usize = 4;
+
+/// A run started or ended; gives how many are at work now. An end with no id lets go of the
+/// session's oldest run, as Cursor's subagentStop names none.
+fn tally(runs: &mut Vec<HelperRun>, started: bool, by: &str, id: &str, now: u64) -> usize {
+    runs.retain(|r| now.saturating_sub(r.at) < HELPER_MS);
+    let same = |r: &HelperRun| r.by == by && r.id == id;
+    if started {
+        match runs.iter_mut().find(|r| !id.is_empty() && same(r)) {
+            Some(run) => run.at = now,
+            None => runs.push(HelperRun {
+                by: by.into(),
+                id: id.into(),
+                at: now,
+            }),
+        }
+        if runs.len() > MAX_HELPERS {
+            runs.remove(0);
+        }
+    } else if let Some(at) = runs
+        .iter()
+        .position(|r| if id.is_empty() { r.by == by } else { same(r) })
+    {
+        runs.remove(at);
+    }
+    runs.len()
+}
+
+/// The session ended or was cancelled: its runs end with it.
+fn end_session(runs: &mut Vec<HelperRun>, by: &str) -> usize {
+    if !by.is_empty() {
+        runs.retain(|r| r.by != by);
+    }
+    runs.len()
+}
+
+/// Tells the pages how many helpers a friend has when that changed.
+fn helpers_now(app: &AppHandle, pet_id: &str, before: usize, count: usize) {
+    if before != count {
+        push_event(app, &json!({"type": "helpers", "petId": pet_id, "count": count}));
+    }
+}
+
 /// An event from the bridge: a status or a line to say is shown and remembered; a reaction is
-/// only shown.
+/// only shown, and a helper only counted.
 fn on_event(app: &AppHandle, d: &mut AppData, event: bridge::AgentEvent) {
     use bridge::AgentEvent::*;
     let (pet_id, kind, state, message, by) = match &event {
@@ -31,6 +87,20 @@ fn on_event(app: &AppHandle, d: &mut AppData, event: bridge::AgentEvent) {
         React { pet_id, action } => {
             if require_pet(d, pet_id).is_ok() {
                 push_event(app, &json!({"type": "play", "action": action, "petId": pet_id}));
+            }
+            return;
+        }
+        Helper {
+            pet_id,
+            started,
+            id,
+            by,
+        } => {
+            if require_pet(d, pet_id).is_ok() {
+                let runs = d.helpers.entry(pet_id.clone()).or_default();
+                let before = runs.len();
+                let count = tally(runs, *started, by, id, crate::app::now_ms());
+                helpers_now(app, pet_id, before, count);
             }
             return;
         }
@@ -53,6 +123,14 @@ fn on_event(app: &AppHandle, d: &mut AppData, event: bridge::AgentEvent) {
     if kind == "say" {
         push_event(app, &json!({"type": "say", "petId": pet_id, "message": message}));
     } else {
+        // The session ended or its turn was called off: its helpers go too.
+        if state == "idle"
+            && let Some(runs) = d.helpers.get_mut(&pet_id)
+        {
+            let before = runs.len();
+            let count = end_session(runs, &by);
+            helpers_now(app, &pet_id, before, count);
+        }
         set_status(app, d, &pet_id, &state, &message, Source::Agent, &by);
     }
 }
@@ -99,5 +177,54 @@ pub fn start(app: &tauri::App) {
             let _ = store.write_private("bridge.json", &json!({"port": b.port, "token": token}));
         }
         Err(_) => lock(&state).warnings.push(i18n::t("bridge.failed")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn helpers_come_with_each_subagent_and_go_when_it_ends_or_its_session_does() {
+        let mut runs = Vec::new();
+        let start = |runs: &mut Vec<HelperRun>, by: &str, id: &str, at| tally(runs, true, by, id, at);
+        let stop = |runs: &mut Vec<HelperRun>, by: &str, id: &str, at| tally(runs, false, by, id, at);
+        assert_eq!(start(&mut runs, "claude:s1", "a1", 0), 1);
+        assert_eq!(
+            start(&mut runs, "claude:s1", "a1", 5),
+            1,
+            "the same run told twice is one helper"
+        );
+        assert_eq!(start(&mut runs, "claude:s1", "a2", 10), 2);
+        assert_eq!(start(&mut runs, "claude:s2", "", 20), 3);
+        assert_eq!(
+            start(&mut runs, "claude:s2", "", 30),
+            4,
+            "runs with no id are each a helper"
+        );
+        assert_eq!(stop(&mut runs, "claude:s1", "a1", 40), 3);
+        assert_eq!(
+            stop(&mut runs, "claude:s1", "zz", 40),
+            3,
+            "an end nobody started changes nothing"
+        );
+        // An end with no id lets the session's oldest helper go (Cursor's subagentStop).
+        assert_eq!(stop(&mut runs, "claude:s2", "", 50), 2);
+        assert_eq!(
+            runs.iter()
+                .filter(|r| r.by == "claude:s2")
+                .map(|r| r.at)
+                .collect::<Vec<_>>(),
+            [30]
+        );
+        assert_eq!(end_session(&mut runs, "claude:s2"), 1);
+        assert_eq!(end_session(&mut runs, ""), 1, "a status nobody named ends nothing");
+        // A run whose end never came is let go after a while.
+        assert_eq!(tally(&mut runs, true, "codex:t", "b", HELPER_MS + 11), 1);
+        // A few at most.
+        for i in 0..20 {
+            tally(&mut runs, true, "grok:g", &i.to_string(), HELPER_MS + 20);
+        }
+        assert_eq!(runs.len(), MAX_HELPERS);
     }
 }

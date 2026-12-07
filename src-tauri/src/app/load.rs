@@ -197,6 +197,7 @@ pub fn load_state(app: &tauri::App) -> tauri::Result<AppData> {
         letters_key_missed: false,
         detected: nothing_detected(),
         activity: HashMap::new(),
+        helpers: HashMap::new(),
         hidden_decor: None,
         night_decor: Vec::new(),
         folders,

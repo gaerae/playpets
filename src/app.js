@@ -27,7 +27,7 @@ import {
   toast,
   views,
 } from './core/state.js';
-import { applyBusy, applyStatus, fadedBetween } from './core/status.js';
+import { applyBusy, applyHelpers, applyStatus, fadedBetween } from './core/status.js';
 import { clip, plain, spoken } from './core/text.js';
 import { every, everyMinute } from './core/ticker.js';
 import { booksDone, findHint, openAlbum, renderAlbum, setupAlbum } from './panel/album.js';
@@ -84,6 +84,7 @@ import {
   setSingleBloom,
   setupGarden,
 } from './yard/garden.js';
+import { seeToHelpers } from './yard/helpers.js';
 import { hint } from './yard/hint.js';
 import { cancelLeafJumps, leafPileTick, renderLeafPiles, setupLeafPiles } from './yard/leaf-piles.js';
 import { setupLetterCard } from './yard/letter-card.js';
@@ -329,6 +330,7 @@ setupSky({
     refit();
     syncTreeMoments();
     syncDiscovery();
+    seeToHelpers();
   },
   // The land was drawn the other way (its picture, or the painted land when the picture could not
   // be loaded): the field may begin at another height (field.js fieldTop), so the fishing ends and
@@ -513,6 +515,11 @@ const ON_EVENT = {
     if (e.petId === selected) renderPanel();
     hint();
     if (e.source === 'agent') speak(e);
+  },
+  // A coding agent's subagents started or ended: friends come to help or go back (helpers.js).
+  helpers: e => {
+    applyHelpers(data, e);
+    seeToHelpers();
   },
   // A chat started or ended: the friends whose wait began or ended think or stop, and the panel's
   // buttons follow. The auto chatter reads `busy` on its own timer.
