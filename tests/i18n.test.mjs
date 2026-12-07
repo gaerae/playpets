@@ -228,8 +228,24 @@ test('the advice patterns match a sample piece of advice in each language', () =
   for (const [lang, sample] of Object.entries(samples)) assert.match(sample, ADVICE[lang], lang);
 });
 
+const SITE = 'https://playpets.gaerae.com';
+const siteLink = (code, name) => `[${name}](${SITE}/${code === 'en' ? '' : `${code}/`})`;
+
+// The README, and the creator kit's README for its guides, point to each language by that
+// language's own name, as the language picker in the app and on the site name them (names.js).
+const kitLink = (code, name) => `[${name}](../../website/${code === 'en' ? '' : `${code}/`}guide/creator-kit.md)`;
+test("the README names each of the site's languages in that language", async () => {
+  const { NAMES } = await import('../src/core/strings/names.js');
+  const readme = await readFile('README.md', 'utf8');
+  for (const [code, name] of Object.entries(NAMES)) assert.ok(readme.includes(siteLink(code, name)), code);
+  const kit = await readFile('assets/creator-kit/README.md', 'utf8');
+  for (const [code, name] of Object.entries(NAMES)) assert.ok(kit.includes(kitLink(code, name)), `kit ${code}`);
+});
+
 // Current contributor guidance stays readable in English; dated records preserve their history.
+// The README's link to the Korean site is named in Korean, as above.
 test('current developer guidance keeps Korean in the language tables', async () => {
+  const { NAMES } = await import('../src/core/strings/names.js');
   const files = ['README.md', 'CONTRIBUTING.md'];
   const walk = async dir => {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -241,7 +257,7 @@ test('current developer guidance keeps Korean in the language tables', async () 
   await walk('docs');
   for (const file of files) {
     const lines = (await readFile(file, 'utf8')).split('\n');
-    const hit = lines.findIndex(line => /[가-힣]/.test(line));
+    const hit = lines.findIndex(line => /[가-힣]/.test(line.replace(siteLink('ko', NAMES.ko), '')));
     assert.equal(hit, -1, `${file}:${hit + 1} has Korean in current developer guidance`);
   }
 });

@@ -26,16 +26,16 @@ import { list, t } from '../core/i18n.js';
 import { pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
 import { aiming, data, game, recall, remember, views } from '../core/state.js';
-import { artHref } from './art.js';
 import { errands, friendFor } from './errands.js';
 import { depthAt, depthScaleAt, fieldToYard, footOf, footTarget, petHeight, sizeOf, yardToDecor } from './field.js';
 import { groundProfile } from './ground.js';
 import { localDay } from './growth.js';
 import { treeBox, treeFoot } from './planted-trees.js';
-import { propButton, propScale, reconcile, setDown } from './props.js';
+import { pickable, propScale, reconcile, setDown } from './props.js';
 import { shootScale } from './shoot-rules.js';
 import {
   fruitDue,
+  crownOf,
   fruitFall,
   fruitHere,
   fruitSpot,
@@ -51,7 +51,6 @@ import { bubble, pose } from './views.js';
 import { holdAtWork, stopWork } from './work.js';
 import { scene } from './world.js';
 
-const NS = 'http://www.w3.org/2000/svg';
 // The webview's storage key. Only `picked` and `out` are stored: the wait starts again with each
 // start.
 const KEY = 'fallen-fruit';
@@ -149,17 +148,8 @@ function drop(record, ms) {
 
 function create(fruit) {
   const kind = kindUnder(fruit),
-    harvest = harvestOf(kind),
-    button = propButton('fallen-fruit', kind),
-    svg = document.createElementNS(NS, 'svg'),
-    use = document.createElementNS(NS, 'use');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('viewBox', `0 0 ${harvest.size.join(' ')}`);
-  use.setAttribute('href', artHref(harvest.art));
-  svg.append(use);
-  button.append(svg);
-  button.title = t(harvest.title);
-  button.setAttribute('aria-label', button.title);
+    { art, size, title } = harvestOf(kind),
+    button = pickable('fallen-fruit', kind, { art, size, title: t(title), press: () => pickFruit(fruit.id) });
   // Fruit dropped in this run falls as it comes (with reduced motion it is simply there); landed, it
   // lies like any other, so nothing holds the fall's last frame over a pick's dimming or lift, and
   // nothing starts the fall again.
@@ -169,12 +159,6 @@ function create(fruit) {
       if (event.animationName === 'fruit-drop') button.classList.remove('dropped');
     });
   }
-  // With a tool in hand or in a game the press is the yard's (garden.css lets it through).
-  button.addEventListener('click', event => {
-    if (aiming || game) return;
-    event.stopPropagation();
-    pickFruit(fruit.id);
-  });
   return { button };
 }
 
@@ -188,7 +172,8 @@ function update(v, fruit) {
   // Fruit still falling falls from where the tree's leaves end, as planted-trees.js draws the tree.
   if (tree && v.button.classList.contains('dropped')) {
     const foot = treeFoot(tree);
-    v.button.style.setProperty('--fall', `${fruitFall(y, foot.y, treeBox(tree.kind, foot).height)}px`);
+    const fall = fruitFall(y, foot.y, treeBox(tree.kind, foot).height, crownOf(tree.kind).low);
+    v.button.style.setProperty('--fall', `${fall}px`);
   }
   v.button.classList.toggle('picking', picks.has(fruit.id));
 }

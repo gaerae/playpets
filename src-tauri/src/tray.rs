@@ -66,12 +66,12 @@ pub fn refresh(app: &AppHandle, snap: Snapshot) {
 }
 
 /// The menu as last built: the state, the update found, the language.
-type Shown = (Snapshot, Option<String>, &'static str);
+type Shown = (Snapshot, Option<crate::update::Waiting>, &'static str);
 static SHOWN: Mutex<Option<Shown>> = Mutex::new(None);
 
 fn apply(app: &AppHandle, snap: Snapshot) {
     let Some(tray) = app.tray_by_id("tray") else { return };
-    let key = (snap.clone(), crate::update::found_version(app), i18n::current().code());
+    let key = (snap.clone(), crate::update::waiting(app), i18n::current().code());
     let mut shown = crate::app::hold(&SHOWN);
     if shown.as_ref() == Some(&key) {
         return;
@@ -149,6 +149,17 @@ fn key(id: &str) -> String {
     }
 }
 
+/// The update item: once an update is known it says so, naming its version where one is known.
+fn update_text(lang: i18n::Lang, found: Option<&crate::update::Waiting>) -> String {
+    match found {
+        Some(crate::update::Waiting::Version(version)) => {
+            i18n::tr_in(lang, "tray.update_to", &[("version", &format!("v{version}"))])
+        }
+        Some(crate::update::Waiting::InStore) => i18n::t_in(lang, "tray.update_store"),
+        None => i18n::t_in(lang, &key("update")),
+    }
+}
+
 fn menu(app: &AppHandle, (snap, found, _): &Shown) -> tauri::Result<Menu<tauri::Wry>> {
     let menu = Menu::new(app)?;
     for line in lines(snap) {
@@ -156,9 +167,8 @@ fn menu(app: &AppHandle, (snap, found, _): &Shown) -> tauri::Result<Menu<tauri::
             menu.append(&PredefinedMenuItem::separator(app)?)?;
             continue;
         };
-        // Once a newer version is known, the update item names it.
-        let text = match (id, found) {
-            ("update", Some(version)) => i18n::tr("tray.update_to", &[("version", &format!("v{version}"))]),
+        let text = match id {
+            "update" => update_text(i18n::current(), found.as_ref()),
             _ => i18n::t(&key(id)),
         };
         match check {
@@ -287,8 +297,8 @@ pub fn build(app: &tauri::App) -> tauri::Result<()> {
     let snap = snapshot(&lock(&app.state::<Shared>()));
     let builder = TrayIconBuilder::with_id("tray")
         .tooltip(tooltip(&snap))
+        // Drawn in its own colours on every system, not as a macOS template.
         .icon(icon(None))
-        .icon_as_template(false)
         // Its items are handled with the menu bar's, by the app-wide handler (main.rs, menu::act).
         .menu(&Menu::new(app)?);
     // Windows: a left click opens the yard and the menu is on the right button, as the system's
@@ -314,7 +324,7 @@ pub fn build(app: &tauri::App) -> tauri::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Line, SHARED, Snapshot, i18n, key, lines, with_mark};
+    use super::{Line, SHARED, Snapshot, i18n, key, lines, update_text, with_mark};
 
     fn ids(snap: &Snapshot) -> Vec<String> {
         lines(snap)
@@ -424,6 +434,22 @@ mod tests {
                 let key = format!("tray.state_{state}");
                 assert_ne!(i18n::t_in(lang, &key), key);
             }
+        }
+    }
+
+    // A Store update names no version (update.rs), so the tray says one waits without a number.
+    #[test]
+    fn the_update_item_names_a_version_only_when_one_is_known() {
+        for lang in i18n::Lang::all() {
+            let named = update_text(lang, Some(&crate::update::Waiting::Version("1.2.3".into())));
+            assert!(named.contains("v1.2.3"), "{named}");
+            let store = update_text(lang, Some(&crate::update::Waiting::InStore));
+            assert!(!store.contains('{') && !store.contains("tray."), "{store}");
+            assert_ne!(
+                store,
+                update_text(lang, None),
+                "it says an update waits, not only to check"
+            );
         }
     }
 

@@ -416,6 +416,26 @@
   bottom: 0;
   height: 86.96%;
 }
+/* A friend behind the grand tree: a mask clips all it masks to its own box, and the grand tree is
+   drawn far past the little tree's button, so on the button it cut the tree to a box. The window
+   opens in the grand drawing instead, which spans the layer, from the corner the veil measures it
+   from (decor.js position); the halo, the pool and the star stay whole. */
+.decor.xmas-grand.veiled {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.decor.xmas-grand.veiled .xmas-art {
+  -webkit-mask-image: radial-gradient(
+    ellipse var(--veil-rx) var(--veil-ry) at var(--veil-x) var(--veil-y),
+    rgb(0 0 0 / var(--veil-see)) 60%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    ellipse var(--veil-rx) var(--veil-ry) at var(--veil-x) var(--veil-y),
+    rgb(0 0 0 / var(--veil-see)) 60%,
+    #000 100%
+  );
+}
 .xmas-pool {
   position: absolute;
   left: 50%;

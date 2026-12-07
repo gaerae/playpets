@@ -10,6 +10,60 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ## [Unreleased]
 
+### Added
+
+- From December 15 to 25, the first time you open the yard, Santa's sleigh leaves every winter lights gift you haven't had yet in the album's Gifts book. The little Christmas tree, the baby reindeer and Santa are among them, so the sleigh can cross the moon on Christmas night. Its card's **See in album** opens the Gifts book on them.
+
+### Changed
+
+- On Christmas night the sleigh crosses the moon right after the tree grows, instead of 20 to 60 seconds later. Click Santa to call it again whenever you like. It is bigger, flies in front of the clouds with a little rise and dip, and the friends wave as it goes by while one of them says so. It flies in its own colours with a warm glow instead of a dark shape, trails longer sparkling gold dust, lights the moon's halo as it crosses, and leaves stars twinkling one after another behind it.
+- At night, gifts, flowers, trees and the other things set out in the yard keep more of their own colour: a red gift stays red and a bench brown, instead of going dark grey-blue beside the friends.
+- A find card is shorter: a stamp a find earns shows on its album page only, not on the card, and **See in album** shows only for something new. It now opens the album on that find, its page shown and its card in view, instead of at the book's start; a small window, where the album needs a larger window, no longer offers it.
+- Fewer bugs fly at once so the yard stays calm: two by day in spring and summer (three in the blossom festival, was up to six) and four fireflies on a full night (six in their festival, was up to eight). Each bug is sized by its real length against the longest of its kind and drawn by its longest side, so the slender damselfly is a thin stick shorter than a dragonfly instead of standing taller than any bug, and a long grasshopper no longer towers over the crickets.
+- The window's own buttons at the top (fit, minimize, close) are smaller, in a thinner frame, so a small window keeps more of its yard.
+- During a seasonal event, its own gifts come one a day on the days you play with a friend, not every other day, and a closeness gift or a wish's gift brings them first.
+- Once every everyday gift has come, friends no longer bring furniture you already have. About once a week a friend brings a packet of seeds or a sapling instead, and closeness and wish gifts do the same; a memento still comes as itself.
+- A snowman can be built as often as you like, not once a day; a new one replaces the one standing.
+- Every book you fill again and again gives stamps at the same pace: fish, bugs and keepsakes at 10 and 50, flowers, trees and shoots at 5 and 20. The stamps show on each find's album page, and keepsakes and shoots say how many times they were found rather than caught.
+- When you grant a friend's wish, a heart and a little bar over the friend show it growing closer, filling toward the next level. A wish that reaches a new level still shows its own card.
+
+### Fixed
+
+- In Korean, a friend whose name ends in an English r, such as Clover, takes the particle for a name that ends in a vowel, as the name is read aloud.
+- On Christmas night a friend walking behind the grand tree no longer cuts it down to a box with only part of the tree showing; the tree stays whole and only fades a little round the friend.
+- After the window grows or shrinks, the glints on the lake stay on the water instead of floating in the sky or over the roofs.
+- A tree or a flower you were dragging when the window changed size goes back to its place, and letting go of it no longer counts as a click on it.
+- After the window changes size, friends in the garden workshop no longer end up standing on a table, the bench or a shelf. Once the size settles, a friend at a desk or in line sits where that is now, a walk finds its way round the furniture again, and a friend left on furniture fades in on the floor beside it and stays there. Its own spot moves off the furniture too, so it no longer walks back onto a desk after its agent's work or a game.
+- The rainbow's glimmering dig spot stays on its patch when the window changes size, the side panel opens or closes, or the window goes small or full.
+- A wish card stays beside its friend's tag, and the thicker petals of flower viewing keep falling round the tree, when the yard changes size.
+- When the window changes size, the pin marking where a friend was sent fades instead of marking the old spot, and a friend on its way to plant a seed stops, with the seed back in hand.
+- When the place's picture cannot be shown and the painted land stands in, the glints sparkle on its lake, and the hand showing where to fish follows the water.
+- On Christmas night friends no longer end a stroll inside the grand tree; they keep clear of the whole tree, not only the small tree it grows from.
+- Fireworks and a wished-for shooting star move with the sky when the window changes size, instead of bursting past its edge or beyond the moon.
+- Ladybugs, crickets and other ground bugs stay on the field where friends walk, not in the hills above it, in a short, wide window or on the painted land.
+- A flower, gift or tree being dragged when the yard changes size goes back to its place, and letting go then leaves it there, instead of dropping it somewhere it was never shown.
+- A bauble's card in the Christmas tree view stays beside its bauble when the window changes size.
+- A friend fishing keeps its float at the same spot along the lake when the window changes shape.
+- In the Microsoft Store version, a waiting update no longer says the version you already have is new. The Store says an update waits but not which version, so the yard, Settings and the tray now say a new version is ready without a number, and **What's new** opens the list of releases.
+- Fruit under an oak, a chestnut or a fig starts its fall at the lower edge of the leaves, which hang lower than on other trees, not from among them.
+- Friends' speech bubbles stack again when the yard changes size: two friends now apart no longer have a bubble hanging high over nothing, and two brought together no longer talk over each other.
+- From December 15 to 25, Santa's sack card waits for you if the yard was hidden just as the sack came, instead of showing to an empty screen; the gifts were already in the album.
+
+### Security
+
+- The Linux app is built on Tauri 2.13, whose GTK and GLib bindings (gtk 0.19, glib 0.22) clear the two advisories Linux packages carried since the first release (RUSTSEC-2024-0429 and RUSTSEC-2024-0370).
+
+### Website and docs
+
+- The README is shorter and easier to scan: one point per line, a table of the AIs and coding agents it works with, and the development commands in a block. Its links to the site's languages, and the creator kit's links to its guides, name each language in that language.
+- The guide says how an event's gifts, Santa's sack and the packets after a full set of gifts come, and that a gift is set down by a friend while a keepsake is dug up.
+- The guide says the Christmas sleigh comes right after the tree grows and that clicking Santa calls it again.
+- The guide says that See in album shows only for a new find or Santa's sack and opens on it, and where a find's stamps show (10 and 50, or 5 and 20) in the album.
+- The landing says the sleigh comes right after the tree grows and that clicking Santa calls it again, that an event's gifts come one a day you play together, that Santa's sack fills the Christmas gifts from December 15 to 25, and that friends bring seeds or a sapling once every gift has come.
+- The landing page says what granting a friend's wish brings: it grows a little closer and sometimes brings a gift.
+- The guide says a snowman can be built as often as you like.
+- The guide says the Microsoft Store version shows a waiting update without a version number.
+
 ## [1.10.2] - 2026-11-30
 
 ### Changed

@@ -80,6 +80,13 @@ function mark(v, px, py) {
     if (marked === own) pin.classList.add('gone');
   };
 }
+/** The yard was framed anew: the mark was set in the old frame, so it fades while the friend walks
+ * on (app.js refit). */
+export function liftWalkMark() {
+  if (!marked) return;
+  marked = null;
+  $('walk-mark')?.classList.add('gone');
+}
 
 /** Where `v` can stand with its feet nearest (px, py), yard pixels: its target (footTarget), or
  * null when no ground around it will do (the water, the dock, a tree, a flower or a gift). */

@@ -10,6 +10,9 @@ import { openPanel } from './tabs.js';
 
 // A version as people see it, "v1.6.0"; nothing when it is not known yet.
 export const versionLabel = version => (version ? `v${version}` : '');
+// Whether the backend found an update: a version of the app's own, or Microsoft Store's word that
+// one waits. The Store does not say which version: its update names the package installed now.
+const isUpdate = update => !!update?.version || !!update?.waiting;
 // Update actions live in Settings; the yard entries only navigate there. Background discoveries
 // and progress never open a panel or move focus.
 const RESTART_KEY = 'update-restart';
@@ -38,18 +41,23 @@ export function renderUpdate() {
   put($('update-auto'), 'hidden', data.updateChannel === 'store');
   if (installing) showUpdate(stageLabel(), t('settings.update_view'));
   else if (found)
-    showUpdate(t('settings.update_available', { version: versionLabel(found.version) }), t('settings.update_view'));
+    showUpdate(
+      found.version ? t('settings.update_available', { version: versionLabel(found.version) }) : t('update.pill_title'),
+      t('settings.update_view'),
+    );
   else if (data.updateChannel === 'store') showUpdate(t('settings.update_store'), t('settings.update_check'));
   else showUpdate(t('settings.update_current', { version: versionLabel(data.version) }), t('settings.update_check'));
   const visible = !!found && (!later || installing || !!updateError);
   for (const id of ['update-pill', 'update-compact']) put($(id), 'hidden', !visible);
   if (found) {
     const progress = Number.isFinite(updateStage.percent) ? ` (${updateStage.percent}%)` : '…';
+    const named = versionLabel(found.version);
     const label = updateError
       ? t('update.retry')
-      : `${t('update.pill_label')}${installing ? progress : ` ${versionLabel(found.version)}`}`;
+      : `${t('update.pill_label')}${installing ? progress : named ? ` ${named}` : ''}`;
     const title =
-      updateError || (installing ? stageLabel() : `${t('update.pill_title')} (${versionLabel(found.version)})`);
+      updateError ||
+      (installing ? stageLabel() : named ? `${t('update.pill_title')} (${named})` : t('update.pill_title'));
     for (const id of ['update-pill', 'update-compact']) {
       put($(id), 'title', title);
       putAttribute($(id), 'aria-label', title);
@@ -62,7 +70,7 @@ export function renderUpdate() {
 }
 // The backend found a newer version on its own.
 export function updateFound(update) {
-  if (!update?.version || installing) return;
+  if (!isUpdate(update) || installing) return;
   if (found?.version !== update.version) {
     later = false;
     updateError = '';
@@ -109,7 +117,11 @@ function paintUpdateDetails() {
     return;
   }
   const store = data.updateChannel === 'store';
-  put($('update-title'), 'textContent', t('update.title', { version: versionLabel(found.version) }));
+  put(
+    $('update-title'),
+    'textContent',
+    found.version ? t('update.title', { version: versionLabel(found.version) }) : t('update.title_store'),
+  );
   $('update-body').textContent = t(store ? 'update.store_body' : 'update.body', {
     current: versionLabel(data.version),
   });
@@ -180,7 +192,7 @@ async function check() {
   showUpdate(t('settings.update_checking'), t('settings.update_check'));
   const result = await call('checkUpdate');
   if (result?.channel === 'store') data.updateChannel = 'store';
-  found = result?.version ? result : null;
+  found = isUpdate(result) ? result : null;
   renderUpdate();
   if (!found && data.updateChannel !== 'store')
     $('update-note').textContent = t('settings.update_latest', { version: versionLabel(data.version) });
@@ -229,7 +241,8 @@ async function updateButton() {
 export function setupUpdates() {
   const notes = version => guard(() => call('openExternal', projectLinks(data.project, language()).notes(version())));
   $('update-button').onclick = guard(updateButton);
-  $('update-notes').onclick = notes(() => found.version);
+  // Without a version (the Store's), the list of releases, the newest first.
+  $('update-notes').onclick = notes(() => found.version ?? '');
   $('update-this-version').onclick = notes(() => data.version);
   $('update-pill').onclick = openUpdatePanel;
   $('update-compact').onclick = openUpdatePanel;

@@ -96,10 +96,12 @@ struct Event {
     #[serde(default)]
     fixed: bool,
     /// Dates of its own south of the equator, where six months on would fall under a fixed event.
-    south: Option<SouthDates>,
+    south: Option<Dates>,
+    /// The days its sack comes (garden.rs sack): every gift of its own not yet received at once.
+    sack: Option<Dates>,
 }
 #[derive(Deserialize)]
-struct SouthDates {
+struct Dates {
     from: String,
     to: String,
 }
@@ -296,6 +298,20 @@ pub fn event_gifts(event: &str, day: &str) -> Vec<&'static str> {
     }
 }
 
+/// The gifts an event's sack brings on `day` (garden.rs sack): all of its own, when the event is on
+/// and the day is in its sack's days; none otherwise.
+pub fn sack_gifts(event: &str, day: &str) -> Vec<&'static str> {
+    let in_sack = || {
+        let sack = events().events.iter().find(|e| e.id == event)?.sack.as_ref()?;
+        Some(within(month_day(day)?, month_day(&sack.from)?, month_day(&sack.to)?))
+    };
+    if in_sack() == Some(true) {
+        event_gifts(event, day)
+    } else {
+        Vec::new()
+    }
+}
+
 /// The catalogue the app was built with.
 pub fn catalog() -> &'static Catalog {
     static CATALOG: OnceLock<Catalog> = OnceLock::new();
@@ -313,6 +329,16 @@ impl Catalog {
                     u64::from(kind.weight) * kind.affinity.multiplier(context, world),
                 )
             }),
+            choice,
+        )
+    }
+    /// A tree by weight among those `room` lets in: a packet's sapling, of a kind with room left.
+    pub fn tree_with_room(&self, choice: u64, room: impl Fn(&str) -> bool) -> Option<&str> {
+        weighted_id(
+            self.trees
+                .iter()
+                .filter(|kind| room(&kind.id))
+                .map(|kind| (kind.id.as_str(), u64::from(kind.weight))),
             choice,
         )
     }

@@ -39,7 +39,13 @@
 - One file: `node --test tests/animation.test.mjs`. Useful during development;
   it does not replace the combined checks before a PR.
 
-- `e2e.mjs` is not a Node unit-test entry, on purpose.
+- `e2e.mjs` is not a Node unit-test entry, on purpose. It runs the real app.
+  - `e2e/scenario.js` is what runs inside the app's page. Each check writes one
+    `key=value` line; `must()` wraps a bridge call that has to work.
+  - `e2e/expected.mjs` lists what each line must be, and the lines that are only
+    notes.
+  - `e2e-checks.test.mjs` keeps the two in step: every check line is expected,
+    and every expectation waits for a line the scenario writes.
 - `pnpm run test:e2e` builds the test-feature app and runs its scenario with
   isolated data.
 - Do not run it as a unit test or against the installed app's personal data.

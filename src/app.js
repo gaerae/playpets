@@ -42,16 +42,17 @@ import { announceInstalledUpdate, checkForUpdates, setupUpdates, updateFound, up
 import { render } from './render.js';
 import { setupWindow } from './window.js';
 import { setupBackgrounds } from './yard/background-ui.js';
-import { befriend, bondTick, levelOf, seen, setupBond } from './yard/bond.js';
+import { befriend, bondTick, levelOf, placeCloser, seen, setupBond } from './yard/bond.js';
 import { setupCard } from './yard/card.js';
 import { react, resizePicnic, setupCare, startChatter } from './yard/care.js';
 import { endFishing, fishingNow, refitFishing, setupCatch, soloFishing } from './yard/catch.js';
-import { christmasNightCheck, setupChristmasNight } from './yard/christmas-night.js';
+import { callSleigh, christmasNightCheck, setupChristmasNight } from './yard/christmas-night.js';
 import { loadContent } from './yard/content.js';
 import {
   awayGiftTick,
   decorButton,
   giftTick,
+  letGoOfGifts,
   putAway,
   refreshShownDecor,
   renderDecor,
@@ -59,7 +60,7 @@ import {
   shownDecor,
   thanksTick,
 } from './yard/decor.js';
-import { openDecorating, renderDecorating, setupDecorating } from './yard/decorating.js';
+import { openDecorating, placeOrnamentCard, renderDecorating, setupDecorating } from './yard/decorating.js';
 import {
   autoDig,
   beginDiscovery,
@@ -74,7 +75,15 @@ import {
 } from './yard/discovery.js';
 import { dutyAfresh } from './yard/duty.js';
 import { cancelFruitPicks, fruitMinute, renderFruit, setupFruit } from './yard/fallen-fruit.js';
-import { bloomChoice, pullPlant, renderGarden, setSingleBloom, setupGarden } from './yard/garden.js';
+import {
+  bloomChoice,
+  cancelPlanting,
+  letGoOfFlowers,
+  pullPlant,
+  renderGarden,
+  setSingleBloom,
+  setupGarden,
+} from './yard/garden.js';
 import { hint } from './yard/hint.js';
 import { cancelLeafJumps, leafPileTick, renderLeafPiles, setupLeafPiles } from './yard/leaf-piles.js';
 import { setupLetterCard } from './yard/letter-card.js';
@@ -83,10 +92,13 @@ import { renderLiving } from './yard/living.js';
 import { moveFriends } from './yard/motion.js';
 import { drawTreeOrnaments } from './yard/ornaments.js';
 import { petalTick, setupPetals, wishAt } from './yard/petals.js';
-import { removeTree, renderTrees, setupTrees } from './yard/planted-trees.js';
+import { letGoOfTrees, removeTree, renderTrees } from './yard/planted-trees.js';
 import { after, endGame, gameTap, judge, playGame, setupPlay, startGame, syncGameUi } from './yard/play.js';
+import { placeMark } from './yard/rainbow-end.js';
 import { idleChatter } from './yard/remarks.js';
+import { settleSoon } from './yard/resettle.js';
 import { setupRest } from './yard/rest.js';
+import { setupSantaSack } from './yard/santa-sack.js';
 import { cancelShootDigs, renderShoots, setupShoots, shootsMinute } from './yard/shoots.js';
 import { setupShowHow } from './yard/show-how.js';
 import { chosenSeason, restSky, setupSky, showSeason, wakeSky } from './yard/sky.js';
@@ -98,12 +110,12 @@ import { setupTouches } from './yard/touches.js';
 import { resizeTrails, setupTrails, trailsCheck, trailsSeen } from './yard/trails.js';
 import { cancelTreeVisit, setupTreeMoments, syncTreeMoments, treeMomentTick } from './yard/tree-moments.js';
 import { release } from './yard/trips.js';
-import { setupViewing, viewing, viewingTick } from './yard/viewing.js';
+import { refitViewing, setupViewing, viewing, viewingTick } from './yard/viewing.js';
 import { bubble, place, setupViews, syncView, syncViews } from './yard/views.js';
-import { setupWalkHere } from './yard/walk-here.js';
+import { liftWalkMark, setupWalkHere } from './yard/walk-here.js';
 import { drawWelcome, setupWelcome } from './yard/welcome.js';
 import { setupWinter } from './yard/winter.js';
-import { heardLetGo, setupWish } from './yard/wish.js';
+import { heardLetGo, placeWishCard, setupWish } from './yard/wish.js';
 import { scene, scenery } from './yard/world.js';
 
 // Whether the yard can be seen. The backend says so in a `window` event as it hides, shows or
@@ -219,10 +231,12 @@ setupShoots();
 setupFruit({ visible: () => shown && !document.hidden });
 setupTreeMoments();
 setupLeafPiles();
-// A new window size or land: the work friends were sent to do (a dig, a spring shoot, fallen fruit, a
-// visit to a tree, a jump into a leaf pile) was worked out in yard pixels, so it ends, and each friend is let go where it is.
+// A new window size or land: the work friends were sent to do (a dig, a seed to plant, a spring
+// shoot, fallen fruit, a visit to a tree, a jump into a leaf pile) was worked out in yard pixels, so
+// it ends, and each friend is let go where it is.
 function cancelYardWork() {
   cancelDiscoveryWork();
+  cancelPlanting();
   cancelShootDigs();
   cancelFruitPicks();
   cancelTreeVisit();
@@ -237,6 +251,33 @@ function redrawGround() {
   renderTrees();
   renderFruit();
   renderLeafPiles();
+}
+// The yard framed anew (a new size, the land drawn the other way, another place): everything kept in
+// yard pixels is placed again from the frame as it is now, and the friends are brought in line once
+// it settles. The one list of it; tests/reframe.test.mjs keeps it whole
+// (docs/standards/page-modules.md, Yard pixels).
+function refit() {
+  refitFishing();
+  scenery.resize();
+  resizeTrail();
+  resizeSnowman();
+  resizeTrails();
+  resizePicnic();
+  // What is in the hand goes back to its place before the ground is drawn again.
+  letGoOfFlowers();
+  letGoOfGifts();
+  letGoOfTrees();
+  redrawGround();
+  renderLiving();
+  placeMark();
+  placeWishCard();
+  placeCloser();
+  refitViewing();
+  liftWalkMark();
+  placeOrnamentCard();
+  // The hand tapping the water moves with the water (show-how.js).
+  hint();
+  settleSoon();
 }
 // The winter lights' question about the winter yard, checked at each repaint of the scene.
 const winterCheck = setupWinter({ choice: chosenSeason, show: showSeason, visible: () => shown && !document.hidden });
@@ -284,10 +325,10 @@ setupSky({
     }
     enter();
     syncViews();
-    redrawGround();
+    // A place's saved friends may stand where its furniture is in this window (resettle.js).
+    refit();
     syncTreeMoments();
     syncDiscovery();
-    hint();
   },
   // The land was drawn the other way (its picture, or the painted land when the picture could not
   // be loaded): the field may begin at another height (field.js fieldTop), so the fishing ends and
@@ -296,10 +337,7 @@ setupSky({
     cancelYardWork();
     endFishing();
     for (const v of views.values()) place(v);
-    resizeTrails();
-    resizePicnic();
-    redrawGround();
-    renderLiving();
+    refit();
   },
 });
 // Hidden for a while, the yard lets go of its paintings and is not drawn; seen again, it is painted
@@ -328,15 +366,7 @@ setupViews({
   friendMenu: openFriendMenu,
   resized: () => {
     cancelYardWork();
-    refitFishing();
-    scenery.resize();
-    resizeTrail();
-    resizeSnowman();
-    resizeTrails();
-    resizePicnic();
-    redrawGround();
-    // The hand tapping the water moves with the water (show-how.js).
-    hint();
+    refit();
   },
 });
 setupPlay();
@@ -356,18 +386,24 @@ setupDecor({
     // The dress tray follows its snowman the same way.
     renderDress();
   },
-  // The mailbox takes a press while a letter waits in it; otherwise a friend visits it.
-  press: { xmas_tree: openDecorating, snowman: openDress, mailbox: { take: letterPress } },
+  // The mailbox takes a press while a letter waits in it, and Santa on Christmas night calls the
+  // sleigh; otherwise a friend visits it.
+  press: {
+    xmas_tree: openDecorating,
+    snowman: openDress,
+    mailbox: { take: letterPress },
+    santa: { take: callSleigh },
+  },
 });
 setupDress({ redraw: renderDecor, button: decorButton });
 setupSnowTrail();
 setupDiscovery();
-setupTrees();
 setupCatch({ wish: wishAt });
 setupWalkHere({ busy: fishingNow });
 setupViewing();
 setupPetals();
 setupWish({ talk: openChat, hint: findHint });
+setupSantaSack();
 setupAlbum();
 setupDecorating();
 setupCard({ openAlbum });

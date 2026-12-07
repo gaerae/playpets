@@ -14,7 +14,7 @@ const RECORDS = {
   'catch.grown': { count: 12 },
   'catch.trees_grown': { count: 12 },
   'catch.received': {},
-  'shoot.count': { count: 12 },
+  'album.found_count': { count: 12 },
   'album.followed_closer': { count: 3, left: 2 },
   'album.followed_met': { count: 5 },
   'album.secret_found': { date: '2026年11月25日' },

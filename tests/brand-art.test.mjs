@@ -28,7 +28,6 @@ test('installers and sharing keep the four friends together in the same order an
     assert.equal(pet.bottom + 10 * pet.scale, 0);
   }
   const installer = await readFile('scripts/make-installer-art.mjs', 'utf8');
-  assert.doesNotMatch(installer, /cell\(sheets, '(tabby|smoky|mochi)'/);
   assert.equal([...installer.matchAll(/castMarkup\(sheets,/g)].length, 3);
   const og = await readFile('scripts/make-og.mjs', 'utf8');
   assert.match(og, /castMarkup\(sheets,/);

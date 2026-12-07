@@ -28,7 +28,7 @@ import { every, everyMinute, halt, moveTo } from '../core/ticker.js';
 import { useCatalog } from '../yard/catalog.js';
 import { eventOn, useEvents } from '../yard/events.js';
 import { findOutKind, visitLines } from '../yard/find-out.js';
-import { localDay } from '../yard/growth.js';
+import { localDay, packetLine } from '../yard/growth.js';
 import { poke, showLamp } from '../yard/poke.js';
 import { answer, remarker } from '../yard/press-answer.js';
 import { periodFor } from '../yard/scene.js';
@@ -534,6 +534,8 @@ const brought = new Set();
  * memento's, a thanks gift's or an everyday one's, or, for one that waits in the album because the
  * yard is full (no gift out here), where to find it. */
 function giftLines(event) {
+  // A packet's line, as in the yard (commands/friends.rs packet_told).
+  if (event.packet) return packetLine(event.packet);
   if (!event.decorId) return 'decor.gift_album';
   if (event.memento) return 'decor.gift_memento';
   return event.thanks ? 'decor.gift_thanks' : 'decor.gift';
@@ -562,7 +564,8 @@ function wished(v, event) {
   hearts(v);
   tell(v, pick(list('wish.thanks')));
   const later = (n, fn) => setTimeout(() => views.get(v.pet.id) === v && fn(), n * TELL_MS);
-  if (event.decorId) later(1, () => tell(v, pick(list('wish.gift'))));
+  if (event.packet) later(1, () => tell(v, pick(list(giftLines(event)))));
+  else if (event.decorId) later(1, () => tell(v, pick(list('wish.gift'))));
   // A gift that waits in the album (a full yard) is said as any desktop gift that does (giftLines).
   else if (event.gift) later(1, () => tell(v, pick(list('decor.gift_album'))));
   if (event.level) later(event.gift ? 2 : 1, () => celebrate(v));

@@ -66,7 +66,7 @@ pub fn has_come(day: &str, now_ms: u64) -> bool {
 }
 
 /// A day saved from a clock that was set ahead (or not a date at all) would hold back every day
-/// until it comes: the bonds' days, the last gift's, ornament's and snowman's day, and a wish,
+/// until it comes: the bonds' days, the last gift's and ornament's day, and a wish,
 /// after `latest` are forgotten at start.
 pub fn forget_days_after(bonds: &mut bond::Bonds, garden: &mut garden::Garden, latest: &str) {
     for b in bonds.0.values_mut() {
@@ -87,9 +87,6 @@ pub fn forget_days_after(bonds: &mut bond::Bonds, garden: &mut garden::Garden, l
     if garden.ornament_day.day.as_str() > latest {
         garden.ornament_day = garden::OrnamentDay::default();
     }
-    if garden.snowman_day.as_str() > latest {
-        garden.snowman_day.clear();
-    }
     if garden.wish.as_ref().is_some_and(|w| w.day.as_str() > latest) {
         garden.wish = None;
     }
@@ -106,6 +103,8 @@ pub fn limits() -> serde_json::Value {
         "decor": garden::DECOR_MAX,
         "finds": garden::FIND_MAX,
         "giftEveryDays": garden::GIFT_EVERY_DAYS,
+        "eventGiftEveryDays": garden::EVENT_GIFT_EVERY_DAYS,
+        "packetEveryDays": garden::PACKET_EVERY_DAYS,
         "mementoLevel": garden::MEMENTO_LEVEL,
         "ornamentHooks": garden::ORNAMENT_HOOKS,
         "trees": discovery::TREE_YARD_MAX,
@@ -206,15 +205,5 @@ mod tests {
         assert!(garden.wish.is_some(), "the day itself has come");
         forget_days_after(&mut bonds, &mut garden, "2026-12-20");
         assert!(garden.wish.is_none());
-    }
-
-    #[test]
-    fn a_snowman_day_ahead_is_forgotten() {
-        let mut bonds = bond::Bonds::restore(None, &[]);
-        let mut garden = garden::Garden::restore(Some(&serde_json::json!({"snowmanDay": "2026-12-25"})), 0);
-        forget_days_after(&mut bonds, &mut garden, "2026-12-25");
-        assert_eq!(garden.snowman_day, "2026-12-25", "the day itself has come");
-        forget_days_after(&mut bonds, &mut garden, "2026-12-20");
-        assert!(garden.snowman_day.is_empty());
     }
 }

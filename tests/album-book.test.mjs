@@ -8,8 +8,7 @@ import { installDom } from './support/dom.mjs';
 
 const state = await import('../src/core/state.js');
 const { language, t } = await import('../src/core/i18n.js');
-const { openAlbum, setupAlbum } = await import('../src/panel/album.js');
-const { stampOf } = await import('../src/yard/card.js');
+const { openAlbum, setupAlbum, stampOf } = await import('../src/panel/album.js');
 const { FLOWERS } = await import('../src/yard/catalog.js');
 
 function album(ctx, found) {
@@ -191,15 +190,33 @@ test('the left page says when a find was first found', ctx => {
   assert.equal(text(part(detail, 'album-detail-first')), t('album.secret_found', { date }));
 });
 
-// A bug or a keepsake found again and again earns a stamp on its page: at 10, then at 50.
-test('bugs and keepsakes earn a stamp at 10 and 50, other books none', () => {
-  for (const book of ['bug', 'treasure']) {
-    assert.equal(stampOf(book, { count: 9 }), null, book);
-    assert.equal(stampOf(book, { count: 10 }), 10, book);
-    assert.equal(stampOf(book, { count: 49 }), 10, book);
-    assert.equal(stampOf(book, { count: 50 }), 50, book);
-    assert.equal(stampOf(book, { count: 400 }), 50, book);
+// Every book whose finds come again and again earns its pages stamps, at a pace each book's finds
+// can reach: catches and keepsakes at 10 and 50; flowers, trees and shoots, which come slower, at 5
+// and 20. A gift comes once, prints lead to the animal's face (three follows) and a secret has its
+// day, so those wear none.
+test('every book found again and again earns stamps at its own pace, the others none', () => {
+  const paces = { fish: [10, 50], bug: [10, 50], treasure: [10, 50], flower: [5, 20], tree: [5, 20], shoot: [5, 20] };
+  for (const [book, [low, high]] of Object.entries(paces)) {
+    assert.equal(stampOf(book, { count: low - 1 }), null, book);
+    assert.equal(stampOf(book, { count: low }), low, book);
+    assert.equal(stampOf(book, { count: high - 1 }), low, book);
+    assert.equal(stampOf(book, { count: high }), high, book);
+    assert.equal(stampOf(book, { count: 400 }), high, book);
   }
-  assert.equal(stampOf('fish', { count: 60 }), null);
+  for (const book of ['gift', 'track', 'secret']) assert.equal(stampOf(book, { count: 400 }), null, book);
   assert.equal(stampOf('bug', null), null);
+});
+
+// A keepsake is dug up, not caught: its page counts it as found, as a shoot's does.
+test('keepsakes and shoots are counted as found, fish and bugs as caught', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const albumJs = await readFile(new URL('../src/panel/album.js', import.meta.url), 'utf8'),
+    recordOf = book => albumJs.match(new RegExp(`\\n  ${book}: \\{[\\s\\S]*?record: ([^\\n]*)`))?.[1];
+  for (const book of ['treasure', 'shoot']) assert.match(recordOf(book), /album\.found_count/, book);
+  for (const book of ['fish', 'bug']) assert.match(recordOf(book), /caughtLine/, book);
+  for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
+    const { strings: table } = await import(`../src/core/strings/${lang}.js`);
+    assert.match(table['album.found_count'], /\{count\}/, lang);
+    assert.equal(table['shoot.count'], undefined, `${lang}: one key for both books`);
+  }
 });

@@ -19,7 +19,7 @@ export const findOutKind = kind => FINDS_OUT.find(d => d.id === kind) || null;
 export const giftsOut = decor => (decor || []).filter(d => !findOutKind(d.kind));
 export const findsOut = decor => (decor || []).filter(d => findOutKind(d.kind));
 /** A find of `book` by its id, as the catalogue has it (the find out's `list`), or null. */
-export const heldKind = (book, id) => LISTS[findOutFor(book)?.list]?.find(k => k.id === id) || null;
+const heldKind = (book, id) => LISTS[findOutFor(book)?.list]?.find(k => k.id === id) || null;
 // The drawing a find out shows of its find: its painting, or for a footprint animal, the whole animal
 // (`drawing`: "whole"), never the tail the yard's trail shows.
 const drawingOf = (out, found) => found?.[out.drawing || 'art'];

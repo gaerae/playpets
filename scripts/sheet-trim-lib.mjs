@@ -21,7 +21,7 @@ async function svgs(folder) {
 }
 
 /** Every rectangle cut from each sheet (named as the page names it, `discovery/finds.webp`). */
-export async function sheetCuts(root = '.') {
+async function sheetCuts(root = '.') {
   const cuts = new Map();
   for (const file of await svgs(path.join(root, RUNTIME))) {
     const text = await readFile(file, 'utf8');
@@ -37,7 +37,7 @@ export async function sheetCuts(root = '.') {
 }
 
 /** The sheets keepsakes are cut from, by their wrappers in the catalogue. */
-export async function keepsakeSheets(root = '.') {
+async function keepsakeSheets(root = '.') {
   const catalog = JSON.parse(await readFile(path.join(root, 'src/content/catalog.json'), 'utf8'));
   const sheets = new Set();
   for (const { art } of catalog.treasures) {

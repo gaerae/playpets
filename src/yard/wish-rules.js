@@ -13,7 +13,7 @@ import { periodFor, WEATHERS } from './scene.js';
 /** Minutes the yard is seen on a day before a friend may wish. */
 export const WISH_AFTER = 3;
 /** After that, the chance each minute that a friend wishes, so it comes at no set time. */
-export const WISH_CHANCE = 0.25;
+const WISH_CHANCE = 0.25;
 // Each wishable book's catalogue list (catalog.js NAME_KEYS) and the lines a friend wishes with.
 const LISTS = { fish: 'fish', bug: 'bugs', flower: 'flowers' };
 const LINES = { fish: 'wish.fish', bug: 'wish.bug', flower: 'wish.flower' };

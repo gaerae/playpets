@@ -20,14 +20,6 @@ function syncNew() {
  * with an event, a treasure seldom dug up. */
 export const rareKind = (book, kind) =>
   book === 'treasure' ? kind?.rarity === 'uncommon' : kind?.rarity === 'rare' || !!kind?.event;
-// The counts a bug or a keepsake found again and again earns a stamp at: on its left page in the
-// album, and on the card of the catch that reaches it.
-const STAMPS = { bug: [10, 50], treasure: [10, 50] };
-/** The stamp a find of book `bookId` has earned by its `entry`'s count (the highest of STAMPS
- * reached), or null. */
-export function stampOf(bookId, entry) {
-  return (STAMPS[bookId] || []).findLast(at => (entry?.count ?? 0) >= at) ?? null;
-}
 /** The album was opened: Album and Play lose their dot (each book keeps its own, newBooks). */
 export function albumSeen() {
   remember('album-new', '');
@@ -68,7 +60,9 @@ function dismiss() {
  * own bubble. `shown()` is called once when the card goes on show, and never for one that gave way
  * in the queue; it runs at once, perhaps inside a click or a timer, so it must not throw. `marks`
  * says a find is `rare` (rareKind) or a `record` (the biggest of its kind yet), and `keep` that the
- * detail is what the card is about, so a large window keeps it in view. */
+ * detail is what the card is about, so a large window keeps it in view. `added` says new things went
+ * into `book` without a single find to show. `kind` names the find, so its card's album link opens
+ * on it. */
 export function showCard(svg, name, detail, first, book = null, shown = null, marks = {}) {
   // `heard` is set once the card has been on show (reveal).
   const next = { svg, name, detail, first, book, shown, heard: false, marks };
@@ -159,16 +153,15 @@ function draw(args) {
     detail,
     first,
     book,
-    marks: { rare = false, record = false, keep = false, stamp = 0 },
+    marks: { rare = false, record = false, keep = false, done = false, added = false, kind = null },
   } = args;
   const card = $('catch-card');
   // A new find wears the short New as a paper tag beside its name, its sentence read aloud only;
-  // news in its own words keeps them on screen. Rare, a record and a stamp earned are tags of their own, read.
+  // news in its own words keeps them on screen. Rare and a record are tags of their own, read.
   const tags = [
     first === true && '<span class="catch-new-short" aria-hidden="true"></span>',
     rare && '<span class="catch-rare"></span>',
     record && '<span class="catch-record"></span>',
-    stamp && '<span class="catch-stamp"></span>',
   ].filter(Boolean);
   const title = tags.length ? `<div class="catch-title"><strong></strong>${tags.join('')}</div>` : '<strong></strong>';
   const news =
@@ -192,8 +185,10 @@ function draw(args) {
   }
   if (rare) card.querySelector('.catch-rare').textContent = t('catch.rare');
   if (record) card.querySelector('.catch-record').textContent = t('catch.record');
-  if (stamp) card.querySelector('.catch-stamp').textContent = t('album.stamp', { count: stamp });
-  if (book) {
+  // Only something new in the album leads there: a new find, a book just filled, or new things just
+  // `added` to it (Santa's sack). A find met before is news enough on the card; Album's dot keeps the
+  // rest.
+  if (book && (first === true || done || added)) {
     const link = document.createElement('button');
     link.type = 'button';
     link.className = 'catch-album';
@@ -201,7 +196,7 @@ function draw(args) {
     link.onclick = event => {
       event.stopPropagation();
       dismiss();
-      openAlbum(book);
+      openAlbum(book, kind);
     };
     // Before Close, so the card reads: what it is, where it is kept, then Close.
     card.insertBefore(link, close);

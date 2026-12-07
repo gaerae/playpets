@@ -16,7 +16,7 @@ globalThis.playPets = Object.fromEntries(
 );
 const state = await import('../src/core/state.js');
 const { setData } = state;
-const { renderTrees, setupTrees } = await import('../src/yard/planted-trees.js');
+const { letGoOfTrees, renderTrees } = await import('../src/yard/planted-trees.js');
 const { decorFloor, depthAt, fieldToYard, measureYard } = await import('../src/yard/field.js');
 const { propScale } = await import('../src/yard/props.js');
 // A tree is drawn with the yard and smaller farther back, as a friend standing at its foot is.
@@ -45,7 +45,6 @@ function fixture(t) {
   requests.length = 0;
   moveResult = { ok: true };
   measureYard();
-  setupTrees();
   renderTrees();
   const button = nodes.get('garden-layer').children.at(-1);
   return {
@@ -111,6 +110,20 @@ test('drag cancellation and invalid ground never save, while keyboard moves use 
   scene.world = 'workshop';
   await button.dispatch('keydown', { key: 'ArrowRight' });
   assert.equal(requests.length, 1, 'a tree not drawn in this place is not moved from a stale button');
+});
+
+test('a tree in the hand when the yard is framed anew goes back to its place, and its drop saves nothing', async t => {
+  const { button } = fixture(t);
+  const original = button.style.transform;
+  await button.dispatch('pointerdown', { button: 0, clientX: 200, clientY: 400, pointerId: 1 });
+  await button.dispatch('pointermove', { clientX: 260, clientY: 420, pointerId: 1 });
+  assert.notEqual(button.style.transform, original);
+  letGoOfTrees();
+  renderTrees();
+  assert.equal(button.style.transform, original);
+  assert.ok(!button.classList.contains('dragging'));
+  await button.dispatch('pointerup', { pointerId: 1 });
+  assert.equal(requests.length, 0);
 });
 
 test('pulling a tree up asks nothing, offers Undo, and removes it only when Undo is not taken', async t => {

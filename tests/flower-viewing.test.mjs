@@ -643,6 +643,26 @@ test('petals fall a little thicker around the tree from the first arrival to the
   assert.deepEqual(bands.slice(1), [null], 'and a null at the end');
 });
 
+test('a yard of another size moves the thicker petals to where the tree now stands', t => {
+  const y = yard(t);
+  const bands = [];
+  setScenery({ gather: band => bands.push(band) });
+  t.after(() => setScenery(null));
+  viewing.refitViewing();
+  assert.deepEqual(bands, [], 'nothing to move before a gathering');
+  assert.equal(viewing.startViewing('friends'), true);
+  y.tick(900);
+  viewing.refitViewing();
+  assert.deepEqual(bands, [], 'nor while they walk');
+  arrive(y.views()[0]);
+  document.getElementById('yard').getBoundingClientRect = () => ({ left: 0, top: 0, width: 1400, height: 800 });
+  measureYard();
+  viewing.refitViewing();
+  assert.equal(bands.length, 2);
+  assert.equal(bands[1].x, fieldToYard(cherry).x);
+  assert.notEqual(bands[1].x, bands[0].x, 'the tree moved with the yard');
+});
+
 // Friends with an AI talk in their own voices through the chatter command (chat/mod.rs).
 const chats = [];
 // `chatter` answers with `reply` (a promise's resolver can be taken by `hold`); `ai` friends have a provider.

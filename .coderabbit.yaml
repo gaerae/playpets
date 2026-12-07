@@ -60,7 +60,7 @@ reviews:
         entry also goes into .dockerignore, in a pattern rsync reads the same way (/name or
         **/name, no "!"). The Node major in .node-version, package.json engines and the Docker
         images move together. Agent rules link current standards instead of copying them;
-        CLAUDE.md remains a pointer to AGENTS.md.
+        AGENTS.md is their only file, with no per-tool copy or pointer.
     - path: "packaging/**"
       instructions: >-
         Local distribution recipes. An image's build context is only what its Dockerfile copies

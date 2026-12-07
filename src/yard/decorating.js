@@ -617,6 +617,11 @@ function placeCard(card, node) {
   card.style.left = `${Math.round(place[0])}px`;
   card.style.top = `${Math.round(place[1])}px`;
 }
+/** The window changed size (app.js refit): the card shown goes beside its bauble where it is now. */
+export function placeOrnamentCard() {
+  const card = globalThis.document && $('ornament-card');
+  if (cardFor && card && !card.hidden) placeCard(card, cardFor);
+}
 function hideCard() {
   clearTimeout(cardTimer);
   $('ornament-card').hidden = true;

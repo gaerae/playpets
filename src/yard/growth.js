@@ -71,6 +71,9 @@ export function hoursMinutes(ms) {
 // the app keeps its progress.
 export const FIRST_GIFT = 5 * MIN;
 export const GIFT_WAIT = [10 * MIN, 20 * MIN];
+// What a friend says of a packet it brought once every everyday gift came (garden.rs packet), in
+// the yard and on the desktop alike: seeds unless it is a sapling.
+export const packetLine = packet => (packet === 'sapling' ? 'decor.packet_sapling' : 'decor.packet_seeds');
 export function giftWait(rng, first = false) {
   return first ? FIRST_GIFT : between(rng, GIFT_WAIT);
 }

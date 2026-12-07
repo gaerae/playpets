@@ -10,7 +10,7 @@ import { systemSouth } from '../core/season.js';
 import { $, call, data, name, recall, remember } from '../core/state.js';
 import { closeWhenSmall, needsRoom } from '../core/window-size.js';
 import { previewSvg, sharpen } from '../yard/art.js';
-import { albumSeen, bookSeen, newBooks, rareKind, showCard, stampOf } from '../yard/card.js';
+import { albumSeen, bookSeen, newBooks, rareKind, showCard } from '../yard/card.js';
 import {
   BUGS,
   bugChances,
@@ -183,7 +183,7 @@ const BOOKS = {
     found: () => data.album?.treasures || {},
     draw: (k, unknown) => specimen(k.art, unknown),
     hint: favored('album.treasure_how'),
-    record: entry => caughtLine(entry, false),
+    record: entry => t('album.found_count', { count: entry.count }),
     rare: k => rareKind('treasure', k),
     action: (k, entry) => findButtons('treasure', k.id, entry),
   },
@@ -218,7 +218,7 @@ const BOOKS = {
     found: () => data.album?.shoots || {},
     draw: (k, unknown) => specimen(k.art, unknown),
     hint: k => t('shoot.hint', { season: t(`catch.season_${k.season}`) }),
-    record: entry => t('shoot.count', { count: entry.count }),
+    record: entry => t('album.found_count', { count: entry.count }),
   },
   secret: {
     tab: 'album.secrets',
@@ -572,6 +572,24 @@ function moveAmongCards(e) {
   e.preventDefault();
   picks[Math.min(Math.max(next, 0), picks.length - 1)].focus();
 }
+// The counts a find earns a stamp at, in every book whose finds come again and again, at the pace
+// they come: a catch or a keepsake can come many times a day; a flower blooms in hours, a tree grows
+// in a day and shoots come only in spring. A gift comes once, prints lead to a face and a secret
+// keeps its day, so those books have none. A stamp shows on the find's page only;
+// the find card stays short.
+const STAMPS = {
+  fish: [10, 50],
+  bug: [10, 50],
+  treasure: [10, 50],
+  flower: [5, 20],
+  tree: [5, 20],
+  shoot: [5, 20],
+};
+/** The stamp a find of book `bookId` has earned by its `entry`'s count (the highest of STAMPS
+ * reached), or null. */
+export function stampOf(bookId, entry) {
+  return (STAMPS[bookId] || []).findLast(at => (entry?.count ?? 0) >= at) ?? null;
+}
 // The book's left page: the chosen kind's drawing, large, its name and its record, or where to look
 // for one not found yet.
 function leftPage(b, kind, entry, index) {
@@ -630,10 +648,11 @@ function keepUnchanged(grid, cards) {
   });
 }
 // A book opens where the next find is: its first card available now near the top of the page, else
-// at its top. Only the page scrolls; the keyboard stays where it was.
-function toFirstNow() {
+// at its top; opened from a find's card, at that find. Only the page scrolls; the keyboard stays
+// where it was.
+function toFirstNow(kind = null) {
   const grid = $('album-grid'),
-    first = [...grid.children].find(card => card.classList.contains('now'));
+    first = [...grid.children].find(card => (kind ? card.dataset.kind === kind : card.classList.contains('now')));
   if (!first) return (grid.scrollTop = 0);
   grid.scrollTop = Math.max(
     0,
@@ -678,16 +697,20 @@ export function booksDone() {
     );
   }
 }
-/** Opens the album (Play's Album button), at a given book when a card asks for it. */
-export function openAlbum(open = null) {
+/** Opens the album (Play's Album button), at a given book when a card asks for it, and on `kind`
+ * when that card is a find's. */
+export function openAlbum(open = null, kind = null) {
   // A small window has no room for its pages: a card, its clues and the books together.
-  if (needsRoom(t('album.bigger'), () => openAlbum(open))) return;
+  if (needsRoom(t('album.bigger'), () => openAlbum(open, kind))) return;
   // From its own button, at the latest book with something new in it.
   open ??= newBooks().findLast(isBook);
   if (open && isBook(open)) book = open;
+  // From a find's card, on that find.
+  const at = kind && book === open ? kind : null;
+  if (at) chosen[book] = at;
   $('album-dialog').showModal();
   renderAlbum();
-  toFirstNow();
+  toFirstNow(at);
   // At the book's tab, so a keyboard starts among the books rather than at Close.
   [...document.querySelectorAll('.album-tabs [data-book]')].find(tab => tab.dataset.book === book)?.focus();
   albumSeen();

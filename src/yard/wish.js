@@ -14,11 +14,11 @@ import { inTurn, unseen } from '../core/seen.js';
 import { $, aiming, call, data, game, name, toast, views } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
 import { previewSvg } from './art.js';
-import { celebrate } from './bond.js';
+import { celebrate, showCloser } from './bond.js';
 import { markNew } from './card.js';
 import { BUGS, FISH, FLOWERS } from './catalog.js';
 import { bugSvg, fishSvg } from './creatures.js';
-import { giftSpot, showBrought } from './decor.js';
+import { giftEventNow, giftSpot, showBrought } from './decor.js';
 import { localDay } from './growth.js';
 import { chosenPeriod } from './sky.js';
 import { cue } from './sound.js';
@@ -138,6 +138,11 @@ function placeCard(card, mark) {
     top = below + height > yard.height - 8 ? Math.max(8, at.top - yard.top - height - 6) : below;
   card.style.left = `${Math.round(left)}px`;
   card.style.top = `${Math.round(top)}px`;
+}
+/** Puts an open card beside its tag again, where the yard now shows it (app.js refit). */
+export function placeWishCard() {
+  const card = $('wish-card');
+  if (card && !card.hidden && shownFrom) placeCard(card, shownFrom);
 }
 /** Closes the wish's card. */
 export function closeWishCard() {
@@ -306,11 +311,12 @@ function offer(now) {
 
 // The friend whose wish came true thanks the person, and a gift and a new level follow: the steps
 // told in turn (core/seen.js inTurn), each waiting while the yard is not seen.
-function thank(answer, received) {
+function thank(answer, received, before = 0) {
   // Told on the desktop, where its friend is (overlay.js wished); the yard is not seen. A first gift
-  // of its kind waits in the album marked new, as any gift brought out there (decor.js bring).
+  // of its kind waits in the album marked new, as any gift brought out there (decor.js bring); a
+  // packet goes to a pocket and marks nothing.
   if (answer.desktop) {
-    if (answer.gift && !received.has(answer.gift.kind)) markNew('gift');
+    if (answer.gift && !answer.gift.packet && !received.has(answer.gift.kind)) markNew('gift');
     return [];
   }
   let v = null;
@@ -333,6 +339,8 @@ function thank(answer, received) {
         effect(v, 'heart');
         cue('level');
         bubble(v, pick(list('wish.thanks')), 3500);
+        // How much closer it grew; a new level shows its own card after.
+        if (!answer.up) showCloser(answer.friend, before, answer.points);
       },
     ],
   ];
@@ -357,14 +365,15 @@ export function wishAnswered(book, kind) {
   if (granting || !answers(wish, today, book, kind)) return;
   const v = views.get(wish.friend),
     at = v ? giftSpot(v) : { x: 0.5, y: 0.8 },
-    received = new Set(data.garden?.received || []);
+    received = new Set(data.garden?.received || []),
+    before = data.bonds?.[wish.friend]?.points || 0;
   granting = true;
   // A bloom may grant it while the window is covered: the backend hears nobody sees the yard.
-  call('grantWish', today, at.x, at.y, unseen())
+  call('grantWish', today, at.x, at.y, unseen(), giftEventNow())
     .then(answer => {
       wish.granted = true;
       renderWish(today);
-      inTurn(thank(answer, received));
+      inTurn(thank(answer, received, before));
     })
     .catch(() => {})
     .finally(() => {

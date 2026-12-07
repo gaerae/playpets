@@ -87,7 +87,7 @@ How PlayPets updates depends on where you installed it. Test MSIX packages updat
 | Installs updates | The Store | PlayPets, only when you choose |
 | Checks on its own | When PlayPets starts, then every six hours | 20 seconds after startup, then every six hours |
 | **Check for updates** | Asks the Store now | Reads `latest.json` from GitHub releases |
-| A new version | Shows in the yard and here. **Update with Microsoft Store** has the Store download and install it, with its progress here; PlayPets closes for a moment and opens again. Where the Store cannot do it from the app, its PlayPets page opens instead | Its entry opens **Friends & settings → Settings → App updates** |
+| A new version | Shows in the yard and here, without a version number: the Store says an update waits, not which. **Update with Microsoft Store** has the Store download and install it, with its progress here; PlayPets closes for a moment and opens again. Where the Store cannot do it from the app, its PlayPets page opens instead | Its entry opens **Friends & settings → Settings → App updates** |
 | While it installs | PlayPets closes for a moment and opens again | PlayPets downloads, verifies and installs it, then restarts |
 
 | In the section | What it does |

@@ -2,6 +2,9 @@
 import { canvasFor, decodeImage, materialCache } from './raster.js';
 
 const WINGBEAT = [0, 1, 2, 1];
+/** The yard length in pixels, at scale 1, of the longest bug of each kind (its longest side): a
+ * smaller one is a share of it (catalog.js yardSize). */
+export const BUG_SPAN = { dragonfly: 23, butterfly: 21, beetle: 17, cricket: 20 };
 // How long one beat of a flier's wings takes (ms). The yard draws twenty frames a second while one
 // flies: a beat over six frames or more reads as a beat; a quicker one is drawn at a few scattered
 // points of it and flickers.
@@ -114,14 +117,16 @@ export function createAmbientArt(
     const specimen = crops.get(creature.species);
     if (!specimen) return false;
     const { image, crop } = specimen;
-    // A kind can be smaller or larger than the rest of its kind (catalog.json look.size).
-    const size = ({ dragonfly: 23, beetle: 13, cricket: 17 }[creature.kind] || 21) * (creature.look?.size ?? 1) * scale;
+    // Its longest side is its kind's span times its size among its kind (catalog.js yardSize), so a
+    // slender damselfly is as long as its body, not as tall as its crop is narrow.
+    const aspect = crop[3] / crop[2],
+      long = (BUG_SPAN[creature.kind] || BUG_SPAN.butterfly) * (creature.size ?? 1) * scale,
+      size = aspect > 1 ? long / aspect : long;
     ctx.save();
     ctx.translate(creature.x, creature.y);
     if (['dragonfly', 'beetle', 'cricket'].includes(creature.kind)) ctx.rotate(creature.heading + Math.PI / 2);
     // The butterfly's wings fold; its center remains at the catch target.
     if (creature.kind === 'butterfly') ctx.scale(0.4 + 0.6 * wingSpread(creature.beat ?? 0), 1);
-    const aspect = crop[3] / crop[2];
     ctx.drawImage(image, ...crop, -size / 2, (-size * aspect) / 2, size, size * aspect);
     ctx.restore();
     return true;

@@ -41,3 +41,17 @@ export function hiddenKinds(date, season) {
   const md = monthDay(date);
   return GIFTS.filter(gift => !shows(gift, md, season)).map(gift => gift.id);
 }
+
+/** Whether `scene` is Christmas night in the yard: a snowy winter evening or night with the little
+ * Christmas tree out and shown among `decor` at `date`. The tree then stands grand
+ * (christmas-night.js), and takes the grand tree's ground (ground.js). */
+export function christmasNight(scene, decor, date) {
+  const season = yardSeason(scene);
+  return (
+    season === 'winter' &&
+    (scene.period === 'evening' || scene.period === 'night') &&
+    scene.weather === 'snow' &&
+    decor.some(d => d.kind === 'xmas_tree') &&
+    decorShown('xmas_tree', date, season)
+  );
+}

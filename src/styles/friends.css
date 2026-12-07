@@ -90,6 +90,16 @@
   transform: scale(1.06, 0.92);
   transition-duration: 0.08s;
 }
+/* A friend the furniture moved under when the window changed size stands on the floor beside it
+   (yard/resettle.js), fading in there instead of walking down off a desk. */
+.yard-pet.resettled {
+  animation: resettled 0.32s ease-out;
+}
+@keyframes resettled {
+  from {
+    opacity: 0;
+  }
+}
 /* A friend spun round three times (touches.js) turns once more on its own, wobbles to a stop and
    sees stars for a moment. */
 .yard-pet.dizzy > canvas {
@@ -665,6 +675,72 @@ body.compact .wish-card-hint {
   height: 1em;
   background: url("../art/ambient/question.svg") center / contain no-repeat;
   filter: drop-shadow(0 0 2px #fffaf0) drop-shadow(0 1px 1px #77582630);
+}
+.bond-pop {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px 3px 4px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  box-shadow: 0 1px 3px var(--ink-20);
+  pointer-events: none;
+  z-index: 10;
+  transform: translate(-50%, -100%);
+  animation: bond-pop 2.4s ease both;
+}
+.bond-pop::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: url("../art/ambient/heart.svg") center / contain no-repeat;
+}
+.bond-pop-bar {
+  width: 54px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--pink-soft);
+  overflow: hidden;
+}
+.bond-pop-bar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--heart);
+  animation: bond-fill 0.9s 0.35s ease-out both;
+}
+@keyframes bond-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 6px));
+  }
+  12%,
+  85% {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 4px));
+  }
+}
+@keyframes bond-fill {
+  from {
+    width: var(--closer-from);
+  }
+  to {
+    width: var(--closer-to);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bond-pop,
+  .bond-pop-bar i {
+    animation: none;
+  }
+  .bond-pop-bar i {
+    width: var(--closer-to);
+  }
 }
 @keyframes float-up {
   from {

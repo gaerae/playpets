@@ -11,11 +11,11 @@ import { aiming, call, data, guard, views } from '../core/state.js';
 import { artSvg } from './art.js';
 import { treeArt, treeKind, treeSize } from './catalog.js';
 import { freeSpot, groundAllows, treesIn, treeStage } from './discovery-rules.js';
-import { depthAt, field, footOf, measureYard, standAt } from './field.js';
+import { depthAt, field, footOf, standAt } from './field.js';
 import { groundProfile } from './ground.js';
 import { shapeHits } from './hit-shape.js';
 import { answer, answerOf, remarker } from './press-answer.js';
-import { movable, moveSaved, propButton, propScale, reconcile, removeWithUndo, setDown } from './props.js';
+import { letGo, movable, moveSaved, propButton, propScale, reconcile, removeWithUndo, setDown } from './props.js';
 import { cue } from './sound.js';
 import { isFree } from './trips.js';
 import { bubble } from './views.js';
@@ -174,14 +174,5 @@ export function renderTrees() {
   });
 }
 
-/** Resizing cancels any drag before updating the roots' pixel coordinates. Called once by app.js. */
-export function setupTrees() {
-  globalThis.window?.addEventListener('resize', () => {
-    for (const view of shown.values()) {
-      view.drag = null;
-      view.button.classList.remove('dragging', 'invalid');
-    }
-    measureYard();
-    renderTrees();
-  });
-}
+/** A tree in the hand when the yard is framed anew goes back to its place (app.js refit). */
+export const letGoOfTrees = () => letGo(shown);

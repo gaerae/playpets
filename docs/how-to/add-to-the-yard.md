@@ -64,9 +64,10 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
    | `rain` | fish | More likely in rain (a multiplier) |
    | `rain` | bug | `true` for a ground kind (`beetle` or `cricket`) that also comes out in rain, mornings and middays outside winter; in rain only these come (`wildlifeGroup` in `catalog.js`) |
    | `kind` | bug | `butterfly`, `dragonfly`, `firefly`, `beetle` or `cricket` |
-   | `length` | bug | Its length in cm as drawn (a butterfly's or a dragonfly's wingspan); it sizes the bug out of the album ([finds out](#let-an-album-book-s-finds-come-out)) |
+   | `length` | bug | Its length in cm as drawn (a butterfly's or a dragonfly's wingspan); it sizes the bug out of the album ([finds out](#let-an-album-book-s-finds-come-out)) and in the yard: the square root of its share of the longest of its kind, never under 0.55 (`yardSize` in `catalog.js`), times its kind's span (`BUG_SPAN` in `ambient-art.js`) on its longest side |
+   | `yard` (optional) | bug | Its yard size when its shape needs more than its length gives: the slender damselfly is 0.72, so its thin line still shows, still shorter than a dragonfly |
    | `look` | both | The colours the drawer paints it with; each drawer's fields are in `creatures.js`. `tests/look-alikes.test.mjs` fails when two bugs of one kind and about one size share every colour and marking |
-   | `look.size` | bug | Its size in the yard against others of its kind (1 when absent), in its art and in the plain drawing before the art loads; a small flier such as the damselfly is drawn smaller than the dragonfly beside it |
+   | `look.size` | firefly, butterfly | A firefly's size in the yard (1 when absent); a butterfly's narrower wings in its plain drawing before the art loads. Other bugs are sized by `length` |
    | `look.blink` | firefly | Its flash in the yard: ms between flashes (2100 when absent, 0 for a steady light). `tests/look-alikes.test.mjs` keeps every two fireflies apart by rhythm or size |
 
 2. To draw it yourself instead, add `"art": "fish/<id>.svg"` and put the drawing there (see "Drawings" below).
@@ -244,6 +245,7 @@ To make a new effect:
    | `boost` | More small life while it is on: `petals`, `butterflies`, `fireflies` (each a multiplier; fireflies stay at 8 or fewer, `fireflyCount` in `scene.js`) |
    | `looks` | Names of looks; each is a class on the yard (`look-<name>`) whose rules go in `src/styles/scenery.css`. The harvest moon's `fullmoon` makes the moon big and golden on the nights around the event's first real full moon, when `sky.js` also sets `moon-full` |
    | `art` | A drawing for its card, if it has no gift (the new year's sunrise) |
+   | `sack` | `{"from": "MM-DD", "to": "MM-DD"}` inside its dates: the days its gifts not yet received come all at once, the first time the yard is seen (the winter lights: December 15 to 25; `garden.rs` `sack`, `src/yard/santa-sack.js`). The same days north and south |
    | `rain` | The share of Auto's weather blocks that rain while it is on (the rainy season's 0.55); the season's own share otherwise (`autoWeather` in `scene.js`) |
    | `piles` | Leaf piles on the grass while the yard shows it: `art`, `size` in yard units and `count` (`leaf-piles.js`). A friend jumps into one now and then, or when the person clicks it |
 
@@ -370,6 +372,7 @@ Reachability:
 Trees:
 - Trees in `catalog.json` have an ID, three `stages` (seedling, young, mature), an optional `seasonArt` map for mature art, and a `footprint` root ellipse in authored pixels.
 - An optional `stature` sets how tall a grown tree of the kind stands against the stage's size (`treeSizes`), 1 by default: about `(height in metres / 10) ** 0.3`, so a metasequoia is 1.45 and a lilac 0.75. A young tree takes half of it, and a seedling none. The yard (`catalog.js treeSize`) and the desktop (`content.rs tree_size`) read it.
+- An optional `crown` gives a grown tree's crown where it differs from the shared one (`tree-moment-rules.js CROWN`): `low` is how far up its leaves end, as a share of its height. Fallen fruit drops from there. Measure it on the grown drawing; an oak is 0.17, most trees about 0.25.
 - New species need a `tree.<id>` string in every language.
 - Drawings use a bottom-centre anchor and share the yard zoom.
 - A tree's field coordinate stays fixed through growth and season changes.

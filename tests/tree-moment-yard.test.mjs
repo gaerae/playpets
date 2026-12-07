@@ -22,7 +22,7 @@ const { forPerson, release, sendTo } = await import('../src/yard/trips.js');
 const { bubble, place, syncViews } = await import('../src/yard/views.js');
 const { cancelTreeVisit, setupTreeMoments, syncTreeMoments, treeMomentTick } =
   await import('../src/yard/tree-moments.js');
-const { FRUIT_FIRST, FRUIT_STAYS_MS, fruitFall, harvestOf } = await import('../src/yard/tree-moment-rules.js');
+const { FRUIT_FIRST, FRUIT_STAYS_MS, crownOf, fruitFall, harvestOf } = await import('../src/yard/tree-moment-rules.js');
 const { treeBox } = await import('../src/yard/planted-trees.js');
 const { drawYard } = await import('./support/yard.mjs');
 const { FRUIT_LIFT_MS, cancelFruitPicks, fruitPicking, fruitMinute, pickFruit, renderFruit, setupFruit } =
@@ -357,12 +357,14 @@ test('a grown chestnut in autumn drops a burr at its foot now and then, drawn as
   assert.equal(svg.getAttribute('aria-hidden'), 'true');
   assert.equal(svg.children[0].getAttribute('href'), artHref(harvestOf('chestnut').art));
   assert.ok(button.classList.contains('dropped'), 'it drops as it comes');
-  // From the crown's lower edge: the tree's foot and height as planted-trees.js draws it.
+  // From the crown's lower edge, the chestnut's own: the tree's foot and height as planted-trees.js
+  // draws it.
   const foot = fieldToYard(chestnut),
     spot = fieldToYard(burr),
-    tall = treeBox('chestnut', foot).height;
-  assert.equal(button.style['--fall'], `${fruitFall(spot.y, foot.y, tall)}px`);
-  assert.ok(fruitFall(spot.y, foot.y, tall) > 40, 'a fall the eye can follow');
+    tall = treeBox('chestnut', foot).height,
+    fall = fruitFall(spot.y, foot.y, tall, crownOf('chestnut').low);
+  assert.equal(button.style['--fall'], `${fall}px`);
+  assert.ok(fall > 40, 'a fall the eye can follow');
   // Its shade settling first is not the fall ending.
   button.dispatch('animationend', { animationName: 'fruit-shade' });
   assert.ok(button.classList.contains('dropped'));
@@ -733,17 +735,18 @@ test('the yard wires the moments in with the sky, the garden and the frame loop'
   for (const hook of ['worldChanged', 'landChanged', 'resized']) {
     const from = app.indexOf(`${hook}:`),
       body = app.slice(from, app.indexOf('\n  },', from));
-    assert.ok(body.includes('redrawGround();'), hook);
+    // Through the one refit every new frame runs (tests/reframe.test.mjs), which draws the ground.
+    assert.ok(body.includes('refit();'), hook);
     assert.ok(!body.includes('renderFruit();'), `${hook} draws the ground through redrawGround`);
     if (hook !== 'worldChanged') {
       // A visit's walk and look were worked out in yard pixels: a new size or land ends it, and has
       // nothing else to look up.
       assert.ok(
-        body.indexOf('cancelYardWork();') >= 0 && body.indexOf('cancelYardWork();') < body.indexOf('redrawGround();'),
+        body.indexOf('cancelYardWork();') >= 0 && body.indexOf('cancelYardWork();') < body.indexOf('refit();'),
         hook,
       );
       assert.ok(!body.includes('syncTreeMoments();'), hook);
-    } else assert.ok(body.indexOf('syncTreeMoments();') > body.indexOf('redrawGround();'), hook);
+    } else assert.ok(body.indexOf('syncTreeMoments();') > body.indexOf('refit();'), hook);
   }
   assert.match(app, /const YARD_LIFE = \[[^\]]*treeMomentTick,/);
   // A state change redraws the fruit and looks the moments up only when what they stand on changed:
@@ -793,7 +796,10 @@ test('fruit falls from the crown, bounces once and settles, stays still for redu
     css,
     /@media \(prefers-reduced-motion: reduce\) \{[^@]*\.fallen-fruit\.dropped svg, \.fallen-fruit\.dropped::before \{ animation: none; \}/,
   );
-  assert.match(css, /\.yard\.aiming \.fallen-fruit, \.yard\.playing \.fallen-fruit \{ pointer-events: none; \}/);
+  assert.match(
+    css,
+    /\.yard:is\(\.aiming, \.playing\) :is\(\.shoot, \.fallen-fruit, \.leaf-pile\) \{ pointer-events: none; \}/,
+  );
 });
 
 test('picked fruit rises gently toward the paws and fades, with no bounce, and is simply gone for reduced motion', async () => {

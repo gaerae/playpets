@@ -19,7 +19,7 @@ import { reduced } from '../core/sprites.js';
 import { $, aiming, call, data, game, guard, remember, selected, toast, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
 import { befriend, levelOf } from './bond.js';
-import { rareKind, showCard, stampOf } from './card.js';
+import { rareKind, showCard } from './card.js';
 import { setAimingMode } from './care.js';
 import { bite, kindOf } from './catalog.js';
 import { bugSvg, fishSvg } from './creatures.js';
@@ -92,7 +92,8 @@ function startFishing(x, friend, solo = false) {
   }
   for (const name of ['cast', 'wait', 'reel', 'discover']) prepareCompanionAction(v.asset, name);
   sendTo(v, standAt(v, x), { arrive: fishArrived, cancel: stopFishing, own: solo });
-  fishing = { v, x, y: floatY(l, x), width: field().width, solo, world: scene.world };
+  // `ends`: the lake's ends the spot was measured by (refitFishing).
+  fishing = { v, x, y: floatY(l, x), ends: l.ends, solo, world: scene.world };
   // A wish for a fish shows its tag again while the rod is out (wish.js).
   wakeWish('fish');
 }
@@ -237,6 +238,7 @@ const land = guard(async () => {
   showCard(fishSvg(fish), t(`catch.fish_${fish.id}`), t('catch.size', { size: size.toFixed(1) }), first, 'fish', null, {
     keep: true,
     rare: rareKind('fish', fish),
+    kind: fish.id,
     record: !first && best > 0 && size > best,
   });
   wishAnswered('fish', fish.id);
@@ -369,8 +371,7 @@ const catchBug = guard(async (caught, chosen = null) => {
   showCard(bugSvg(bug), t(`catch.bug_${bug.id}`), t('catch.count', { count: entry.count }), first, 'bug', null, {
     keep: true,
     rare: rareKind('bug', bug),
-    // The catch that reaches a stamp wears it (card.js stampOf), as the album's page will.
-    stamp: stampOf('bug', entry) === entry.count ? entry.count : 0,
+    kind: bug.id,
   });
   wishAnswered('bug', bug.id);
 });
@@ -566,13 +567,17 @@ export function refitFishing() {
   for (const v of reelingFriends) release(v);
   $('yard').classList.remove('can-catch');
   if (!fishing) return;
+  // The same share of the way along the lake: the picture, and its lake, is framed rather than
+  // squeezed (environment.js environmentFrame), so a share of the yard's width is another spot.
   const water = lakeNow(),
-    { width } = field(),
-    middle = (water.ends[0] + water.ends[1]) / 2;
-  const x = [(fishing.x * width) / fishing.width, middle].find(spot => water.onWater(spot, floatY(water, spot)));
+    [from, to] = fishing.ends,
+    [left, right] = water.ends,
+    middle = (left + right) / 2,
+    along = left + ((fishing.x - from) / (to - from || 1)) * (right - left);
+  const x = [along, middle].find(spot => water.onWater(spot, floatY(water, spot)));
   if (x === undefined) return stopFishing();
   const v = fishing.v;
-  fishing.width = width;
+  fishing.ends = water.ends;
   if (!fishing.float) {
     fishing.x = x;
     fishing.y = floatY(water, x);

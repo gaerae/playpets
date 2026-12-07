@@ -12,13 +12,14 @@ globalThis.playPets = {
   hideDecor: async () => ({ ok: true, data: null }),
   putAway: async () => ({ ok: true, data: null }),
 };
+const { element: domElement } = await import('./support/dom.mjs');
 const { views } = await import('../src/core/state.js');
 const { t } = await import('../src/core/i18n.js');
 const { reduced } = await import('../src/core/sprites.js');
 const { markFresh } = await import('../src/yard/decor.js');
 const { fieldToYard, petHeight } = await import('../src/yard/field.js');
 const { scene } = await import('../src/yard/world.js');
-const { christmasNight, christmasNightCheck, nightOf, setupChristmasNight, sleighReady } =
+const { callSleigh, christmasNight, christmasNightCheck, nightOf, setupChristmasNight, sleighReady } =
   await import('../src/yard/christmas-night.js');
 const { drawYard } = await import('./support/yard.mjs');
 
@@ -35,12 +36,14 @@ globalThis.playPets.decorNight = async kinds => {
   return { ok: true, data: null };
 };
 
-async function yard(ctx, { decor = [TREE], seen, before, now = NOW } = {}) {
+async function yard(ctx, { decor = [TREE], seen, before, now = NOW, pets, press } = {}) {
   const parts = await drawYard(ctx, {
     now,
     scene: NIGHT,
     art: ART,
     garden: { decor },
+    pets,
+    press,
     drawn: christmasNightCheck,
     setup: () => setupChristmasNight(seen ? { seen } : undefined),
     before,
@@ -474,11 +477,13 @@ const GUESTS = [
 const NO_SANTA = GUESTS.slice(0, 2);
 const decorButton = (nodes, kind) =>
   nodes.get('garden-layer').children.find(b => !b.removed && b.dataset.kind === kind);
-async function sleighYard(ctx, { decor = GUESTS, before, seen } = {}) {
+async function sleighYard(ctx, { decor = GUESTS, before, seen, pets } = {}) {
   ctx.mock.method(Math, 'random', () => 0);
   const parts = await yard(ctx, {
     decor,
     seen,
+    pets,
+    press: { santa: { take: callSleigh } },
     before: opts => {
       TONIGHT(opts);
       before?.(opts);
@@ -536,8 +541,8 @@ test('with the baby reindeer and Santa out, the sleigh crosses the moon once tha
   const parts = await sleighYard(ctx),
     { sleigh, storage, reindeer, santa, moon, motes } = parts,
     { timers } = ctx.mock;
-  timers.tick(19_999);
-  assert.ok(!moon());
+  timers.tick(999);
+  assert.ok(!moon(), 'a beat after the tree stands grand');
   assert.equal(storage.getItem('xmas-sleigh'), null);
   timers.tick(1);
   assert.ok(looking(reindeer()), 'the reindeer looks up first');
@@ -562,8 +567,8 @@ test('with the baby reindeer and Santa out, the sleigh crosses the moon once tha
     waits,
     'from its first stretch to its last',
   );
-  assert.ok(waits.at(-1) < 4200);
-  timers.tick(4200);
+  assert.ok(waits.at(-1) < 6000);
+  timers.tick(6000);
   assert.equal(sleigh.hidden, true);
   assert.ok(!has(sleigh, 'flying'));
   assert.equal(motes().length, 24, 'gold falls from the star');
@@ -590,6 +595,75 @@ test('with the baby reindeer and Santa out, the sleigh crosses the moon once tha
   }
 });
 
+// As it crosses the moon the moon's halo brightens a moment, and once it has passed stars along
+// its way twinkle one after another; all of it goes with the flight (feedback, 2026-12-07).
+test('the moon glows as the sleigh crosses it, then stars twinkle in turn, and all of it goes', async ctx => {
+  const parts = await sleighYard(ctx),
+    { timers } = ctx.mock,
+    glow = () => parts.nodes.get('yard').children.filter(c => c.classList?.contains('xmas-glow') && !c.removed);
+  timers.tick(1000);
+  assert.equal(glow().length, 0);
+  timers.tick(1200);
+  assert.equal(glow().length, 1, 'with the flight');
+  const [box] = glow();
+  assert.equal(box.children.filter(c => c.classList.contains('xmas-moonglow')).length, 1, 'the halo round the moon');
+  const twinkles = box.children.filter(c => c.classList.contains('xmas-star-glint'));
+  assert.ok(twinkles.length >= 8);
+  const waits = twinkles.map(c => parseFloat(c.style.animationDelay));
+  assert.ok(waits[0] >= 6000, 'after the sleigh has passed');
+  assert.deepEqual(
+    [...waits].sort((a, b) => a - b),
+    waits,
+    'one after another',
+  );
+  assert.ok(waits.at(-1) + 1800 <= 6000 + 4800, 'over before the night is given back');
+  timers.tick(6000);
+  timers.tick(4800);
+  assert.equal(glow().length, 0, 'gone with the flight');
+});
+
+// The stars are placed in shares of the sleigh's box from the moon. In a narrow window the moon
+// stands near the edge and the sleigh keeps its size, so the spread draws in to stay in view; a
+// wide yard keeps it as it is.
+async function starsAt(ctx, yardWidth, moonX) {
+  const parts = await sleighYard(ctx),
+    { document, nodes } = parts,
+    box = { left: moonX, top: 86, width: 124, height: 64, right: moonX + 124, bottom: 150 },
+    none = { left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 };
+  nodes.get('yard').getBoundingClientRect = () => ({
+    ...none,
+    width: yardWidth,
+    height: 900,
+    right: yardWidth,
+    bottom: 900,
+  });
+  const make = document.createElement;
+  document.createElement = tag => {
+    const el = make(tag);
+    el.getBoundingClientRect = () => ({ ...(el.classList.contains('xmas-glow') ? box : none) });
+    return el;
+  };
+  ctx.mock.timers.tick(1000);
+  ctx.mock.timers.tick(1200);
+  const [glow] = nodes.get('yard').children.filter(c => c.classList?.contains('xmas-glow') && !c.removed);
+  return glow.children
+    .filter(c => c.classList.contains('xmas-star-glint'))
+    .map(c => moonX + (parseFloat(c.style.left) / 100) * box.width);
+}
+test('the stars after the sleigh stay inside a narrow yard', async ctx => {
+  const xs = await starsAt(ctx, 500, 196);
+  assert.ok(xs.length >= 8);
+  assert.ok(
+    xs.every(x => x >= 0.14 * 124 && x <= 500 - 0.14 * 124),
+    xs.map(Math.round).join(),
+  );
+});
+test('a wide yard keeps the whole spread of the stars', async ctx => {
+  const xs = await starsAt(ctx, 1400, 560);
+  assert.ok(Math.min(...xs) <= 560 - 2.5 * 124, xs.map(Math.round).join());
+  assert.ok(Math.max(...xs) >= 560 + 1.4 * 124, xs.map(Math.round).join());
+});
+
 test('a restart the same night after the sleigh brings no second one', async ctx => {
   const { sleigh, moon } = await sleighYard(ctx, {
     before: ({ storage }) => storage.setItem('xmas-sleigh', '2026-12-24'),
@@ -605,14 +679,14 @@ test('a restart the same night after the sleigh brings no second one', async ctx
 test('snow that stops and comes back the same night grows the tree and brings the sleigh again', async ctx => {
   const { moon } = await sleighYard(ctx),
     { timers } = ctx.mock;
-  for (const step of [20_000, 1200, 4200, 4800]) timers.tick(step);
+  for (const step of [1000, 1200, 6000, 4800]) timers.tick(step);
   assert.ok(!moon(), 'the first flight is over');
   scene.weather = 'clear';
   christmasNightCheck();
   scene.weather = 'snow';
   christmasNightCheck();
   timers.tick(2600);
-  timers.tick(19_999);
+  timers.tick(999);
   assert.ok(!moon());
   timers.tick(1);
   assert.ok(moon(), 'a second flight for the night called up again');
@@ -624,11 +698,12 @@ test('with reduced motion the sleigh is a still vignette and no gold falls', asy
       reduced.matches = true;
     },
   });
-  ctx.mock.timers.tick(20_000);
+  ctx.mock.timers.tick(1000);
   assert.equal(sleigh.hidden, false);
   assert.ok(has(sleigh, 'still'));
   assert.ok(!has(sleigh, 'flying'));
   assert.equal(nodes.get('yard').children.filter(c => c.classList?.contains('xmas-dust')).length, 0, 'no dust');
+  assert.equal(nodes.get('yard').children.filter(c => c.classList?.contains('xmas-glow')).length, 0, 'no glow');
   assert.ok(moon());
   assert.ok(!looking(reindeer()) && !looking(santa()));
   for (let n = 0; n < 30; n++) {
@@ -667,7 +742,7 @@ function allGone(ctx, { sleigh, reindeer, santa, moon, tree, nodes }) {
 test('if the night ends during the sleigh, everything goes', async ctx => {
   const parts = await sleighYard(ctx);
   // A tick starts the timers set during it from its end, so the crossing's own steps wait for the next.
-  ctx.mock.timers.tick(20_000);
+  ctx.mock.timers.tick(1000);
   ctx.mock.timers.tick(1_500);
   assert.ok(has(parts.sleigh, 'flying'));
   scene.weather = 'clear';
@@ -677,7 +752,7 @@ test('if the night ends during the sleigh, everything goes', async ctx => {
 
 test('if Santa is put away while the reindeer looks up, everything goes', async ctx => {
   const parts = await sleighYard(ctx);
-  ctx.mock.timers.tick(20_000);
+  ctx.mock.timers.tick(1000);
   ctx.mock.timers.tick(100);
   assert.ok(looking(parts.reindeer()));
   await parts.santa().dispatch('keydown', { key: 'Delete', preventDefault() {} });
@@ -687,7 +762,7 @@ test('if Santa is put away while the reindeer looks up, everything goes', async 
 test('the app hiding the window during the sleigh ends it (app.js checks on every window event)', async ctx => {
   let shown = true;
   const parts = await sleighYard(ctx, { seen: () => shown });
-  ctx.mock.timers.tick(20_000);
+  ctx.mock.timers.tick(1000);
   ctx.mock.timers.tick(1_500);
   assert.ok(has(parts.sleigh, 'flying'));
   shown = false;
@@ -697,28 +772,28 @@ test('the app hiding the window during the sleigh ends it (app.js checks on ever
 
 test('the yard going out of sight ends a sleigh still to come, and it comes when the yard is seen', async ctx => {
   const { sleigh, document, moon } = await sleighYard(ctx);
-  ctx.mock.timers.tick(10_000);
+  ctx.mock.timers.tick(500);
   document.hidden = true;
   christmasNightCheck();
   ctx.mock.timers.tick(30_000);
   assert.ok(!moon());
   document.hidden = false;
   document.dispatch('visibilitychange');
-  ctx.mock.timers.tick(20_000);
+  ctx.mock.timers.tick(1000);
   ctx.mock.timers.tick(1_200);
   assert.ok(has(sleigh, 'flying'));
 });
 
 test('hiding the window during the look-up gives the night back; hiding it mid-flight does not', async ctx => {
   const early = await sleighYard(ctx);
-  ctx.mock.timers.tick(20_500);
+  ctx.mock.timers.tick(1_500);
   assert.ok(early.moon());
   early.document.hidden = true;
   christmasNightCheck();
   assert.equal(early.storage.getItem('xmas-sleigh'), null, 'the sleigh had not appeared');
   early.document.hidden = false;
   early.document.dispatch('visibilitychange');
-  ctx.mock.timers.tick(20_000);
+  ctx.mock.timers.tick(1000);
   ctx.mock.timers.tick(1_200);
   assert.ok(has(early.sleigh, 'flying'), 'it flies later that night');
   ctx.mock.timers.tick(5_000);
@@ -729,6 +804,97 @@ test('hiding the window during the look-up gives the night back; hiding it mid-f
   early.document.dispatch('visibilitychange');
   ctx.mock.timers.tick(120_000);
   assert.ok(!early.moon(), 'no second flight');
+});
+
+// Feedback (2026-12-07): the sleigh came 20 to 60 s after the tree, too long to wait for, and could
+// not be called again. It comes a beat after the tree, and a press on Santa calls it any time
+// Christmas night stands, as often as wanted; Santa is pressed, as the tree's press decorates it.
+test('a press on Santa calls the sleigh again, as often as wanted, and only on Christmas night', async ctx => {
+  const { sleigh, moon, santa, storage } = await sleighYard(ctx),
+    { timers } = ctx.mock;
+  for (const step of [1000, 1200, 6000, 4800]) timers.tick(step);
+  assert.ok(!moon(), 'the first flight is over');
+  for (let n = 0; n < 2; n++) {
+    const enter = { key: 'Enter', preventDefault() {} };
+    await santa().dispatch('keydown', enter);
+    assert.ok(moon(), `called ${n + 1}`);
+    timers.tick(1200);
+    assert.ok(has(sleigh, 'flying'));
+    timers.tick(6000);
+    timers.tick(4800);
+    assert.ok(!moon());
+  }
+  assert.equal(storage.getItem('xmas-sleigh'), '2026-12-24');
+  scene.weather = 'clear';
+  christmasNightCheck();
+  assert.equal(callSleigh(), false, 'no Christmas night, so Santa is pressed as any gift');
+  assert.ok(!moon());
+});
+
+test('a press on Santa while the sleigh flies takes the press and starts nothing more', async ctx => {
+  const { moon, sleigh } = await sleighYard(ctx),
+    { timers } = ctx.mock;
+  timers.tick(1000);
+  timers.tick(1200);
+  assert.ok(has(sleigh, 'flying'));
+  assert.equal(callSleigh(), true);
+  timers.tick(6000);
+  timers.tick(4800);
+  assert.ok(!moon(), 'one flight, not two');
+});
+
+// The tree still growing: the sleigh is on its way a beat after, so the press is taken (a gift's
+// press would bounce Santa) and starts nothing more.
+test('a press on Santa while the tree grows takes the press, and the one sleigh follows', async ctx => {
+  const { moon, sleigh, tree } = await sleighYard(ctx, { before: ({ storage }) => storage.removeItem('xmas-night') }),
+    { timers } = ctx.mock;
+  assert.ok(has(tree(), 'xmas-rise'));
+  assert.equal(callSleigh(), true);
+  assert.ok(!moon(), 'nothing starts during the change');
+  timers.tick(2600);
+  timers.tick(1000);
+  timers.tick(1200);
+  assert.ok(has(sleigh, 'flying'));
+  timers.tick(6000);
+  timers.tick(4800);
+  assert.ok(!moon(), 'one flight');
+});
+
+// A called sleigh stopped before it showed gives back only what the call took: the night's own
+// flight had already been seen, so it does not come again by itself.
+test('a called sleigh stopped before it shows leaves the night used up', async ctx => {
+  const { moon, document, storage } = await sleighYard(ctx),
+    { timers } = ctx.mock;
+  for (const step of [1000, 1200, 6000, 4800]) timers.tick(step);
+  assert.equal(callSleigh(), true);
+  assert.ok(moon());
+  document.hidden = true;
+  christmasNightCheck();
+  assert.equal(storage.getItem('xmas-sleigh'), '2026-12-24');
+  document.hidden = false;
+  document.dispatch('visibilitychange');
+  timers.tick(120_000);
+  assert.ok(!moon(), 'no flight by itself');
+});
+
+// After it passes, the friends out wave at it, one of them says so, and Santa waves back.
+test('when the sleigh has passed, friends wave, one says so, and Santa waves', async ctx => {
+  let v;
+  const parts = await sleighYard(ctx, {
+      before: () => {
+        ({ near: v } = friends());
+        v.bubble = domElement('div');
+      },
+    }),
+    { timers } = ctx.mock;
+  timers.tick(1000);
+  timers.tick(1200);
+  timers.tick(6000);
+  assert.equal(v.pose, 'wave');
+  assert.ok(v.bubble.textContent.length > 0, 'one of them says so');
+  assert.ok(has(parts.santa(), 'waving'), 'Santa waves back');
+  timers.tick(4800);
+  assert.ok(!has(parts.santa(), 'waving'));
 });
 
 test('the pop of a tree that arrived this session is over before the change ends', async ctx => {
@@ -807,5 +973,40 @@ test('the keyframes move only transform and opacity and read no variables, and o
     garden,
     /@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.xmas-flecks[^{]*\{\s*display:\s*none/,
     'with reduced motion no flecks drift',
+  );
+});
+
+// A friend behind the grand tree covers it by the grand drawing, not by the little tree's button:
+// a mask there cut the grand tree to the little one's box (the report: a tree caught in a frame).
+test('a friend behind the grand tree opens a window in the grand drawing, which stays whole', async ctx => {
+  const { friendAt, friendGone } = await import('../src/yard/veil.js');
+  const { element } = await import('./support/dom.mjs');
+  const { tree } = await yard(ctx, { before: () => (reduced.matches = true) });
+  const button = tree();
+  assert.ok(has(button, 'xmas-grand'));
+  const box = {
+    w: parseFloat(button.style.width),
+    h: parseFloat(button.style.height),
+    x: parseFloat(button.style.transform.match(/translate\(([-\d.]+)px/)[1]),
+    y: parseFloat(button.style.transform.match(/,([-\d.]+)px\)/)[1]),
+  };
+  // Behind the tree, high up: above the little tree's box, within the grand one's.
+  const v = {
+    pet: { id: 'behind', size: 40 },
+    button: element(),
+    px: box.x + box.w / 2 - 20,
+    py: box.y - 60,
+    z: 0,
+  };
+  ctx.after(() => friendGone('behind'));
+  friendAt(v);
+  assert.ok(has(button, 'veiled'), 'the grand tree covers it');
+  const y = parseFloat(button.style['--veil-y'] ?? button.style.getPropertyValue?.('--veil-y'));
+  assert.ok(y > 0, `the window is measured from the grand drawing's corner, above the button (${y})`);
+  const worn = (await readFile('src/styles/worn.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+  assert.match(worn, /\.decor\.xmas-grand\.veiled \{ -webkit-mask-image: none; mask-image: none; \}/);
+  assert.match(
+    worn,
+    /\.decor\.xmas-grand\.veiled \.xmas-art \{[^}]*mask-image: radial-gradient\( ellipse var\(--veil-rx\)/,
   );
 });

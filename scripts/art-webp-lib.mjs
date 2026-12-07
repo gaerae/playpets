@@ -30,7 +30,7 @@ export const PREVIEW_QUALITY = 82;
 /** `environments/green.png` → `environments/previews/green.webp` (relative to src/art). */
 export const previewName = name => name.replace(/([^/]+)\.png$/, 'previews/$1.webp');
 /** A preview's height for an export `width` × `height`, as cwebp scales it. */
-export const previewHeight = (width, height) => Math.round((PREVIEW_WIDTH * height) / width);
+const previewHeight = (width, height) => Math.round((PREVIEW_WIDTH * height) / width);
 
 // The album's cards (src/panel/album.js) draw a kind at most 112 × 64 pixels. Decoding the whole
 // 1536 × 1024 sheets of a book for that held up its first open by 80–140 ms, so each drawing an
@@ -244,10 +244,10 @@ export function largestError(png, decoded) {
 export const BUILTIN_SOURCE = 'assets/pets';
 export const BUILTIN_RUNTIME = 'src-tauri/pets';
 export const BUILTIN_MANIFEST = `${BUILTIN_SOURCE}/webp.json`;
-export const BUILTIN_LIST = 'src-tauri/src/pets/builtin.rs';
+const BUILTIN_LIST = 'src-tauri/src/pets/builtin.rs';
 
 /** The friends builtin.rs embeds, in shelf order, with the files it names beside pet.json. */
-export async function builtinPets(root = '.') {
+async function builtinPets(root = '.') {
   const text = await readFile(path.join(root, BUILTIN_LIST), 'utf8');
   return [...text.matchAll(/\bpet!\(\s*"([\w-]+)"((?:\s*,\s*"[^"]+")*)\s*,?\s*\)/g)].map(([, id, files]) => ({
     id,
@@ -268,7 +268,7 @@ const sheetFields = manifest =>
   );
 
 /** The PNG sheets an accepted pet.json names, relative to its folder. */
-export const builtinSheets = text =>
+const builtinSheets = text =>
   sheetFields(JSON.parse(text))
     .map(([object, key]) => object[key])
     .filter(file => file.endsWith('.png'));

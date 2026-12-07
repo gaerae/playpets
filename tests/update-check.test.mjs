@@ -165,7 +165,7 @@ test('a new version marks the single Settings entry in the menu', async context 
   updateFound({ version: '1.1.0', notes: '' });
   assert.equal(settings.classList.contains('has-update'), true);
   setData({ pets: [], version: '1.0.0', updateChannel: 'store' });
-  updateFound({ channel: 'store', version: '1.2.0' });
+  updateFound({ channel: 'store', waiting: true });
   renderUpdate();
   assert.equal(settings.classList.contains('has-update'), true, 'a version waiting in the Store marks it too');
 });

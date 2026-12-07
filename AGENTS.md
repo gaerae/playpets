@@ -25,7 +25,7 @@ Use [repository ownership](docs/repository-layout.md) to choose a home for new f
 - **Artwork or a scene:** source/provenance, its content references and exports. Check full and small window sizes, relevant seasons/times, dark mode and reduced motion; an asset inventory alone does not prove visual quality.
 - **Local output or credentials:** a narrow ignore rule, the same entry in `.dockerignore`, and a source/fixture counterexample in `tests/repository-config.test.mjs`. Keep secrets outside the checkout; an ignore rule cannot protect files already tracked.
 
-Keep `CLAUDE.md` as the pointer to this file. Put detailed procedures in their owning guide instead of duplicating them here.
+This file is the one place for agent rules; there is no per-tool copy. Put detailed procedures in their owning guide instead of duplicating them here.
 
 ## Checks
 | Command | What it runs |
@@ -61,6 +61,7 @@ Report what would break for a person using the app or working on it, with the fi
 - a rule changed without its test, or a test that depends on the clock or the machine;
 - text from outside reaching an AI unlabeled;
 - a canvas redrawn every frame, or work added to the frame loop;
+- a position kept in yard pixels that a new window size, land or place leaves behind (not in `app.js` `refit()`; [page-modules](docs/standards/page-modules.md#yard-pixels));
 - a workflow change: actions pinned to a commit with the version as a comment, the least permissions, secrets only in the job that needs them, no `pull_request_target`.
 
 What the formatters and linters already fix is not worth a comment.

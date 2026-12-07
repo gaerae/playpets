@@ -101,21 +101,13 @@
       "bytes": 543,
       "sha256": "53b27e719ecb69f505fe65f3f4cd8d0c942bc7dc358acbaec89349d35f74fb90"
     },
-    "provenance/turnaround.prompt.txt": {
-      "bytes": 488,
-      "sha256": "78d9cbd7be6e43bba4cadb6ac8982ac453d8b866c1351ed8c1c1251f3aa60f4b"
-    },
     "provenance/turnaround.generation.txt": {
-      "bytes": 318,
-      "sha256": "ff6254920cfca946fc9c3da57c711fe2a5732c5fe92640512148fd3e037ee203"
-    },
-    "provenance/face-detail.prompt.txt": {
-      "bytes": 488,
-      "sha256": "78d9cbd7be6e43bba4cadb6ac8982ac453d8b866c1351ed8c1c1251f3aa60f4b"
+      "bytes": 820,
+      "sha256": "311342e35e670b38812fe934de49ab2d2150453e25f447e657248d97c5fb5b91"
     },
     "provenance/face-detail.generation.txt": {
-      "bytes": 319,
-      "sha256": "8500f375b545d5b282438e066ffba45786e8ed19fb01f90cc86a2a5905d10063"
+      "bytes": 821,
+      "sha256": "9b34d854a2dfa83195677c6de83b07e8d5ad8caa3c49d60ba45d5b9bd3568791"
     },
     "README.txt": {
       "bytes": 1071,

@@ -248,8 +248,20 @@ function settle(v) {
   if (g.begun) return;
   g.begun = true;
   // Petals fall a little thicker around the spot while they are there.
-  scenery?.gather({ x: g.spot.x, width: Math.max(160 * yardZoom(), g.spot.w * 1.3) });
+  scenery?.gather(band(g));
   later(g, TURNS_AFTER_MS, () => begin(g));
+}
+// Where the petals fall thicker for a gathering, in yard pixels: round its spot.
+const band = g => ({ x: g.spot.x, width: Math.max(160 * yardZoom(), g.spot.w * 1.3) });
+/** The yard was framed anew: the gathering's spot is measured again, and once they are there the
+ * thicker petals fall round it where it now stands (app.js refit). The friends' seats are places on
+ * the field, as the tree is, so they stay with it. */
+export function refitViewing() {
+  const g = gathering;
+  // Another place ends it on its next turn.
+  if (!g || g.world !== scene.world) return;
+  g.spot = spotNow();
+  if (g.begun) scenery?.gather(band(g));
 }
 
 // The talk begins: friends with an AI speak for themselves when two or more are there and the person

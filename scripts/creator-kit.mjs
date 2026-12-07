@@ -1,7 +1,7 @@
 // Reference collages copy production cells; they never invent a new view or alter source artwork.
 
 import { execFileSync } from 'node:child_process';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { dataUrl, dataUrlBytes } from './art-lib.mjs';
@@ -21,15 +21,9 @@ const GAIT_GUIDES = ['gait-guide.png', 'gait-guide-front.png', 'gait-guide-back.
 export const creatorKits = kitEntries.map(entry => {
   const spec = kitSpec(entry.id),
     root = `assets/pets/${spec.character}`;
-  const base = spec.style === 'realistic' ? `${root}/realistic` : root;
   return {
     id: entry.id,
-    sheets: [
-      `${base}/spritesheet.png`,
-      ...entry.seasons.map(season =>
-        spec.style === 'realistic' ? `${base}/${season}.png` : `${base}/seasonal/${season}.png`,
-      ),
-    ],
+    sheets: [`${root}/spritesheet.png`, ...entry.seasons.map(season => `${root}/seasonal/${season}.png`)],
   };
 });
 const cell = (row, column, label) => ({ row, column, label });
@@ -172,11 +166,6 @@ export async function copyCreatorKit(
       files.set(`${['spritesheet', 'summer', 'winter'][index]}.png`, bytes);
     }
     const json = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`);
-    if (spec.style === 'realistic') {
-      const portrait = await readFile(`assets/pets/${spec.character}/realistic/portrait.png`);
-      validatePng(portrait);
-      files.set('portrait.png', portrait);
-    }
     // Where the limbs go in the walks and the run (the state-row prompt attaches them).
     for (const name of GAIT_GUIDES)
       files.set(`guides/${name}`, await readFile(`assets/sources/walk-2026-11-26/guides/${name}`));
@@ -185,15 +174,13 @@ export async function copyCreatorKit(
       files.set(`prompts/${name}.txt`, Buffer.from(`${prompt}\n`));
     files.set('pet.json', json(petManifest(spec)));
     for (const name of details) {
-      for (const suffix of ['prompt.txt', 'generation.txt']) {
-        try {
-          files.set(
-            `provenance/${name}.${suffix}`,
-            Buffer.from(publicProvenance(await readFile(`assets/creator-kit/${kit.id}/${name}.${suffix}`, 'utf8'))),
-          );
-        } catch (error) {
-          if (error.code !== 'ENOENT') throw error;
-        }
+      try {
+        files.set(
+          `provenance/${name}.generation.txt`,
+          Buffer.from(publicProvenance(await readFile(`assets/creator-kit/${kit.id}/${name}.generation.txt`, 'utf8'))),
+        );
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
       }
     }
     files.set(
@@ -210,7 +197,6 @@ export async function copyCreatorKit(
         ...details.map(name => `${name}.png`),
         ...Object.keys(referenceSheets).map(name => `${name}.png`),
         'wardrobe-reference.png',
-        ...(files.has('portrait.png') ? ['portrait.png'] : []),
       ],
       guides: GAIT_GUIDES.map(name => `guides/${name}`),
       availability: spec.references,
@@ -221,8 +207,16 @@ export async function copyCreatorKit(
     files.set('kit.json', json(manifest));
     prepared.push({ kit, files });
   }
-  for (const retired of ['aria-realistic', 'noah-realistic', 'aria', 'noah', 'tabby', 'smoky', 'mochi'])
-    await rm(`${destination}/${retired}`, { recursive: true, force: true });
+  // A kit the studio no longer offers (a folder with an identity.json that is not a kit now) leaves the
+  // output, so an earlier build cannot keep publishing it; the skill's folder beside the kits stays.
+  const offered = new Set(kitEntries.map(entry => entry.id));
+  for (const entry of await readdir(destination, { withFileTypes: true }).catch(() => []))
+    if (
+      entry.isDirectory() &&
+      !offered.has(entry.name) &&
+      (await stat(`${destination}/${entry.name}/identity.json`).catch(() => null))
+    )
+      await rm(`${destination}/${entry.name}`, { recursive: true, force: true });
   for (const { kit, files } of prepared) {
     const target = `${destination}/${kit.id}`,
       source = `assets/creator-kit/${kit.id}`;

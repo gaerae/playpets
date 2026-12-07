@@ -69,7 +69,7 @@ async function yard(ctx, { garden = {} } = {}) {
   const drawn = await drawYard(ctx, {
     now: NOW,
     scene: { season: 'winter', world: 'woodland' },
-    garden: { decor: [], boxed: [], snowmanDay: '', ...garden },
+    garden: { decor: [], boxed: [], ...garden },
     pets,
     before: ({ document, nodes }) => {
       nodes.get('yard').getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 600 });
@@ -160,12 +160,11 @@ test('the play menu offers a snowman only while the yard shows winter', async ct
   assert.equal(y.row().hidden, true, 'the garden workshop has no snow');
 });
 
-test('a snowman built today or a full yard gets a friend’s line, and nothing starts', async ctx => {
-  const y = await yard(ctx, { garden: { snowmanDay: '2026-12-15' } });
+test('a full yard gets a friend’s line and nothing starts; a snowman already standing does not stop another', async ctx => {
+  const y = await yard(ctx, { garden: { decor: [{ id: 'o', kind: 'snowman', x: 0.3, y: 0.7, dress: [] }] } });
   start();
-  assert.equal(state.game, null);
-  assert.ok(list('snowman.built_today').includes(y.said('a')));
-  state.data.garden.snowmanDay = '';
+  assert.ok(state.game, 'as many snowmen a day as anyone likes');
+  play.endGame();
   state.data.garden.decor = Array.from({ length: 12 }, (_, i) => ({ id: `d${i}`, kind: 'bench', x: 0.1, y: 0.5 }));
   start();
   assert.equal(state.game, null);
@@ -278,7 +277,7 @@ test('a full ball lifts in an arc onto the stack and settles; three make the sta
   assert.equal(state.game.stage, 'done');
 });
 
-test('stopping halfway leaves nothing behind and the day unspent', async ctx => {
+test('stopping halfway leaves nothing behind', async ctx => {
   const stops = {
     'the menu': () => play.endGame(),
     'another season': () => {
@@ -309,7 +308,6 @@ test('stopping halfway leaves nothing behind and the day unspent', async ctx => 
       assert.doesNotThrow(() => y.tick(5000));
       assert.deepEqual(y.live('snowball'), []);
       assert.deepEqual(built, []);
-      assert.equal(state.data.garden.snowmanDay, '');
     });
 });
 
@@ -417,16 +415,15 @@ function arrive(y, id) {
 }
 // The backend's snowman, put in the garden as its state event would.
 function builds() {
-  building = async (x, y, day) => {
+  building = async (x, y) => {
     const d = { id: 'n', kind: 'snowman', x, y, dress: [] };
     state.data.garden.decor = [...state.data.garden.decor.filter(o => o.kind !== 'snowman'), d];
-    state.data.garden.snowmanDay = day;
     return answer(d);
   };
 }
 const tray = y => kids(y.nodes.get('yard')).find(has('dress-tray')) ?? null;
 
-test('a finished snowman is placed where it was stacked, counted for the day, and the yard shows it', async ctx => {
+test('a finished snowman is placed where it was stacked, and the yard shows it', async ctx => {
   const y = await yard(ctx);
   builds();
   start();
@@ -442,7 +439,6 @@ test('a finished snowman is placed where it was stacked, counted for the day, an
   // Saved only once the stack has faded, so the yard's own drawing never shows over a ball.
   y.tick(350);
   assert.deepEqual(built, []);
-  assert.equal(state.data.garden.snowmanDay, '');
   assert.equal(y.live('snowman-preview').length, 1);
   // Set down as the yard will draw it.
   const preview = y.box(y.live('snowman-preview')[0]),
@@ -452,8 +448,7 @@ test('a finished snowman is placed where it was stacked, counted for the day, an
   assert.ok(Math.abs(preview.w - size.w) < 0.5);
   y.tick(50);
   assert.deepEqual(y.live('snowball'), [], 'the stack is gone');
-  assert.deepEqual(built, [[0.72, 0.72, '2026-12-15']]);
-  assert.equal(state.data.garden.snowmanDay, '2026-12-15');
+  assert.deepEqual(built, [[0.72, 0.72]]);
   // The lead walks over beside it, then says so.
   assert.ok(state.views.get('a').target, 'the lead walks over');
   arrive(y, 'a');
@@ -471,7 +466,6 @@ test('a finished snowman is placed where it was stacked, counted for the day, an
   assert.ok(tray(y), 'its dress tray opens as the friends go home');
   y.tick(5000);
   assert.ok(tray(y), 'and stays open');
-  assert.equal(state.data.garden.snowmanDay, '2026-12-15');
 });
 
 test('the old snowman melts with a friend’s line before the new one is saved', async ctx => {
@@ -490,7 +484,7 @@ test('the old snowman melts with a friend’s line before the new one is saved',
   y.tick(1550);
   assert.deepEqual(built, []);
   y.tick(50);
-  assert.deepEqual(built, [[0.72, 0.72, '2026-12-15']]);
+  assert.deepEqual(built, [[0.72, 0.72]]);
   await flush();
   assert.equal(decorButton('o'), null, 'the new one took its place');
   assert.ok(decorButton('n'));
@@ -507,7 +501,6 @@ test('a refused save brings the old snowman back and says why', async ctx => {
   assert.equal(built.length, 1);
   await flush();
   assert.equal(decorButton('o').classList.contains('melting'), false);
-  assert.equal(state.data.garden.snowmanDay, '');
   assert.equal(y.nodes.get('toast').children.at(-1).dataset.words, 'Built today.');
   assert.equal(state.views.get('a').bubble.hidden, true, 'no cheer for a snowman not kept');
   assert.ok(
@@ -553,7 +546,6 @@ test('stopping during the melt keeps the old snowman', async ctx => {
     assert.deepEqual(y.live('snow-sparkle'), []);
     y.tick(5000);
     assert.deepEqual(built, [], 'nothing is saved later');
-    assert.equal(state.data.garden.snowmanDay, '');
   });
   await ctx.test('while the save is on its way', async t => {
     const y = await yard(t, { garden: { decor: [OLD] } });
@@ -562,10 +554,8 @@ test('stopping during the melt keeps the old snowman', async ctx => {
     start();
     stackAll(y);
     y.tick(1600);
-    assert.equal(state.data.garden.snowmanDay, '2026-12-15');
     play.endGame();
     assert.equal(decorButton('o').classList.contains('melting'), false);
-    assert.equal(state.data.garden.snowmanDay, '', 'the day is given back until the save is answered');
     answered(answer({ id: 'n', kind: 'snowman', x: 0.72, y: 0.72, dress: [] }));
     await flush();
     assert.equal(tray(y), null, 'a late answer leaves the yard alone');
@@ -590,7 +580,7 @@ test('with reduced motion the snowman crossfades in and the old one fades', asyn
 });
 
 // Stopping a first snowman (nothing to melt) in the stack's fade (Task 8 carry-over).
-test('stopping a first snowman while the stack fades saves nothing and spends no day', async ctx => {
+test('stopping a first snowman while the stack fades saves nothing', async ctx => {
   const y = await yard(ctx);
   builds();
   start();
@@ -599,7 +589,6 @@ test('stopping a first snowman while the stack fades saves nothing and spends no
   play.endGame();
   y.tick(5000);
   assert.deepEqual(built, [], 'no late save');
-  assert.equal(state.data.garden.snowmanDay, '');
   assert.deepEqual(y.live('snowman-preview'), []);
 });
 
@@ -768,7 +757,7 @@ test('a friend who left, or a game begun by the person, cancels the start', asyn
     });
 });
 
-test('from the menu, a full yard or a snowman built today gets a friend’s line', async ctx => {
+test('from the menu, a full yard gets a friend’s line', async ctx => {
   const y = await yard(ctx, {
     garden: { decor: Array.from({ length: 12 }, (_, i) => ({ id: `x${i}`, kind: 'xmas_tree', x: 0.1, y: 0.5 })) },
   });
@@ -776,11 +765,6 @@ test('from the menu, a full yard or a snowman built today gets a friend’s line
   y.row().onclick();
   assert.equal(state.game, null);
   assert.ok(list('snowman.full').includes(y.said('a')));
-  state.data.garden.decor = [];
-  state.data.garden.snowmanDay = '2026-12-15';
-  y.row().onclick();
-  assert.equal(state.game, null);
-  assert.ok(list('snowman.built_today').includes(y.said('a')));
 });
 
 // A build finished by friends must not take focus from a field the person types in.
@@ -821,21 +805,4 @@ test('a snowman game closes an open dress tray', async ctx => {
   start();
   assert.ok(state.game);
   assert.equal(tray(y), null, 'and goes when the game starts');
-});
-
-test('a state event that landed before Stop keeps the day it carried', async ctx => {
-  const y = await yard(ctx);
-  let answered;
-  building = () => new Promise(resolve => (answered = resolve));
-  start();
-  stackAll(y);
-  y.tick(1600);
-  assert.equal(state.data.garden.snowmanDay, '2026-12-15');
-  // The backend's state event arrives first: a new garden with the day spent and the snowman.
-  const made = { id: 'n', kind: 'snowman', x: 0.72, y: 0.72, dress: [] };
-  state.data.garden = { ...state.data.garden, decor: [made], snowmanDay: '2026-12-15' };
-  play.endGame();
-  assert.equal(state.data.garden.snowmanDay, '2026-12-15', 'not given back');
-  answered(answer(made));
-  await flush();
 });
