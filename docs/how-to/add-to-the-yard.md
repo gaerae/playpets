@@ -39,7 +39,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
 | Aquatic life, Bugs | `fish`, `bugs` | `catch.fish_<id>`, `catch.bug_<id>` | `src/art/collection.json` | [Add a fish or a bug](#add-a-fish-or-a-bug) |
 | Gifts | `gifts` | `decor.kind_<id>`, `decor.visit_<id>` | a gift SVG or `src/art/collection.json` | At the end of the list, before the winter lights' gifts ([Add a gift](#add-a-gift)) |
 | Trees | `trees` | `tree.<id>` | `assets/discovery/ART-SOURCES.json` | Three stages and seasonal art ([Planted trees](#planted-trees-and-discoveries)) |
-| Keepsakes | `treasures` | `treasure.<id>` | `src/art/collection.json` | `rarity`, and `length` in cm, which sizes it out of the album; the drawing stands on the bottom of its box |
+| Keepsakes | `treasures` | `treasure.<id>` | `src/art/collection.json` | `rarity`, and `length` in cm, which sizes it out of the album; the drawing stands on the bottom of its box. A big keepsake (a dress, a cake) adds `stands`, its height set out as a share of a friend's (0.9 for the dress), since the length's scale tops out at a toy robot's size |
 | Footprints, Spring shoots | `tracks`, `shoots` | `track.<id>`, `shoot.<id>` | their own SVGs | [Footprints](#add-an-animal-s-footprints), [Spring shoots](#planted-trees-and-discoveries) |
 
 1. Add the entry to its list, and its name to all four string tables (ko, en, ja, zh-hans). Friends read the same names when they talk about the yard (`src-tauri/src/chat/today.rs`); its test fails while one is missing.
@@ -155,6 +155,7 @@ A fish, a bug or a treasure comes out of its album card on its own: a kind with 
    | `poke` (optional) | How its finds answer a click on the desktop, when not by their own `poke` or, for a bug, by its `kind`: a motion `src/overlay/overlay.css` draws, such as `swim` or `twinkle` |
    | `slots` | Where the find is drawn, one `[x, y, width, height]` as shares of its box |
    | `grow` | Its size by the find's length: `[[cm, scale], [cm, scale]]`, the shortest and longest ends of a log scale over its box. A fish's length is its longest `size`, anything else's its `length`; `tests/finds-come-alive.test.mjs` checks every find has one. The page (`findScale`) and the desktop (`find_scale` in `pets/content.rs`) read it alike |
+   | `friendHeight` (keepsakes) | A Medium friend's drawn height in pixels, head to feet (110): a keepsake with `stands` is drawn up to its foot that share of it, beside a friend at the same depth in the yard and on the desktop. `tests/finds-come-alive.test.mjs` measures it on the built-in friends |
 
 2. Point its album book's `action` in `src/panel/album.js` at `findButtons` (`src/panel/album-actions.js`), and add its book to `holds` in `pets/content.rs` and `take_out_find` in `pets/garden.rs`.
 3. Add `decor.visit_<id>` to every string table: what friends say when they visit it. A find out is named for the find, so it needs no `decor.kind_<id>`.

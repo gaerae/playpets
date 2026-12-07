@@ -10,7 +10,7 @@ use crate::pets::model::Pet;
 
 /// How much bigger a decoration is drawn than its catalogue footprint, as the yard draws it beside a
 /// friend (src/yard/props.js giftSize): a friend's sprite is its size in pixels on the desktop.
-pub const DECOR_SCALE: f64 = 1.05;
+pub const DECOR_SCALE: f64 = crate::pets::content::GIFT_SCALE;
 
 /// A flower's drawing on the desktop (40 × 60 at every stage) at the yard's 1.25 pixels a unit
 /// (src/yard/catalog.js UNIT).
@@ -515,6 +515,27 @@ mod tests {
         let (bw, bh) = size("big");
         let (sw, sh) = size("small");
         assert!(bw > 2.0 * sw && bh > 2.0 * sh, "{bw}x{bh} against {sw}x{sh}");
+    }
+
+    // A wedding dress out on the desktop stands nine tenths as tall as a Medium friend beside it
+    // (about 110 px from head to feet), as in the yard; its box stays square, as the page fits the
+    // drawing in it whole.
+    #[test]
+    fn a_wedding_dress_goes_out_nearly_as_tall_as_a_friend() {
+        let (mut pets, mut garden) = yard();
+        garden.decor.push(Decor {
+            id: "dress".into(),
+            kind: "treasure_out".into(),
+            holds: vec!["wedding_dress".into()],
+            ..Decor::default()
+        });
+        set(&mut pets, &mut garden, "dress", true).unwrap();
+        let out = items(&pets, &garden, Some(&[]));
+        let dress = out.iter().find(|i| i.id == "dress").unwrap();
+        let (_, w, h) = dress.decor.clone().unwrap();
+        let tall = h * dress.foot / 110.0;
+        assert!((tall - 0.9).abs() < 0.01, "{h} px tall to its foot {}", dress.foot);
+        assert_eq!(w, h);
     }
 
     fn garden_with_growing() -> (Vec<Pet>, Garden) {

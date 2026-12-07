@@ -13,7 +13,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 ### Added
 
 - From December 15 to 25, the first time you open the yard, Santa's sleigh leaves every winter lights gift you haven't had yet in the album's Gifts book. The little Christmas tree, the baby reindeer and Santa are among them, so the sleigh can cross the moon on Christmas night. Its card's **See in album** opens the Gifts book on them.
-- Nine more trees to plant and find in the album, each changing through the seasons: an apple tree with blossom and small apples, a zelkova with its vase of limbs, a rowan with drooping berry clusters, a kousa dogwood with white star flowers, a purple smoke tree with pink plumes, a slim poplar that turns gold, and three evergreens, an olive tree, a deodar cedar and a windmill palm, whose flowers, fruit, catkins and new growth change instead of their leaves. The album has 228 entries.
+- Nine more trees to plant and find in the album, each changing through the seasons: an apple tree with blossom and small apples, a zelkova with its vase of limbs, a rowan with drooping berry clusters, a kousa dogwood with white star flowers, a purple smoke tree with pink plumes, a slim poplar that turns gold, and three evergreens, an olive tree, a deodar cedar and a windmill palm, whose flowers, fruit, catkins and new growth change instead of their leaves.
+- Ten wedding keepsakes to dig up: wedding rings tied with a bow, a ring box, stacking rings, a pearl necklace, pearl earrings, a pearl hair comb, satin wedding shoes, a bridal bouquet, a wedding cake and a wedding dress. Set out, the dress stands nearly as tall as a friend beside it, with the cake, the bouquet and the shoes in proportion, and the jewellery stays small. On the desktop, the rings chime when clicked and the shoes give a little hop. The album has 238 entries.
 
 ### Changed
 
@@ -25,6 +26,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - A dragonfly crosses the yard once and flies off, instead of darting back in from the far side again and again, which looked like a swarm of dragonflies in autumn.
 - The window's own buttons at the top (fit, minimize, close) are smaller, in a thinner frame, so a small window keeps more of its yard.
 - The menu at the yard's bottom right (the place, Play, and Friends & settings) has a thin, soft line and a lighter shadow instead of its wooden frame, so the yard holds the eye. The panels it opens keep their frame.
+- Following an animal's trail in winter still turns up its own finds about as often as before, now that the Keepsakes book is longer.
 - During a seasonal event, its own gifts come one a day on the days you play with a friend, not every other day, and a closeness gift or a wish's gift brings them first.
 - Once every everyday gift has come, friends no longer bring furniture you already have. About once a week a friend brings a packet of seeds or a sapling instead, and closeness and wish gifts do the same; a memento still comes as itself.
 - A snowman can be built as often as you like, not once a day; a new one replaces the one standing.
@@ -61,7 +63,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 - The README is shorter and easier to scan: one point per line, a table of the AIs and coding agents it works with, and the development commands in a block. Its links to the site's languages, and the creator kit's links to its guides, name each language in that language.
 - The guide says how an event's gifts, Santa's sack and the packets after a full set of gifts come, and that a gift is set down by a friend while a keepsake is dug up.
-- The guide names the nine new trees, and the guide and the README count the album's 228 entries.
+- The guide names the nine new trees, and the guide and the README count the album's 238 entries and its 39 keepsakes.
 - The guide says the Christmas sleigh comes right after the tree grows and that clicking Santa calls it again.
 - The guide says that See in album shows only for a new find or Santa's sack and opens on it, and where a find's stamps show (10 and 50, or 5 and 20) in the album.
 - The landing says the sleigh comes right after the tree grows and that clicking Santa calls it again, that an event's gifts come one a day you play together, that Santa's sack fills the Christmas gifts from December 15 to 25, and that friends bring seeds or a sapling once every gift has come.

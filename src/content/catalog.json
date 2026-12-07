@@ -1128,6 +1128,7 @@
         [1, 0.85],
         [12, 1.25]
       ],
+      "friendHeight": 110,
       "list": "treasures",
       "poke": "twinkle",
       "size": [44, 44],
@@ -3513,6 +3514,147 @@
         "weather": ["clear"],
         "places": ["lakeside"]
       }
+    },
+    {
+      "id": "wedding_rings",
+      "length": 2.5,
+      "art": "discovery/wedding_rings.svg",
+      "rarity": "uncommon",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      },
+      "poke": { "motion": "twinkle", "cue": "chime" }
+    },
+    {
+      "id": "bridal_bouquet",
+      "length": 14,
+      "stands": 0.42,
+      "art": "discovery/bridal_bouquet.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "wedding_cake",
+      "length": 16,
+      "stands": 0.6,
+      "art": "discovery/wedding_cake.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      }
+    },
+    {
+      "id": "ring_box",
+      "length": 5,
+      "art": "discovery/ring_box.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["winter"],
+        "weather": ["snow"],
+        "places": ["courtyard"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "stacking_rings",
+      "length": 2,
+      "art": "discovery/stacking_rings.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      }
+    },
+    {
+      "id": "pearl_necklace",
+      "length": 6,
+      "art": "discovery/pearl_necklace.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "pearl_earrings",
+      "length": 3,
+      "art": "discovery/pearl_earrings.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["rain"],
+        "places": ["lakeside"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "pearl_hairpin",
+      "length": 7,
+      "art": "discovery/pearl_hairpin.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["clear"],
+        "places": ["woodland"]
+      }
+    },
+    {
+      "id": "satin_heels",
+      "length": 9,
+      "stands": 0.34,
+      "art": "discovery/satin_heels.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      },
+      "poke": { "motion": "hop" }
+    },
+    {
+      "id": "wedding_dress",
+      "length": 30,
+      "stands": 0.9,
+      "art": "discovery/wedding_dress.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      },
+      "poke": { "motion": "rock" }
     }
   ],
   "tracks": [

@@ -22,7 +22,7 @@
 ## What makes it special
 
 - **A painted yard to look around.** Four places change with the season, the time of day and the weather.
-- **Things to do together.** Friends dig, plant, fish and play four games (one only in winter), and fill a 228-entry album with you.
+- **Things to do together.** Friends dig, plant, fish and play four games (one only in winter), and fill a 238-entry album with you.
 - **Out on your desktop.** Send a friend, a gift, a flower or a tree out from its right-click menu. On macOS they stay over full-screen apps too.
 - **Never in the way.** PlayPets waits in the tray, can start at login, and draws only while something moves.
 - **They talk.** Up to 12 friends chat with you and with each other, each through the AI you pick for it.

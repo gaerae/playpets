@@ -1,0 +1,79 @@
+{
+  "generated": "2026-12-07",
+  "tool": "Built-in image_gen imagegen, through the Codex CLI",
+  "sources": [
+    {
+      "name": "keepsakes-wedding",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite atlas for a cozy desktop pet game's album of little treasures found while digging and exploring, exactly 4 objects, strict FOUR columns by ONE row, equal cells, landscape 1536x1024 with the objects in the middle band. Style matches the attached reference image exactly: soft sculpted painted miniature detail, rich restrained warm colours, gentle material shading, crisp clean silhouettes; new objects only, not copies. Each one beautiful and precious, a little wedding keepsake a young woman in her twenties would love to find and keep on her desk, with one clear signature feature that still reads at 40 pixels. Soft ivory, pearl, blush and warm gold tones, delicate and elegant, never childish or cluttered. Front three-quarter view from slightly above, each resting on its own. (1) WEDDING RINGS: a pair of polished warm-gold wedding bands leaning together, one slimmer band set with a small sparkling round diamond, a tiny ivory satin ribbon loosely tied through them. (2) BRIDAL BOUQUET: a small round hand-tied bouquet of ivory-white garden roses and tiny white baby's breath with a few soft green leaves, the stems wrapped in ivory satin ribbon with long trailing tails, lying gently on its side. (3) WOODEN WEDDING GEESE: a pair of small hand-carved traditional Korean wedding geese (a male and a female, side by side, facing the same way), smooth honey-coloured wood with softly painted details, a red silk ribbon tied on one and a blue silk ribbon on the other, sweet and graceful, NOT ducks with orange bills. (4) WEDDING CAKE: a tiny three-tier round white wedding cake with piped pearl borders, a cascade of small blush-pink and ivory sugar roses down one side, on a little gold-rimmed cake stand. All four about the same size, each inside the central 70% of its cell, bottoms on the same baseline. ACTUAL fully transparent RGBA background, no floor, no shadow, no haze, no glow, no text, labels or gridlines, no people. IMPORTANT: the background must be truly transparent alpha everywhere outside each object. Keep each object no wider than 230 px, centred in its cell with at least 70 px of empty space to every cell edge and no glow or bloom at all, and carve the geese as slim upright Korean wooden wedding geese with small dark-brown bills, not round ducks.",
+      "references": ["style reference not recorded in the generation log"],
+      "file": "keepsakes-wedding.png",
+      "sha256": "1c23b1cbdb72bd1ca8d912052962d008ffe39ff6b3d2b5c67ddb9e3e8ee6f5fd",
+      "size": [1536, 1024],
+      "runtimeAtlas": "collection-extension/keepsakes-wedding.png",
+      "runtimeSha256": "c8117729b5598e39cdbf03c0b2a8142423ed6fe4add412b08bf09ee9f9f15439",
+      "processing": "The third generation of this prompt; the first two were not kept. Alpha below 50 cleared to 0,0,0,0 in the runtime atlas, which drops the haze the generator left around each object; alpha 245 and over made 255; all other samples unchanged. Each crop in src/art/collection.json is its box with 14 px of room on every side. The packer then clears what no drawing cuts (scripts/sheet-trim-lib.mjs): the rings, redrawn on keepsakes-wedding-3, and the geese, which read as ducks and are not used.",
+      "acceptedIds": ["bridal_bouquet", "wedding_cake"],
+      "boxes": {
+        "bridal_bouquet": [451, 526, 269, 265],
+        "wedding_cake": [1203, 512, 232, 283]
+      },
+      "replaced": {
+        "wedding_rings": "redrawn on keepsakes-wedding-3; its cell here is no longer used",
+        "wedding_geese": "not used: the carved geese read as ducks"
+      }
+    },
+    {
+      "name": "keepsakes-wedding-2",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite atlas for a cozy desktop pet game's album of little treasures found while digging, exactly 6 SMALL objects with lots of empty space, strict THREE columns by TWO rows of equal 512x512 cells, landscape 1536x1024. Style matches the attached reference image exactly: soft sculpted painted miniature detail, restrained warm colours, gentle material shading, crisp clean silhouettes, MATTE finish with soft subtle highlights, never glossy, never shiny chrome, never oversaturated; new objects only, not copies. Each one a dainty, refined, on-trend bridal keepsake a woman in her twenties or thirties would find lovely, like fine minimalist jewellery, never costume-like, chunky or childish, each with one clear signature shape that still reads at 40 pixels. Palette: soft ivory, pearl, muted blush and warm brushed gold. Rings and chains stay fine, thin and delicate. Front three-quarter view from slightly above, each resting on its own. Row 1, left to right: (1) RING BOX: a tiny open blush-pink velvet ring box, lid open, holding one dainty oval-cut solitaire on a very thin gold band. (2) STACKING RINGS: three slim stacking rings standing upright together, a plain rose-gold band, a tiny freshwater-pearl ring and a delicate pave band. (3) PEARL NECKLACE: a single pearl drop pendant on a fine thin gold chain, the chain lying flat in a small loose closed loop with the pearl resting at the bottom of the loop, not hanging, the pearl clearly the focal point. Row 2, left to right: (4) PEARL EARRINGS: a pair of small dainty pearl drop earrings, each pearl no bigger than its tiny gold leaf top, placed close together so the two earrings touch and slightly overlap as one connected group. (5) PEARL HAIRPIN: a small compact bridal hair comb of tiny pearls and little gold leaves. (6) SATIN HEELS: one pair of small ivory satin bridal heels with a small bow on each toe, side by side, one shoe slightly in front of and overlapping the other so the pair is narrow. STRICT SIZE: draw every object small, about 180 px wide and at most 210 px tall, roughly one third of its cell width, centred in its cell with at least 120 px of empty transparent space to the left and right cell edges and 100 px above and below; all row-1 objects rest on one shared baseline at y = 400 and all row-2 objects rest on one shared baseline at y = 912. ACTUAL fully transparent RGBA background everywhere outside each object: no floor, no shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, labels or gridlines, no people, no logos.",
+      "references": ["assets/art/collection-extension/keepsakes-2.png"],
+      "file": "keepsakes-wedding-2.png",
+      "sha256": "01efb4ef102a3df0a8e6af8435bb3f67525108c8bd3b310eaa707ef214c3d3da",
+      "size": [1536, 1024],
+      "runtimeAtlas": "collection-extension/keepsakes-wedding-2.png",
+      "runtimeSha256": "bbda5c6598120750d8be3cd6cb32e1b6f9b2f04c7d6672b51a4f39941b5ae8da",
+      "processing": "The third generation of this prompt; the first two were not kept. Alpha below 50 cleared to 0,0,0,0 in the runtime atlas; alpha 245 and over made 255. Then toned so the pale pieces hold on the album's #fffaf0 paper: converted to CIE Lab, gamma 1.35 applied to L only, a* and b* unchanged, converted back to sRGB, alpha kept exactly as cleaned, no saturation change. Each crop in src/art/collection.json is its box with 14 px of room on every side. The packer then clears what no drawing cuts (scripts/sheet-trim-lib.mjs): the necklace, redrawn on keepsakes-wedding-3.",
+      "acceptedIds": ["ring_box", "stacking_rings", "pearl_earrings", "pearl_hairpin", "satin_heels"],
+      "boxes": {
+        "ring_box": [157, 165, 245, 289],
+        "stacking_rings": [662, 202, 194, 237],
+        "pearl_earrings": [203, 678, 158, 205],
+        "pearl_hairpin": [627, 680, 265, 197],
+        "satin_heels": [1115, 648, 281, 257]
+      },
+      "replaced": {
+        "pearl_necklace": "redrawn on keepsakes-wedding-3; its cell here is no longer used"
+      }
+    },
+    {
+      "name": "keepsakes-wedding-3",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite atlas for a cozy desktop pet game's album of little treasures found while digging, exactly 2 objects, strict TWO columns by ONE row of equal cells, landscape 1536x1024, the objects in the middle band. Style matches the attached reference image exactly: soft sculpted painted miniature detail, restrained warm colours, gentle material shading, crisp clean silhouettes, MATTE finish with soft subtle highlights, never glossy, never shiny chrome, never oversaturated, never orange; new objects only, not copies. Each one a dainty, refined, on-trend bridal keepsake a woman in her twenties or thirties would find lovely, like fine minimalist jewellery, never costume-like, chunky or childish, each with one clear signature shape that still reads at 40 pixels. Palette: soft ivory, pearl and warm brushed matte gold. Front three-quarter view from slightly above, each resting on its own. (1) WEDDING RINGS, left cell: a pair of slim matte warm-gold wedding bands linked and leaning together, one band set with one tiny single round diamond, the two tied together with a thin ivory satin ribbon in a small neat bow with short tails; the bands slim and dainty but clearly visible, a little bolder than hairline, so the whole reads at 40 px as a pair of rings with a ribbon. (2) PEARL NECKLACE, right cell: a fine gold chain hanging in a clean V shape, both chain ends rising to the top, with one larger lustrous ivory pearl drop at the point of the V and a small gold accent above the pearl, a tiny gold bow or leaf bail, so the pearl and its gold top read clearly at 40 px; the chain fine but not invisible. Each object about 200 px wide and at most 260 px tall, centred in its cell with lots of empty space, both resting on one shared baseline at y = 640. ACTUAL fully transparent RGBA background everywhere outside each object: no floor, no shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, labels or gridlines, no people, no logos.",
+      "references": ["assets/art/collection-extension/keepsakes-2.png"],
+      "file": "keepsakes-wedding-3.png",
+      "sha256": "95e1765ef911a3ac6a68a25b0314cbc21253c394fb85746ef9847ccb4d9f77d1",
+      "size": [1536, 1024],
+      "runtimeAtlas": "collection-extension/keepsakes-wedding-3.png",
+      "runtimeSha256": "df29734d06cf8b23316a5c61ac9907e5f8af3dd927ff79275227db90114874df",
+      "processing": "Accepted on the first generation. Alpha below 50 cleared to 0,0,0,0 in the runtime atlas; alpha 245 and over made 255. Then toned so the pale pieces hold on the album's #fffaf0 paper: converted to CIE Lab, gamma 1.35 applied to L only, a* and b* unchanged, converted back to sRGB, alpha kept exactly as cleaned, no saturation change. Each crop in src/art/collection.json is its box with 14 px of room on every side.",
+      "acceptedIds": ["wedding_rings", "pearl_necklace"],
+      "boxes": {
+        "wedding_rings": [296, 430, 281, 305],
+        "pearl_necklace": [929, 329, 315, 408]
+      }
+    },
+    {
+      "name": "keepsakes-wedding-4",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's album of little treasures found while digging, exactly 1 object centred in a square 1024x1024 image. Style matches the attached reference image exactly: soft sculpted painted miniature detail, restrained warm colours, gentle material shading, crisp clean silhouette, MATTE finish with soft subtle highlights, never glossy, never oversaturated; a new object only, not a copy. WEDDING DRESS WITH BOW: a small minimal modern bridal gown in smooth matte ivory satin, shown on its own as a keepsake on a short slim warm brushed-gold dress form (a headless, armless torso form with a small gold knob on top and a small round gold base), no person, no face, no head, no arms. A clean off-shoulder neckline with a soft folded satin band across the shoulders, a smooth fitted bodice with no lace and no embellishment, and a sleek floor-length A-line skirt with clean soft folds. One large soft sculpted satin bow at the back waist with two long tails trailing down the back of the skirt into a short train. Seen from a three-quarter BACK view from slightly above so the big bow and its long tails are the signature feature. Ivory tones with warm brushed gold only on the small knob and base of the dress form. Elegant current bridal fashion that women in their twenties and thirties would love, never a puffy ball gown, never costume-like or childish. The silhouette must read instantly at 40 pixels as a wedding dress. The whole object about 450 px wide and 650 px tall, centred, with at least 150 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, labels or gridlines, no people, no logos.",
+      "references": ["assets/art/collection-extension/keepsakes-2.png"],
+      "file": "keepsakes-wedding-4.png",
+      "sha256": "379a84850d18aec1ae769fb640051888dd68aafa9447e74c9dd8ca8f6d450ae7",
+      "size": [1192, 1320],
+      "runtimeAtlas": "collection-extension/keepsakes-wedding-4.png",
+      "runtimeSha256": "756684a43c7c7f59f7b7d4a6f1dc8efcd55e8c0f7b7ccfb4a32b34c81e683181",
+      "processing": "Option A, which the owner chose; an earlier lace dress from another prompt was rejected and is not used. The generator returned 1192x1320, which was padded to a square with transparent space and scaled to 1024x1024; then alpha below 50 cleared to 0,0,0,0 in the runtime atlas and alpha 245 and over made 255. Then toned so the pale dress holds on the album's #fffaf0 paper: converted to CIE Lab, gamma 1.35 applied to L only, a* and b* unchanged, converted back to sRGB, alpha kept exactly as cleaned, no saturation change. The crop in src/art/collection.json is its box with 14 px of room on every side, in the scaled sheet's pixels.",
+      "acceptedIds": ["wedding_dress"],
+      "boxes": {
+        "wedding_dress": [232, 84, 555, 869]
+      }
+    }
+  ]
+}

@@ -65,6 +65,10 @@ struct Kind {
     /// ends of a log scale (find_scale).
     #[serde(default)]
     grow: Option<[[f64; 2]; 2]>,
+    /// A Medium friend's drawn height in pixels at full size, head to feet: a find that stands
+    /// (Treasure::stands) is drawn up to its foot that share of it (find_scale).
+    #[serde(default, rename = "friendHeight")]
+    friend_height: Option<f64>,
     /// A bug's length in cm, as it is drawn (a butterfly's wingspan), which sizes it out of the album.
     #[serde(default)]
     length: Option<f64>,
@@ -133,6 +137,10 @@ struct Treasure {
     /// Its length in cm, which sizes it out of the album.
     #[serde(default)]
     length: Option<f64>,
+    /// How tall it stands set out, as a share of a friend's drawn height beside it, instead of by
+    /// its length: a dress or a cake, which the length's scale draws no taller than a toy robot.
+    #[serde(default)]
+    stands: Option<f64>,
     rarity: String,
     #[serde(default = "one")]
     weight: u32,
@@ -154,9 +162,14 @@ pub struct Track {
     pub finds: Vec<String>,
 }
 
-/// How many times likelier a find an animal leans to is, at the end of its trail. Six shows the
-/// leaning without making the other finds rare.
-pub const TRAIL_LEAN: u64 = 6;
+/// How many times likelier a find an animal leans to is, at the end of its trail. Seven shows the
+/// leaning without making the other finds rare; it was six until the ten wedding keepsakes made the
+/// common book 31 kinds, where six left a trail's two finds about a third of it.
+pub const TRAIL_LEAN: u64 = 7;
+
+/// How much bigger a gift's box is drawn than its catalogue footprint, beside a friend in the yard
+/// (src/yard/props.js giftSize) and on the desktop (desktop/items.rs DECOR_SCALE).
+pub const GIFT_SCALE: f64 = 1.05;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -543,12 +556,20 @@ impl Catalog {
     }
     /// How much bigger than its book's box a find out is drawn: by the length of what it holds, on
     /// a log scale between the two [cm, scale] ends of the find out's `grow` (a killifish's 4 cm at
-    /// 0.7 to a sturgeon's 150 cm at 1.45); 1 for a gift or a find with no length. The page draws it
-    /// the same (find-out.js findScale).
+    /// 0.7 to a sturgeon's 150 cm at 1.45); 1 for a gift or a find with no length. A treasure that
+    /// stands is drawn up to its foot that share of the find out's `friendHeight` instead, a gift's
+    /// box being drawn GIFT_SCALE its size. The page draws it the same (find-out.js findScale).
     pub fn find_scale(&self, kind: &str, holds: &[String]) -> f64 {
         let Some(out) = self.finds_out.iter().find(|k| k.id == kind) else {
             return 1.0;
         };
+        let stands = holds
+            .first()
+            .filter(|_| out.holds.as_deref() == Some("treasure"))
+            .and_then(|id| self.treasures.iter().find(|t| &t.id == id)?.stands);
+        if let (Some(share), Some(friend), Some([_, h])) = (stands, out.friend_height, out.size) {
+            return share * friend / (h * GIFT_SCALE * out.foot.unwrap_or(1.0));
+        }
         let (Some([[short, smallest], [long, biggest]]), Some(book), Some(id)) =
             (out.grow, out.holds.as_deref(), holds.first())
         else {
@@ -647,6 +668,36 @@ mod tests {
         assert_eq!(scale("fish_out", "no-such-fish"), 1.0);
     }
 
+    // A keepsake that stands (a wedding dress, a cake, a bouquet, the shoes) is drawn up to its foot
+    // that share of a friend's drawn height, as the page draws it beside one in the yard
+    // (find-out.js findScale; tests/finds-come-alive.test.mjs measures the paintings); the rest keep
+    // their length's scale.
+    #[test]
+    fn a_keepsake_that_stands_is_sized_by_a_friends_height() {
+        let c = catalog();
+        let scale = |id: &str| c.find_scale("treasure_out", &[id.to_string()]);
+        let (_, box_h) = c.gift_size("treasure_out").unwrap();
+        // A friend about 110 px tall (the page's test measures the built-in friends).
+        assert_eq!(
+            c.finds_out
+                .iter()
+                .find(|k| k.id == "treasure_out")
+                .unwrap()
+                .friend_height,
+            Some(110.0)
+        );
+        let tall = |id: &str| box_h * GIFT_SCALE * scale(id) * c.gift_foot("treasure_out") / 110.0;
+        assert!((tall("wedding_dress") - 0.9).abs() < 1e-9, "{}", tall("wedding_dress"));
+        assert!((tall("wedding_cake") - 0.6).abs() < 1e-9);
+        assert!(tall("wedding_cake") > tall("bridal_bouquet") && tall("bridal_bouquet") > tall("satin_heels"));
+        assert_eq!(scale("freshwater_pearl"), 0.85);
+        assert!((scale("toy_robot") - (0.85 + 0.4 * (10f64.ln() / 12f64.ln()))).abs() < 1e-12);
+        assert!(
+            scale("wedding_rings") < scale("toy_robot"),
+            "the rings keep their length"
+        );
+    }
+
     #[test]
     fn the_chime_the_hanging_pot_and_the_mobile_hang_and_nothing_else_does() {
         for kind in ["windchime", "hanging_pot", "mobile"] {
@@ -738,7 +789,7 @@ mod tests {
                 })
                 .count()
         };
-        // Six times the weight turns about 10% into about 40% of the common finds (22 kinds).
+        // Seven times the weight turns about 8% into about 38% of the common finds (31 kinds).
         assert!(share("common", Some("squirrel"), &["pinecone", "acorn_teacup"]) > 350);
         assert!(share("common", None, &["pinecone", "acorn_teacup"]) < 250);
         assert!(share("uncommon", Some("magpie"), &["star_fragment", "quartz", "tiny_crown"]) > 700);

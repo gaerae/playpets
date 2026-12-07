@@ -384,6 +384,11 @@
     "svg": "b15773c74a9db1cfb38424604796f523a63662a33b5210d5ed12f3a18e53976e",
     "webp": "d17f93c106426f438ba807e681b5fd119df5b7033d718e9ae0a4c5bb6754fadb"
   },
+  "album/discovery/bridal_bouquet.webp": {
+    "png": "c8117729b5598e39cdbf03c0b2a8142423ed6fe4add412b08bf09ee9f9f15439",
+    "svg": "28ede7a9b11869e15800c112243c9128d8a418b125838c19c41c6d5b7f99bf83",
+    "webp": "0f5e0bc0410af69d59f64e908e056cea306d5b1700e1c7700a5ca2f6af33b0eb"
+  },
   "album/discovery/clay_shard.webp": {
     "png": "015e9a563e2e20999b65056f194392f48be234e89fa1ad3ff8412aeb8cb238f2",
     "svg": "d7498ab93480b440e8e73837380f13a3ce166200a87ccb0fd4a1c540cb53ea5a",
@@ -439,10 +444,25 @@
     "svg": "b30dafda1ecfb02b24d0a2fdedcdbf2ac4d6f919a2171ac2db07aae384847673",
     "webp": "b5de88467c97a1b70478f83cb4ea7f70deb6c08e315ba89ac0def688390fa753"
   },
+  "album/discovery/pearl_earrings.webp": {
+    "png": "bbda5c6598120750d8be3cd6cb32e1b6f9b2f04c7d6672b51a4f39941b5ae8da",
+    "svg": "998658f9f76fc2f6402f09409afed3a1eb03c8a82ec172b51332b6740ded81b9",
+    "webp": "7559323890b6c9036cf68f38b91c6443ea870a9634caed62933019235100a48b"
+  },
   "album/discovery/pearl_hair_clip.webp": {
     "png": "8f0ac7c5cdd8ac3a01da8aa6f85ec22dc2816f294932f3c9180823f69aad9da5",
     "svg": "10897a0999cfabf6588b4b5ff19d6f216ffa6b6609ff331a6884d25443af4b6d",
     "webp": "e7a1a22d35aa4866fba6e4d72e795e76711a568ea0eea9e31518359e4a769671"
+  },
+  "album/discovery/pearl_hairpin.webp": {
+    "png": "bbda5c6598120750d8be3cd6cb32e1b6f9b2f04c7d6672b51a4f39941b5ae8da",
+    "svg": "35f4028292955716e225fc6b21162adbc260992decc835c65aafa196e7b389c9",
+    "webp": "a61be5f365f517fc73969dea25ca4af089aadae1bc376aebfe8dc8dafb8e8faf"
+  },
+  "album/discovery/pearl_necklace.webp": {
+    "png": "df29734d06cf8b23316a5c61ac9907e5f8af3dd927ff79275227db90114874df",
+    "svg": "fd247f0373aacdf96e086fe2d6755828296ff8e8d37cbcffb59e26cece85ad86",
+    "webp": "51f8a13c0f5913119f2fa394702b789ef5ba563204e7fce7517f351c5c14328f"
   },
   "album/discovery/perfume_bottle.webp": {
     "png": "8f0ac7c5cdd8ac3a01da8aa6f85ec22dc2816f294932f3c9180823f69aad9da5",
@@ -458,6 +478,16 @@
     "png": "7b27945853e0aad25b5294c6bf71924d07139d7cfe8010a23075429ef5b6abc4",
     "svg": "f2d4ded8efa9d23541e86c1ab1519ad8964618993c5ea9e84ea8fb3c8fbe990f",
     "webp": "675a921994fd6b6dc105cf5f0b779a9a2eb40b2c9c4b7dee65d45918ed1b16e0"
+  },
+  "album/discovery/ring_box.webp": {
+    "png": "bbda5c6598120750d8be3cd6cb32e1b6f9b2f04c7d6672b51a4f39941b5ae8da",
+    "svg": "473c91c9b397b0333e530296deb125c04caac4cbecbb8809bf6c75990cc4efc2",
+    "webp": "702649c106458dac39fe8210053376a668d9d929b9f0177af39bf99d1c627645"
+  },
+  "album/discovery/satin_heels.webp": {
+    "png": "bbda5c6598120750d8be3cd6cb32e1b6f9b2f04c7d6672b51a4f39941b5ae8da",
+    "svg": "910b9681801c7765f86bc6dd450b26b75d11bf9341e45082e0bce45f91205936",
+    "webp": "c547b76ffda5fcc1efd92a4a9954810de051abf177b0f9357436a458cc57303c"
   },
   "album/discovery/sea_glass.webp": {
     "png": "7b27945853e0aad25b5294c6bf71924d07139d7cfe8010a23075429ef5b6abc4",
@@ -478,6 +508,11 @@
     "png": "40d5d0981874f3b5fd57feb7640a744c7c991a62388e21c21ecc5e609808579b",
     "svg": "95bc00db0d28a3a7a74d3681cd29e37508d41ad2b22f079103bee97d59223c4e",
     "webp": "6b1df05996387f4d81de717bd672824bf8ba36ba138193d22e9898a24820173a"
+  },
+  "album/discovery/stacking_rings.webp": {
+    "png": "bbda5c6598120750d8be3cd6cb32e1b6f9b2f04c7d6672b51a4f39941b5ae8da",
+    "svg": "7661e8195e184bc28b6d7d58e1f040304ddce161d5334242fa74630a144a65d2",
+    "webp": "5701e041893b48feeccbfe118870fb2b1450da5e62c8e3a0ccf3c5af8f4b6297"
   },
   "album/discovery/star_fragment.webp": {
     "png": "9399c711788aa0a06753213627fe5437bba723f0e8c81dfbafc863a57f3099e0",
@@ -503,6 +538,21 @@
     "png": "015e9a563e2e20999b65056f194392f48be234e89fa1ad3ff8412aeb8cb238f2",
     "svg": "87cc931c6fe54c8b3878d096b1f1d18b827e7830b92d28166eb4fce6536d4b76",
     "webp": "6c14ad610fd5cd7fec10420738b1e4b9ee6b4c901aeebee4026d0a62eb3be19e"
+  },
+  "album/discovery/wedding_cake.webp": {
+    "png": "c8117729b5598e39cdbf03c0b2a8142423ed6fe4add412b08bf09ee9f9f15439",
+    "svg": "238f628cb4a663c779d9ee09a23d9c3b5d6a91df7770d0932446be62608eb355",
+    "webp": "1091e69697bf01df9a8525e6796e94d96fc605a8cce8b59bb3b5110d8fa45633"
+  },
+  "album/discovery/wedding_dress.webp": {
+    "png": "756684a43c7c7f59f7b7d4a6f1dc8efcd55e8c0f7b7ccfb4a32b34c81e683181",
+    "svg": "5bca9fbda70b7d9ab6f860115a3eb55eabaca1d91fed0530bc5a76be3e1c5552",
+    "webp": "5f91b5ae260718ffec28a065bfe0cfbd685ee2ad438c2c888055d064343b3f5c"
+  },
+  "album/discovery/wedding_rings.webp": {
+    "png": "df29734d06cf8b23316a5c61ac9907e5f8af3dd927ff79275227db90114874df",
+    "svg": "0af3b08d451717fb31a3901d2a1d28cc4b2e07be6703ffc33b089cc453beae73",
+    "webp": "a9fec1d528030671719056fd510c27674942cfef1bce72d5a3e2329f67bdf253"
   },
   "album/discovery/wooden_whale.webp": {
     "png": "e9068b8381ea45e5fd68718b2223a7535227feb6e3e948a2c52f91762b330544",
@@ -1258,6 +1308,22 @@
   "collection-extension/keepsakes-2.png": {
     "png": "015e9a563e2e20999b65056f194392f48be234e89fa1ad3ff8412aeb8cb238f2",
     "webp": "a77b301a155726468d0470b597b4068d60e7198c8dd47d2f99268d1cfe09b1f1"
+  },
+  "collection-extension/keepsakes-wedding-2.png": {
+    "png": "bbda5c6598120750d8be3cd6cb32e1b6f9b2f04c7d6672b51a4f39941b5ae8da",
+    "webp": "fca965fecb052b5c16c1a671e0f7e86289c9154101d6e12ba7d03772a4e0c52a"
+  },
+  "collection-extension/keepsakes-wedding-3.png": {
+    "png": "df29734d06cf8b23316a5c61ac9907e5f8af3dd927ff79275227db90114874df",
+    "webp": "e69225f6123dced1062c79dce86c12d151ba5b79a9b1afda6e06cc8d9103517d"
+  },
+  "collection-extension/keepsakes-wedding-4.png": {
+    "png": "756684a43c7c7f59f7b7d4a6f1dc8efcd55e8c0f7b7ccfb4a32b34c81e683181",
+    "webp": "fbc6d11d136b5987c055f478d02782dc50556593589092d1d3508b97570d1865"
+  },
+  "collection-extension/keepsakes-wedding.png": {
+    "png": "c8117729b5598e39cdbf03c0b2a8142423ed6fe4add412b08bf09ee9f9f15439",
+    "webp": "28c5043e8c108b427a7a9d451e2ea824cd2df3a7a4cd6ae2c6a5397fd67a501a"
   },
   "collection-extension/keepsakes.png": {
     "png": "8f0ac7c5cdd8ac3a01da8aa6f85ec22dc2816f294932f3c9180823f69aad9da5",

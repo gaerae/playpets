@@ -1525,6 +1525,96 @@
     "art": "discovery/old_button.svg"
   },
   {
+    "id": "bridal_bouquet",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [437, 512, 297, 293],
+    "size": [40, 40],
+    "art": "discovery/bridal_bouquet.svg"
+  },
+  {
+    "id": "wedding_cake",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [1189, 498, 260, 311],
+    "size": [40, 40],
+    "art": "discovery/wedding_cake.svg"
+  },
+  {
+    "id": "ring_box",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-2.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [143, 151, 273, 317],
+    "size": [40, 40],
+    "art": "discovery/ring_box.svg"
+  },
+  {
+    "id": "stacking_rings",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-2.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [648, 188, 222, 265],
+    "size": [40, 40],
+    "art": "discovery/stacking_rings.svg"
+  },
+  {
+    "id": "pearl_earrings",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-2.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [189, 664, 186, 233],
+    "size": [40, 40],
+    "art": "discovery/pearl_earrings.svg"
+  },
+  {
+    "id": "pearl_hairpin",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-2.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [613, 666, 293, 225],
+    "size": [40, 40],
+    "art": "discovery/pearl_hairpin.svg"
+  },
+  {
+    "id": "satin_heels",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-2.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [1101, 634, 309, 285],
+    "size": [40, 40],
+    "art": "discovery/satin_heels.svg"
+  },
+  {
+    "id": "wedding_rings",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-3.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [282, 416, 309, 333],
+    "size": [40, 40],
+    "art": "discovery/wedding_rings.svg"
+  },
+  {
+    "id": "pearl_necklace",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-3.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [915, 315, 343, 436],
+    "size": [40, 40],
+    "art": "discovery/pearl_necklace.svg"
+  },
+  {
+    "id": "wedding_dress",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-4.webp",
+    "atlasSize": [1024, 1024],
+    "crop": [218, 70, 583, 897],
+    "size": [40, 40],
+    "art": "discovery/wedding_dress.svg"
+  },
+  {
     "id": "ribbon_tree",
     "kind": "gifts",
     "atlas": "collection-extension/christmas-trees-2.webp",
