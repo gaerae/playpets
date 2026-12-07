@@ -55,6 +55,15 @@
 .decor[data-colours="own"] {
   --prop-light: initial;
 }
+/* Santa and the baby reindeer are painted deeper and less saturated than the friends: on the
+   evening's haze or the night's blue they still read darker beside them, so their light then is a
+   small lift. Kept in --prop-light, so the focus ring follows it as it follows any light. */
+.period-evening .decor[data-kind="santa"],
+.period-evening .decor[data-kind="baby_reindeer"],
+.period-night .decor[data-kind="santa"],
+.period-night .decor[data-kind="baby_reindeer"] {
+  --prop-light: brightness(1.12) saturate(1.25);
+}
 /* ---- the garden: plants and gifts drawn from symbols, at the friends' depth ---- */
 /* Inside the friends' layer and no layer of its own, so a plant or a gift stands in front of a
    friend behind it and behind a friend in front (each is set at its depth, props.js setDown). */

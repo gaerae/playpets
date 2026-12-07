@@ -1134,6 +1134,19 @@ test("a season's gift and a find out of the album keep their own colours in ever
   assert.match(css, /(^|\})\.decor\[data-colours="own"\]\{--prop-light:initial;\}/);
 });
 
+// Santa and the baby reindeer are painted deeper and less saturated than the friends, so on the
+// evening's haze or the night's blue they still read darker. In the evening and at night their
+// light is a small lift instead, set through --prop-light so the focus ring still follows it.
+test('Santa and the baby reindeer are lifted a little in the evening and at night', async () => {
+  const css = await styles();
+  const rule = css.match(/([^{}]*\[data-kind="santa"\][^{}]*)\{([^}]*)\}/);
+  assert.ok(rule, 'a rule for Santa');
+  for (const period of ['evening', 'night'])
+    for (const kind of ['santa', 'baby_reindeer'])
+      assert.match(rule[1], new RegExp(`\\.period-${period} \\.decor\\[data-kind="${kind}"\\]`), `${period} ${kind}`);
+  assert.match(rule[2], /^--prop-light:brightness\(1\.1[0-9]*\)saturate\(1\.2[0-9]*\);$/);
+});
+
 test('indoor planters take the light their flowers take', async () => {
   const css = await styles();
   assert.match(css, /\.yard\[data-soil="false"\] \.plant::after\{[^}]*filter:var\(--prop-light,none\);/);
