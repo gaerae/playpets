@@ -53,7 +53,7 @@ $('center-button').onclick = guard(() => call('centerFriend', selected));
 ```
 
 5. Put logic with rules (position math, for example) in pure functions, and test them in `mod tests` in the same file.
-6. If people see the flow, add a line that calls it to the scenario in `tests/e2e.mjs` and a line that checks it to its expected list.
+6. If people see the flow, add a line that calls it to `tests/e2e/scenario.js` and what that line must be to `tests/e2e/expected.mjs`.
    - `each_command_is_named_once…` in `commands::tests` checks the table for a name listed twice and for what the overlay may ask for.
 
 ## Verification

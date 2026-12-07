@@ -87,6 +87,12 @@
       // Vue's compiler supplies these to <script setup> without an import.
       "files": ["**/*.vue"],
       "globals": { "defineProps": "readonly", "defineEmits": "readonly", "withDefaults": "readonly" }
+    },
+    {
+      // The e2e scenario runs in the app's page: playPets is the page's bridge, and tests/e2e.mjs sets
+      // E2E before it.
+      "files": ["tests/e2e/scenario.js"],
+      "globals": { "E2E": "readonly", "playPets": "readonly" }
     }
   ]
 }
