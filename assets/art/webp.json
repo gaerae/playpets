@@ -170,7 +170,7 @@
     "webp": "15fac4a8963864ab36afffe801f15ee9196d35f1f32428bf345b61ddbad4b937"
   },
   "album/decor/candle_table.webp": {
-    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
+    "png": "82b7d9143386f0a693639b80138c4817bbe90f11db245e2fda749f97913a5e36",
     "svg": "60a625aa88ebb5d04649efa32c7b6dd74d7311e3764d4174aec37cbae9454aa8",
     "webp": "a155bb33d2deb516f3e045e551aef288e46f3732be70be3e29297d3ae6f06df4"
   },
@@ -180,19 +180,19 @@
     "webp": "3b6e0917381f8886c2b946a6b4e09154e56a8547c9de88c663e87fafc4811ae4"
   },
   "album/decor/fairy_lights.webp": {
-    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
+    "png": "82b7d9143386f0a693639b80138c4817bbe90f11db245e2fda749f97913a5e36",
     "svg": "53cb2a19b553135d4bf612ecd9b21740da042f68a58fbf48497574bab6cd7d95",
     "webp": "47c7e9fdd296466f8cec5a4066151b9333da4c209f0c096d76c65fb65cbbaf4b"
   },
   "album/decor/flower_arch.webp": {
-    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
-    "svg": "5aa2addee1c90c691950d43a5d45cb2da515b72a20f352ab7f46c06e4d399c47",
-    "webp": "470cad7d658fad2c9de81904011fd1116630c8007ddf19cb64debe0da81d4851"
+    "png": "82b7d9143386f0a693639b80138c4817bbe90f11db245e2fda749f97913a5e36",
+    "svg": "fb719d66dfaff60c31310a04c41df050ef1274ac07df5f0c5f05026fbed3ee13",
+    "webp": "9aa7c34a53cf4c78a8403a453d9021d19476540fda1938a3ee0cf45f8f296711"
   },
   "album/decor/flower_stand.webp": {
-    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
-    "svg": "c8b27420e8aae7378505e75c70480328f30fccfcc6a7b2868ee2aa519c1d60e4",
-    "webp": "fb5b820076b7a5e052f84781c5a53fe2a84df634f1fdd2a3b95efb828ff72451"
+    "png": "82b7d9143386f0a693639b80138c4817bbe90f11db245e2fda749f97913a5e36",
+    "svg": "fe15558660333fcc91626dd09293a315e50bc5d1b66369dd91f55b925491aa8a",
+    "webp": "4f42ef02d28e219aae039c4f034f80c4d8ccbdc3035cead985eb274807499a20"
   },
   "album/decor/gift_stack.webp": {
     "png": "9324fd53a082243a657ca97bbfc25a5b8f1fcb7e30a8580890b134a261cc39c0",
@@ -240,9 +240,9 @@
     "webp": "765abf6b950919998ddb6e64892732344b2cbbcd3a89041af1d5372bf5a7dea1"
   },
   "album/decor/petal_aisle.webp": {
-    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
-    "svg": "7bb636371dfdf2dc8389a34999fdceb0d3a3e9844a42c33a8760d36270d45e20",
-    "webp": "1320ccd07527bb22dca36ee54866b938a249d4126368c8854f03bc2d58fb4a2d"
+    "png": "82b7d9143386f0a693639b80138c4817bbe90f11db245e2fda749f97913a5e36",
+    "svg": "b08ea42cd0123919afcec7424de229a94029b9a4aa8f5b51a33db9f842f5962f",
+    "webp": "9ac38e3d03b083d99ccdc882ac712426286f22aeb776c1c79366a5706205398f"
   },
   "album/decor/picnic.webp": {
     "png": "76ea2dbab8149b93938ccc252c6cfa5e133b920b77ce3b1abb31578295c2b63a",
@@ -265,9 +265,9 @@
     "webp": "9f84a36b238a676a427eadf65a9f40fe9bceac1ea5d438acd5d42782dc0d038a"
   },
   "album/decor/ribbon_bench.webp": {
-    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
-    "svg": "e7d246590120ea5d193726642b27f5d326822e47cf4509ee5bd44399054b774e",
-    "webp": "048f56d1887fdee7081b3522e51760ea77037cadaaf3f100454de33dc49cc136"
+    "png": "82b7d9143386f0a693639b80138c4817bbe90f11db245e2fda749f97913a5e36",
+    "svg": "afdeca26080735affe306643709a6ef4b863c0638cb5088bc758f9e036434e72",
+    "webp": "e4c31b2750e93d636bb45328e9f9e16ffa49753d0ea2c86a68c02652450d664c"
   },
   "album/decor/ribbon_tree.webp": {
     "png": "e7171018930a3ee86b73e86e81c91e8db67478a71ff1603d93caac63eb7eb099",
@@ -1400,8 +1400,8 @@
     "webp": "a55dfcfc6cddb64e7a41477942de146b18b43fde34686adcdbe1950c8512073c"
   },
   "collection-extension/wedding-decor.png": {
-    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
-    "webp": "f369ae823600ebd06e54607b733bb4cf3f600431c86bc0a85784bb875ef8bd21"
+    "png": "82b7d9143386f0a693639b80138c4817bbe90f11db245e2fda749f97913a5e36",
+    "webp": "20e106e88756513f4cc079ee453aec8b1a1c6526c9187d2223cacafe2283eb42"
   },
   "collection-extension/wildlife.png": {
     "png": "0270452a747fc0c1644c954dd58ee3a00ee379ac04381609b7f37a3d8acfc9a1",

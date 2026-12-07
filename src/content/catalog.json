@@ -842,34 +842,43 @@
     {
       "id": "flower_arch",
       "art": "decor/flower_arch.svg",
-      "size": [133, 160],
-      "foot": 0.971,
-      "shade": [0.86, 0.07, 0.965, 0.478],
+      "size": [126.9, 160],
+      "foot": 0.972,
+      "shade": [0.84, 0.07, 0.968, 0.468],
       "feet": [
-        [0.137, 0.971, 0.09],
-        [0.82, 0.971, 0.088]
-      ]
+        [0.132, 0.97, 0.099],
+        [0.804, 0.972, 0.096]
+      ],
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.4, 0.38, 1.3]
     },
     {
       "id": "petal_aisle",
       "art": "decor/petal_aisle.svg",
-      "size": [180, 86.7],
+      "size": [180, 84.3],
       "flat": true,
-      "stand": "on"
+      "stand": "on",
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.5, 0.55, 0.7]
     },
     {
       "id": "ribbon_bench",
       "art": "decor/ribbon_bench.svg",
-      "size": [133.2, 105],
+      "size": [132.2, 105],
       "foot": 0.967,
-      "shade": [0.86, 0.3, 0.87, 0.476],
+      "shade": [0.84, 0.3, 0.87, 0.47],
       "feet": [
-        [0.212, 0.967, 0.05],
-        [0.11, 0.85, 0.04],
-        [0.842, 0.876, 0.05],
-        [0.698, 0.771, 0.04]
+        [0.208, 0.967, 0.05],
+        [0.104, 0.87, 0.04],
+        [0.83, 0.876, 0.05],
+        [0.688, 0.777, 0.04]
       ],
-      "stand": "on"
+      "stand": "on",
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.6, 0.4, 1.2]
     },
     {
       "id": "candle_table",
@@ -884,14 +893,17 @@
       ],
       "effects": ["glow"],
       "poke": "switch",
-      "light": [0.57, 0.2]
+      "light": [0.57, 0.2, 1.6]
     },
     {
       "id": "flower_stand",
       "art": "decor/flower_stand.svg",
-      "size": [64.2, 100],
-      "foot": 0.964,
-      "shade": [0.3, 0.07, 0.964, 0.472]
+      "size": [64.1, 108],
+      "foot": 0.967,
+      "shade": [0.3, 0.07, 0.966, 0.476],
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.5, 0.2, 1.4]
     },
     {
       "id": "fairy_lights",

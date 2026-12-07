@@ -115,6 +115,10 @@ test("a lit gift's halo is round its light", async () => {
   // A wide gift lit along its length (the fairy lights) names its halo's width as a share of its
   // own: the usual 230% of a lamp's width would cloud a stretch of the desktop twice its size.
   assert.match(effectLayers(['glow'], [0.5, 0.42, 1]), /class="fx-glow" style="left: 50%; top: 42%; width: 100%"/);
+  // Its pool on the ground narrows with it, in the lamp's proportion (300% under a 230% halo): six of
+  // the wedding pieces in a row would otherwise lay one band of light across the grass.
+  assert.match(effectLayers(['glow'], [0.5, 0.42, 1]), /class="fx-pool" style="width: 130%"/);
+  assert.match(effectLayers(['glow'], [0.5, 0.42, 2.3]), /class="fx-pool" style="width: 300%"/);
 });
 
 // A season's gift (Santa, the reindeer, the kite) and a find out of the album keep their own colours

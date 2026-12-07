@@ -210,6 +210,7 @@ test('every gift that stands on the ground stands on its foot and a shade there'
 // GIFT_SCALE, up to its foot. The arch rises well over a friend; the flower stand, the bench's back
 // and the fairy lights' posts are about its height; the candle table is low, its cloth top near a
 // friend's waist.
+const WEDDING = ['flower_arch', 'petal_aisle', 'ribbon_bench', 'candle_table', 'flower_stand', 'fairy_lights'];
 test('the wedding decorations stand in proportion to a friend', () => {
   const friend = catalog.findsOut.find(k => k.id === 'treasure_out').friendHeight;
   const tall = id => {
@@ -225,21 +226,20 @@ test('the wedding decorations stand in proportion to a friend', () => {
   // The runner lies on the grass like the stepping stones; friends stand on it and on the bench.
   assert.ok(giftKind('petal_aisle').flat);
   for (const id of ['petal_aisle', 'ribbon_bench']) assert.equal(giftKind(id).stand, 'on', id);
-  // The candles and the fairy lights are lit from evening on, and a click switches them.
-  for (const id of ['candle_table', 'fairy_lights']) {
-    assert.ok(giftKind(id).effects?.includes('glow'), id);
-    assert.equal(giftKind(id).poke, 'switch', id);
+  // Every piece holds small lights (bulbs in the arch's flowers and along the bench's back, tea
+  // lights along the aisle, candles on the stand and the table, the fairy lights' string): lit from
+  // evening on, a click switches it, and its halo is sized to it rather than a lamp's 230%, so a
+  // corner of them is warm at night without a fog over it.
+  for (const id of WEDDING) {
+    const g = giftKind(id);
+    assert.ok(g.effects?.includes('glow'), `${id}: glows`);
+    assert.equal(g.poke, 'switch', id);
+    assert.equal(g.light?.length, 3, `${id}: names its light and its halo's width`);
+    assert.ok(g.light[2] <= 1.6, `${id}: a halo ${g.light[2]} of its width`);
   }
   // Everyday gifts, after every older one, so they come to a yard that has had them all too.
   const everyday = catalog.gifts.filter(g => !g.event && !g.built).map(g => g.id);
-  assert.deepEqual(everyday.slice(-6), [
-    'flower_arch',
-    'petal_aisle',
-    'ribbon_bench',
-    'candle_table',
-    'flower_stand',
-    'fairy_lights',
-  ]);
+  assert.deepEqual(everyday.slice(-6), WEDDING);
 });
 
 test('every layer of the scenery names a painter, every thing a kind, and every colour the palette', () => {

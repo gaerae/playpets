@@ -438,6 +438,16 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
   style and palette reference, then scaled into the sheet.
 - The fairy lights are the second try: the first, a bare string of small bulbs
   on thin posts, read as two lines at yard size.
+- The same day the arch, the stand, the bench and the aisle were redrawn with
+  lights of their own in the lace cake's palette (ivory lace, blush peonies,
+  pale gold): bulbs woven through the arch's flowers and the bench's garland, a
+  lantern on the bench's right bow, three taper candles in the stand's flowers,
+  and tea lights along both edges of a lace-bordered aisle.
+- Each redraw had its first drawing and the cake as references and keeps the
+  first drawing's legs and base; the first drawings are removed from the
+  sources (git history keeps them) and the redraws are `<id>-lit.png`.
+- All six glow from evening on and switch with a click; each one's halo is a
+  share of its own width (`light`), with its pool narrowed in proportion.
 - Alpha 1 or 2, and alpha below 25 more than 6 px from the drawing, is cleared;
   alpha 245 and over is made whole. Crops follow measured silhouettes with a
   14-pixel margin; reproduce the wrappers with `node scripts/pack-collection.mjs`.

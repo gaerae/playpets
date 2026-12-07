@@ -200,7 +200,8 @@ Name it in the gift's `effects`. The existing effects:
 | `chime` | Rings when a friend visits it (the `chime` sound in `soundmix.js`) |
 
 - A lit gift's halo is round the top of the middle of its drawing. Where its light is elsewhere (a lamp hung to one side, a cart's lantern), give `light: [x, y]` as shares of the drawing's width and height.
-- A wide gift lit along its length (the fairy lights) adds the halo's width as a share of its own, `light: [x, y, width]`; without it the halo is 230% of the gift's width (`worn.css`), which suits a lamp.
+- A gift lit along its length or by small lights (the wedding pieces) adds the halo's width as a share of its own, `light: [x, y, width]`; without it the halo is 230% of the gift's width (`worn.css`), which suits a lamp.
+- With a width, the pool on the ground narrows in the lamp's proportion (300% under a 230% halo), so a row of lit gifts does not lay one band of light across the grass (`src/yard/effects.js`).
 
 To make a new effect:
 1. Add an entry to `EFFECTS` in `src/yard/effects.js`, shaped `{ name: { layer, visited } }`.
