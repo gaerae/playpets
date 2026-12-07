@@ -169,6 +169,21 @@ Four flowering trees (2026-11-20):
   the frame's centreline, as every species' mature frames do.
 - Alpha below 50 is cleared as before; the hashes are in `ART-SOURCES.json`.
 
+Nine more trees (2026-12-07):
+- Apple, zelkova, rowan, kousa dogwood, smoke tree, poplar, olive, deodar cedar
+  and windmill palm use the six-tree sheet layout, one source each, with the
+  magnolia and the oak as style references.
+- Each was chosen for a shape or colour no earlier tree has: the zelkova's vase
+  of limbs, the dogwood's flat tiers, the smoke tree's purple leaves, the
+  poplar's column, the olive's silver leaves, the cedar's layered plates and
+  the palm's fans. A larch and a linden were drawn and left out because they
+  read as the dawn redwood and as a plain round crown.
+- Fruit, berries and cones hang from stems among the leaves, in the leaves'
+  scale; the prompts say so after first sheets drew them on top like stickers.
+- The olive, cedar and palm are evergreen: their seasons change flowers, fruit,
+  cones and new growth, not the leaves.
+- Alpha below 50 is cleared as before; the hashes are in `ART-SOURCES.json`.
+
 More finds (2026-11-03):
 - `more-finds-source.png` holds the cicada shell, blue feather, pinecone, old
   key, paper boat, spinning top, freshwater pearl and four-leaf clover in

@@ -2872,6 +2872,266 @@
         "weather": ["clear"],
         "places": ["courtyard"]
       }
+    },
+    {
+      "id": "apple",
+      "stature": 0.86,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/apple-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/apple-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/apple-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/apple-mature-spring.svg",
+        "summer": "trees/apple-mature-summer.svg",
+        "winter": "trees/apple-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      }
+    },
+    {
+      "id": "zelkova",
+      "stature": 1.32,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/zelkova-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/zelkova-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/zelkova-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/zelkova-mature-spring.svg",
+        "autumn": "trees/zelkova-mature-autumn.svg",
+        "winter": "trees/zelkova-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      }
+    },
+    {
+      "id": "rowan",
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/rowan-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/rowan-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/rowan-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/rowan-mature-spring.svg",
+        "summer": "trees/rowan-mature-summer.svg",
+        "winter": "trees/rowan-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["rain"],
+        "places": ["woodland"]
+      }
+    },
+    {
+      "id": "dogwood",
+      "stature": 0.94,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/dogwood-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/dogwood-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/dogwood-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "summer": "trees/dogwood-mature-summer.svg",
+        "autumn": "trees/dogwood-mature-autumn.svg",
+        "winter": "trees/dogwood-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["rain"],
+        "places": ["lakeside"]
+      }
+    },
+    {
+      "id": "smoke_tree",
+      "stature": 0.84,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/smoke_tree-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/smoke_tree-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/smoke_tree-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/smoke_tree-mature-spring.svg",
+        "autumn": "trees/smoke_tree-mature-autumn.svg",
+        "winter": "trees/smoke_tree-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["woodland"]
+      }
+    },
+    {
+      "id": "poplar",
+      "stature": 1.32,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/poplar-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/poplar-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/poplar-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/poplar-mature-spring.svg",
+        "summer": "trees/poplar-mature-summer.svg",
+        "winter": "trees/poplar-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      }
+    },
+    {
+      "id": "olive",
+      "stature": 0.94,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/olive-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/olive-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/olive-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/olive-mature-spring.svg",
+        "summer": "trees/olive-mature-summer.svg",
+        "winter": "trees/olive-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      }
+    },
+    {
+      "id": "cedar",
+      "stature": 1.39,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/cedar-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/cedar-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/cedar-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/cedar-mature-spring.svg",
+        "summer": "trees/cedar-mature-summer.svg",
+        "autumn": "trees/cedar-mature-autumn.svg"
+      },
+      "affinity": {
+        "seasons": ["winter"],
+        "weather": ["snow"],
+        "places": ["woodland"]
+      }
+    },
+    {
+      "id": "windmill_palm",
+      "stature": 0.94,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/windmill_palm-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/windmill_palm-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/windmill_palm-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/windmill_palm-mature-spring.svg",
+        "autumn": "trees/windmill_palm-mature-autumn.svg",
+        "winter": "trees/windmill_palm-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["rain"],
+        "places": ["lakeside"]
+      }
     }
   ],
   "treasures": [
