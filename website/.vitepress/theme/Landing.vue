@@ -77,6 +77,12 @@ const sceneWhen = (scene: { before?: string; weather: string; periods: string[];
       </div>
       <WorldPreview :words="t" :paused="paused" @pause="paused = !paused" />
     </section>
+    <!-- The page is long: a map of every section in groups, and where else the site goes. -->
+    <nav class="landing-map" :aria-label="t.map.label">
+      <p class="landing-map-title">{{ t.map.label }}</p>
+      <ul class="landing-map-groups"><li v-for="([title, links]) in t.map.groups" :key="title"><span>{{ title }}</span><ul><li v-for="([id, label]) in links" :key="id"><a :href="`#${id}`">{{ label }}</a></li></ul></li></ul>
+      <p class="landing-map-site"><span>{{ t.map.siteLabel }}</span><a v-for="([page, label]) in t.map.site" :key="page" :href="path(page)">{{ label }} →</a></p>
+    </nav>
     <!-- The appeal: they come out of the window and stay on the desktop all day. -->
     <section class="desk-story" id="desktop">
       <header><img class="title-vine" :src="vine" alt="" width="365" height="56" /><h2>{{ t.desk.title }}</h2><p class="section-lead">{{ t.desk.lead }}</p></header>
@@ -133,16 +139,16 @@ const sceneWhen = (scene: { before?: string; weather: string; periods: string[];
       <p class="moments-secret">{{ t.moments.secret }}</p>
     </section>
     <PetGallery :words="t" :guide="path('/guide/first-friend#companion-stories')" :creator="path('/guide/creator-kit')" />
-    <section class="together-story feature reverse">
+    <section class="together-story feature reverse" id="chat">
       <ChatDemo :words="t" :paused="paused" />
       <div class="feature-text"><h2>{{ t.togetherTitle }}</h2><p>{{ t.togetherBody }}</p><a class="more" :href="path('/guide/chat')">{{ t.togetherLink }} →</a></div>
     </section>
-    <section class="connections">
+    <section class="connections" id="ai">
       <header><h2>{{ t.connectionsTitle }}</h2><p class="section-lead">{{ t.connectionsLead }}</p></header>
       <div class="connection-layout"><div class="connection-options"><article v-for="([title, body, link], index) in t.connections" :key="link"><h3>{{ title }}</h3><p>{{ body }}</p><a class="more" :href="path(link)">{{ t.more }} →</a><a v-if="index === 0" class="more discovery-link" :href="path('/guide/play#discovery-guide')">{{ t.discoveryGuide }} →</a></article><details><summary>{{ t.connectionDetails }}</summary><p>{{ t.connectionSetup }}</p></details></div><figure class="chat-shot"><picture><source media="(max-width: 640px)" :srcset="shotUrl('mini-chat')" width="1032" height="752" /><img :src="shotUrl('friend-chat')" :alt="t.chatAlt" loading="lazy" decoding="async" width="2472" height="1672" /></picture><figcaption>v{{ generated.captureVersion }}</figcaption></figure></div>
     </section>
     <!-- For people who know ChatGPT's pets: what a Codex pet does on its own, and what PlayPets adds. -->
-    <section class="codex-plus">
+    <section class="codex-plus" id="codex-pets">
       <header><h2><span>{{ t.codexPlusTitle[0] }}</span> <span>{{ t.codexPlusTitle[1] }}</span></h2><p class="section-lead">{{ t.codexPlusLead }}</p></header>
       <!-- Explicit roles keep each row read as a pair after phones restyle the table as a grid. -->
       <table class="codex-compare" role="table">
@@ -153,8 +159,8 @@ const sceneWhen = (scene: { before?: string; weather: string; periods: string[];
       <p class="codex-source"><a href="https://learn.chatgpt.com/docs/pets">{{ t.compare.source }}</a></p>
       <p class="codex-note">{{ t.diffNote }} <a :href="path('/guide/import')">{{ t.codexPlusLink }} →</a> <a href="#play">{{ t.compare.seePlay }} ↑</a></p>
     </section>
-    <section class="creator-story"><div class="creator-friend"><VisibleSprite equal-height v-for="pet in LANDING_PETS" :key="pet.id" :pet="pet.id" state="wave" :scale="0.55" /></div><div><h2>{{ t.creatorTitle }}</h2><p>{{ t.creatorBody }}</p><a class="more" :href="path('/guide/creator-kit')">{{ t.creatorLink }} →</a><p class="discovery">{{ t.discovery }} <a :href="path('/guide/import')">{{ t.discoveryLink }} →</a></p></div></section>
-    <section class="quiet-details"><div><h3>{{ t.privacyTitle }}</h3><p>{{ t.privacyBody }}</p></div><details class="developer-note"><summary>{{ t.developerTitle }}</summary><p>{{ t.developerBody }}</p><a :href="withBase('/dev/')">{{ t.developerLink }} →</a></details></section>
+    <section class="creator-story" id="make"><div class="creator-friend"><VisibleSprite equal-height v-for="pet in LANDING_PETS" :key="pet.id" :pet="pet.id" state="wave" :scale="0.55" /></div><div><h2>{{ t.creatorTitle }}</h2><p>{{ t.creatorBody }}</p><a class="world-button studio-open" :href="path('/guide/creator-kit')">{{ t.creatorLink }} <span aria-hidden="true">→</span></a><p class="studio-note">{{ t.creatorNote }}</p><p class="discovery">{{ t.discovery }} <a :href="path('/guide/import')">{{ t.discoveryLink }} →</a></p></div></section>
+    <section class="quiet-details" id="privacy"><div><h2>{{ t.privacyTitle }}</h2><p>{{ t.privacyBody }}</p></div><details class="developer-note"><summary>{{ t.developerTitle }}</summary><p>{{ t.developerBody }}</p><a :href="withBase('/dev/')">{{ t.developerLink }} →</a></details></section>
     <section class="landing-download" id="download" :style="{ '--grass': `url(${grass})` }"><p class="eyebrow">PlayPets</p><h2>{{ t.finalTitle }}</h2><Downloads><a class="dl-secondary" :href="path('/guide/')">{{ t.guide }}</a></Downloads><div class="start-steps"><h3>{{ t.start.title }}</h3><ol><li v-for="([title, body, link]) in t.start.steps" :key="link"><b>{{ title }}</b><p>{{ body }}</p><a :href="path(link)">{{ t.more }} →</a></li></ol></div><div class="closing-links"><a :href="path(`/releases/${generated.version}`)">{{ t.releaseLabel }}, {{ generated.version }}</a><a href="https://github.com/gaerae/playpets">{{ t.github }} ↗</a></div><div class="download-cast" aria-hidden="true"><VisibleSprite equal-height v-for="pet in LANDING_PETS" :key="pet.id" :pet="pet.id" state="wave" :scale="0.4" /></div></section>
   </main>
 </template>

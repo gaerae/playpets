@@ -7,7 +7,7 @@ pageClass: creator-studio-page
 prev: false
 next: false
 editLink: false
-description: "Describe your scene and download one creation KIT with its SKILL. Hand the whole KIT to an AI agent that can work with files, make and review the artwork there, and you get a background JSON ready to import into PlayPets."
+description: "Describe your scene and download one creation KIT with its SKILL. An AI agent that works with files makes the art from it: a background to import into PlayPets."
 ---
 
 <script setup>

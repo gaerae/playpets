@@ -49,11 +49,61 @@ export const worldCopy = {
   creatorTitle: 'Bring in or make your own pets',
   creatorBody:
     'Pets in your Codex pets folder show up on their own. You can also import them from community sites, or from a folder or ZIP file on your computer. To make a new friend, use the studio’s reference sheets and prompts.',
-  creatorLink: 'Open the studio',
+  creatorLink: 'Open the Character studio',
+  creatorNote:
+    'It opens on its own page, a tool rather than a guide: pick a look, describe it and download a kit for your AI tool to draw from.',
   discovery: 'Already have a Codex pet?',
   discoveryLink: 'How to import a pet',
 };
 export const sections = {
+  // The map under the first screen: every section in groups, then the site's other pages.
+  map: {
+    label: 'On this page',
+    groups: [
+      [
+        'On your desktop',
+        [
+          ['desktop', 'Out on the desktop'],
+          ['agents', 'Coding agents'],
+        ],
+      ],
+      [
+        'In the yard',
+        [
+          ['play', 'Things to do'],
+          ['places', 'Four places'],
+          ['album', 'The album'],
+          ['seasons', 'Seasonal events'],
+          ['moments', 'Weather and closeness'],
+        ],
+      ],
+      [
+        'Friends',
+        [
+          ['companions', 'Starter friends'],
+          ['chat', 'Friends chat together'],
+          ['ai', 'What needs an AI'],
+          ['codex-pets', 'Codex pets'],
+          ['make', 'Bring in or make pets'],
+        ],
+      ],
+      [
+        'Before you start',
+        [
+          ['privacy', 'Privacy'],
+          ['download', 'Download'],
+        ],
+      ],
+    ],
+    siteLabel: 'Elsewhere on the site',
+    site: [
+      ['/guide/', 'Guide'],
+      ['/guide/creator-kit', 'Character studio'],
+      ['/guide/background-kit', 'Background studio'],
+      ['/guide/faq', 'FAQ'],
+      ['/releases/', 'Release notes'],
+    ],
+  },
   play: {
     title: 'What you can do in the yard',
     lead: 'Every picture here is from the app. None of it needs an AI account: start from Play at the bottom of the yard.',
@@ -96,7 +146,7 @@ export const sections = {
     seasonal: 'Four seasons',
     indoor: 'Indoors, the same all year',
     link: 'What you can do in each place',
-    own: 'Make your own background',
+    own: 'Make your own place in the background studio',
   },
   album: {
     title: 'Eight books to fill',

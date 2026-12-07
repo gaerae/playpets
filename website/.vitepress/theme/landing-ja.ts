@@ -56,11 +56,61 @@ export const worldCopy = {
   creatorTitle: 'ペットを迎える、作る',
   creatorBody:
     'Codexのペットフォルダにあるペットは自動で表示されます。コミュニティサイトや、パソコン内のフォルダ、ZIPファイルからも取り込めます。新しい友だちを作るときは、制作室の参考シートとプロンプトを使います。',
-  creatorLink: '制作室を開く',
+  creatorLink: 'キャラクター制作室を開く',
+  creatorNote:
+    '読みものではなく、別の制作ツールのページが開きます。見た目を選んで希望を書くと、AIツールに渡す制作キットを保存できます。',
   discovery: 'Codexのペット、もういますか？',
   discoveryLink: 'ペットの取り込み方',
 };
 export const sections = {
+  // The map under the first screen: every section in groups, then the site's other pages.
+  map: {
+    label: 'このページの内容',
+    groups: [
+      [
+        'デスクトップ',
+        [
+          ['desktop', 'デスクトップモード'],
+          ['agents', 'コーディングエージェント'],
+        ],
+      ],
+      [
+        '庭',
+        [
+          ['play', '庭でできること'],
+          ['places', '4つの場所'],
+          ['album', '図鑑'],
+          ['seasons', '季節のイベント'],
+          ['moments', '天気となかよし度'],
+        ],
+      ],
+      [
+        '友だち',
+        [
+          ['companions', 'はじめからいる4人'],
+          ['chat', '友だち同士の会話'],
+          ['ai', 'AIが要ること'],
+          ['codex-pets', 'Codexのペット'],
+          ['make', 'ペットを迎える、作る'],
+        ],
+      ],
+      [
+        'はじめる前に',
+        [
+          ['privacy', '保存されるもの'],
+          ['download', 'ダウンロード'],
+        ],
+      ],
+    ],
+    siteLabel: 'ほかのページ',
+    site: [
+      ['/guide/', '使い方'],
+      ['/guide/creator-kit', 'キャラクター制作室'],
+      ['/guide/background-kit', '背景制作室'],
+      ['/guide/faq', 'よくある質問'],
+      ['/releases/', 'リリースノート'],
+    ],
+  },
   play: {
     title: '庭でできること',
     lead: 'どれもアプリで撮った画面です。AIアカウントなしで遊べて、庭の下にある「遊ぶ」から始めます。',
@@ -106,7 +156,7 @@ export const sections = {
     seasonal: '四季',
     indoor: '屋内、一年中同じ景色',
     link: '場所ごとにできること',
-    own: '自分の背景をつくる',
+    own: '背景制作室で自分の場所をつくる',
   },
   album: {
     title: '埋めていく8冊の図鑑',

@@ -45,11 +45,61 @@ export const worldCopy = {
   creatorTitle: '带来或制作自己的宠物',
   creatorBody:
     'Codex 宠物文件夹里的宠物会自动出现。也可以从社区网站、电脑上的文件夹或 ZIP 文件导入。要做新伙伴，就用制作室里的参考图和提示词。',
-  creatorLink: '打开制作室',
+  creatorLink: '打开角色制作室',
+  creatorNote:
+    '会打开一个单独的制作工具页面，而不是说明文字：选好样子、写下想要的模样，就能下载交给 AI 工具的制作套件。',
   discovery: '已经有 Codex 宠物了？',
   discoveryLink: '如何导入宠物',
 };
 export const sections = {
+  // The map under the first screen: every section in groups, then the site's other pages.
+  map: {
+    label: '本页内容',
+    groups: [
+      [
+        '桌面',
+        [
+          ['desktop', '桌面模式'],
+          ['agents', '编码代理'],
+        ],
+      ],
+      [
+        '乐园',
+        [
+          ['play', '能做的事'],
+          ['places', '四个地点'],
+          ['album', '图鉴'],
+          ['seasons', '季节活动'],
+          ['moments', '天气和亲密度'],
+        ],
+      ],
+      [
+        '伙伴',
+        [
+          ['companions', '自带的四位伙伴'],
+          ['chat', '伙伴之间聊天'],
+          ['ai', '哪些需要 AI'],
+          ['codex-pets', 'Codex 宠物'],
+          ['make', '带来或制作宠物'],
+        ],
+      ],
+      [
+        '开始之前',
+        [
+          ['privacy', '保存在哪里'],
+          ['download', '下载'],
+        ],
+      ],
+    ],
+    siteLabel: '其他页面',
+    site: [
+      ['/guide/', '使用指南'],
+      ['/guide/creator-kit', '角色制作室'],
+      ['/guide/background-kit', '背景制作室'],
+      ['/guide/faq', '常见问题'],
+      ['/releases/', '版本与更新说明'],
+    ],
+  },
   play: {
     title: '在乐园里能做的事',
     lead: '以下都是应用里的真实画面。都不需要 AI 账号，从乐园下方的“玩耍”开始。',
@@ -83,7 +133,7 @@ export const sections = {
     seasonal: '四季',
     indoor: '室内，四季如一',
     link: '各地点能做什么',
-    own: '制作自己的背景',
+    own: '在背景制作室画出自己的地点',
   },
   album: {
     title: '慢慢填满的八册图鉴',

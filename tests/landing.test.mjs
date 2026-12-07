@@ -836,3 +836,70 @@ test('the landing says what granting a friend’s wish gives, in every language'
   );
   assert.match(landing, /path\('\/guide\/play#wishes'\)/);
 });
+
+// The landing is long: right under the first screen, a map names every section in groups, with a
+// link to each, and the site's other pages, so a visitor sees what is here before scrolling.
+test('a map under the first screen links every section of the landing and the site’s other pages, in every language', async () => {
+  const landing = read('website/.vitepress/theme/Landing.vue');
+  const gallery = read('website/.vitepress/theme/PetGallery.vue');
+  assert.ok(landing.indexOf('class="hero"') < landing.indexOf('class="landing-map"'));
+  assert.ok(landing.indexOf('class="landing-map"') < landing.indexOf('class="desk-story"'));
+  assert.match(landing, /<nav class="landing-map" :aria-label="t\.map\.label">/);
+  // Every section but the first screen has a stable id, and the map lists each one once.
+  const sections = [...`${landing}${gallery}`.matchAll(/<section\b[^>]*>/g)].map(([tag]) => tag);
+  const ids = sections.filter(tag => !/class="hero"/.test(tag)).map(tag => tag.match(/ id="([a-z-]+)"/)?.[1]);
+  assert.ok(ids.every(Boolean), `a section without an id: ${sections.join(' ')}`);
+  let first;
+  for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
+    const { sections: words } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
+    const listed = words.map.groups.flatMap(([, links]) => links.map(([id]) => id));
+    assert.deepEqual([...listed].sort(), [...ids].sort(), lang);
+    // The same order and groups in every language, each with its own words.
+    const shape = words.map.groups.map(([, links]) => links.map(([id]) => id).join());
+    first ??= shape;
+    assert.deepEqual(shape, first, lang);
+    for (const [title, links] of words.map.groups) {
+      assert.ok(title.length, lang);
+      for (const [id, label] of links) assert.ok(label.length && label.length <= 24, `${lang}: ${id}`);
+    }
+    assert.ok(words.map.label.length && words.map.siteLabel.length, lang);
+    for (const [page, label] of words.map.site) {
+      assert.ok(label.length, lang);
+      const file = `website/${lang === 'en' ? '' : `${lang}/`}${page.slice(1).replace(/\/$/, '/index')}.md`;
+      assert.ok(existsSync(file.replace('/index/index', '/index')), `${lang}: ${page}`);
+    }
+  }
+  // Jumping to a section leaves its heading clear of the bar at the top.
+  assert.match(read('website/.vitepress/theme/landing.css'), /\.landing \[id\] \{\s*scroll-margin-top:/);
+});
+
+// A studio is a tool, not a page to read: the landing says so where it sends people there.
+test('the landing opens the studio with a button that says it is a separate tool page', async () => {
+  const landing = read('website/.vitepress/theme/Landing.vue');
+  const creator = landing.slice(landing.indexOf('class="creator-story"'));
+  assert.match(
+    creator,
+    /<a class="world-button studio-open" :href="path\('\/guide\/creator-kit'\)">\{\{ t\.creatorLink \}\} <span aria-hidden="true">→<\/span><\/a><p class="studio-note">\{\{ t\.creatorNote \}\}<\/p>/,
+  );
+  for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
+    const { worldCopy } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
+    assert.ok(worldCopy.creatorNote?.length, lang);
+  }
+  const { worldCopy } = await import('../website/.vitepress/theme/landing-en.ts');
+  assert.match(worldCopy.creatorLink, /character studio/i);
+});
+
+// A search result shows about 60 letters of a title and 160 of a description; a Chinese, Japanese
+// or Korean character takes about two letters' room. Each landing's fit whole.
+test('each landing’s title and description fit a search result, in every language', () => {
+  const room = text => [...text].reduce((n, c) => n + (c.codePointAt(0) >= 0x2e80 ? 2 : 1), 0);
+  const config = read('website/.vitepress/config.mts');
+  const descriptions = [...config.matchAll(/^ {6}description:\s*'([^']+)'/gm)].map(([, d]) => d);
+  for (const [i, lang] of ['en', 'ko', 'ja', 'zh-hans'].entries()) {
+    const page = read(`website/${lang === 'en' ? '' : `${lang}/`}index.md`);
+    const title = `${page.match(/^title: (.+)$/m)[1]} | ${page.match(/^titleTemplate: (.+)$/m)[1]}`;
+    assert.ok(room(title) <= 60, `${lang}: ${title} (${room(title)})`);
+    assert.ok(room(descriptions[i]) <= 160, `${lang}: description (${room(descriptions[i])})`);
+    assert.ok(room(descriptions[i]) >= 110, `${lang}: description says enough (${room(descriptions[i])})`);
+  }
+});

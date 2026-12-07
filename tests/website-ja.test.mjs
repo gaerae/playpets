@@ -150,7 +150,8 @@ test('a page without its own description is described by its first paragraph', a
   // Cut at a word, never in the middle of one.
   assert.ok(long.length <= 160 && long.endsWith('word…'), long);
   const wide = leadDescription(`# 长\n\n${'伙伴们在院子里一起玩。'.repeat(30)}`);
-  assert.ok(wide.length <= 160 && wide.endsWith('…'), wide);
+  // A Chinese, Japanese or Korean character takes about two Latin letters' room in a result.
+  assert.ok(wide.length <= 80 && wide.endsWith('…'), wide);
 });
 
 test('every FAQ is also read as questions and answers, and only the FAQ', async () => {
@@ -209,4 +210,36 @@ test('every FAQ opens with what PlayPets is and how it relates to Codex pets', (
     const headings = [...read(`website/${dir}guide/faq.md`).matchAll(/^## (.+)$/gm)].map(([, title]) => title);
     assert.deepEqual(headings.slice(0, 2), [what, codex], dir || 'en');
   }
+});
+
+// A search result can show the site's own name over the address: the landing says it once, in a
+// WebSite block, with the name as said in its language.
+test('each landing names the site for search results, and only the landing does', async () => {
+  const { siteStructuredData } = await import('../website/.vitepress/locale-head.mjs');
+  const site = 'https://example.test/playpets/';
+  const [[tag, attrs, json]] = siteStructuredData('ko/index.md', site, '플레이펫츠');
+  assert.equal(tag, 'script');
+  assert.equal(attrs.type, 'application/ld+json');
+  assert.deepEqual(JSON.parse(json), {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'PlayPets',
+    alternateName: '플레이펫츠',
+    url: site,
+    inLanguage: 'ko',
+  });
+  // The site's name belongs to its home address, in every language.
+  assert.equal(JSON.parse(siteStructuredData('zh-hans/index.md', site, '')[0][2]).url, site);
+  assert.equal(JSON.parse(siteStructuredData('index.md', site, '')[0][2]).alternateName, undefined);
+  for (const page of ['guide/index.md', 'ko/guide/faq.md', '404.md'])
+    assert.deepEqual(siteStructuredData(page, site, ''), []);
+});
+
+// The not-found page is served for any wrong address: it is never indexed or named as canonical.
+test('the not-found page asks not to be indexed and names no canonical or other languages', () => {
+  const config = readFileSync(new URL('../website/.vitepress/config.mts', import.meta.url), 'utf8');
+  assert.match(
+    config,
+    /if \(pageData\.relativePath === '404\.md'\) return \[\['meta', \{ name: 'robots', content: 'noindex' \}\]\];/,
+  );
 });

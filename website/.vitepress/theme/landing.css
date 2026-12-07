@@ -276,6 +276,124 @@ html[lang^="zh"] .hero h1 {
 }
 
 /* ---- the desktop story (DeskStory.vue): the friends out on someone's working desktop ---- */
+/* A jump from the map leaves the section's heading clear of the bar at the top. */
+.landing [id] {
+  scroll-margin-top: calc(var(--vp-nav-height, 64px) + 20px);
+}
+/* ---- the map: what this long page holds, as a note pinned under the first screen ---- */
+.landing-map {
+  box-sizing: border-box;
+  width: min(1180px, 100% - 48px);
+  margin: 36px auto 0;
+  padding: 20px 26px 18px;
+  border: 1.5px solid var(--world-rim);
+  border-radius: 22px;
+  background: var(--world-card);
+  box-shadow: 0 10px 28px -18px var(--world-shade);
+}
+.landing .landing-map-title {
+  margin: 0 0 12px;
+  font-family: var(--pp-display);
+  font-size: 19px;
+  line-height: 1.3;
+  color: var(--pp-ink);
+}
+.landing-map-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr);
+  gap: 14px 28px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.landing-map-groups > li > span {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--vp-c-text-2);
+}
+.landing-map-groups ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Each section is a small paper tag; it takes the app's honey under the pointer. */
+.landing .landing-map-groups a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--world-rim);
+  border-radius: 999px;
+  background: var(--world-paper);
+  color: var(--pp-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.landing .landing-map-groups a:hover {
+  border-color: var(--pp-wood-edge);
+  text-decoration: none;
+  background: var(--pp-honey-light);
+  color: var(--pp-on-honey);
+}
+.landing .landing-map-site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--world-rim);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.landing-map-site span {
+  color: var(--vp-c-text-2);
+  font-weight: 600;
+}
+.landing-map-site a {
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .landing-map-groups {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .landing-map {
+    width: calc(100% - 32px);
+    margin-top: 24px;
+    padding: 16px 16px 14px;
+    border-radius: 18px;
+  }
+  .landing-map-groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .landing-map-groups > li > span {
+    margin-bottom: 6px;
+  }
+  .landing .landing-map-groups a {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .landing-map-groups a {
+    transition: none;
+  }
+}
 .desk-story {
   max-width: 1180px;
   margin: 96px auto 0;
@@ -1707,6 +1825,20 @@ html[lang^="zh"] .hero h1 {
   font-size: 15px;
   margin: 0 0 20px;
 }
+/* The way into the studio is a button, with a line saying it opens a tool page of its own. */
+.creator-story .studio-open {
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+.creator-story .studio-note {
+  max-width: 440px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+}
 .creator-story .discovery {
   font-size: 13px;
   margin-top: 20px;
@@ -1721,7 +1853,7 @@ html[lang^="zh"] .hero h1 {
   gap: 70px;
   margin-top: 55px;
 }
-.quiet-details h3,
+.quiet-details h2,
 .quiet-details summary {
   font-size: 16px;
   font-weight: 600;
@@ -1731,7 +1863,7 @@ html[lang^="zh"] .hero h1 {
 .quiet-details a {
   font-size: 13px;
 }
-.quiet-details h3 + p {
+.quiet-details h2 + p {
   margin: 8px 0 0;
 }
 .quiet-details summary {

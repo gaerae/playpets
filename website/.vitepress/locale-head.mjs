@@ -49,6 +49,23 @@ export function appStructuredData(relativePath, site, { description, version, al
   return [jsonLd(data)];
 }
 
+// The site's own name for a search result, on each language's landing only: PlayPets, as said in
+// that language too. Every language names the same home address.
+export function siteStructuredData(relativePath, site, alternateName) {
+  const lang = relativePath.match(/^(?:(ko|ja|zh-hans)\/)?index\.md$/);
+  if (!lang) return [];
+  return [
+    jsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'PlayPets',
+      ...(alternateName && { alternateName }),
+      url: site,
+      inLanguage: lang[1] === 'zh-hans' ? 'zh-Hans' : (lang[1] ?? 'en'),
+    }),
+  ];
+}
+
 // The landing's search words, in its language (landing-*.ts keywords); no other page has them.
 export const landingKeywords = (relativePath, keywords) =>
   /^(?:(ko|ja|zh-hans)\/)?index\.md$/.test(relativePath)
@@ -68,13 +85,18 @@ const plainText = markdown =>
     .replace(/\s+/g, ' ')
     .trim();
 
-// Search results show about this much; a longer description is cut at a word (anywhere in CJK).
-const DESCRIPTION_LENGTH = 160;
+// Search results show about 160 letters; a Chinese, Japanese or Korean character takes about two
+// letters' room. A longer description is cut at a word (anywhere in CJK).
+const DESCRIPTION_ROOM = 160;
+const room = char => (char.codePointAt(0) >= 0x2e80 ? 2 : 1);
 function clamp(text) {
-  if (text.length <= DESCRIPTION_LENGTH) return text;
-  const cut = text.slice(0, DESCRIPTION_LENGTH - 1);
+  const chars = [...text];
+  if (chars.reduce((n, char) => n + room(char), 0) <= DESCRIPTION_ROOM) return text;
+  let used = 1;
+  const kept = chars.findIndex(char => (used += room(char)) > DESCRIPTION_ROOM);
+  const cut = chars.slice(0, kept).join('');
   const space = cut.lastIndexOf(' ');
-  return `${(space > DESCRIPTION_LENGTH / 2 ? cut.slice(0, space) : cut).replace(/[\s,.:;、，。]+$/, '')}…`;
+  return `${(space > cut.length / 2 ? cut.slice(0, space) : cut).replace(/[\s,.:;、，。]+$/, '')}…`;
 }
 
 // A page with no description of its own (the guide's front page, the FAQ, release notes, developer

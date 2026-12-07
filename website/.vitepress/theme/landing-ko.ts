@@ -54,11 +54,61 @@ export const worldCopy = {
   creatorTitle: '내 펫 데려오기와 만들기',
   creatorBody:
     'Codex 펫 폴더에 있는 펫은 알아서 보여요. 커뮤니티 사이트나 내 컴퓨터의 폴더, ZIP 파일에서도 가져와요. 새 친구를 만들 때는 제작실의 참고 시트와 프롬프트를 써요.',
-  creatorLink: '제작실 열기',
+  creatorLink: '캐릭터 제작실 열기',
+  creatorNote:
+    '안내 글이 아니라 따로 있는 제작 도구 페이지가 열려요. 모습을 고르고 원하는 모습을 적으면, 내 AI 도구에 맡길 제작 키트를 받아요.',
   discovery: '이미 Codex 펫이 있나요?',
   discoveryLink: '펫 가져오는 법',
 };
 export const sections = {
+  // The map under the first screen: every section in groups, then the site's other pages.
+  map: {
+    label: '이 페이지에 있는 것',
+    groups: [
+      [
+        '바탕화면',
+        [
+          ['desktop', '바탕화면 모드'],
+          ['agents', '코딩 에이전트'],
+        ],
+      ],
+      [
+        '놀이터',
+        [
+          ['play', '할 수 있는 것'],
+          ['places', '장소 네 곳'],
+          ['album', '도감'],
+          ['seasons', '계절 이벤트'],
+          ['moments', '날씨와 친밀도'],
+        ],
+      ],
+      [
+        '친구',
+        [
+          ['companions', '기본 친구 넷'],
+          ['chat', '친구끼리 대화'],
+          ['ai', 'AI가 필요한 것'],
+          ['codex-pets', 'Codex 펫'],
+          ['make', '펫 데려오기와 만들기'],
+        ],
+      ],
+      [
+        '시작하기 전에',
+        [
+          ['privacy', '저장되는 것'],
+          ['download', '다운로드'],
+        ],
+      ],
+    ],
+    siteLabel: '다른 페이지',
+    site: [
+      ['/guide/', '사용 안내'],
+      ['/guide/creator-kit', '캐릭터 제작실'],
+      ['/guide/background-kit', '배경 제작실'],
+      ['/guide/faq', '자주 묻는 질문'],
+      ['/releases/', '버전과 변경 사항'],
+    ],
+  },
   play: {
     title: '놀이터에서 하는 것',
     lead: '모두 앱에서 찍은 화면이에요. AI 계정 없이 되고, 놀이터 아래쪽의 놀기에서 시작해요.',
@@ -100,7 +150,7 @@ export const sections = {
     seasonal: '사계절',
     indoor: '실내, 일 년 내내 같은 모습',
     link: '장소마다 할 수 있는 것',
-    own: '나만의 배경 만들기',
+    own: '배경 제작실에서 나만의 장소 그리기',
   },
   album: {
     title: '채워 가는 도감 여덟 권',

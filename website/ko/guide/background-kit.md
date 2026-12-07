@@ -7,7 +7,7 @@ pageClass: creator-studio-page
 prev: false
 next: false
 editLink: false
-description: "원하는 장면을 적고 SKILL이 든 제작 KIT를 하나 받아요. 파일을 다루는 AI 에이전트에 KIT를 통째로 맡겨 그림을 만들고 검토하면, PlayPets로 바로 가져올 배경 JSON이 나와요."
+description: "원하는 장면을 적고 SKILL이 든 제작 KIT를 받아요. 파일을 다루는 AI 에이전트가 그림을 만들면 PlayPets로 가져올 배경이 나와요."
 ---
 
 <script setup>
