@@ -176,7 +176,7 @@ Gifts come from friends you spend time with, not from the clock.
 - The first gifts come in this order: bench, lantern, birdhouse, little pond, mailbox, picnic blanket, pinwheel, campfire, swing, flowerpot, stump stool, tent, signpost, wind chime. Once every everyday gift has come, none comes twice: about once a week a friend brings a packet of seeds or a sapling instead, for the seed and sapling pockets. Closeness and wish gifts do the same; a memento still comes as itself.
 - Gifts are things for the yard that a friend sets down. The small things you dig up are keepsakes, in their own book.
 
-Friends use what they get. They sit on the bench, the swing and the stump, gather on the blanket and look into the pond, which mirrors the sky. The lantern and the campfire glow from evening on, a bird sits on the birdhouse by day, and the wind chime rings when a friend visits it.
+Friends use what they get. They sit on the bench, the swing and the stump, gather on the blanket and look into the pond, which mirrors the sky. The lantern, the campfire and the wedding decorations glow from evening on, a bird sits on the birdhouse by day, and the wind chime rings when a friend visits it.
 
 | On a gift | What happens |
 |---|---|
@@ -188,7 +188,7 @@ Friends use what they get. They sit on the bench, the swing and the stump, gathe
 - The yard holds 12 gifts. When it's full, new ones wait in the album, one of each kind. Once there's room, **Set out** on the gift's own card in the Gifts book sets it out.
 - Putting one away keeps its album entry and makes room for the gifts still to come. A memento keeps its friend and its heart, shown on its card too.
 - Any gift that came before can come back out: **Set out** on its card in the album's Gifts book, once there's room, and **Put back** takes it in again. The snowman is the exception: you build it again.
-- The album has 43 gifts, nineteen of them only on their events' dates. The snowman is one of the 43, but you build it ([Snowman](#snowman)). A memento is one of the 43 too, so it adds no new entry.
+- The album has 54 gifts, nineteen of them only on their events' dates. The snowman is one of the 54, but you build it ([Snowman](#snowman)). A memento is one of the 54 too, so it adds no new entry.
 
 ## Fishing and bugs <Since v="0.1.0" />
 
@@ -255,7 +255,7 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 | Event | In the yard | Gift, on its dates only |
 |---|---|---|
 | Cherry blossom festival | Petals drift everywhere and more butterflies come out; friends gather for [flower viewing](#flower-viewing) | A cherry sapling |
-| Rainy season | Rain comes more often, and snails and tree frogs come out in it (now and then on a clear morning too). Pale chub come up in the water, and seeds planted now may grow lacecap hydrangeas | An umbrella stand |
+| Rainy season | Rain comes more often, and snails and tree frogs come out in it (now and then on a clear morning too). Pale chub in breeding colours come up in the water, and seeds planted now may grow lacecap hydrangeas | An umbrella stand |
 | Firefly nights | More fireflies at night, and a golden one to catch | A watermelon |
 | Harvest moon | The moonlight carp comes up in the water at night. Called up by hand, the full moon shows. On its own, the moon rises big and golden on the nights around the event's first full moon (two days either side, as at Chuseok and the Mid-Autumn Festival) and keeps its phase on the others | A pumpkin |
 | Falling leaves | Piles of leaves lie on the grass. Now and then a friend jumps into one and the leaves fly; click a pile to send one in | A leaf rake |
@@ -368,14 +368,14 @@ There is one wish at a time, and it is fine to let it pass: nobody asks twice, a
 
 | A dig finds | Rules |
 |---|---|
-| A flower seed, a sapling, one of 29 keepsakes (**Album → Keepsakes**), or nothing | After a rare find, every friend and place waits 24 hours for another. The same patch gives nothing more for 24 hours. Each friend waits eight seconds between digs. Repeats happen, so a full set can take a while |
+| A flower seed, a sapling, one of 43 keepsakes (**Album → Keepsakes**), or nothing | After a rare find, every friend and place waits 24 hours for another. The same patch gives nothing more for 24 hours. Each friend waits eight seconds between digs. Repeats happen, so a full set can take a while |
 
 - Limits: 20 seeds, and 20 saplings per kind. A full pocket doesn't turn a find into something else.
 
 ### Planting a tree
 
 1. Find a sapling by digging.
-2. Choose **Play → Garden → Plant a tree** to see your stock: cherry, maple, pine, oak, birch, willow, ginkgo, persimmon, bamboo, magnolia, crape myrtle, dawn redwood, wisteria, Korean fringe tree, fig, golden rain tree, chestnut, red plum, yuzu, juniper, lilac, silk tree, sweet osmanthus and holly.
+2. Choose **Play → Garden → Plant a tree** to see your stock: cherry, maple, pine, oak, birch, willow, ginkgo, persimmon, bamboo, magnolia, crape myrtle, dawn redwood, wisteria, Korean fringe tree, fig, golden rain tree, chestnut, red plum, yuzu, juniper, lilac, silk tree, sweet osmanthus, holly, apple tree, zelkova, rowan, kousa dogwood, smoke tree, poplar, olive tree, deodar cedar and windmill palm.
 3. Pick a kind you have. Its sapling stands on a patch of soil under the pointer; where it can't go, it greys and leans with a small no sign. Click clear ground. It uses one sapling.
 
 - Growth counts time with the app closed: young after two hours, mature after twelve. A mature tree is recorded once in **Album → Trees**, and from then on its card can set one out fully grown, without a sapling ([Album](#album)).
@@ -486,12 +486,12 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 
 ## Collecting at your own pace
 
-The album has 219 entries across aquatic life, bugs, flowers, gifts, trees, footprints, spring shoots and little finds. Look for Korean aucha perch and mitten crabs, a rare sturgeon on cold nights, mantises in the grass, and katydids and crickets on autumn nights. Grow dandelions, peonies, red spider lilies and poinsettias, plant a lilac or a persimmon tree, dig up a pinecone, a heart locket or, now and then, a four-leaf clover, and make room for a water wheel, a hammock or a crock stand from a friend. Set out on the desktop, a find answers a click: a butterfly flaps its wings, a locket sways and a perfume bottle gives a little spray.
+The album has 253 entries across aquatic life, bugs, flowers, gifts, trees, footprints, spring shoots and little finds. Look for Korean aucha perch and mitten crabs, a rare sturgeon on cold nights, mantises in the grass, and katydids and crickets on autumn nights. Grow dandelions, peonies, red spider lilies and poinsettias, plant a lilac or a persimmon tree, dig up a pinecone, a heart locket or, now and then, a four-leaf clover, and make room for a water wheel, a hammock or a crock stand from a friend. Set out on the desktop, a find answers a click: a butterfly flaps its wings, a locket sways and a perfume bottle gives a little spray.
 
 ### How long it takes
 
 - The full album isn't a one-day or one-week goal, and there's no set finish date.
-- The 23 ordinary gifts arrive on different days.
+- The 34 ordinary gifts arrive on different days.
 - The nineteen event gifts come only on their events' dates, spread across the calendar, so depending on when you start, collecting them all can take months. Picking a season calls up an event's scene, not its gifts.
 - Flowers bloom four hours after planting and trees mature after twelve, counting time with the app closed.
 

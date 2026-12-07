@@ -4,6 +4,10 @@
 - The PNG atlases are unchanged tool outputs, with actual alpha.
 - SVG wrappers select reviewed specimen bounds and keep each existing display size.
 - No script redraws or alters the generated artwork.
+- Later: on 2026-12-08 the fish and gift atlases were toned lighter (see
+  [Album tone](#album-tone-2026-12-08)); their untoned tool outputs are kept in
+  `assets/sources/album-tone-2026-12-08/untoned/`. The bug atlas was bright
+  enough and is unchanged.
 
 - Fish: 19 specimens in a four-column atlas, final slot empty. Source generation: exec-f7ebb832-0567-49f7-acfe-142a0a777802.png.
 - Bugs: 16 specimens in a four-column atlas. Source generation: exec-934c7618-72fc-44d7-8342-e5b9174d0f93.png.
@@ -376,3 +380,163 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
   wrappers with `node scripts/pack-collection.mjs`.
 - Accepted sources, prompts, hashes and measured boxes:
   `assets/sources/winter-decor-2026-11-21/accepted-art.json`.
+
+## Wedding keepsakes (2026-12-07)
+
+- Fourteen wedding keepsakes join the Keepsakes book, from five sheets:
+  - `collection-extension/keepsakes-wedding`: the bridal bouquet (ivory garden
+    roses and baby's breath in a satin wrap). Its first rings, its carved geese
+    (they read as ducks) and its first cake are not used, so their cells are
+    cleared.
+  - `collection-extension/keepsakes-wedding-2`: the stacking rings, the pearl
+    earrings, the pearl hair comb and the satin wedding shoes. Its necklace is
+    not used and its ring box was redrawn on `keepsakes-wedding-6`; their cells
+    are cleared.
+  - `collection-extension/keepsakes-wedding-3`: the wedding rings (two matte
+    gold bands tied with an ivory bow) and the pearl necklace (a pearl drop on a
+    V of fine chain).
+  - `collection-extension/keepsakes-wedding-5`: the wedding cake (option B,
+    2026-12-08: three ivory tiers with piped white lace and pearl dots, blush
+    peonies and white roses on top and at the side, on a pale gold scalloped
+    stand). The generator's 1131 × 1391 px was cut to a square around the cake,
+    where it takes 85% of the height, and scaled to 1024 px. The first cake, a
+    small one on the first sheet, is no longer drawn.
+  - `collection-extension/keepsakes-wedding-6` (2026-12-08): four dresses seen
+    from the front on gold dress forms, which the owner chose from eight, a
+    groom's tuxedo, so the dresses come as a pair, and the ring box. Three cells
+    of 768 px across, two down.
+    - `wedding_dress`: a peony ball gown (puff tulle straps, blush peonies at
+      the waist, a blush-tinted tulle skirt).
+    - `pearl_lace_gown`: pearl straps, a satin bow at the waist and a scalloped
+      lace hem.
+    - `off_shoulder_gown`: off-shoulder satin with a small bow.
+    - `cape_veil_gown`: lace with a sheer pearl-edged cape veil.
+    - `wedding_tuxedo`: charcoal black with satin peak lapels, a white shirt, a
+      bow tie and a blush peony buttonhole; it stands a touch taller than the
+      dresses. It is dark by design: its shirt and lapels reach L 95, so it
+      reads at night.
+    - `ring_box`: a round brilliant solitaire on six claws in a blush velvet box
+      with cream lace and pearl trim, like the cake.
+    - Each picture was cut to a square around its drawing, where it takes 85%
+      of the height, and scaled to its cell; the ring box's specks of haze were
+      cleared first.
+    - The ring box's crop has 32 px of room instead of 14, so it comes out the
+      same size as before beside the shoes and the rings.
+    - The back-view dress it replaces (`keepsakes-wedding-4`: off-shoulder satin
+      with a big bow and long tails at the back) is removed with its raw
+      picture; Git history keeps them.
+- The wedding rings and the tuxedo are rare (one tuxedo beside four dresses
+  comes seldom); the other twelve are common, which keeps the Keepsakes book at
+  9 rare of 43, about one in five.
+- Sheets 2 and 3 used `keepsakes-2` as the style reference, the cake's sheet the
+  back-view dress, and the dresses, the tuxedo and the ring box the lace cake; the first
+  sheet's generation log does not record its reference.
+- Alpha below 50 is cleared to fully transparent and alpha 245 and over made
+  whole; on the cake's sheet four specks of haze off the drawing are cleared
+  too. Crops follow measured silhouettes with a 14-pixel margin.
+- Set out, the cake stands by a friend's height (`stands` in `catalog.json`):
+  taller than the bouquet, shorter than the dress.
+- Sheets 2 to 4 are toned so their pale pieces hold on the album's cream paper
+  (`#fffaf0`): gamma 1.35 on CIE Lab L only, a* and b* unchanged, no
+  saturation change, alpha unchanged (as `accepted-art.json` records; an
+  earlier note here said per-channel gamma and saturation ×1.12). The bouquet
+  and the cake were not toned.
+- Later: on 2026-12-08 every album sheet was lifted the same way (see Album
+  tone); sheets 2 to 4 went up a little more, the bouquet's and the cake's
+  sheets were already bright enough and are unchanged.
+- Raw sheets, prompts, hashes and measured boxes:
+  `assets/sources/wedding-2026-12-07/accepted-art.json`.
+
+## Wedding decorations (2026-12-08)
+
+- `collection-extension/wedding-decor` holds six everyday gifts, in reading
+  order: a flower arch (brushed gold, ivory and blush roses, a chiffon drape),
+  a white flower stand (a fluted pedestal with a gold bowl of roses), fairy
+  lights (a garland of lit bulbs, leaves and roses between two gold
+  shepherd's-hook posts), a ribbon bench (ivory wood, blush bows), a candle
+  table (three candles in glass on a clothed round table) and a petal aisle
+  runner lying flat.
+- Each was generated alone, one call each, with a composite of `decor/props.png`
+  (the bench, the tent, the mailbox) and the wedding bouquet and cake as the
+  style and palette reference, then scaled into the sheet.
+- The fairy lights are the second try: the first, a bare string of small bulbs
+  on thin posts, read as two lines at yard size.
+- The same day the arch, the stand, the bench and the aisle were redrawn with
+  lights of their own in the lace cake's palette (ivory lace, blush peonies,
+  pale gold): bulbs woven through the arch's flowers and the bench's garland, a
+  lantern on the bench's right bow, three taper candles in the stand's flowers,
+  and tea lights along both edges of a lace-bordered aisle.
+- Each redraw had its first drawing and the cake as references and keeps the
+  first drawing's legs and base; the first drawings are removed from the
+  sources (git history keeps them) and the redraws are `<id>-lit.png`.
+- All six glow from evening on and switch with a click; each one's halo is a
+  share of its own width (`light`), with its pool narrowed in proportion.
+- `collection-extension/wedding-decor-2` holds five more for a garden
+  ceremony, in reading order: a pergola (ivory posts, a lattice top, chiffon,
+  a strand of bulbs and a low floor friends stand on), a peony flower wall, a
+  dessert table (the three-tier sweets stand on a lace-clothed round table
+  with two tea lights), a pair of lanterns and, below, a pair of lace chairs.
+- They are the five the owner chose from a sheet of concepts. Each was drawn
+  again for production with its concept and the cake as references, keeping
+  the concept's design; the dessert table sets the concept's stand on a
+  table so it does not stand on the grass. The concepts are not kept.
+- Each holds small lights and glows and switches like the first six.
+- Alpha 1 or 2, and alpha below 25 more than 6 px from the drawing, is cleared;
+  alpha 245 and over is made whole. Crops follow measured silhouettes with a
+  14-pixel margin; reproduce the wrappers with `node scripts/pack-collection.mjs`.
+- Raw sources, prompts, hashes, scales and measured boxes:
+  `assets/sources/wedding-decor-2026-12-08/accepted-art.json`.
+
+## Album tone (2026-12-08)
+
+- The album's pictures looked dark beside the friends: the friends' sprites
+  sit at CIE Lab L 58 to 66 on average with their light parts (95th
+  percentile) at 93 to 96; the album's books were at 47 to 67 with their
+  light parts at 80 to 91 (fish 52 and 80).
+- Every sheet an album picture or a collection specimen is cut from is lifted
+  by `assets/sources/album-tone-2026-12-08/tone.py`, 43 sheets in all; 17 more
+  (the wedding decorations among them) were bright enough already.
+- Not lifted: the discovery sheets (the yard's trees, which the Trees book
+  shows, and the keepsakes in `discovery/*finds` and `fixes/freshwater_pearl`),
+  because `pnpm run art:pack` copies them afresh from their accepted sources;
+  the friends, the backgrounds and the UI icons.
+- Measured per sheet over the opaque pixels (alpha 245 and over) of the crops
+  cut from it, in CIE Lab L (sRGB, D65).
+- The curve is on L only: a* and b* are kept (a yellow cast cannot creep in),
+  alpha is kept exactly, saturation is not touched, and fully clear pixels keep
+  their bytes.
+- The curve is a monotone cubic through these points:
+  - L 0 to 25 unchanged, so outlines and blacks stay dark;
+  - the sheet's median raised by 0.4 of the lift;
+  - the sheet's 95th percentile raised to 92 (the lift), at most by 12;
+  - L 100 kept at 100.
+- The lift is aimed once more when colours past the sRGB gamut land it short;
+  there a saturated petal can lose a little chroma, but each book's mean b*
+  moves by 0.25 at most.
+- Each book after the lift: fish L 57 (light parts 90), bugs 50 (92), flowers
+  58 (92), gifts 62 (93), keepsakes 68 (93), footprints 64 (92), shoots 66 (92).
+- A sheet already at 92 or over is left as it is.
+- A dark subject keeps its colour: with no cap, the black top hat went chalky
+  grey, the knitted scarf pale pink and the mitten crab washed out. Thirteen
+  sheets reach the cap; the darkest stay darkest (the brown cricket at L 68,
+  the hat, scarf and nose at 72, the mitten crab's sheet at 75).
+- The ring box and the satin shoes were then lifted on their own, within their
+  crops, to the lace cake's mean L (82.6, the ring box 61.5 to 81.8, the shoes
+  69.8 to 82.1), so they stand as light as the cake beside them: the same kind
+  of curve with L up to 15 kept and the highlights under L 97.
+- The redrawn ring box (2026-12-08) came out at mean L 84.1 and the four dresses
+  at 88.8 to 89.9, already as light as the cake, so they are not lifted. Their
+  sheet's light parts are over L 92, so the album tone keeps it as it is; the
+  tuxedo keeps its black.
+- Each sheet's numbers before and after, its lift and its curve's points:
+  `assets/sources/album-tone-2026-12-08/tone.json`.
+- Running `tone.py` again changes nothing: it skips a sheet whose pixels are
+  the ones it wrote, a sheet already at 92 and a drawing already as light as
+  the cake.
+- A new sheet goes through the same step before `pnpm run assets:webp`;
+  `tests/album-tone.test.mjs` fails on a sheet whose light parts are under L 88
+  unless the record shows it capped, and on a ring box or shoes more than 2
+  darker than the cake.
+- Untoned tool outputs with no other copy (the first fish, gift, flower and
+  prop atlases) are kept in `assets/sources/album-tone-2026-12-08/untoned/`;
+  the other sheets' generated originals were already kept with their records.

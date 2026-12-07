@@ -17,6 +17,10 @@ const contexts = ['spring', 'summer', 'autumn', 'winter'].flatMap(season =>
 );
 const tables = contexts.map(context => ({ context, rows: discoveryFindChances(catalog, LIMITS.digOdds, context) }));
 const common = catalog.treasures.filter(item => item.rarity === 'common');
+// Where a dig's roll (0 to 99) turns up a keepsake, and an uncommon one (content.rs DIG_ODDS).
+const { empty, seed, sapling, uncommon } = LIMITS.digOdds;
+const KEEPSAKE_FROM = empty + seed + sapling,
+  UNCOMMON_FROM = 100 - uncommon;
 const rare = catalog.treasures.filter(item => item.rarity === 'uncommon');
 // The simulation looks these up millions of times, so each table is indexed once instead of searched per attempt.
 const indexed = tables.map(table => ({
@@ -100,8 +104,8 @@ function simulate({ attempts, profiles = 2000, targeted = true }) {
         remaining[best.context.place]--;
         // Category roll and within-category roll are independent, as in the real command.
         const roll = Math.floor(random() * 100);
-        if (roll < 75) continue;
-        const rarity = roll >= 97 && rareReady ? 'uncommon' : 'common';
+        if (roll < KEEPSAKE_FROM) continue;
+        const rarity = roll >= UNCOMMON_FROM && rareReady ? 'uncommon' : 'common';
         const { pool, total } = best.pools[rarity];
         let choice = random() * total;
         let selected = pool.at(-1);

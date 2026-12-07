@@ -55,6 +55,28 @@ test('every notice a press closes is pressed the same way, never selected', asyn
   assert.match(css, /(?:^|\})\.toast>span:has\(\.toast-action\)\{cursor:default;?\}/);
 });
 
+// The dock and the panels it opens are pressed, never read like a page: a drag across a button's
+// name would select it and leave the yard with a blue highlight. They hold no field to type in.
+test('the dock and its panels are pressed, never selected', async () => {
+  const css = await styles(),
+    html = await readFile('src/index.html', 'utf8');
+  for (const selector of ['.yard-dock', '.dock-panel']) {
+    const rules = [...css.matchAll(/(?:^|\})([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) =>
+      sel.split(',').some(s => s.trim() === selector),
+    );
+    assert.ok(
+      rules.some(([, , body]) => /(?:^|;)user-select:none/.test(body) && /-webkit-user-select:none/.test(body)),
+      selector,
+    );
+  }
+  for (const id of ['scene-menu', 'yard-controls-panel', 'play-panel']) {
+    const start = html.indexOf(`id="${id}"`);
+    const end = html.indexOf('</div>\n', html.indexOf('dock-panel-body', start));
+    assert.ok(start > 0, id);
+    assert.doesNotMatch(html.slice(start, end), /<textarea|<input(?![^>]*type="(?:file|checkbox|radio|range)")/, id);
+  }
+});
+
 test('panels, controls and cards share restrained corner tokens while switches stay round', async () => {
   const css = await styles();
   for (const token of ['panel', 'control', 'card']) assert.match(css, new RegExp(`--radius-${token}:\\d+px`));
@@ -1126,6 +1148,27 @@ test('a lit gift keeps its colours in the evening and at night, and still shows 
     );
 });
 
+// Santa, a season's other gifts and a find out of the album keep their own colours in every light,
+// as friends do: the light is unset on the gift, so its drawing falls back to none (and to the focus
+// ring alone while it has the keyboard focus).
+test("a season's gift and a find out of the album keep their own colours in every light", async () => {
+  const css = await styles();
+  assert.match(css, /(^|\})\.decor\[data-colours="own"\]\{--prop-light:initial;\}/);
+});
+
+// Santa and the baby reindeer are painted deeper and less saturated than the friends, so on the
+// evening's haze or the night's blue they still read darker. In the evening and at night their
+// light is a small lift instead, set through --prop-light so the focus ring still follows it.
+test('Santa and the baby reindeer are lifted a little in the evening and at night', async () => {
+  const css = await styles();
+  const rule = css.match(/([^{}]*\[data-kind="santa"\][^{}]*)\{([^}]*)\}/);
+  assert.ok(rule, 'a rule for Santa');
+  for (const period of ['evening', 'night'])
+    for (const kind of ['santa', 'baby_reindeer'])
+      assert.match(rule[1], new RegExp(`\\.period-${period} \\.decor\\[data-kind="${kind}"\\]`), `${period} ${kind}`);
+  assert.match(rule[2], /^--prop-light:brightness\(1\.1[0-9]*\)saturate\(1\.2[0-9]*\);$/);
+});
+
 test('indoor planters take the light their flowers take', async () => {
   const css = await styles();
   assert.match(css, /\.yard\[data-soil="false"\] \.plant::after\{[^}]*filter:var\(--prop-light,none\);/);
@@ -1160,8 +1203,17 @@ test('at night the drawings in the yard darken toward the blue of the night, all
   const matrix = page.match(/<filter id="night-tint"[^>]*>\s*<feColorMatrix type="matrix" values="([^"]+)"/);
   assert.ok(matrix, 'the tint is in the page');
   const inside = page.match(/<filter id="night-tint-drawing"[^>]*>\s*<feColorMatrix type="matrix" values="([^"]+)"/);
-  assert.equal(inside?.[1], matrix[1], 'a drawing inside its box takes the same tint');
   const m = matrix[1].trim().split(/\s+/).map(Number);
+  // A flower or a tree (the drawings inside their boxes) keeps more of its own colour: 60% of it,
+  // the rest the tint, so it is brighter than a bench yet still in the night.
+  const identity = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+  inside[1]
+    .trim()
+    .split(/\s+/)
+    .map(Number)
+    .forEach((v, i) =>
+      assert.ok(Math.abs(v - (0.6 * identity[i] + 0.4 * m[i])) < 0.002, `#night-tint-drawing[${i}]: ${v}`),
+    );
   const gain = row => m.slice(row * 5, row * 5 + 3).reduce((a, b) => a + b, 0);
   assert.ok(gain(2) > gain(1) && gain(1) > gain(0), 'blue kept most, red least');
   assert.ok(gain(0) < 0.8 && gain(2) < 0.9, 'darker than day');

@@ -2396,7 +2396,11 @@
       rareSeed.petId === 'previous-friend' &&
       rareSeed.world === 'courtyard' &&
       Date.now() < rareSeed.at + 86400000;
-    const actualOdds = rewardOdds.common === 22 && rewardOdds.uncommon === 3 && rewardOdds.sapling === 20;
+    // The odds the backend sends are the ones the page keeps for before it has (core/limits.js).
+    const pageOdds = (await import('./core/limits.js')).LIMITS.digOdds;
+    const actualOdds =
+      Object.keys(pageOdds).length === Object.keys(rewardOdds).length &&
+      Object.entries(pageOdds).every(([kind, odds]) => rewardOdds[kind] === odds);
     const inspectRewardAlbum = (book, checkLayout = false, selectBook = true) => {
       if (selectBook) {
         document.querySelector('.album-tabs [data-book="' + book + '"]').click();

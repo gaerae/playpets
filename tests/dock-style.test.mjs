@@ -10,6 +10,21 @@ const rule = selector => {
   return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
 };
 
+// The owner asked for a thinner line round the dock so the yard holds the eye: a 1px rim in a
+// softer wood tone and a lighter shadow, while the panels it opens keep their honey-wood frame.
+test('the dock wears a thin, soft rim, and its panels keep their wooden frame', async () => {
+  const base = (await readFile('src/styles/base.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const dock = rule('.yard-dock');
+  assert.match(dock, /border:\s*var\(--dock-bar-border\);/);
+  assert.match(dock, /box-shadow:\s*var\(--shadow-dock-bar\);/);
+  assert.doesNotMatch(dock, /--garden-frame-border|--shadow-garden/);
+  assert.match(base, /--dock-bar-border:\s*1px solid [^;]*var\(--garden-rim\)/);
+  const shadows = [...base.matchAll(/--shadow-dock-bar:\s*([^;]+);/g)].map(([, value]) => value);
+  assert.equal(shadows.length, 2, 'a light and a dark shadow');
+  for (const shadow of shadows) assert.doesNotMatch(shadow, /0 0 0 1px|inset 0 0 22px|--shadow-garden/);
+  assert.match(rule('.yard-controls-panel'), /border:\s*var\(--garden-frame-border\);/);
+});
+
 // Play's honey pill sets it apart on both sides; a line on one side only read as a seam.
 test('Play stands between its neighbours with no line on either side', () => {
   assert.doesNotMatch(rule('.yard-controls-toggle'), /border-left/);

@@ -13,15 +13,24 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 ### Added
 
 - From December 15 to 25, the first time you open the yard, Santa's sleigh leaves every winter lights gift you haven't had yet in the album's Gifts book. The little Christmas tree, the baby reindeer and Santa are among them, so the sleigh can cross the moon on Christmas night. Its card's **See in album** opens the Gifts book on them.
+- Nine more trees to plant and find in the album, each changing through the seasons: an apple tree with blossom and small apples, a zelkova with its vase of limbs, a rowan with drooping berry clusters, a kousa dogwood with white star flowers, a purple smoke tree with pink plumes, a slim poplar that turns gold, and three evergreens, an olive tree, a deodar cedar and a windmill palm, whose flowers, fruit, catkins and new growth change instead of their leaves.
+- Fourteen wedding keepsakes to dig up: wedding rings tied with a bow, a ring box, stacking rings, a pearl necklace, pearl earrings, a pearl hair comb, satin wedding shoes, a bridal bouquet, a wedding cake, and four wedding dresses and a groom's tuxedo seen from the front: a peony ball gown, a pearl lace gown, an off-shoulder satin gown and a cape veil gown, and a black tuxedo with a peony buttonhole. Set out, each dress stands a little taller than a friend beside it and the tuxedo a touch taller still, like a young tree, with the cake a little shorter than a friend and the bouquet and the shoes shorter still, and the jewellery stays small. On the desktop, the rings chime when clicked and the shoes give a little hop.
+- Eleven wedding decorations for a garden ceremony, brought by friends like the other everyday gifts, even once you have every other one: a flower arch taller than a friend, a petal aisle runner friends walk on, a ribbon bench, a candle table, a white flower stand, fairy lights strung between two posts, a pair of lace chairs, a pair of garden lanterns, a peony flower wall, a dessert table with a three-tier sweets stand, and a garden pergola draped in chiffon with a low floor friends stand on. They are ivory lace, blush peonies and pale gold like the wedding cake, and each one holds small lights: bulbs in the arch's flowers, the bench's garland, the chairs' posies, the flower wall's tulle and along the pergola's beam, a lantern on the bench's bow, candles in the flower stand, on the table and in the lanterns, and tea lights along the aisle and on the dessert table. They glow softly from evening on, and a click switches each one off and on.
 - When a coding agent hands work to subagents (Claude Code, Qoder, Grok Build, Cursor and Kimi Code), a free friend with no agent of its own walks over for each one and works beside the busy friend, then strolls back to its own place when the subagent is done. Press **Connect again** for the agent in **Friends & settings → Settings → Coding tools** so it sends these events.
 
 ### Changed
 
+- Rare keepsakes turn up in 4 digs of 100 instead of 3, so the bigger keepsakes book takes about as long to fill as before, and following an animal's trail in winter still turns up its own finds about as often.
+- Keepsakes set out from the album come out about a third bigger, so a toy robot or a ring box stands about as tall as a young flower beside a friend instead of looking lost at its feet. Smaller keepsakes are still smaller than big ones.
 - On Christmas night the sleigh crosses the moon right after the tree grows, instead of 20 to 60 seconds later. Click Santa to call it again whenever you like. It is bigger, flies in front of the clouds with a little rise and dip, and the friends wave as it goes by while one of them says so. It flies in its own colours with a warm glow instead of a dark shape, trails longer sparkling gold dust, lights the moon's halo as it crosses, and leaves stars twinkling one after another behind it.
 - At night, gifts, flowers, trees and the other things set out in the yard keep more of their own colour: a red gift stays red and a bench brown, instead of going dark grey-blue beside the friends.
+- Santa, the baby reindeer, the Christmas tree and the other seasons' gifts, and the fish, bugs, keepsakes and animals set out from the album, keep their own bright colours in the evening and at night, as the friends do; Santa and the baby reindeer, painted a little deeper, are lifted a touch then so they shine beside them.
 - A find card is shorter: a stamp a find earns shows on its album page only, not on the card, and **See in album** shows only for something new. It now opens the album on that find, its page shown and its card in view, instead of at the book's start; a small window, where the album needs a larger window, no longer offers it.
 - Fewer bugs fly at once so the yard stays calm: two by day in spring and summer (three in the blossom festival, was up to six) and four fireflies on a full night (six in their festival, was up to eight). Each bug is sized by its real length against the longest of its kind and drawn by its longest side, so the slender damselfly is a thin stick shorter than a dragonfly instead of standing taller than any bug, and a long grasshopper no longer towers over the crickets.
+- The album's pictures are lighter, so they look as bright as the friends beside them: fish, bugs, flowers, gifts, keepsakes, animals and shoots, in the album and set out in the yard or on the desktop. Their light parts are lifted while outlines and dark things such as the snowman's top hat stay dark, and every colour keeps its hue.
+- A dragonfly crosses the yard once and flies off, instead of darting back in from the far side again and again, which looked like a swarm of dragonflies in autumn.
 - The window's own buttons at the top (fit, minimize, close) are smaller, in a thinner frame, so a small window keeps more of its yard.
+- The menu at the yard's bottom right (the place, Play, and Friends & settings) has a thin, soft line and a lighter shadow instead of its wooden frame, so the yard holds the eye. The panels it opens keep their frame.
 - During a seasonal event, its own gifts come one a day on the days you play with a friend, not every other day, and a closeness gift or a wish's gift brings them first.
 - Once every everyday gift has come, friends no longer bring furniture you already have. About once a week a friend brings a packet of seeds or a sapling instead, and closeness and wish gifts do the same; a memento still comes as itself.
 - A snowman can be built as often as you like, not once a day; a new one replaces the one standing.
@@ -31,6 +40,10 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Fixed
 
+- Dragging across the names in the menu at the bottom right, or in the panels it opens, no longer selects their text.
+- The rainy season's pale chub is named for its breeding colours, so the Aquatic life book no longer has two cards called Pale chub.
+- Long Japanese names in the album, such as the wedding dresses, break between their words instead of in the middle of one.
+- When the window turns small or large again, a friend standing still no longer stays drawn over a friend in front of it until it moves, and gifts stand on the new floor, which Linux could leave behind.
 - Grok Build's terminal hooks that name their event in camelCase (`hookEventName`) show on its friend again, and a Qoder turn that ends on a rate limit or a sign-in error says so instead of a plain error.
 - In Korean, a friend whose name ends in an English r, such as Clover, takes the particle for a name that ends in a vowel, as the name is read aloud.
 - On Christmas night a friend walking behind the grand tree no longer cuts it down to a box with only part of the tree showing; the tree stays whole and only fades a little round the friend.
@@ -60,11 +73,14 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 - The README is shorter and easier to scan: one point per line, a table of the AIs and coding agents it works with, and the development commands in a block. Its links to the site's languages, and the creator kit's links to its guides, name each language in that language.
 - The guide says how an event's gifts, Santa's sack and the packets after a full set of gifts come, and that a gift is set down by a friend while a keepsake is dug up.
+- The guide names the nine new trees and counts the album's 253 entries, its 43 keepsakes, its 54 gifts and the 34 ordinary ones; the README counts the 253 entries.
+- The guide says the lantern, the campfire and the wedding decorations glow from evening on, that a click switches the lantern and the wedding decorations off and on, and which wedding decorations friends stand on.
 - The guide says the Christmas sleigh comes right after the tree grows and that clicking Santa calls it again.
 - The guide says that See in album shows only for a new find or Santa's sack and opens on it, and where a find's stamps show (10 and 50, or 5 and 20) in the album.
 - The landing says the sleigh comes right after the tree grows and that clicking Santa calls it again, that an event's gifts come one a day you play together, that Santa's sack fills the Christmas gifts from December 15 to 25, and that friends bring seeds or a sapling once every gift has come.
 - The landing page says what granting a friend's wish brings: it grows a little closer and sometimes brings a gift.
 - The guide says a snowman can be built as often as you like.
+- The guide calls the rainy season's fish the pale chub in breeding colours.
 - The coding agents guide says how friends come to help a busy friend while its agent's subagents work.
 - The guide says the Microsoft Store version shows a waiting update without a version number.
 

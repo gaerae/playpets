@@ -138,6 +138,8 @@ function create(d) {
     // A firefly out glows as a lit gift does (find-out.js).
     effects = [...(gift?.effects || []), ...findOutEffects(d.kind, d.holds)];
   if (effects.length) button.dataset.effects = effects.join(' ');
+  // A season's gift and a find out of the album keep their own colours, as friends do (garden.css).
+  if (gift?.event || findOutKind(d.kind)) button.dataset.colours = 'own';
   // Drawn as the desktop draws it (poke.js): its light, and a moving part laid over the rest.
   button.innerHTML = giftLayers(d.kind, d.holds);
   // A drawing with no ground of its own stands on a contact shade, under it (garden.css); one on

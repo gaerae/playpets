@@ -39,6 +39,16 @@ test('every tree is its own species that grows in three stages, with its seasons
     ['silk_tree', 'summer'],
     ['osmanthus', 'autumn'],
     ['holly', 'winter'],
+    ['apple', 'autumn'],
+    ['zelkova', 'summer'],
+    ['rowan', 'autumn'],
+    ['dogwood', 'spring'],
+    ['smoke_tree', 'summer'],
+    ['poplar', 'autumn'],
+    // Evergreens keep their leaves; their seasons show in flowers, fruit, catkins and new growth.
+    ['olive', 'autumn'],
+    ['cedar', 'winter'],
+    ['windmill_palm', 'summer'],
   ]) {
     const tree = catalog.trees.find(item => item.id === id);
     assert.deepEqual(
@@ -69,6 +79,13 @@ test('whimsical keepsakes have translated names and year-round weighted discover
     ['four_leaf_clover', 'uncommon'],
     ...['heart_locket', 'pearl_hair_clip', 'shell_mirror'].map(id => [id, 'common']),
     ['perfume_bottle', 'uncommon'],
+    ['wedding_rings', 'uncommon'],
+    // One tuxedo beside four dresses comes seldom.
+    ['wedding_tuxedo', 'uncommon'],
+    ...['ring_box', 'pearl_necklace', 'wedding_dress'].map(id => [id, 'common']),
+    ...['pearl_lace_gown', 'off_shoulder_gown', 'cape_veil_gown'].map(id => [id, 'common']),
+    ...['bridal_bouquet', 'wedding_cake', 'stacking_rings'].map(id => [id, 'common']),
+    ...['pearl_earrings', 'pearl_hairpin', 'satin_heels'].map(id => [id, 'common']),
   ]) {
     const treasure = catalog.treasures.find(item => item.id === id);
     assert.equal(treasure?.rarity, rarity, id);
@@ -98,6 +115,15 @@ test('whimsical keepsakes have translated names and year-round weighted discover
     'silk_tree',
     'osmanthus',
     'holly',
+    'apple',
+    'zelkova',
+    'rowan',
+    'dogwood',
+    'smoke_tree',
+    'poplar',
+    'olive',
+    'cedar',
+    'windmill_palm',
   ])
     for (const strings of Object.values(STRINGS)) assert.ok(strings[`tree.${id}`]);
 });
@@ -161,6 +187,61 @@ test('the redrawn keepsakes come from their reviewed sheet, each whole inside it
       sources.assets.some(item => item.source === source.id),
       `${source.id}: no viewport uses it`,
     );
+});
+
+// The wedding keepsakes (2026-12-07) are cut from reviewed sheets: each sheet's records name the
+// finds taken from it and keep the raw pictures, each crop holds its drawing's box with room around
+// it, nothing is drawn past a crop, and the first sheet's geese are not used. The cake was redrawn
+// on its own sheet (option B, 2026-12-08); the four front-view dresses, the groom's tuxedo and the
+// new ring box share one sheet, and the back-view dress is gone.
+const WEDDING = {
+  'collection-extension/keepsakes-wedding.png': ['bridal_bouquet'],
+  'collection-extension/keepsakes-wedding-2.png': ['stacking_rings', 'pearl_earrings', 'pearl_hairpin', 'satin_heels'],
+  'collection-extension/keepsakes-wedding-3.png': ['wedding_rings', 'pearl_necklace'],
+  'collection-extension/keepsakes-wedding-5.png': ['wedding_cake'],
+  'collection-extension/keepsakes-wedding-6.png': [
+    'wedding_dress',
+    'pearl_lace_gown',
+    'off_shoulder_gown',
+    'cape_veil_gown',
+    'ring_box',
+    'wedding_tuxedo',
+  ],
+};
+test('the wedding keepsakes come from their reviewed sheets, each whole inside its crop', () => {
+  const records = JSON.parse(read('src/art/collection.json'));
+  const accepted = JSON.parse(read('assets/sources/wedding-2026-12-07/accepted-art.json')).sources;
+  const bySheet = {};
+  for (const source of accepted) (bySheet[source.runtimeAtlas] ??= []).push(...source.acceptedIds);
+  assert.deepEqual(bySheet, WEDDING);
+  for (const source of accepted) {
+    const atlas = source.runtimeAtlas.replace(/\.png$/, '.webp');
+    const sheet = decodePng(read(`assets/art/${source.runtimeAtlas}`));
+    const opaque = (x, y) =>
+      x >= 0 && y >= 0 && x < sheet.width && y < sheet.height && sheet.pixels[(y * sheet.width + x) * 4 + 3] > 0;
+    assert.ok(read(`assets/sources/wedding-2026-12-07/${source.file}`).length, `${source.file} is kept`);
+    for (const id of source.acceptedIds) {
+      const record = records.find(item => item.id === id);
+      assert.equal(record?.kind, 'treasure', id);
+      assert.equal(record.atlas, atlas, id);
+      assert.deepEqual(record.atlasSize, [sheet.width, sheet.height], id);
+      assert.equal(catalog.treasures.find(item => item.id === id)?.art, record.art, id);
+      const [x, y, w, h] = record.crop,
+        [bx, by, bw, bh] = source.boxes[id];
+      assert.ok(bx >= x && by >= y && bx + bw <= x + w && by + bh <= y + h, `${id}: its box is inside its crop`);
+      for (let i = 0; i < Math.max(w, h); i++)
+        assert.ok(
+          !(i < h && (opaque(x - 1, y + i) || opaque(x + w, y + i))) &&
+            !(i < w && (opaque(x + i, y - 1) || opaque(x + i, y + h))),
+          `${id}: drawn past its crop`,
+        );
+    }
+  }
+  assert.ok(!catalog.treasures.some(item => item.id === 'wedding_geese'), 'the geese are not used');
+  assert.ok(
+    !records.some(item => item.atlas === 'collection-extension/keepsakes-wedding-4.webp'),
+    'the back-view dress is gone',
+  );
 });
 
 // A keepsake stands on the ground: its drawing sits on the bottom of its box, so a wide one (the

@@ -54,7 +54,7 @@ test('shared wildlife predicate preserves every valid scenery condition', () => 
 test('digging guide follows five outcome buckets and catalog weights within each rarity', async () => {
   const { discoveryFindChances } = await import('../website/.vitepress/theme/discovery-odds.js');
   const { LIMITS } = await import('../src/core/limits.js');
-  assert.deepEqual(LIMITS.digOdds, { empty: 30, seed: 25, sapling: 20, common: 22, uncommon: 3 });
+  assert.deepEqual(LIMITS.digOdds, { empty: 30, seed: 25, sapling: 20, common: 21, uncommon: 4 });
   const fixture = {
     trees: [{ id: 'one' }, { id: 'two' }],
     treasures: [
@@ -66,7 +66,7 @@ test('digging guide follows five outcome buckets and catalog weights within each
   const rows = discoveryFindChances(fixture, LIMITS.digOdds);
   assert.deepEqual(
     rows.map(item => item.chance),
-    [0.1, 0.1, 0.055, 0.165, 0.03],
+    [0.1, 0.1, 0.0525, 0.1575, 0.04],
   );
   const live = discoveryFindChances(catalog, LIMITS.digOdds);
   assert.equal(live.length, catalog.trees.length + catalog.treasures.length);

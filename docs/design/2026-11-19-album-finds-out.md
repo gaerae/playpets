@@ -80,3 +80,20 @@ Replaces the displays first built on this branch (a fishbowl, a bug jar, a speci
 - The small end of the treasures' `grow` is raised from 0.65 to 0.85. The large end stays, so the order by length is kept. The smallest find of every book but the bugs is now at least 36px tall before the yard's zoom (`tests/finds-come-alive.test.mjs`).
 - Bugs keep their size: a small bug is right, and one grown on the desktop is unwelcome.
 - A size chosen per find (small, medium, large) was looked at and left out for now.
+
+## Follow-up: keepsakes in proportion (2026-12-07)
+
+- With the wedding keepsakes, the treasures' `grow` ran out at 12 cm: set out side by side, the rings (49px) stood almost as tall as the dress (61px), and the dress stood half as tall as a friend.
+- A wider `grow` was tried and dropped: it grew every keepsake, the small finds and the older ones too, and still left the dress short beside a friend.
+- `grow` stays `[[1, 0.85], [12, 1.25]]`. A keepsake can say instead how tall it `stands` set out, as a share of a friend's drawn height: the dress 0.9, the cake 0.68, the bouquet 0.58, the shoes 0.55, so the shoes and the bouquet come out bigger than any jewellery. The jewellery keeps its length.
+- The friend is a Medium one: `friendHeight` on `treasure_out` is 110px from head to feet at full size, measured on the built-in friends. A Small or Large friend beside the dress makes it look taller or shorter.
+- The box stays the treasure's square, and the drawing is fit in it whole, so it keeps its proportions. A drawing wider than tall fits by its width and stands a little lower than its share (the shoes about 0.47).
+- The yard draws it at the friends' zoom and depth; the desktop at a Medium friend's own pixels (`find_scale` in `pets/content.rs`, `findScale` in `src/yard/find-out.js`).
+
+## Follow-up: keepsakes beside flowers and trees (2026-12-08)
+
+- Set out beside a friend, a cosmos flower and two cherry trees, every keepsake looked small: the robot drew 61px and the dress 108px, against a young tree's 102px and a Medium friend's 110px.
+- The owner asked for keepsakes as big as the flowers and trees around them.
+- The treasures' `grow` is now `[[1, 1.15], [12, 1.7]]`, about 1.35 times the old one at both ends; the order by length is kept.
+- The keepsakes that stand grow by the same share: the dress 1.2 of a friend, the cake 0.9, the bouquet 0.76, the shoes 0.74. The shoes are a wide drawing, so they need a little more to stay bigger than the ring box.
+- Bugs keep their size, as before.

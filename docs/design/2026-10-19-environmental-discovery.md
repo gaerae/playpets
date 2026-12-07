@@ -74,3 +74,12 @@ replay, exact interval expiry, full pockets, positive acquisition paths and
 finite-ground collection simulations. Compare guided and unguided play with a
 fixed seed and state the assumptions. Keep measured counts, captures and audit
 results outside this lasting design.
+
+## Follow-up: rarer keepsakes a little more often (2026-12-08)
+
+- The keepsakes book grew to 43 kinds (9 uncommon) with the wedding dresses and the groom's tuxedo.
+- At the old odds, the slowest 5% of casual collectors in the finite-ground simulation would have needed about 67 sessions to fill it, past the 60 the test allows.
+- The uncommon keepsake band is now 4% and the common one 21%: empty 30%, seed 25%, sapling 20%, common keepsake 21%, uncommon keepsake 4%.
+- Keepsakes together stay 25%, so the 24-hour interval still turns the whole share into common finds.
+- At 4% the simulation's 95th percentile is 1430 hours, about the old 1456.
+- At 4% a rare find in its best habitat could match the hardest common find's best (1.6% a dig). The tuxedo likes winter snow in the woodland, the quartz's habitat, so the best rare stays at 1.455%, under every common.

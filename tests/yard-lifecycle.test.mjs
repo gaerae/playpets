@@ -19,7 +19,8 @@ globalThis.playPets = {
 };
 const { setData, setGame, views } = await import('../src/core/state.js');
 const { giftTick } = await import('../src/yard/decor.js');
-const { place, setupViews, syncViews } = await import('../src/yard/views.js');
+const { place, refitYard, setupViews, syncViews } = await import('../src/yard/views.js');
+const { depthAt, footOf } = await import('../src/yard/field.js');
 
 // Every node has the yard's size and fires pointer events at one spot unless `extra` moves them.
 const pointer = {
@@ -246,4 +247,20 @@ test('holding a key down pats a friend once, not on every repeat', async t => {
   await v.button.dispatch('keydown', { key: 'Enter', repeat: true });
   await v.button.dispatch('keydown', { key: 'Enter', repeat: true });
   assert.deepEqual(calls, ['pat']);
+});
+
+// The small layout leaves less room under the field (field.js footRoom), so depth is measured on
+// another field. WebKitGTK may run the yard's ResizeObserver before the window's resize event sets
+// the class; refitYard, called again then, keeps a friend standing still in step with one walking.
+test('a friend standing still takes its depth again when the window turns small', t => {
+  yard(t);
+  setupViews({ select() {}, patted() {}, openChat() {}, resized() {} });
+  syncViews();
+  const v = views.get('p');
+  const wide = v.z;
+  assert.equal(wide, depthAt(footOf(v).y));
+  globalThis.document.body.classList.add('compact');
+  assert.notEqual(depthAt(footOf(v).y), wide, 'the small layout measures depth on another field');
+  refitYard();
+  assert.equal(v.z, depthAt(footOf(v).y));
 });

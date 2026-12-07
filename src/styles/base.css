@@ -86,6 +86,10 @@
   --shadow-garden:
     0 0 0 1px var(--garden-rim-edge), 0 8px 20px #5a3d1f33, 0 2px 4px #5a3d1f26, inset 0 0 0 1px var(--garden-crease),
     inset 0 1px 0 1px var(--garden-rim-light), inset 0 0 22px var(--garden-glow);
+  /* The dock in the yard's corner is always there, so it wears a thin, soft rim and a light shadow
+     instead of the wooden frame: the yard holds the eye. The panels it opens keep the frame. */
+  --dock-bar-border: 1px solid color-mix(in srgb, var(--garden-rim) 75%, transparent);
+  --shadow-dock-bar: 0 3px 10px #5a3d1f24, 0 1px 2px #5a3d1f1f, inset 0 1px 0 var(--garden-rim-light);
   --dock-surface: var(--garden-paper);
   --menu-surface: var(--garden-paper);
   --soft: #eef3eb;
@@ -273,6 +277,7 @@
     --shadow-garden:
       0 0 0 1px var(--garden-rim-edge), 0 8px 20px #00000066, 0 2px 4px #00000040, inset 0 0 0 1px var(--garden-crease),
       inset 0 1px 0 1px var(--garden-rim-light), inset 0 0 22px var(--garden-glow);
+    --shadow-dock-bar: 0 3px 10px #00000059, 0 1px 2px #00000040, inset 0 1px 0 var(--garden-rim-light);
     color-scheme: dark;
   }
 }
