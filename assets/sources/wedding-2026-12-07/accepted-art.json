@@ -10,16 +10,16 @@
       "sha256": "1c23b1cbdb72bd1ca8d912052962d008ffe39ff6b3d2b5c67ddb9e3e8ee6f5fd",
       "size": [1536, 1024],
       "runtimeAtlas": "collection-extension/keepsakes-wedding.png",
-      "runtimeSha256": "c8117729b5598e39cdbf03c0b2a8142423ed6fe4add412b08bf09ee9f9f15439",
-      "processing": "The third generation of this prompt; the first two were not kept. Alpha below 50 cleared to 0,0,0,0 in the runtime atlas, which drops the haze the generator left around each object; alpha 245 and over made 255; all other samples unchanged. Each crop in src/art/collection.json is its box with 14 px of room on every side. The packer then clears what no drawing cuts (scripts/sheet-trim-lib.mjs): the rings, redrawn on keepsakes-wedding-3, and the geese, which read as ducks and are not used.",
-      "acceptedIds": ["bridal_bouquet", "wedding_cake"],
+      "runtimeSha256": "8cdc5dc653ba0e2b49579c6b50f618a879aa458dfb776f234f734fe05dbbb26c",
+      "processing": "The third generation of this prompt; the first two were not kept. Alpha below 50 cleared to 0,0,0,0 in the runtime atlas, which drops the haze the generator left around each object; alpha 245 and over made 255; all other samples unchanged. Each crop in src/art/collection.json is its box with 14 px of room on every side. The packer then clears what no drawing cuts (scripts/sheet-trim-lib.mjs): the rings, redrawn on keepsakes-wedding-3, the geese, which read as ducks and are not used, and the first cake, redrawn on keepsakes-wedding-5.",
+      "acceptedIds": ["bridal_bouquet"],
       "boxes": {
-        "bridal_bouquet": [451, 526, 269, 265],
-        "wedding_cake": [1203, 512, 232, 283]
+        "bridal_bouquet": [451, 526, 269, 265]
       },
       "replaced": {
         "wedding_rings": "redrawn on keepsakes-wedding-3; its cell here is no longer used",
-        "wedding_geese": "not used: the carved geese read as ducks"
+        "wedding_geese": "not used: the carved geese read as ducks",
+        "wedding_cake": "redrawn on keepsakes-wedding-5 (option B, 2026-12-08); its cell here is no longer used"
       }
     },
     {
@@ -73,6 +73,24 @@
       "acceptedIds": ["wedding_dress"],
       "boxes": {
         "wedding_dress": [232, 84, 555, 869]
+      }
+    },
+    {
+      "name": "keepsakes-wedding-5",
+      "generated": "2026-12-08",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game album of little treasures found while digging, exactly 1 object centred in a square 1024x1024 image. Style matches the attached reference image: soft sculpted painted miniature detail, gentle material shading, crisp clean silhouette, soft matte finish with fresh luminous highlights so it looks bright and lovely beside cheerful cartoon characters, never glossy plastic, never oversaturated; a new object only, not a copy. WEDDING CAKE B, romantic lace: a three-tier ivory cake with delicate piped white lace patterns and tiny pearl dots, the tiers slightly different heights for an airy modern profile, a generous cluster of blush peonies and white roses with a little trailing greenery on the top and one smaller cluster on the side, on a pale gold scalloped cake stand. Elegant current wedding style that women in their twenties and thirties would love, never childish or costume-like. The silhouette must read instantly at 40 pixels as a wedding cake. The whole object about 520 px wide and 640 px tall, centred, with at least 150 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no table, no floor, no shadow, no haze, no glow, no sparkles, no text, no people, no logos.",
+      "references": [
+        "assets/art/collection-extension/keepsakes-wedding-4.png (the wedding dress, attached as the style reference)"
+      ],
+      "file": "keepsakes-wedding-5.png",
+      "sha256": "7f3c8b6368d52b6f73b610b37784e1c2dc4cb3086c37040c68d7220de047b163",
+      "size": [1131, 1391],
+      "runtimeAtlas": "collection-extension/keepsakes-wedding-5.png",
+      "runtimeSha256": "846928103b4f74f1b1570e61403c401dd7442df7e2fe4b23bcc629f63327417f",
+      "processing": "Option B of three cakes, which the owner chose; A and C were not kept. The generator returned 1131x1391 with the cake larger than asked. Four specks of one or two pixels off the drawing were cleared; the drawing (alpha 50 and over, 715 x 1156 px at 202,105) was centred in a 1360 px square, where it takes 85% of the height, and the square scaled to 1024x1024 (Lanczos, premultiplied alpha). Then alpha below 50 cleared to 0,0,0,0, one more speck of haze cleared, and alpha 245 and over made 255; all other samples unchanged. The crop in src/art/collection.json is its box with 14 px of room on every side, in the scaled sheet's pixels.",
+      "acceptedIds": ["wedding_cake"],
+      "boxes": {
+        "wedding_cake": [242, 77, 539, 870]
       }
     }
   ]

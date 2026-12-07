@@ -163,7 +163,9 @@ test('a keepsake that stands is drawn by the height of a friend beside it, and t
   };
   const dress = drawn('wedding_dress');
   assert.ok(dress >= 0.85 && dress <= 0.95, `a dress stands ${dress} of a friend`);
-  assert.ok(drawn('wedding_cake') > drawn('bridal_bouquet'), 'a cake is taller than a bouquet');
+  const cake = drawn('wedding_cake');
+  assert.ok(cake >= 0.6 && cake <= 0.65 && cake < dress, `a cake stands ${cake} of a friend`);
+  assert.ok(cake > drawn('bridal_bouquet'), 'a cake is taller than a bouquet');
   assert.ok(drawn('bridal_bouquet') > drawn('satin_heels'), 'a bouquet is taller than the shoes');
   // Shoes and a bouquet beside the rings read as things in a friend's hands and on its feet: they
   // come out bigger than the jewellery, which keeps the length's scale.
@@ -173,7 +175,7 @@ test('a keepsake that stands is drawn by the height of a friend beside it, and t
   assert.ok(drawn('satin_heels') > jewellery * 1.05, `the shoes ${drawn('satin_heels')} beside jewellery ${jewellery}`);
   for (const [id, share] of [
     ['wedding_dress', 0.9],
-    ['wedding_cake', 0.68],
+    ['wedding_cake', 0.65],
     ['bridal_bouquet', 0.58],
     ['satin_heels', 0.55],
   ])

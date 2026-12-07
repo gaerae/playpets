@@ -3547,7 +3547,7 @@
     {
       "id": "wedding_cake",
       "length": 16,
-      "stands": 0.68,
+      "stands": 0.65,
       "art": "discovery/wedding_cake.svg",
       "rarity": "common",
       "weight": 1,

@@ -188,9 +188,10 @@ test('the redrawn keepsakes come from their reviewed sheet, each whole inside it
 
 // The wedding keepsakes (2026-12-07) are cut from reviewed sheets: each sheet's record names the
 // finds taken from it and keeps the raw sheet, each crop holds its drawing's box with room around
-// it, nothing is drawn past a crop, and the first sheet's geese are not used.
+// it, nothing is drawn past a crop, and the first sheet's geese are not used. The cake was redrawn
+// on its own sheet (option B, 2026-12-08).
 const WEDDING = {
-  'collection-extension/keepsakes-wedding.png': ['bridal_bouquet', 'wedding_cake'],
+  'collection-extension/keepsakes-wedding.png': ['bridal_bouquet'],
   'collection-extension/keepsakes-wedding-2.png': [
     'ring_box',
     'stacking_rings',
@@ -200,6 +201,7 @@ const WEDDING = {
   ],
   'collection-extension/keepsakes-wedding-3.png': ['wedding_rings', 'pearl_necklace'],
   'collection-extension/keepsakes-wedding-4.png': ['wedding_dress'],
+  'collection-extension/keepsakes-wedding-5.png': ['wedding_cake'],
 };
 test('the wedding keepsakes come from their reviewed sheets, each whole inside its crop', () => {
   const records = JSON.parse(read('src/art/collection.json'));

@@ -1536,9 +1536,9 @@
   {
     "id": "wedding_cake",
     "kind": "treasure",
-    "atlas": "collection-extension/keepsakes-wedding.webp",
-    "atlasSize": [1536, 1024],
-    "crop": [1189, 498, 260, 311],
+    "atlas": "collection-extension/keepsakes-wedding-5.webp",
+    "atlasSize": [1024, 1024],
+    "crop": [228, 63, 567, 898],
     "size": [40, 40],
     "art": "discovery/wedding_cake.svg"
   },

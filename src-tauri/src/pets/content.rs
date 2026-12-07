@@ -688,7 +688,7 @@ mod tests {
         );
         let tall = |id: &str| box_h * GIFT_SCALE * scale(id) * c.gift_foot("treasure_out") / 110.0;
         assert!((tall("wedding_dress") - 0.9).abs() < 1e-9, "{}", tall("wedding_dress"));
-        assert!((tall("wedding_cake") - 0.68).abs() < 1e-9);
+        assert!((tall("wedding_cake") - 0.65).abs() < 1e-9);
         assert!(tall("wedding_cake") > tall("bridal_bouquet") && tall("bridal_bouquet") > tall("satin_heels"));
         assert_eq!(scale("freshwater_pearl"), 0.85);
         assert!((scale("toy_robot") - (0.85 + 0.4 * (10f64.ln() / 12f64.ln()))).abs() < 1e-12);

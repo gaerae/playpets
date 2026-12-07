@@ -385,7 +385,7 @@
     "webp": "d17f93c106426f438ba807e681b5fd119df5b7033d718e9ae0a4c5bb6754fadb"
   },
   "album/discovery/bridal_bouquet.webp": {
-    "png": "c8117729b5598e39cdbf03c0b2a8142423ed6fe4add412b08bf09ee9f9f15439",
+    "png": "8cdc5dc653ba0e2b49579c6b50f618a879aa458dfb776f234f734fe05dbbb26c",
     "svg": "28ede7a9b11869e15800c112243c9128d8a418b125838c19c41c6d5b7f99bf83",
     "webp": "0f5e0bc0410af69d59f64e908e056cea306d5b1700e1c7700a5ca2f6af33b0eb"
   },
@@ -540,9 +540,9 @@
     "webp": "6c14ad610fd5cd7fec10420738b1e4b9ee6b4c901aeebee4026d0a62eb3be19e"
   },
   "album/discovery/wedding_cake.webp": {
-    "png": "c8117729b5598e39cdbf03c0b2a8142423ed6fe4add412b08bf09ee9f9f15439",
-    "svg": "238f628cb4a663c779d9ee09a23d9c3b5d6a91df7770d0932446be62608eb355",
-    "webp": "1091e69697bf01df9a8525e6796e94d96fc605a8cce8b59bb3b5110d8fa45633"
+    "png": "846928103b4f74f1b1570e61403c401dd7442df7e2fe4b23bcc629f63327417f",
+    "svg": "2b14e1ed17466bff6b3f6f7f20ae3cd007567d844895d71ff6d4de28ea6c5690",
+    "webp": "7bae66bd57331a0af12e818947c0a1bd3091eb1072ad967ae4d94735a53e7314"
   },
   "album/discovery/wedding_dress.webp": {
     "png": "756684a43c7c7f59f7b7d4a6f1dc8efcd55e8c0f7b7ccfb4a32b34c81e683181",
@@ -1321,9 +1321,13 @@
     "png": "756684a43c7c7f59f7b7d4a6f1dc8efcd55e8c0f7b7ccfb4a32b34c81e683181",
     "webp": "fbc6d11d136b5987c055f478d02782dc50556593589092d1d3508b97570d1865"
   },
+  "collection-extension/keepsakes-wedding-5.png": {
+    "png": "846928103b4f74f1b1570e61403c401dd7442df7e2fe4b23bcc629f63327417f",
+    "webp": "cb9ff1a8c5a537065e7ea92d8396b0380da6d4bc1bba2d93ae6481ed914aabe0"
+  },
   "collection-extension/keepsakes-wedding.png": {
-    "png": "c8117729b5598e39cdbf03c0b2a8142423ed6fe4add412b08bf09ee9f9f15439",
-    "webp": "28c5043e8c108b427a7a9d451e2ea824cd2df3a7a4cd6ae2c6a5397fd67a501a"
+    "png": "8cdc5dc653ba0e2b49579c6b50f618a879aa458dfb776f234f734fe05dbbb26c",
+    "webp": "5d5d66c3190e91320eef2d9be0b9f629aaba811dd405384cd1907d985b5db596"
   },
   "collection-extension/keepsakes.png": {
     "png": "8f0ac7c5cdd8ac3a01da8aa6f85ec22dc2816f294932f3c9180823f69aad9da5",

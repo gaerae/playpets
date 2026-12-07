@@ -379,11 +379,11 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
 
 ## Wedding keepsakes (2026-12-07)
 
-- Ten wedding keepsakes join the Keepsakes book, from four sheets:
+- Ten wedding keepsakes join the Keepsakes book, from five sheets:
   - `collection-extension/keepsakes-wedding`: the bridal bouquet (ivory garden
-    roses and baby's breath in a satin wrap) and the three-tier wedding cake on
-    a gold stand. Its first rings and its carved geese are not used (the geese
-    read as ducks), so their cells are cleared.
+    roses and baby's breath in a satin wrap). Its first rings, its carved geese
+    (they read as ducks) and its first cake are not used, so their cells are
+    cleared.
   - `collection-extension/keepsakes-wedding-2`: the ring box (blush velvet, an
     oval solitaire), the stacking rings, the pearl earrings, the pearl hair comb
     and the satin wedding shoes. Its necklace is not used; its cell is cleared.
@@ -394,12 +394,21 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
     off-shoulder matte satin with a big bow and long tails at the back) on a
     gold dress form. The generator's 1192 × 1320 px was padded to a square and
     scaled to 1024 px. An earlier lace dress was rejected and is not used.
+  - `collection-extension/keepsakes-wedding-5`: the wedding cake (option B,
+    2026-12-08: three ivory tiers with piped white lace and pearl dots, blush
+    peonies and white roses on top and at the side, on a pale gold scalloped
+    stand). The generator's 1131 × 1391 px was cut to a square around the cake,
+    where it takes 85% of the height, and scaled to 1024 px. The first cake, a
+    small one on the first sheet, is no longer drawn.
 - The wedding rings are rare; the other nine are common, which keeps the
   Keepsakes book at 8 rare of 39.
-- Sheets 2 to 4 used `keepsakes-2` as the style reference; the first sheet's
-  generation log does not record its reference.
+- Sheets 2 to 4 used `keepsakes-2` as the style reference, the cake's sheet the
+  wedding dress; the first sheet's generation log does not record its reference.
 - Alpha below 50 is cleared to fully transparent and alpha 245 and over made
-  whole. Crops follow measured silhouettes with a 14-pixel margin.
+  whole; on the cake's sheet four specks of haze off the drawing are cleared
+  too. Crops follow measured silhouettes with a 14-pixel margin.
+- Set out, the cake's drawing is about 0.64 of a friend's height (`stands` 0.65
+  in `catalog.json`): taller than the bouquet, shorter than the dress.
 - Sheets 2 to 4 are toned so their pale pieces hold on the album's cream paper
   (`#fffaf0`): a per-channel gamma of 1.35, then saturation ×1.12, alpha
   unchanged. The bouquet and the cake were not toned.
