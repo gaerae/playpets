@@ -73,6 +73,37 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.10.3" date="2026-12-07">
+      <description>
+        <p>A garden wedding comes to the yard: dresses and rings to dig up, and decorations that glow softly after dark. Nine new trees grow through the seasons, and the album's finds stay bright at night.</p>
+        <ul>
+          <li>Fourteen wedding keepsakes to dig up: four dresses, a tuxedo, rings, a cake and more.</li>
+          <li>Eleven wedding decorations for a garden ceremony, from a flower arch to a pergola.</li>
+          <li>Each wedding decoration glows from evening on; a click switches its lights off and on.</li>
+          <li>Nine more trees to plant, three of them evergreen, each changing through the seasons.</li>
+          <li>From December 15 to 25, Santa's sleigh brings the Christmas gifts you haven't had yet.</li>
+          <li>On Christmas night the sleigh comes right after the tree grows; click Santa to call it again.</li>
+          <li>When a coding agent hands work to subagents, a free friend walks over to help.</li>
+          <li>The album's pictures are brighter, and finds keep their own colours at night.</li>
+          <li>Keepsakes set out from the album come out about a third bigger.</li>
+          <li>Rare keepsakes turn up a little more often, so the bigger book fills as fast as before.</li>
+          <li>A seasonal event's gifts come one a day on the days you play with a friend.</li>
+          <li>Once every gift has come, friends bring seeds or a sapling instead of repeats.</li>
+          <li>Build a snowman as often as you like.</li>
+          <li>Every book you fill again and again gives its stamps at the same pace.</li>
+          <li>Granting a wish shows a heart and a bar as your friend grows closer.</li>
+          <li>Fewer bugs fly at once, and a dragonfly crosses the yard once and flies off.</li>
+          <li>The window's buttons are smaller, and the menu at the bottom right is lighter.</li>
+          <li>A find card is shorter, and See in album opens right on the new find.</li>
+          <li>When the window changes size, friends, glints, fireworks and dragged things stay in place.</li>
+          <li>Dragging across the menu at the bottom right no longer selects its text.</li>
+          <li>On Christmas night the grand tree stays whole when a friend walks behind it.</li>
+          <li>Two fish in the album no longer share one name, and long Japanese names break between words.</li>
+          <li>A friend shows Grok Build's terminal hooks again, and says when Qoder hits a rate limit.</li>
+        </ul>
+      </description>
+      <url type="details">https://playpets.gaerae.com/releases/1.10.3</url>
+    </release>
     <release version="1.10.2" date="2026-11-30">
       <description>
         <p>A friend's wish now opens a card you can talk over, let go or hide for the day. Finds set out from the album stand at a size that fits beside a friend.</p>
