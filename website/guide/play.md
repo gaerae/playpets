@@ -228,7 +228,8 @@ Only outdoors in clear weather; rain and snow stop them, apart from the rainy se
 - A fish, bug or flower not found yet that the yard could give right now wears a green **Now** tag, and the book opens on the first one.
 - It shows how long until a rare find can come again, but no exact percentages.
 - **Rare** marks the kinds that seldom come and everything that comes only with a seasonal event. An event's card gives its dates and the scene that calls it up.
-- A catch shows a card: **New** the first time, **Rare** with a gold edge, and **Best ever** for a fish bigger than any you caught of its kind. Filling a book shows a card of its own. A card for something the album keeps (a fish, a bug, a flower in bloom, a gift, a keepsake or a spring shoot) has **See in album**, which opens that book.
+- A catch shows a card: **New** the first time, **Rare** with a gold edge, and **Best ever** for a fish bigger than any you caught of its kind. Filling a book shows a card of its own. A card for something new in the album (a fish, a bug, a flower in bloom, a gift, a keepsake or a spring shoot) has **See in album**, which opens the album on that find. A find you meet again gets a short card without it, and a small window leaves it out.
+- A find that keeps coming earns a stamp on its page, such as **10 times!**: fish, bugs and keepsakes at 10 and 50, flowers, trees and shoots at 5 and 20. The stamp shows in the album only.
 - Something new puts a small dot on **Album**, on **Play** in the dock and on its book's tab until you open it.
 - A flower, tree, fish, bug or keepsake you have found comes out of its card again, and goes back in the same way. The buttons stay where they are, so you can press again at once.
 - Found once: **Set out** puts it in the yard and turns into **Put back**. Found more often: **+** sets one more out and **−** takes one in, up to how many you found and what the yard has room for. The number between them is how many are out.
@@ -272,7 +273,7 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 During the winter lights, if the yard isn't showing winter, PlayPets asks once whether to show it until January 7. Say yes, and your own season comes back on January 8.
 
 - After Santa come ten decorations: a ribbon tree and a pastel retro tree, each small and then big, a string-light arch, a stack of gift boxes, a wreath stand, a candy cane star lamp, a gingerbread house and a sundries cart. The trees, the lamps, the house and the cart light up from evening. On the desktop, a click switches the arch and the lamp off and on, and the wreath can hang from a screen's top.
-- From December 15 to 25, the first time you open the yard that day, Santa's sleigh leaves every winter lights gift you haven't had yet in the album's Gifts book, so they're all there for Christmas, the sleigh's guests included.
+- From December 15 to 25, the first time you open the yard that day, Santa's sleigh leaves every winter lights gift you haven't had yet in the album's Gifts book, so they're all there for Christmas, the sleigh's guests included. Its card's **See in album** opens the Gifts book on them.
 - The winter lights' gifts show in the yard and on the desktop from November 15 to January 7, and whenever the yard shows winter.
 - The rest of the time they wait out of sight, still counting toward the 12 decorations. Put one away and it waits in the album.
 

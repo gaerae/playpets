@@ -62,7 +62,7 @@ export const sections = {
       [
         'play-garden',
         'Garden and gifts',
-        'Plant the flower seeds and saplings you dig up. Flowers bloom in 4 hours and trees grow in 12. A friend you played with brings a gift such as a bench or a swing, at most once every two days for the whole yard.',
+        'Plant the flower seeds and saplings you dig up. Flowers bloom in 4 hours and trees grow in 12. A friend you played with brings a gift such as a bench or a swing, at most once every two days for the whole yard. Once every gift has come, it brings seeds or a sapling instead.',
       ],
       [
         'play-tag',
@@ -134,14 +134,15 @@ export const sections = {
       lights: 'Lights glow along the trees. Friends bring a little tree, a baby reindeer and Santa.',
       ornaments: 'Click the tree to hang album finds on its free spots.',
       christmas: 'The tree grows into a grand tree, and the one on your desktop grows too.',
-      sleigh: 'A sleigh crosses the moon.',
+      sleigh: 'Right after the tree grows, a sleigh crosses the moon and friends wave. Click Santa to call it again.',
       snowman: 'Roll and stack three snowballs with friends, then pick a hat, scarf and nose.',
       footprints: 'Click the tracks in the snow and a friend follows them to whoever left them.',
       letter: 'Your closest friend writes about your year together. Reply in up to 200 characters.',
       newyear: 'Friends greet the new year and bring a kite. Your reply comes back with a cheer.',
     },
     southWord: 'South',
-    gifts: 'An event’s gifts come only on its dates, and a gift you have stays for good.',
+    gifts:
+      'An event’s gifts come only on its dates, one each day you play together, and a gift you have stays for good. From December 15 to 25, Santa’s sack leaves the Christmas gifts you haven’t had in the album.',
     link: 'All about the seasonal events',
   },
   moments: {
