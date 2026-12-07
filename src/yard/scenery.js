@@ -362,6 +362,14 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
   /** A gathering's band ({ x, width }, in yard pixels) adds a few petals around it; `null` lets them
    * land and go. */
   function gather(next) {
+    // A band that only moved (the yard was framed anew, as often as every frame while the window's
+    // edge is dragged) takes its petals with it rather than adding more.
+    if (band && !band.done && next) {
+      for (const f of fallers) if (f.band === band) f.band = next;
+      band = next;
+      dirty = true;
+      return;
+    }
     if (band) band.done = true;
     band = next;
     if (bandAllowed()) {

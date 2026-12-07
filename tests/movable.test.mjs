@@ -115,6 +115,20 @@ test('a drag the yard is framed anew under is let go, and its drop keeps nothing
   await button.dispatch('pointerup', { pointerId: 1 });
   assert.equal(seen.saved.length, 0);
   assert.equal(seen.shown.length, 1, 'not drawn at the pointer again');
+  // The click that ends it is still the end of a drag, not a press (a flower's would water it).
+  await button.dispatch('click', {});
+  assert.equal(seen.presses, 0, 'the release after a let-go drag presses nothing');
+  await button.dispatch('click', {});
+  assert.equal(seen.presses, 1, 'and the next click is a press again');
+});
+
+test('a drag let go before it moved, then cancelled, leaves the next click a press', async t => {
+  const { view, button, seen } = fixture(t);
+  await button.dispatch('pointerdown', { button: 0, clientX: 300, clientY: 300, pointerId: 1 });
+  letGo(new Map([['p', view]]));
+  await button.dispatch('pointercancel', { pointerId: 1 });
+  await button.dispatch('click', {});
+  assert.equal(seen.presses, 1);
 });
 
 // A shoot, fallen fruit and a leaf pile are made the same way: a labelled button holding its picture,

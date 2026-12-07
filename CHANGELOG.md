@@ -32,6 +32,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - In Korean, a friend whose name ends in an English r, such as Clover, takes the particle for a name that ends in a vowel, as the name is read aloud.
 - On Christmas night a friend walking behind the grand tree no longer cuts it down to a box with only part of the tree showing; the tree stays whole and only fades a little round the friend.
 - After the window grows or shrinks, the glints on the lake stay on the water instead of floating in the sky or over the roofs.
+- A tree or a flower you were dragging when the window changed size goes back to its place, and letting go of it no longer counts as a click on it.
 - After the window changes size, friends in the garden workshop no longer end up standing on a table, the bench or a shelf. Once the size settles, a friend at a desk or in line sits where that is now, a walk finds its way round the furniture again, and a friend left on furniture fades in on the floor beside it and stays there. Its own spot moves off the furniture too, so it no longer walks back onto a desk after its agent's work or a game.
 - The rainbow's glimmering dig spot stays on its patch when the window changes size, the side panel opens or closes, or the window goes small or full.
 - A wish card stays beside its friend's tag, and the thicker petals of flower viewing keep falling round the tree, when the yard changes size.

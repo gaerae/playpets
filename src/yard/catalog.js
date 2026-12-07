@@ -125,7 +125,6 @@ export function albumArt(catalog) {
     .map(kind => kind.art)
     .filter(Boolean);
 }
-/** A flower or a gift by its id. */
 // The longest of each kind, by real length (catalog.json `length`), for yardSize.
 const longest = kind => Math.max(...BUGS.filter(b => b.kind === kind).map(b => b.length || 0));
 /** A bug's size in the yard against the longest of its kind (1), eased by a square root so a small
@@ -138,6 +137,7 @@ export function yardSize(bug) {
   const most = longest(bug.kind);
   return most > 0 && bug.length > 0 ? Math.max(0.55, Math.min(1, Math.sqrt(bug.length / most))) : 1;
 }
+/** A flower by its id. */
 export const flowerKind = id => FLOWERS.find(f => f.id === id) || null;
 /** A gift or a display (what the yard sets out) by its id. */
 export const giftKind = id => GIFTS.find(g => g.id === id) || FINDS_OUT.find(g => g.id === id) || null;

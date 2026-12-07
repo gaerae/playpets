@@ -218,8 +218,11 @@ export function movable(view, { current, show, save, menu, remove, settle, allow
   const drop = async event => {
     const drag = endDrag(view, button, event);
     button.classList.remove('dragging', 'invalid');
-    // Only a press let go is followed by a click; after a cancel the next click is a press.
-    view.dragged = event.type === 'pointerup' && !!drag?.moved;
+    // Only a press let go is followed by a click; after a cancel the next click is a press. A drag
+    // the yard let go of (letGo) still ends in a drag's click, not a press.
+    const cut = view.cut;
+    view.cut = false;
+    view.dragged = event.type === 'pointerup' && (!!drag?.moved || cut);
     if (!drag?.moved) return;
     if (view.dragged && drag.at && drag.world === scene.world && !aiming && !game) await save(drag.at);
     settle();
@@ -264,10 +267,11 @@ export function movable(view, { current, show, save, menu, remove, settle, allow
 }
 /** The yard was framed anew under a drag (app.js refit): each of `views` in the hand is let go,
  * drawn at its own place again by the ground's next drawing, and its drop keeps nothing, since the
- * drag measured the old frame. */
+ * drag measured the old frame; the click that ends a moved one is still not a press (`cut`). */
 export function letGo(views) {
   for (const view of views.values()) {
     if (!view.drag) continue;
+    view.cut = !!view.drag.moved;
     view.drag = null;
     view.button.classList.remove('dragging', 'invalid');
   }

@@ -475,6 +475,21 @@ test("a gathering's band adds a few petals near the tree, through the rest betwe
   assert.equal(petalsAt(scene, draws, 60500), banded, 'the rest draws the banded ones');
 });
 
+// A refit while friends gather (dragging the window's edge refits every frame) moves the band to
+// where the spot now stands; it does not pour another few petals in each time.
+test('a band moved to a new spot keeps its petals and adds none', t => {
+  const { scene, draws } = yard(t, false);
+  scene.set('day', 'clear', 'spring', 'blossom');
+  const base = petalsAt(scene, draws, 16);
+  scene.gather({ x: 300, width: 200 });
+  const banded = petalsAt(scene, draws, 32) - base;
+  for (let i = 0; i < 30; i++) scene.gather({ x: 300 + i * 4, width: 200 });
+  assert.equal(petalsAt(scene, draws, 48), base + banded, 'thirty refits, the same petals');
+  scene.gather(null);
+  run(scene, 500, 60000);
+  assert.equal(petalsAt(scene, draws, 60500) ?? 0, 0, 'the moved band still ends with the gathering');
+});
+
 test('a new spell during a gathering keeps its band', t => {
   const { scene, draws } = yard(t, false);
   scene.set('day', 'clear', 'spring', 'blossom');
