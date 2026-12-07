@@ -62,6 +62,12 @@ export function eventScene(id) {
     ...(asks.weathers || []).map(w => t(`weather.${w}`)),
   ]);
 }
+/** Whether `date` is one of the days an event's sack comes (events.json `sack`, the same days north
+ * and south; garden.rs sack). */
+export function sackOn(id, date) {
+  const sack = EVENTS.find(e => e.id === id)?.sack;
+  return !!sack && inEvent({ ...sack, fixed: true }, `${date.getMonth() + 1}-${date.getDate()}`);
+}
 /** The event on at this date (the person's own clock), or null. */
 export function eventOn(date, south = false) {
   const md = `${date.getMonth() + 1}-${date.getDate()}`;

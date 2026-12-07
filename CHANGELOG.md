@@ -10,8 +10,14 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ## [Unreleased]
 
+### Added
+
+- From December 15 to 25, the first time you open the yard, Santa's sleigh leaves every winter lights gift you haven't had yet in the album's Gifts book. The little Christmas tree, the baby reindeer and Santa are among them, so the sleigh can cross the moon on Christmas night.
+
 ### Changed
 
+- During a seasonal event, its own gifts come one a day on the days you play with a friend, not every other day, and a closeness gift or a wish's gift brings them first.
+- Once every everyday gift has come, friends no longer bring furniture you already have. About once a week a friend brings a packet of seeds or a sapling instead, and closeness and wish gifts do the same; a memento still comes as itself.
 - A snowman can be built as often as you like, not once a day; a new one replaces the one standing.
 - Every book you fill again and again gives stamps at the same pace: fish, bugs and keepsakes at 10 and 50, flowers, trees and shoots at 5 and 20. The stamp shows on the find card when it is earned (trees on their album page) and stays on the page, and keepsakes and shoots say how many times they were found rather than caught.
 - When you grant a friend's wish, a heart and a little bar over the friend show it growing closer, filling toward the next level. A wish that reaches a new level still shows its own card.
@@ -38,6 +44,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Website and docs
 
+- The guide says how an event's gifts, Santa's sack and the packets after a full set of gifts come, and that a gift is set down by a friend while a keepsake is dug up.
 - The landing page says what granting a friend's wish brings: it grows a little closer and sometimes brings a gift.
 - The guide says a snowman can be built as often as you like.
 - The guide says the Microsoft Store version shows a waiting update without a version number.

@@ -56,7 +56,7 @@ const TOPICS: &[Topic] = &[
     },
     Topic {
         id: "gifts",
-        facts: "Gifts: friends bring them on days the owner plays with them (patting, treats, chatting, fishing): at most one every 2 days for the yard, and one more each time a friend grows closer; at Very close it is that friend's memento. Gifts are decorations set out in the yard, up to 12; with the yard full, new ones wait in the album, set out from their own cards. Finds set out from the album have their own 12. A few come only during seasonal events.",
+        facts: "Gifts: friends bring them on days the owner plays with them: at most one every 2 days for the yard, one more each time a friend grows closer, and at Very close that friend's memento. Set out in the yard, up to 12; with it full, new ones wait in the album. Finds out of the album have their own 12. Seasonal events bring their own, one a day of play; on December 15 to 25 Santa's sleigh leaves any missing Christmas ones. Once every everyday gift came, about once a week a friend brings seeds or a sapling instead.",
     },
     Topic {
         id: "wish",
@@ -312,6 +312,7 @@ mod tests {
         assert!(facts("garden").contains(&format!("after {} hours", hours(TREE_MATURE_MS))));
         assert!(facts("gifts").contains(&format!("one every {} days", garden::GIFT_EVERY_DAYS)));
         assert!(facts("gifts").contains(&format!("up to {}", garden::DECOR_MAX)));
+        assert!(facts("gifts").contains("about once a week") && garden::PACKET_EVERY_DAYS == 7);
         assert!(facts("invite").contains(&format!("Up to {} friends", model::LIMIT)));
     }
 

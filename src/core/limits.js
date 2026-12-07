@@ -19,6 +19,8 @@ export const LIMITS = {
   decor: 12,
   finds: 12,
   giftEveryDays: 2,
+  eventGiftEveryDays: 1,
+  packetEveryDays: 7,
   mementoLevel: 4,
   ornamentHooks: 12,
   bondLevels: [0, 60, 200, 500, 1000],

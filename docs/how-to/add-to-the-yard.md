@@ -244,6 +244,7 @@ To make a new effect:
    | `boost` | More small life while it is on: `petals`, `butterflies`, `fireflies` (each a multiplier; fireflies stay at 8 or fewer, `fireflyCount` in `scene.js`) |
    | `looks` | Names of looks; each is a class on the yard (`look-<name>`) whose rules go in `src/styles/scenery.css`. The harvest moon's `fullmoon` makes the moon big and golden on the nights around the event's first real full moon, when `sky.js` also sets `moon-full` |
    | `art` | A drawing for its card, if it has no gift (the new year's sunrise) |
+   | `sack` | `{"from": "MM-DD", "to": "MM-DD"}` inside its dates: the days its gifts not yet received come all at once, the first time the yard is seen (the winter lights: December 15 to 25; `garden.rs` `sack`, `src/yard/santa-sack.js`). The same days north and south |
    | `rain` | The share of Auto's weather blocks that rain while it is on (the rainy season's 0.55); the season's own share otherwise (`autoWeather` in `scene.js`) |
    | `piles` | Leaf piles on the grass while the yard shows it: `art`, `size` in yard units and `count` (`leaf-piles.js`). A friend jumps into one now and then, or when the person clicks it |
 

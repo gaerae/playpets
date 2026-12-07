@@ -104,6 +104,7 @@ Procedures for outages and incidents.
 
 ## Deep dives and reference
 **Decision records**: why the structure is the way it is. The standards cite them as their basis.
+- [Bring an event's gifts while it is on, and packets once every gift has come](decisions/2026-12-07-gifts-pace-and-packets.md)
 - [Hold twelve of every kind in the yard](decisions/2026-11-20-twelve-of-each.md)
 - [Let the scene, not the date, call up the yard's moments](decisions/2026-11-12-scenes-before-dates.md)
 - [Make the yard livelier on the current renderer before reaching for a game engine](decisions/2026-11-11-living-yard-on-the-current-renderer.md)

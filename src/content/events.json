@@ -31,6 +31,7 @@
       "from": "11-15",
       "to": "12-31",
       "fixed": true,
+      "sack": { "from": "12-15", "to": "12-25" },
       "scene": { "seasons": ["winter"], "periods": ["evening", "night"] }
     },
     {

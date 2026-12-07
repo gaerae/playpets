@@ -103,6 +103,8 @@ pub fn limits() -> serde_json::Value {
         "decor": garden::DECOR_MAX,
         "finds": garden::FIND_MAX,
         "giftEveryDays": garden::GIFT_EVERY_DAYS,
+        "eventGiftEveryDays": garden::EVENT_GIFT_EVERY_DAYS,
+        "packetEveryDays": garden::PACKET_EVERY_DAYS,
         "mementoLevel": garden::MEMENTO_LEVEL,
         "ornamentHooks": garden::ORNAMENT_HOOKS,
         "trees": discovery::TREE_YARD_MAX,

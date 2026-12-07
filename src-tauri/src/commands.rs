@@ -400,6 +400,7 @@ static COMMANDS: &[Command] = &[
     }),
     main("receiveGift", receive_gift),
     main("thanksGift", thanks_gift),
+    main("santaSack", santa_sack),
     // (id, x, y): a gift out of the box, set down in the yard.
     main("setOut", |c| {
         let (x, y) = (c.float(1), c.float(2));

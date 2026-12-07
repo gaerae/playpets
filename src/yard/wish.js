@@ -18,7 +18,7 @@ import { celebrate, showCloser } from './bond.js';
 import { markNew } from './card.js';
 import { BUGS, FISH, FLOWERS } from './catalog.js';
 import { bugSvg, fishSvg } from './creatures.js';
-import { giftSpot, showBrought } from './decor.js';
+import { giftEventNow, giftSpot, showBrought } from './decor.js';
 import { localDay } from './growth.js';
 import { chosenPeriod } from './sky.js';
 import { cue } from './sound.js';
@@ -368,7 +368,7 @@ export function wishAnswered(book, kind) {
     before = data.bonds?.[wish.friend]?.points || 0;
   granting = true;
   // A bloom may grant it while the window is covered: the backend hears nobody sees the yard.
-  call('grantWish', today, at.x, at.y, unseen())
+  call('grantWish', today, at.x, at.y, unseen(), giftEventNow())
     .then(answer => {
       wish.granted = true;
       renderWish(today);

@@ -16,9 +16,10 @@ import { systemSouth } from '../core/season.js';
 import { reduced } from '../core/sprites.js';
 import { aiming, call, data, game, guard, name, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
+import { artSvg } from './art.js';
 import { celebrate, levelOf } from './bond.js';
 import { markNew, rareKind, showCard } from './card.js';
-import { GIFTS, eventGifts, giftKind } from './catalog.js';
+import { GIFTS, eventGifts, giftKind, treeKind } from './catalog.js';
 import { giftSvg } from './creatures.js';
 import { decorShown, hiddenKinds, yardSeason } from './decor-shown.js';
 import { dressLayers } from './dress-layers.js';
@@ -36,7 +37,7 @@ import {
   standAt,
   yardToDecor,
 } from './field.js';
-import { decorName, drawHeld, findOutEffects, findOutKind, giftsOut, visitLines } from './find-out.js';
+import { decorName, drawHeld, findOutEffects, findOutKind, visitLines } from './find-out.js';
 import { grandBox } from './grand-tree.js';
 import { FIRST_GIFT, GIFT_WAIT, giftDue, giftWait, localDay } from './growth.js';
 import { giftLayers, poke, quietLook, showLamp } from './poke.js';
@@ -440,17 +441,13 @@ let bringing = false,
 const THANKS_RETRY_MS = 10 * 60 * 1000;
 const refused = new Map();
 const togetherToday = (id, day) => data.bonds?.[id]?.day === day && data.bonds[id].today > 0;
-const outOrWaiting = (g, match) => (g.decor || []).some(match) || (g.boxed || []).some(match);
-// No everyday gift is asked for once the yard is full of gifts and every everyday kind is out or
-// waiting: one of each waits, and none comes twice (garden.rs give).
-const full = g =>
-  giftsOut(g.decor).length >= limit(data, 'decor') &&
-  GIFTS.filter(k => !k.event && !k.built).every(k => outOrWaiting(g, d => d.kind === k.id));
-// What a full yard still takes, as the backend does (garden.rs gift, thanks): an event's own gift
-// not yet received, and a friend's memento when it has none out or waiting.
+// Every everyday kind has come: a friend brings a packet of seeds or a sapling in its place, so no
+// furniture comes twice (garden.rs brings_packet).
+const allCame = g => GIFTS.filter(k => !k.event && !k.built).every(k => g.received?.includes(k.id));
+// An event's own gift not yet received comes first, and comes every day (garden.rs gift).
 const newEventGift = (g, event) => !!event && eventGifts(event).some(k => !g.received?.includes(k));
-const brings = (g, id, level) =>
-  level >= limit(data, 'mementoLevel') && !outOrWaiting(g, d => d.memento && d.from === id);
+// The days from the last gift to the next (garden.rs gift, packet).
+const everyDays = g => limit(data, allCame(g) ? 'packetEveryDays' : 'giftEveryDays');
 // The level a friend brings its next thanks gift for: the one after the last it brought, so a
 // level reached while the yard and the box were full still comes. A friend with none brought yet
 // brings one for where it is (it may have been close before thanks gifts began).
@@ -487,6 +484,8 @@ function giftDueAt(g, now, today) {
 // every frame, but the system's time zone (Intl, through systemSouth) is dear to read that often and
 // a day's event changes on the minute at most: it is looked up again once a minute, or with the scene.
 let eventSeen = { minute: NaN, scene: undefined, event: null };
+/** The event a gift asks for now (giftEvent), for wish.js. */
+export const giftEventNow = (now = Date.now()) => eventNow(now);
 function eventNow(now) {
   const minute = Math.floor(now / 60_000);
   if (eventSeen.minute !== minute || eventSeen.scene !== scene.event)
@@ -506,12 +505,14 @@ export function giftTick(_now, { away = false } = {}) {
   if (!g || bringing) return;
   const now = Date.now(),
     today = localDay(new Date(now));
-  if (now < retryAt || !giftDue(g.giftDay, today, limit(data, 'giftEveryDays'))) return;
+  // The soonest one could come: an event's own gift, a day after the last.
+  if (now < retryAt || !giftDue(g.giftDay, today, limit(data, 'eventGiftEveryDays'))) return;
   // The wait starts once the person has done something with a friend that day.
   const together = [...views.values()].filter(v => togetherToday(v.pet.id, today) && (!away || outOnDesktop(v)));
   if (!together.length) return;
   const event = eventNow(now);
-  if ((full(g) && !newEventGift(g, event)) || now < giftDueAt(g, now, today)) return;
+  if (!newEventGift(g, event) && !giftDue(g.giftDay, today, everyDays(g))) return;
+  if (now < giftDueAt(g, now, today)) return;
   const free = together.filter(bringer(away));
   if (!free.length) return;
   const v = pick(free);
@@ -529,7 +530,6 @@ export function giftTick(_now, { away = false } = {}) {
 export function thanksTick(now, { away = false } = {}) {
   const g = data.garden;
   if (!g || bringing || !thanking.due(now)) return;
-  const stuck = full(g);
   const wall = Date.now(),
     today = localDay(new Date(wall));
   const may = bringer(away);
@@ -540,13 +540,12 @@ export function thanksTick(now, { away = false } = {}) {
       may(v) &&
       togetherToday(v.pet.id, today) &&
       level > (g.thanked?.[v.pet.id] ?? 1) &&
-      (!stuck || brings(g, v.pet.id, level)) &&
       !(wall < refused.get(`${v.pet.id}:${level}`))
     );
   });
   if (!v) return;
   const level = thanksLevel(g, v.pet.id);
-  const ask = at => call('thanksGift', v.pet.id, level, at.x, at.y, today, away);
+  const ask = at => call('thanksGift', v.pet.id, level, at.x, at.y, today, away, eventNow(wall));
   bring(v, ask, { say: 'decor.gift_thanks', detail: 'decor.brought_thanks' }).then(d => {
     if (!d) refused.set(`${v.pet.id}:${level}`, Date.now() + THANKS_RETRY_MS);
   });
@@ -560,8 +559,11 @@ export function awayGiftTick(now) {
   thanksTick(now, { away: true });
 }
 
+// What the card says of a packet, by what is in it.
+const PACKET_CARDS = { seeds: 'decor.brought_packet_seeds', sapling: 'decor.brought_packet_sapling' };
 /** What the card says of a gift that came (`detail` for an everyday or thanks gift set out). */
 export function broughtCard(d, detail) {
+  if (d.packet) return PACKET_CARDS[d.packet] || PACKET_CARDS.seeds;
   if (d.memento) return d.boxed ? 'decor.brought_memento_boxed' : 'decor.brought_memento';
   return d.boxed ? 'decor.brought_boxed' : detail;
 }
@@ -576,6 +578,7 @@ export function giftSpot(v) {
  * gift pops in (unless it waits in the album) and the card says `detail`, or where it went. `seen`
  * holds the kinds received before it, so a first one is marked new. */
 export function showBrought(v, d, { say, detail }, seen) {
+  if (d.packet) return showPacket(v, d, detail);
   cheer(v, d.memento ? 'decor.gift_memento' : say, { mark: '', say: 3500 });
   if (!d.boxed) {
     markFresh(d.id);
@@ -590,6 +593,30 @@ export function showBrought(v, d, { say, detail }, seen) {
       rare: rareKind('gift', gift),
     });
 }
+// What a friend says of a packet it brought, by what is in it.
+const PACKET_LINES = { seeds: 'decor.packet_seeds', sapling: 'decor.packet_sapling' };
+// The seed packet's picture: the seed tool's own.
+const SEEDS_SVG =
+  '<svg viewBox="0 0 60 50" aria-hidden="true"><image href="art/ui/seeds.webp" x="5" y="0" width="50" height="50"/></svg>';
+/** A packet a friend brought once every everyday gift came (garden.rs packet): the friend says so
+ * and the card shows the seeds or the sapling, which wait in their pocket. */
+function showPacket(v, d, detail) {
+  cheer(v, PACKET_LINES[d.packet] || PACKET_LINES.seeds, { mark: '', say: 3500 });
+  cue('gift');
+  effect(v, 'spark');
+  const tree = d.kind ? treeKind(d.kind) : null,
+    kind = tree ? t(`tree.${tree.id}`) : '';
+  showCard(
+    tree ? artSvg(tree.stages[0].art) : SEEDS_SVG,
+    tree ? t('decor.packet_sapling_name', { kind }) : t('decor.packet_seeds_name'),
+    t(broughtCard(d, detail), { name: name(v.pet), count: d.count, kind }),
+    false,
+    null,
+    null,
+    // A packet has no album page: how many came and which pocket they wait in is the news.
+    { keep: true },
+  );
+}
 // A friend sets a gift down beside it (`ask` gets the spot and asks the backend) and says `say`;
 // the card says `detail`, or where it went. Resolves to the gift that came, or null. One the backend
 // sent to the desktop (`desktop`) is told and shown there (overlay.js), and the yard, not seen,
@@ -601,8 +628,9 @@ function bring(v, ask, said) {
   return ask(giftSpot(v))
     .then(d => {
       if (d.desktop) {
-        // No card here to say so: a first of its kind waits in the album marked new instead.
-        if (!seen.has(d.kind)) markNew('gift');
+        // No card here to say so: a first of its kind waits in the album marked new instead; a
+        // packet goes to a pocket.
+        if (!d.packet && !seen.has(d.kind)) markNew('gift');
         return d;
       }
       showBrought(v, d, said, seen);

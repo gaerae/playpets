@@ -94,6 +94,18 @@ test('the fish, bug and letter-back cards keep their words', async () => {
   assert.match(letter, /t\('letter\.back_quote'[\s\S]*?\{\s*keep:\s*true\s*\}/);
 });
 
+// A packet and Santa's sack have no album page of their own: how many came and where they wait is
+// what their card says, so it stays in view too.
+test("a packet's card and the sack's card keep their words", async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = f => readFile(new URL(`../src/yard/${f}`, import.meta.url), 'utf8');
+  assert.match(
+    await source('decor.js'),
+    /t\(broughtCard\(d, detail\), \{ name: name\(v\.pet\), count[\s\S]*?\{\s*keep:\s*true\s*\}/,
+  );
+  assert.match(await source('santa-sack.js'), /t\('decor\.sack'[\s\S]*?\{\s*keep:\s*true,?\s*\}/);
+});
+
 // The album marks a gift that comes only with an event Rare (album.js `rare`); its card says so too.
 test('a gift a friend brings wears Rare when the album would call it rare', async () => {
   const { readFile } = await import('node:fs/promises');

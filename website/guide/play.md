@@ -169,11 +169,12 @@ Gifts come from friends you spend time with, not from the clock.
 | Everyday gift | On a day you do something with a friend: pat it, give it a treat, talk or fish together. 10 to 20 minutes later (five for the very first). The whole yard gets at most one every other day; time alone in the yard brings none |
 | Closeness gift | One for each new level from **At ease** on, on a day you play with that friend |
 | Memento | At **Very close**, the friend's own gift, marked with a small heart for a day; after that the heart shows when you point at it or select it |
-| Event gift | Only on a seasonal event's dates ([Seasonal events](#seasonal-events)) |
+| Event gift | Only on a seasonal event's dates ([Seasonal events](#seasonal-events)). While the event has gifts of its own left, one comes each day you play with a friend, and closeness and wish gifts bring them first |
 
 - The wait is saved and time with the app closed counts, so the app needn't stay open. The friend jumps, tells you and sets the gift down beside it.
 - While the yard window is closed, the gift comes to a friend out on the desktop instead, if one is there ([Gifts on the desktop](./desktop.md#gifts-on-the-desktop)).
-- The first gifts come in this order: bench, lantern, birdhouse, little pond, mailbox, picnic blanket, pinwheel, campfire, swing, flowerpot, stump stool, tent, signpost, wind chime. After that, a friend brings one that isn't in the yard.
+- The first gifts come in this order: bench, lantern, birdhouse, little pond, mailbox, picnic blanket, pinwheel, campfire, swing, flowerpot, stump stool, tent, signpost, wind chime. Once every everyday gift has come, none comes twice: about once a week a friend brings a packet of seeds or a sapling instead, for the seed and sapling pockets. Closeness and wish gifts do the same; a memento still comes as itself.
+- Gifts are things for the yard that a friend sets down. The small things you dig up are keepsakes, in their own book.
 
 Friends use what they get. They sit on the bench, the swing and the stump, gather on the blanket and look into the pond, which mirrors the sky. The lantern and the campfire glow from evening on, a bird sits on the birdhouse by day, and the wind chime rings when a friend visits it.
 
@@ -263,7 +264,7 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 - The event's name shows beside the place name in the dock, a card says it has begun the first time you see it that year, and friends talk about it.
 - With the season on **Auto**, only the dates bring an event. The calendar's own event comes first: the winter lights stay whatever scene you pick.
 - Event fish and bugs, such as the golden firefly and the moonlight carp, come whenever the event is on, either way.
-- An event's gifts come the first times a gift is due during its dates, one each time, in a fixed order, and only then. A gift you have stays for good; the album shows when each one comes.
+- An event's gifts come in a fixed order during its dates, and only then: one each day you play with a friend, and closeness and wish gifts bring them first. A gift you have stays for good; the album shows when each one comes.
 - South of the equator (by your computer's time zone), the cherry blossom festival, rainy season, firefly nights, harvest moon and falling leaves come six months later. The winter lights and New Year keep their dates, so there the rainy season has its own: January 8 to 19, between New Year and the firefly nights.
 
 ### Christmas
@@ -271,6 +272,7 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 During the winter lights, if the yard isn't showing winter, PlayPets asks once whether to show it until January 7. Say yes, and your own season comes back on January 8.
 
 - After Santa come ten decorations: a ribbon tree and a pastel retro tree, each small and then big, a string-light arch, a stack of gift boxes, a wreath stand, a candy cane star lamp, a gingerbread house and a sundries cart. The trees, the lamps, the house and the cart light up from evening. On the desktop, a click switches the arch and the lamp off and on, and the wreath can hang from a screen's top.
+- From December 15 to 25, the first time you open the yard that day, Santa's sleigh leaves every winter lights gift you haven't had yet in the album's Gifts book, so they're all there for Christmas, the sleigh's guests included.
 - The winter lights' gifts show in the yard and on the desktop from November 15 to January 7, and whenever the yard shows winter.
 - The rest of the time they wait out of sight, still counting toward the 12 decorations. Put one away and it waits in the album.
 

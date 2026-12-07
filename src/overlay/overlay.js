@@ -533,7 +533,10 @@ const brought = new Set();
 /** The lines a friend says on bringing the gift `event` tells of (commands/friends.rs told): a
  * memento's, a thanks gift's or an everyday one's, or, for one that waits in the album because the
  * yard is full (no gift out here), where to find it. */
+// What a friend out here says of a packet it brought (commands/friends.rs packet_told).
+const PACKET_LINES = { seeds: 'decor.packet_seeds', sapling: 'decor.packet_sapling' };
 function giftLines(event) {
+  if (event.packet) return PACKET_LINES[event.packet] || PACKET_LINES.seeds;
   if (!event.decorId) return 'decor.gift_album';
   if (event.memento) return 'decor.gift_memento';
   return event.thanks ? 'decor.gift_thanks' : 'decor.gift';
@@ -562,7 +565,8 @@ function wished(v, event) {
   hearts(v);
   tell(v, pick(list('wish.thanks')));
   const later = (n, fn) => setTimeout(() => views.get(v.pet.id) === v && fn(), n * TELL_MS);
-  if (event.decorId) later(1, () => tell(v, pick(list('wish.gift'))));
+  if (event.packet) later(1, () => tell(v, pick(list(giftLines(event)))));
+  else if (event.decorId) later(1, () => tell(v, pick(list('wish.gift'))));
   // A gift that waits in the album (a full yard) is said as any desktop gift that does (giftLines).
   else if (event.gift) later(1, () => tell(v, pick(list('decor.gift_album'))));
   if (event.level) later(event.gift ? 2 : 1, () => celebrate(v));
