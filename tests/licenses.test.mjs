@@ -97,6 +97,12 @@ test('native installers carry license notices without duplicating them as releas
   assert.match(build, /prepare-appimage-licenses\.mjs/);
   assert.match(release, /prepare-appimage-licenses\.mjs --appimage/);
   assert.match(build, /prepare-appimage-licenses\.mjs --appimage/);
+  // Linux compiles the app once (tauri build --no-bundle), collects its notices, then bundles twice.
+  for (const workflow of [build, release]) {
+    assert.match(workflow, /pnpm exec tauri build[^\n]*--no-bundle/);
+    assert.match(workflow, /pnpm exec tauri bundle /);
+    assert.doesNotMatch(workflow, /cargo build --release (--target \S+ )?--manifest-path/);
+  }
   assert.match(release, /SYSTEM-SOURCE-PACKAGES\.txt/);
   assert.match(release, /package-smoke\.mjs macos/);
   assert.match(release, /package-smoke\.mjs windows/);

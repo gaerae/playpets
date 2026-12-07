@@ -311,7 +311,8 @@ export function moveFriends(now, dt) {
       v.nextWander = now + between(Math.random, WANDER_DELAY) * (quiet ? 1.8 : 1) * restOf(v);
     }
     // Read as the dot and the overlay read it: an agent's done or error fades after a while.
-    const status = stateOf(data, id);
+    // A friend helping another (helpers.js) is drawn at work for as long as its doing lasts.
+    const status = v.doing?.pose ?? stateOf(data, id);
     const state = now < v.until ? v.pose : status;
     // A gesture runs from when it began. Standing animations share one clock, and so do the steps of
     // a walk: friends that stand, or walk, change cells together, and the yard is redrawn and woken

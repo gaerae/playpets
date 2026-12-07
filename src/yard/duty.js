@@ -7,6 +7,7 @@
 import { data, game, views } from '../core/state.js';
 import { agentStateOf } from '../core/status.js';
 import { dockBox, footTarget, geometry, petHeight, sizeOf, underDock } from './field.js';
+import { followBoss } from './helpers.js';
 import { release, rest, sendTo, stay } from './trips.js';
 import { stationAt, stations } from './workspace.js';
 
@@ -35,10 +36,12 @@ export function keepDuty(v) {
   if (v.duty) release(v);
   const spot = spotFor(v, state);
   // Its own trip: the agent's next word may send it elsewhere on the way.
-  if (spot) return void sendTo(v, spot, { save: false, own: true });
-  if (v.back) sendTo(v, { x: v.pet.x, y: v.pet.y }, { save: false, slow: true, own: true });
+  if (spot) sendTo(v, spot, { save: false, own: true });
+  else if (v.back) sendTo(v, { x: v.pet.x, y: v.pet.y }, { save: false, slow: true, own: true });
   else if (v.duty) stay(v);
-  if (state === 'done') rest(v);
+  // Its helpers go where it goes.
+  if (v.target) followBoss(v);
+  if (!spot && state === 'done') rest(v);
 }
 
 /** A new place for the friends (app.js worldChanged): the station a friend held stays behind, and

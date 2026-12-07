@@ -7,6 +7,8 @@ use tiny_http::{Header, Method, Response, Server};
 
 pub const STATES: [&str; 5] = ["idle", "working", "waiting", "done", "error"];
 pub const REACTIONS: [&str; 3] = ["wave", "jump", "pet"];
+/// The POST routes; `GET /pets` is the one other.
+const ROUTES: [&str; 4] = ["/events", "/say", "/react", "/helpers"];
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum AgentEvent {
@@ -25,6 +27,14 @@ pub enum AgentEvent {
     React {
         pet_id: String,
         action: String,
+    },
+    /// A subagent of the friend's agent started or ended (agent/hooks.rs helper_event): `id` is
+    /// the run where the agent names it, `by` the session, as a status's.
+    Helper {
+        pet_id: String,
+        started: bool,
+        id: String,
+        by: String,
     },
 }
 
@@ -108,6 +118,18 @@ fn parse(route: &str, body: &Value) -> Option<AgentEvent> {
                 message: clip(message, 240),
             })
         }
+        "/helpers" => {
+            let text = |key: &str| match body.get(key) {
+                None => Some(""),
+                Some(v) => v.as_str(),
+            };
+            Some(AgentEvent::Helper {
+                pet_id: String::new(),
+                started: body.get("started")?.as_bool()?,
+                id: clip(text("id")?, 80),
+                by: clip(text("by")?, 80),
+            })
+        }
         "/react" => {
             let action = body
                 .get("action")
@@ -132,6 +154,14 @@ fn with_pet(event: AgentEvent, id: String) -> AgentEvent {
         },
         AgentEvent::Say { message, .. } => AgentEvent::Say { pet_id: id, message },
         AgentEvent::React { action, .. } => AgentEvent::React { pet_id: id, action },
+        AgentEvent::Helper {
+            started, id: run, by, ..
+        } => AgentEvent::Helper {
+            pet_id: id,
+            started,
+            id: run,
+            by,
+        },
     }
 }
 
@@ -186,7 +216,7 @@ pub fn start(
                 let _ = request.respond(reply(200, json!(here)));
                 continue;
             }
-            if *request.method() != Method::Post || !["/events", "/say", "/react"].contains(&url.as_str()) {
+            if *request.method() != Method::Post || !ROUTES.contains(&url.as_str()) {
                 let _ = request.respond(reply(404, json!({"error": "Not found"})));
                 continue;
             }
@@ -239,6 +269,39 @@ mod tests {
         let with_parked = json!([{"id": "gone", "parked": true}, {"id": "p1", "name": "Mangu"}]);
         assert_eq!(resolve_pet(&with_parked, Some("gone")).as_deref(), Some("p1"));
         assert_eq!(resolve_pet(&with_parked, None).as_deref(), Some("p1"));
+    }
+
+    #[test]
+    fn a_helper_is_a_start_or_an_end_with_its_session_and_run() {
+        assert_eq!(
+            parse("/helpers", &json!({"started": true, "id": "a1", "by": "claude:s1"})),
+            Some(AgentEvent::Helper {
+                pet_id: String::new(),
+                started: true,
+                id: "a1".into(),
+                by: "claude:s1".into()
+            })
+        );
+        assert_eq!(
+            parse("/helpers", &json!({"started": false})),
+            Some(AgentEvent::Helper {
+                pet_id: String::new(),
+                started: false,
+                id: String::new(),
+                by: String::new()
+            })
+        );
+        assert_eq!(parse("/helpers", &json!({"id": "a1"})), None, "started is required");
+        assert_eq!(parse("/helpers", &json!({"started": "yes"})), None);
+        assert_eq!(parse("/helpers", &json!({"started": true, "id": 7})), None);
+        let Some(AgentEvent::Helper { id, by, .. }) = parse(
+            "/helpers",
+            &json!({"started": true, "id": "x".repeat(200), "by": "y".repeat(200)}),
+        ) else {
+            panic!("a long id is cut, not refused")
+        };
+        assert_eq!((id.len(), by.len()), (80, 80));
+        assert!(ROUTES.contains(&"/helpers"));
     }
 
     #[test]

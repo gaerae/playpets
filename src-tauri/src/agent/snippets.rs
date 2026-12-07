@@ -3,28 +3,33 @@
 use crate::i18n;
 use serde_json::{Map, Value, json};
 
-// A turn that ends on an API error fires StopFailure instead of Stop.
-const CLAUDE_EVENTS: [&str; 6] = [
+// A turn that ends on an API error fires StopFailure instead of Stop. A subagent starting and
+// ending brings a friend to help and lets it go (hooks::helper_event).
+const CLAUDE_EVENTS: [&str; 8] = [
     "UserPromptSubmit",
     "PreToolUse",
     "Notification",
     "Stop",
     "StopFailure",
     "SessionEnd",
+    "SubagentStart",
+    "SubagentStop",
 ];
 const GEMINI_EVENTS: [&str; 5] = ["BeforeAgent", "BeforeTool", "Notification", "AfterAgent", "SessionEnd"];
 // Observational Cursor hooks only: permission hooks block the agent on any output mismatch.
-const CURSOR_EVENTS: [&str; 6] = [
+const CURSOR_EVENTS: [&str; 8] = [
     "afterAgentThought",
     "postToolUse",
     "afterFileEdit",
     "afterShellExecution",
     "stop",
     "sessionEnd",
+    "subagentStart",
+    "subagentStop",
 ];
 // Every event `hooks::hook_event` maps for Grok Build; a turn that fails or is cancelled ends
 // without its Stop.
-const GROK_EVENTS: [&str; 7] = [
+const GROK_EVENTS: [&str; 9] = [
     "UserPromptSubmit",
     "PreToolUse",
     "Notification",
@@ -32,9 +37,11 @@ const GROK_EVENTS: [&str; 7] = [
     "StopFailure",
     "StopCancelled",
     "SessionEnd",
+    "SubagentStart",
+    "SubagentStop",
 ];
 // Kimi Code asks through PermissionRequest, and Esc ends a turn with Interrupt instead of Stop.
-const KIMI_EVENTS: [&str; 7] = [
+const KIMI_EVENTS: [&str; 9] = [
     "UserPromptSubmit",
     "PreToolUse",
     "PermissionRequest",
@@ -42,6 +49,8 @@ const KIMI_EVENTS: [&str; 7] = [
     "StopFailure",
     "Interrupt",
     "SessionEnd",
+    "SubagentStart",
+    "SubagentStop",
 ];
 
 /// `<app> hook <kind> --bridge <file> [--pet <id>]` as one command line. PowerShell takes a
@@ -222,7 +231,9 @@ mod tests {
                 "Notification",
                 "Stop",
                 "StopFailure",
-                "SessionEnd"
+                "SessionEnd",
+                "SubagentStart",
+                "SubagentStop"
             ]
         );
         assert_eq!(claude["hooks"]["PreToolUse"][0]["matcher"], "*");
@@ -285,7 +296,9 @@ mod tests {
                 "afterFileEdit",
                 "afterShellExecution",
                 "stop",
-                "sessionEnd"
+                "sessionEnd",
+                "subagentStart",
+                "subagentStop"
             ]
         );
         assert_eq!(cursor["hooks"]["stop"][0]["timeout"], 5, "Cursor timeouts are seconds");
@@ -366,7 +379,9 @@ mod tests {
                 "Stop",
                 "StopFailure",
                 "Interrupt",
-                "SessionEnd"
+                "SessionEnd",
+                "SubagentStart",
+                "SubagentStop"
             ]
         );
         let row = rows.get(0).unwrap();
@@ -396,7 +411,9 @@ mod tests {
                 "Stop",
                 "StopFailure",
                 "StopCancelled",
-                "SessionEnd"
+                "SessionEnd",
+                "SubagentStart",
+                "SubagentStop"
             ]
         );
         let handler = &grok["hooks"]["PreToolUse"][0]["hooks"][0];
