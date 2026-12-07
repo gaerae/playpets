@@ -69,17 +69,17 @@ test('identity prompts preserve current clothes, decorations and style-specific 
   for (const season of ['baseline', 'summer']) assert.match(clover.wardrobe[season], /white.*golden.*front.*pocket/);
   assert.match(clover.accessories[0], /no flower on the straw hat/);
   assert.match(clover.wardrobe.winter, /beanie with white daisy/);
-  assert.throws(() => kitSpec('aria-realistic'));
-  assert.throws(() => kitSpec('noah-realistic'));
+  assert.throws(() => kitSpec('daisy-realistic'));
+  assert.throws(() => kitSpec('aria'));
 });
 
 test('downloaded provenance retains workspace references without publishing machine-specific paths', async () => {
   const { publicProvenance } = await import('../scripts/creator-bundle-lib.mjs');
   assert.equal(
     publicProvenance(
-      'Output: /Users/example/.codex/generated_images/run/image.png\nReference: /Users/example/work/playpets/assets/pets/aria/realistic/portrait.png',
+      'Output: /Users/example/.codex/generated_images/run/image.png\nReference: /Users/example/work/playpets/assets/pets/daisy/spritesheet.png',
     ),
-    'Output: image.png\nReference: assets/pets/aria/realistic/portrait.png',
+    'Output: image.png\nReference: assets/pets/daisy/spritesheet.png',
   );
 });
 

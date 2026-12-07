@@ -94,3 +94,9 @@ Local backups and reports moved from `release/asset-size/` to `scratch/asset-siz
 - They use `-lossless -exact`, so every pixel and the colour under transparency match the PNG; the script refuses a WebP that decodes differently.
 - The painted backdrops stay as they are; no lossy step was added.
 - Reason: the sheets were the largest lossless PNGs left in the executable (37.0 MB embedded, 27.6 MB as WebP).
+
+## Follow-up (2026-12-07)
+
+- The art of the friends that left the cast (Aria, Noah, Tabby, Smoky, Mochi), their creator kits, their archived prompts, the old `mascot.svg` and the cat-row normalizer used only for them are removed from the tree. Git history keeps them; the last commit that has them is the parent of the commit that adds this note.
+- The Aria and Noah appearance migration stays (`RETIRED` in `src-tauri/src/pets/builtin.rs`): it still moves old saves.
+- Reason: nothing built, shipped or offered them, and Git history already keeps what they were; `tests/creator-kit.test.mjs` now checks that `assets/pets/` and `assets/creator-kit/` hold only the friends the app has.

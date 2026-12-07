@@ -1,21 +1,20 @@
 # Companion artwork
 
-## Official cast and archived artwork
+## The cast
 
 - Daisy, Clover, Pip and Miso are the bundled and publicly exported starter
   pets. Clover is the brand mascot.
 - The app embeds lossless WebP copies of their manifests and sheets from
   `src-tauri/pets/`; after changing a sheet or `pet.json` here, run
   `pnpm run assets:webp` ([shipped WebP](../README.md)).
-- Other character directories are archival source artwork: not embedded in the
-  executable, not offered in the creator studio.
+- Only these four have folders here. A friend that leaves the cast leaves its
+  folder too; Git history keeps its art.
 - Retired built-in friends keep their saved identity and relationships through
   an appearance migration; imported copies stay unchanged.
 - The four companions use their layered baseline in spring and autumn, and
   `seasonal/summer.png` and `seasonal/winter.png` in the other seasons.
 - Each sheet keeps all 88 canonical cells. `seasonalSpritesheets` lists these
   optional files.
-- Archived adult generation prompts: [ART-PROMPTS.md](ART-PROMPTS.md).
 - Source rows and large/mini playback proofs are kept locally under ignored
   `scratch/adult-companions/` and `scratch/seasonal-companions/`.
 - Do not overwrite accepted originals with weaker generation candidates.

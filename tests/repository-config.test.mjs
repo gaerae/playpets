@@ -29,7 +29,7 @@ test('Pages redeploys when shared application artwork or publishing inputs chang
   for (const source of [
     'website/ja/guide/install.md',
     'docs/how-to/website.md',
-    'assets/pets/aria/realistic/spritesheet.png',
+    'assets/pets/daisy/seasonal/winter.png',
     'assets/art/environments/green.png',
     'assets/art/sky/sun.png',
     'src/core/animation.js',
@@ -88,8 +88,8 @@ test('repository ignores generated files, local state and signing credentials', 
     'src-tauri/target/release/playpets',
     'src-tauri/gen/schemas/desktop-schema.json',
     'website/dev/README.md',
-    'website/public/pets/aria-full.png',
-    'website/public/creator-kit/aria/aria-kit.zip',
+    'website/public/pets/daisy-full.png',
+    'website/public/creator-kit/daisy/daisy-kit.zip',
     'website/public/yard/green.png',
     'website/public/icon.svg',
     'website/public/icon.png',
@@ -188,11 +188,11 @@ test('installer packages, fonts and certificates are binary, batch files keep CR
     'release/x/PlayPets.msix',
     'assets/fonts/Display.ttf',
     'assets/art/source.psd',
-    'assets/pets/mochi/sheet.aseprite',
+    'assets/pets/daisy/sheet.aseprite',
     'packaging/test.cer',
     'packaging/libmsix.dylib',
   ];
-  const generated = ['assets/art/ambient/birds.png.json', 'assets/creator-kit/aria/kit.json'];
+  const generated = ['assets/art/ambient/birds.png.json', 'assets/creator-kit/daisy/kit.json'];
   const paths = [...binary, ...generated, 'scripts/run.bat', 'assets/creator-kit/README.md'];
   const values = execFileSync('git', ['check-attr', '-z', '--stdin', 'binary', 'eol', 'linguist-generated'], {
     input: `${paths.join('\0')}\0`,

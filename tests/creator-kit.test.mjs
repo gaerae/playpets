@@ -128,3 +128,25 @@ test('every kit carries the gait guides and lists them', async () => {
     for (const guide of guides) assert.ok(manifest.files[guide]?.bytes > 0, `${kit.id} ${guide}`);
   }
 });
+
+// Art for a friend the app no longer has is not kept beside the friends it has: nothing draws it,
+// and Git history keeps it (assets/README.md). A folder of a friend that left, or a kit the studio
+// no longer offers, fails here.
+test('the pet art and the kits are the friends the app has, and nothing else', async () => {
+  const { readdir } = await import('node:fs/promises');
+  const { kitEntries } = await import('../scripts/creator-specs.mjs');
+  const folders = async dir =>
+    (await readdir(dir, { withFileTypes: true }))
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name)
+      .sort();
+  const shipped = await folders('src-tauri/pets');
+  assert.deepEqual(await folders('assets/pets'), shipped);
+  assert.deepEqual(await folders('assets/creator-kit'), kitEntries.map(entry => entry.id).sort());
+});
+
+test('the site build clears every kit folder the studio no longer offers', async () => {
+  const kit = await readFile('scripts/creator-kit.mjs', 'utf8');
+  assert.doesNotMatch(kit, /'aria'|'tabby'|'mochi'/, 'no list of friends that left');
+  assert.match(kit, /kitEntries/);
+});

@@ -3,8 +3,7 @@
 - Four kits, one per starter companion: Daisy, Clover, Pip and Miso (`kitEntries` in `scripts/creator-specs.mjs`).
 - Every kit has high-resolution turnaround and face-detail sheets (`"detail": "available"` in `kit.json`) and summer and winter sheets.
 - All four use the illustrated style. Fictional characters only.
-- Retired kit folders stay tracked as history and are not published: `aria`, `aria-realistic`, `noah`, `noah-realistic`, `tabby`, `smoky`, `mochi`.
-  - The site build removes their old public output.
+- A kit the studio no longer offers leaves this folder; Git history keeps it. The site build also removes its old public output (a folder with an `identity.json` that is not a kit now).
 
 ## Source files and ownership
 

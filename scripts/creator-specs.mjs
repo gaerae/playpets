@@ -1,47 +1,5 @@
 // Character facts are shared by downloadable specifications and every reusable prompt.
 const identities = {
-  aria: {
-    name: 'Aria',
-    age: 25,
-    kind: 'person',
-    identity: {
-      description: 'Fictional adult woman, age 25; warm, thoughtful performer. Not a real person or celebrity.',
-      face: {
-        eyes: 'warm brown eyes, gentle curved brows and a steady welcoming gaze',
-        nose: 'small softly defined nose with a rounded tip',
-        mouth: 'soft pink lips with a subtle upward smile; preserve the cupid bow and mouth width',
-      },
-      hair: 'chestnut, shoulder-length flowing waves with the same part and curled ends',
-      accessories: ['rose-gold flower pin on anatomical LEFT side of hair; never mirror it'],
-      wardrobe: {
-        baseline:
-          'cropped ivory jacket over a rose bow blouse, dusty-rose pleated midi skirt, brown belt and ivory ankle boots',
-        summer: 'light ivory short-sleeve bow blouse, dusty-rose pleated skirt and cream summer shoes, same flower pin',
-        winter:
-          'ivory coat, dusty-rose knit scarf, dark leggings and ivory ankle boots over the rose skirt, same flower pin',
-      },
-    },
-  },
-  noah: {
-    name: 'Noah',
-    age: 26,
-    kind: 'person',
-    identity: {
-      description: 'Fictional adult man, age 26; gentle attentive performer. Not a real person or celebrity.',
-      face: {
-        eyes: 'warm brown almond-shaped eyes beneath soft straight brows',
-        nose: 'slim straight nose with a softly rounded tip',
-        mouth: 'natural rose lips, defined upper lip and a restrained friendly smile',
-      },
-      hair: 'dark brown wavy curtain hair, center part, unchanged forehead and side volume',
-      accessories: ['brown watch on anatomical LEFT wrist; never mirror it'],
-      wardrobe: {
-        baseline: 'sage overshirt open over ivory tee, navy trousers and cream sneakers',
-        summer: 'powder-blue short-sleeve linen overshirt open over ivory tee, beige trousers and cream sneakers',
-        winter: 'dark navy coat, ivory knit scarf, dark trousers and dark brown ankle boots',
-      },
-    },
-  },
   clover: {
     name: 'Clover',
     age: null,
@@ -69,37 +27,6 @@ const identities = {
   },
 };
 
-const baselineCats = {
-  tabby: ['Tabby', 'ginger-orange', 'three darker orange forehead stripes, cream belly patch and dark tail tip'],
-  smoky: [
-    'Smoky',
-    'blue-grey',
-    'three subtle darker grey forehead stripes, cool ivory belly patch and darker tail tip',
-  ],
-  mochi: [
-    'Mochi',
-    'soft cream',
-    'the exact forehead stripes, belly markings and curved tail in the accepted reference',
-  ],
-};
-for (const [id, [name, coat, markings]] of Object.entries(baselineCats)) {
-  identities[id] = {
-    name,
-    age: null,
-    kind: 'animal',
-    identity: {
-      description: `Fictional ${coat} kitten; animal companion, not a human.`,
-      face: {
-        eyes: 'dark brown glossy eyes; preserve the accepted spacing and eyelid shape',
-        nose: 'tiny pink feline nose',
-        mouth: 'small curved feline mouth and short whiskers; no human lips',
-      },
-      hair: `${coat} short soft fur; ${markings}; keep the accepted anatomical tail side`,
-      accessories: ['No clothes, collar or accessories in the approved baseline'],
-      wardrobe: { baseline: 'Natural fur only, no clothing or accessories' },
-    },
-  };
-}
 identities.daisy = {
   name: 'Daisy',
   age: null,
@@ -205,46 +132,26 @@ export const kitEntries = [
 }));
 
 export function kitSpec(id) {
-  const character = id.replace(/-realistic$/, ''),
+  const character = id,
     base = identities[character];
   const entry = kitEntries.find(entry => entry.id === id);
   if (!base || !entry) throw new Error(`Unknown creator kit: ${id}`);
-  const realistic = id.endsWith('-realistic');
   return {
     schemaVersion: 1,
     references: { detail: entry.hasDetailSheets ? 'available' : 'not-created', seasons: entry.seasons },
     id,
     character,
     ...base,
-    style: realistic ? 'realistic' : 'illustrated',
-    anatomy: realistic
-      ? 'Preserve the accepted mature adult proportions, natural limbs and shoulders. Preserve the accepted face/head scale; no chibi conversion.'
-      : base.kind === 'animal'
+    style: 'illustrated',
+    anatomy:
+      base.kind === 'animal'
         ? 'Large round head and short soft body; retain the approved animal anatomy, paws, ears and tail.'
-        : character === 'daisy'
-          ? 'Stylized large-head explorer, short compact body; preserve the accepted youthful age and proportions.'
-          : 'Deliberately stylized large-head illustrated proportions, short compact body; preserve the character’s adult identity and age.',
-    workingAction:
-      character === 'aria' && realistic
-        ? 'standing focused book reading, visible small open book and reading hands'
-        : 'focused laptop work with visible typing gestures, preserving the accepted seated or standing pose',
-    targetIdleHeight: realistic ? 176 : { clover: 168, pip: 164, tabby: 151, smoky: 150, mochi: 150 }[character] || 163,
+        : 'Stylized large-head explorer, short compact body; preserve the accepted youthful age and proportions.',
+    workingAction: 'focused laptop work with visible typing gestures, preserving the accepted seated or standing pose',
+    targetIdleHeight: { clover: 168, pip: 164 }[character] || 163,
     turnaroundOrder: ['front', 'profile facing viewer left', 'back', 'profile facing viewer right'],
-    facePanels: realistic
-      ? {
-          top: ['front', 'profile facing viewer left', 'three-quarter facing viewer right'],
-          bottom: [
-            'open eye',
-            'closed eye',
-            'nose front',
-            'nose profile',
-            'neutral mouth',
-            'smiling mouth',
-            'ear',
-            character === 'aria' ? 'flower pin' : 'hairline',
-          ],
-        }
-      : character === 'clover'
+    facePanels:
+      character === 'clover'
         ? {
             top: ['front', 'profile facing viewer left', 'three-quarter facing viewer right'],
             bottom: ['open eye', 'closed eye', 'nose', 'neutral mouth', 'smiling mouth', 'ear/fur edge', 'hat ribbon'],
@@ -290,7 +197,6 @@ export function petManifest(spec) {
     ...(spec.references?.seasons.length
       ? { seasonalSpritesheets: Object.fromEntries(spec.references.seasons.map(season => [season, `${season}.png`])) }
       : {}),
-    ...(spec.style === 'realistic' ? { portraitPath: 'portrait.png' } : {}),
     source: {
       name: 'PlayPets creator kit',
       url: 'https://github.com/gaerae/playpets',

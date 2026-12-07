@@ -17,7 +17,7 @@ const { setupSettings } = await import('../src/panel/settings.js');
 
 test('type and search intersect without hiding the humanoid starter or animal starters', async () => {
   const assets = await Promise.all(
-    ['daisy', 'clover', 'pip', 'tabby', 'smoky', 'mochi'].map(async id => ({
+    ['daisy', 'clover', 'pip', 'miso'].map(async id => ({
       ...JSON.parse(await readFile(new URL(`../assets/pets/${id}/pet.json`, import.meta.url))),
       id,
     })),
@@ -26,8 +26,8 @@ test('type and search intersect without hiding the humanoid starter or animal st
     invite.shelfAssets(assets, 'person').map(a => a.id),
     ['daisy'],
   );
-  assert.equal(invite.shelfAssets(assets, 'animal').length, 5);
-  assert.equal(invite.shelfAssets(assets, '').length, 6);
+  assert.equal(invite.shelfAssets(assets, 'animal').length, 3);
+  assert.equal(invite.shelfAssets(assets, '').length, 4);
   assert.deepEqual(
     invite.shelfAssets(assets, 'animal', ' CLOV ').map(a => a.id),
     ['clover'],

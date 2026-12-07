@@ -14,7 +14,7 @@ const props = withDefaults(
     state: 'idle',
     season: 'base',
     scale: 0.6,
-    pet: 'tabby',
+    pet: 'daisy',
   },
 );
 const row = computed(() =>
