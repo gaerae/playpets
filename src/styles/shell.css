@@ -115,6 +115,7 @@ body {
   gap: 1px;
   padding: 2px;
   border: var(--garden-message-border);
+  border-width: 2px;
   border-radius: var(--radius-garden);
   background: var(--garden-frame);
   box-shadow: var(--message-shadow);

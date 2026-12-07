@@ -245,6 +245,10 @@ body.compact .catch-card .catch-new-short {
 body.compact .catch-dismiss {
   display: none;
 }
+/* The album needs a larger window (album.js needsRoom), so a small one's card does not offer it. */
+body.compact .catch-album {
+  display: none;
+}
 /* The New Year card's line is the person's own answer, quoted: it is the card, so it stays, in the
    four lines play.css gives it. */
 body.compact .catch-card:has(.letter-back) small:not(.catch-new) {

@@ -238,6 +238,7 @@ const land = guard(async () => {
   showCard(fishSvg(fish), t(`catch.fish_${fish.id}`), t('catch.size', { size: size.toFixed(1) }), first, 'fish', null, {
     keep: true,
     rare: rareKind('fish', fish),
+    kind: fish.id,
     record: !first && best > 0 && size > best,
   });
   wishAnswered('fish', fish.id);
@@ -370,6 +371,7 @@ const catchBug = guard(async (caught, chosen = null) => {
   showCard(bugSvg(bug), t(`catch.bug_${bug.id}`), t('catch.count', { count: entry.count }), first, 'bug', null, {
     keep: true,
     rare: rareKind('bug', bug),
+    kind: bug.id,
   });
   wishAnswered('bug', bug.id);
 });

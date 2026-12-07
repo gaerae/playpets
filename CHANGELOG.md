@@ -18,8 +18,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 - On Christmas night the sleigh crosses the moon right after the tree grows, instead of 20 to 60 seconds later. Click Santa to call it again whenever you like. It is bigger, flies in front of the clouds with a little rise and dip, and the friends wave as it goes by while one of them says so.
 - At night, gifts, flowers, trees and the other things set out in the yard keep more of their own colour: a red gift stays red and a bench brown, instead of going dark grey-blue beside the friends.
-- A find card is shorter: a stamp a find earns shows on its album page only, not on the card.
-- The window's own buttons at the top (fit, minimize, close) are smaller, so a small window keeps more of its yard.
+- A find card is shorter: a stamp a find earns shows on its album page only, not on the card, and **See in album** shows only for something new. It now opens the album on that find, its page shown and its card in view, instead of at the book's start; a small window, where the album needs a larger window, no longer offers it.
+- The window's own buttons at the top (fit, minimize, close) are smaller, in a thinner frame, so a small window keeps more of its yard.
 - During a seasonal event, its own gifts come one a day on the days you play with a friend, not every other day, and a closeness gift or a wish's gift brings them first.
 - Once every everyday gift has come, friends no longer bring furniture you already have. About once a week a friend brings a packet of seeds or a sapling instead, and closeness and wish gifts do the same; a memento still comes as itself.
 - A snowman can be built as often as you like, not once a day; a new one replaces the one standing.

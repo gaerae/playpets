@@ -244,6 +244,8 @@ export function gatherShoot(id) {
               found.first ? '' : t('discovery.kept'),
               found.first,
               'shoot',
+              null,
+              { kind: kind.id },
             );
           } finally {
             task.pending = false;

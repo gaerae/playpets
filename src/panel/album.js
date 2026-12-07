@@ -630,10 +630,11 @@ function keepUnchanged(grid, cards) {
   });
 }
 // A book opens where the next find is: its first card available now near the top of the page, else
-// at its top. Only the page scrolls; the keyboard stays where it was.
-function toFirstNow() {
+// at its top; opened from a find's card, at that find. Only the page scrolls; the keyboard stays
+// where it was.
+function toFirstNow(kind = null) {
   const grid = $('album-grid'),
-    first = [...grid.children].find(card => card.classList.contains('now'));
+    first = [...grid.children].find(card => (kind ? card.dataset.kind === kind : card.classList.contains('now')));
   if (!first) return (grid.scrollTop = 0);
   grid.scrollTop = Math.max(
     0,
@@ -678,16 +679,19 @@ export function booksDone() {
     );
   }
 }
-/** Opens the album (Play's Album button), at a given book when a card asks for it. */
-export function openAlbum(open = null) {
+/** Opens the album (Play's Album button), at a given book when a card asks for it, and on `kind`
+ * when that card is a find's. */
+export function openAlbum(open = null, kind = null) {
   // A small window has no room for its pages: a card, its clues and the books together.
-  if (needsRoom(t('album.bigger'), () => openAlbum(open))) return;
+  if (needsRoom(t('album.bigger'), () => openAlbum(open, kind))) return;
   // From its own button, at the latest book with something new in it.
   open ??= newBooks().findLast(isBook);
   if (open && isBook(open)) book = open;
+  // From a find's card, on that find.
+  if (kind && book === open) chosen[book] = kind;
   $('album-dialog').showModal();
   renderAlbum();
-  toFirstNow();
+  toFirstNow(kind && book === open ? kind : null);
   // At the book's tab, so a keyboard starts among the books rather than at Close.
   [...document.querySelectorAll('.album-tabs [data-book]')].find(tab => tab.dataset.book === book)?.focus();
   albumSeen();

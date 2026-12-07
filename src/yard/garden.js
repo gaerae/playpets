@@ -180,7 +180,9 @@ function bloomed(plant, now) {
       asked.add(plant.id);
       bloomRetry.delete(plant.id);
       if (r?.entry?.count === 1)
-        showCard(flowerSvg(plant.kind), t(`garden.kind_${plant.kind}`), t('catch.bloomed'), true, 'flower');
+        showCard(flowerSvg(plant.kind), t(`garden.kind_${plant.kind}`), t('catch.bloomed'), true, 'flower', null, {
+          kind: plant.kind,
+        });
       // A bloom counted just now (the backend answers nothing for one counted before) may be what a
       // friend wished for.
       if (r?.entry) wishAnswered('flower', plant.kind);

@@ -175,7 +175,7 @@ test('one yard fills the freely resized window without mode-specific scene rules
   assert.match(css, /\.yard\{[^}]*flex:1;[^}]*height:auto;[^}]*min-height:0/);
 });
 
-test('a small window shows a find in one line: its name, a short New and its book, without Close', async () => {
+test('a small window shows a find in one line: its name and a short New, without Close or the album', async () => {
   const css = await styles();
   // The short New is a paper tag beside the name at every size (card.js), the sentence read aloud.
   assert.match(css, /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record\)\{display:inline-flex;/);
@@ -183,6 +183,8 @@ test('a small window shows a find in one line: its name, a short New and its boo
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\.catch-new\{display:none;/);
   assert.match(css, /body\.compact \.catch-card \.catch-new-short\{display:block;/);
   assert.match(css, /body\.compact \.catch-dismiss\{display:none;/);
+  // A small window has no room for the album's pages, so the card offers none.
+  assert.match(css, /body\.compact \.catch-album\{display:none;/);
   // A stamp is the album page's alone: the card has no tag for it.
   assert.doesNotMatch(css, /catch-stamp/);
 });

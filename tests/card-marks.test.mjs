@@ -110,7 +110,10 @@ test("a packet's card and the sack's card keep their words", async () => {
 test('a gift a friend brings wears Rare when the album would call it rare', async () => {
   const { readFile } = await import('node:fs/promises');
   const decor = await readFile(new URL('../src/yard/decor.js', import.meta.url), 'utf8');
-  assert.match(decor, /showCard\([^;]*'gift',\s*null,\s*\{\s*rare:\s*rareKind\('gift',\s*gift\),?\s*\}/);
+  assert.match(
+    decor,
+    /showCard\([^;]*'gift',\s*null,\s*\{\s*rare:\s*rareKind\('gift',\s*gift\),\s*kind:\s*d\.kind,?\s*\}/,
+  );
 });
 
 // What a card rings as it shows: a whole book its own fanfare, a rare find or a record the level-up,

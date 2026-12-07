@@ -78,7 +78,8 @@ function dismiss() {
  * own bubble. `shown()` is called once when the card goes on show, and never for one that gave way
  * in the queue; it runs at once, perhaps inside a click or a timer, so it must not throw. `marks`
  * says a find is `rare` (rareKind) or a `record` (the biggest of its kind yet), and `keep` that the
- * detail is what the card is about, so a large window keeps it in view. */
+ * detail is what the card is about, so a large window keeps it in view. `kind` names the find, so
+ * its card's album link opens on it. */
 export function showCard(svg, name, detail, first, book = null, shown = null, marks = {}) {
   // `heard` is set once the card has been on show (reveal).
   const next = { svg, name, detail, first, book, shown, heard: false, marks };
@@ -169,7 +170,7 @@ function draw(args) {
     detail,
     first,
     book,
-    marks: { rare = false, record = false, keep = false },
+    marks: { rare = false, record = false, keep = false, done = false, kind = null },
   } = args;
   const card = $('catch-card');
   // A new find wears the short New as a paper tag beside its name, its sentence read aloud only;
@@ -201,7 +202,9 @@ function draw(args) {
   }
   if (rare) card.querySelector('.catch-rare').textContent = t('catch.rare');
   if (record) card.querySelector('.catch-record').textContent = t('catch.record');
-  if (book) {
+  // Only something new in the album leads there: a find met before is news enough on the card, and
+  // Album's dot keeps the rest.
+  if (book && (first === true || done)) {
     const link = document.createElement('button');
     link.type = 'button';
     link.className = 'catch-album';
@@ -209,7 +212,7 @@ function draw(args) {
     link.onclick = event => {
       event.stopPropagation();
       dismiss();
-      openAlbum(book);
+      openAlbum(book, kind);
     };
     // Before Close, so the card reads: what it is, where it is kept, then Close.
     card.insertBefore(link, close);

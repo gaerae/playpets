@@ -591,6 +591,7 @@ export function showBrought(v, d, { say, detail }, seen) {
   if (gift)
     showCard(giftSvg(gift), kindName(d.kind), t(broughtCard(d, detail), said), !seen.has(d.kind), 'gift', null, {
       rare: rareKind('gift', gift),
+      kind: d.kind,
     });
 }
 // What a friend says of a packet it brought, by what is in it.
