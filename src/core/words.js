@@ -15,7 +15,8 @@ function endsClosed(word) {
   if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0;
   if (/\d/.test(last)) return DIGIT_CLOSED[last];
   // A Latin name is read aloud: one ending in a vowel letter (white, mangu, Anya) takes 를, the rest 을.
-  if (/[a-z]/i.test(last)) return !/[aeiouy]/i.test(last);
+  // A final r is not sounded either (Clover reads 클로버, Tiger 타이거).
+  if (/[a-z]/i.test(last)) return !/[aeiouyr]/i.test(last);
   return false;
 }
 
