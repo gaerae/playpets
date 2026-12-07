@@ -99,7 +99,7 @@ test('nothing a person reads sends a waiting gift to a gift box', () => {
 
 // Japanese runs its words together and the album keeps a phrase whole (dialog.css keep-all), so a
 // long name with nowhere to break broke between any two letters on a narrow card
-// ("ウエディングシュー/ズ"). A name of ten letters or more marks where it may break (​), and
+// ("ウエディングシュー/ズ"). A name of ten letters or more marks where it may break (U+200B), and
 // never before a long-vowel mark or a small kana, which may not start a line.
 test('a long Japanese name in the album says where it may break', async () => {
   const { strings: ja } = await import('../src/core/strings/ja.js');
@@ -109,8 +109,8 @@ test('a long Japanese name in the album says where it may break', async () => {
     for (const kind of catalog[list]) {
       const name = ja[prefix + kind.id];
       if (typeof name !== 'string') continue;
-      assert.doesNotMatch(name, /​[ーァィゥェォッャュョヮぁぃぅぇぉっゃゅょ]/, name);
-      if ([...name.replaceAll('​', '')].length >= 10 && !name.includes('​')) unbroken.push(name);
+      assert.doesNotMatch(name, /\u200b[ーァィゥェォッャュョヮぁぃぅぇぉっゃゅょ]/, name);
+      if ([...name.replaceAll('\u200b', '')].length >= 10 && !name.includes('\u200b')) unbroken.push(name);
     }
   assert.deepEqual(unbroken, []);
 });
