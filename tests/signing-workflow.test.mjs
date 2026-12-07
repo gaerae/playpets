@@ -5,7 +5,8 @@ import test from 'node:test';
 
 const workflow = readFileSync('.github/workflows/release.yml', 'utf8');
 const start = workflow.indexOf('          args=(--target');
-const end = workflow.indexOf('          pnpm exec tauri build', start);
+// The checks before the native build: up to where Linux bundles and every other system builds.
+const end = workflow.indexOf('          if [ "$RUNNER_OS" = "Linux" ]; then\n            bundle=', start);
 const script = workflow
   .slice(start, end)
   .replace(/\$\{\{ matrix\.target \}\}/g, 'aarch64-apple-darwin')

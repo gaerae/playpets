@@ -86,22 +86,25 @@ jobs:
         run: pnpm test
       # Tauri copies this generated tree into AppImages. Build the exact executable first so the
       # collector follows its linked distro libraries rather than maintaining a second package list.
+      # tauri build compiles it with Tauri's own features, so the bundles below reuse it as it is.
       - name: Collect AppImage system licenses
         if: runner.os == 'Linux'
         run: |
-          cargo build --release --manifest-path src-tauri/Cargo.toml
+          pnpm exec tauri build --no-bundle
           node scripts/prepare-appimage-licenses.mjs \
             src-tauri/target/release/playpets \
             src-tauri/target/appimage-license-docs
       - name: Build
         shell: bash
         run: |
-          pnpm exec tauri build --bundles ${{ matrix.bundles }}
           if [ "$RUNNER_OS" = "Linux" ]; then
             bundle=src-tauri/target/release/bundle
+            pnpm exec tauri bundle --bundles ${{ matrix.bundles }}
             node scripts/prepare-appimage-licenses.mjs --appimage \
               "$(ls "$bundle"/appimage/*.AppImage)" \
               src-tauri/target/appimage-license-docs
+            pnpm exec tauri bundle --bundles ${{ matrix.bundles }}
+          else
             pnpm exec tauri build --bundles ${{ matrix.bundles }}
           fi
         env:

@@ -13,19 +13,20 @@ bundles="${BUNDLES:-deb,appimage}"
 bundle=src-tauri/target/release/bundle
 rm -f "$bundle"/deb/*.deb "$bundle"/appimage/*.AppImage "$bundle"/appimage/*-SYSTEM-SOURCE-PACKAGES.txt
 if [[ ",$bundles," == *,appimage,* ]]; then
-  cargo build --release --manifest-path src-tauri/Cargo.toml
+  # The app is compiled once: its notices come from the executable both bundling passes package.
+  pnpm exec tauri build --no-bundle
   node scripts/prepare-appimage-licenses.mjs \
     src-tauri/target/release/playpets src-tauri/target/appimage-license-docs
-fi
-pnpm exec tauri build --bundles "$bundles"
-if [[ ",$bundles," == *,appimage,* ]]; then
+  pnpm exec tauri bundle --bundles "$bundles"
   images=("$bundle"/appimage/*.AppImage)
   node scripts/prepare-appimage-licenses.mjs --appimage \
     "${images[0]}" src-tauri/target/appimage-license-docs
-  pnpm exec tauri build --bundles "$bundles"
+  pnpm exec tauri bundle --bundles "$bundles"
   for image in "$bundle"/appimage/*.AppImage; do
     node scripts/appimage-license.mjs "$image" "${image%.AppImage}-SYSTEM-SOURCE-PACKAGES.txt"
   done
+else
+  pnpm exec tauri build --bundles "$bundles"
 fi
 arch=$(uname -m)
 mkdir -p /out
