@@ -23,5 +23,5 @@ Code signing and submission all turn on only when the repository secrets exist (
 ## Follow-up (2026-12-07)
 
 - The macOS app is signed with a Developer ID and notarized in every release, so the Homebrew tap's install opens without a block.
-- The official Homebrew cask is now open to it; it needs a notability review and a hand submission ([set up the repository](../how-to/set-up-the-repository.md)).
+- Signing no longer stands in the way of the official Homebrew cask; notability does. A submission by the repository owner needs 225 stars, 90 forks or 90 watchers, and on 2026-12-07 the repository had 4 stars, so the own tap stays the channel ([set up the repository](../how-to/set-up-the-repository.md)).
 - Windows: the Store and winget packages are signed by Microsoft; the GitHub installer is still unsigned and can show the SmartScreen warning.

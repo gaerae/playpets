@@ -47,7 +47,7 @@
 | Channel | How | Conditions | Source |
 |---|---|---|---|
 | GitHub releases | Push a tag and CI builds and uploads | None | The repository's `release.yml` |
-| Official Homebrew cask | `brew install --cask` | Code signing and notarization required, notability review (no numeric threshold) | [Acceptable Casks](https://docs.brew.sh/Acceptable-Casks) checked directly |
+| Official Homebrew cask | `brew install --cask` | Code signing and notarization required, notability: 75 stars, 30 forks or 30 watchers, or 225, 90 or 90 when the repository owner submits ([Package Acceptance Policy](https://docs.brew.sh/Package-Acceptance-Policy#notability)) | [Acceptable Casks](https://docs.brew.sh/Acceptable-Casks) checked directly |
 | Own Homebrew tap | `Casks/*.rb` in your own `homebrew-tap` repository | No review. Without code signing the first launch is blocked | Same document |
 | winget | YAML manifest PR to `microsoft/winget-pkgs`. `wingetcreate` generates and submits it | Free. Public installer URL and SHA256. A person reviews the first version, later ones are merged by a bot | [Submit packages](https://learn.microsoft.com/en-us/windows/package-manager/package/) checked directly |
 | Scoop, Chocolatey, Flathub, AUR | Each has its own manifest | Free | Not researched |

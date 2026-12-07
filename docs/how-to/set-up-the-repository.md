@@ -186,7 +186,7 @@ gh secret set HOMEBREW_TAP_TOKEN --repo gaerae/playpets
 
    - The app is signed with a Developer ID and notarized (step 13), so a cask install opens without a Gatekeeper prompt.
    - The account's own tap is the route the `distribute` workflow keeps up to date.
-   - The official Homebrew cask repository is open to a signed app too; it adds a notability review ([Acceptable Casks](https://docs.brew.sh/Acceptable-Casks)) and is submitted by hand.
+   - The official Homebrew cask repository takes a signed app only once it is notable: a submission by the repository owner needs 225 stars, 90 forks or 90 watchers ([Package Acceptance Policy](https://docs.brew.sh/Package-Acceptance-Policy#notability)). Below that, the own tap is the channel.
 
 ### winget
 - winget packages are manifests in `microsoft/winget-pkgs`.
