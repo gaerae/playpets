@@ -58,58 +58,32 @@ export const worldCopy = {
   creatorLink: '캐릭터 제작실 열기',
   creatorNote:
     '안내 글이 아니라 따로 있는 제작 도구 페이지가 열려요. 모습을 고르고 원하는 모습을 적으면, 내 AI 도구에 맡길 제작 키트를 받아요.',
-  discovery: '이미 Codex 펫이 있나요?',
-  discoveryLink: '펫 가져오는 법',
 };
 export const sections = {
-  // The map under the first screen: every section in groups, then the site's other pages.
-  map: {
-    label: '이 페이지에 있는 것',
-    groups: [
-      [
-        '바탕화면',
-        [
-          ['desktop', '바탕화면 모드'],
-          ['agents', '코딩 에이전트'],
-        ],
-      ],
-      [
-        '놀이터',
-        [
-          ['play', '할 수 있는 것'],
-          ['places', '장소 네 곳'],
-          ['album', '도감'],
-          ['seasons', '계절 이벤트'],
-          ['moments', '날씨와 친밀도'],
-        ],
-      ],
-      [
-        '친구',
-        [
-          ['companions', '기본 친구 넷'],
-          ['chat', '친구끼리 대화'],
-          ['ai', 'AI가 필요한 것'],
-          ['codex-pets', 'Codex 펫'],
-          ['make', '펫 데려오기와 만들기'],
-        ],
-      ],
-      [
-        '시작하기 전에',
-        [
-          ['privacy', '저장되는 것'],
-          ['download', '다운로드'],
-        ],
-      ],
-    ],
-    siteLabel: '다른 페이지',
-    site: [
-      ['/guide/', '사용 안내'],
-      ['/guide/creator-kit', '캐릭터 제작실'],
-      ['/guide/background-kit', '배경 제작실'],
-      ['/guide/faq', '자주 묻는 질문'],
-      ['/releases/', '버전과 변경 사항'],
+  // The bar under the first screen: the page's four chapters.
+  chapters: {
+    label: '페이지 차례',
+    items: [
+      ['desktop', '바탕화면'],
+      ['yard', '놀이터'],
+      ['friends', '친구'],
+      ['start', '시작하기'],
     ],
   },
+  // The yard chapter's parts, one shown at a time.
+  yardTabs: {
+    label: '놀이터 둘러보기',
+    items: [
+      ['play', '놀거리'],
+      ['places', '장소'],
+      ['album', '도감'],
+      ['seasons', '계절 이벤트'],
+      ['moments', '날씨와 친밀도'],
+    ],
+  },
+  friendsTitle: '이야기 나누는 친구들, 내 펫도 함께',
+  friendsLink: '친구와 대화하는 법 자세히 보기',
+  installLink: '시스템별 설치 방법 자세히 보기',
   play: {
     title: '놀이터에서 하는 것',
     lead: '모두 앱에서 찍은 화면이에요. AI 계정 없이 되고, 놀이터 아래쪽의 놀기에서 시작해요.',
@@ -135,7 +109,6 @@ export const sections = {
         '낚시와 곤충 채집',
         '물을 누르고 찌에 !가 뜨면 눌러요. 곤충은 맑은 날 야외에서 눌러 잡아요. 계절, 시간대, 날씨에 따라 나오는 것이 달라요.',
       ],
-      ['album', '도감', '도감 여덟 권에 {count}가지가 담겨요. 아직 못 찾은 것은 언제 어디서 찾는지 알려 줘요.'],
     ],
     link: '놀이 안내 전체 보기',
   },
@@ -247,7 +220,6 @@ export const sections = {
       ['장소와 계절', '—', '날씨와 시간대가 바뀌는 네 장소, 계절 이벤트와 계절 옷'],
     ],
     source: 'Codex 펫 열: OpenAI 펫 안내, 2026년 10월 기준',
-    seePlay: '노는 모습 보기',
   },
   codexPlusTitle: ['ChatGPT 펫이 있나요?', '그대로 데려와요.'],
   codexPlusLead:
@@ -319,7 +291,6 @@ export const sections = {
     ],
     kind: 'PlayPets는 하루 종일 켜 두는 아늑한 데스크톱 컴패니언이에요. 내가 할 일을 하는 동안 친구들이 곁에 있어 줘요.',
     link: '바탕화면 모드 자세히 보기',
-    agents: '코딩 에이전트와 함께 보기',
   },
   togetherTitle: '친구끼리도 대화해요',
   togetherBody:

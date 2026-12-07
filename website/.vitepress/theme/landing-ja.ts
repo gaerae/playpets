@@ -60,58 +60,32 @@ export const worldCopy = {
   creatorLink: 'キャラクター制作室を開く',
   creatorNote:
     '読みものではなく、別の制作ツールのページが開きます。見た目を選んで希望を書くと、AIツールに渡す制作キットを保存できます。',
-  discovery: 'Codexのペット、もういますか？',
-  discoveryLink: 'ペットの取り込み方',
 };
 export const sections = {
-  // The map under the first screen: every section in groups, then the site's other pages.
-  map: {
-    label: 'このページの内容',
-    groups: [
-      [
-        'デスクトップ',
-        [
-          ['desktop', 'デスクトップモード'],
-          ['agents', 'コーディングエージェント'],
-        ],
-      ],
-      [
-        '庭',
-        [
-          ['play', '庭でできること'],
-          ['places', '4つの場所'],
-          ['album', '図鑑'],
-          ['seasons', '季節のイベント'],
-          ['moments', '天気となかよし度'],
-        ],
-      ],
-      [
-        '友だち',
-        [
-          ['companions', 'はじめからいる4人'],
-          ['chat', '友だち同士の会話'],
-          ['ai', 'AIが要ること'],
-          ['codex-pets', 'Codexのペット'],
-          ['make', 'ペットを迎える、作る'],
-        ],
-      ],
-      [
-        'はじめる前に',
-        [
-          ['privacy', '保存されるもの'],
-          ['download', 'ダウンロード'],
-        ],
-      ],
-    ],
-    siteLabel: 'ほかのページ',
-    site: [
-      ['/guide/', '使い方'],
-      ['/guide/creator-kit', 'キャラクター制作室'],
-      ['/guide/background-kit', '背景制作室'],
-      ['/guide/faq', 'よくある質問'],
-      ['/releases/', 'リリースノート'],
+  // The bar under the first screen: the page's four chapters.
+  chapters: {
+    label: 'ページの章',
+    items: [
+      ['desktop', 'デスクトップ'],
+      ['yard', '庭'],
+      ['friends', '友だち'],
+      ['start', 'はじめる'],
     ],
   },
+  // The yard chapter's parts, one shown at a time.
+  yardTabs: {
+    label: '庭の見どころ',
+    items: [
+      ['play', '遊び'],
+      ['places', '場所'],
+      ['album', '図鑑'],
+      ['seasons', '季節のイベント'],
+      ['moments', '天気となかよし度'],
+    ],
+  },
+  friendsTitle: 'おしゃべりする友だちと、あなたのペットも',
+  friendsLink: '友だちとの会話をくわしく見る',
+  installLink: 'システムごとのインストール方法',
   play: {
     title: '庭でできること',
     lead: 'どれもアプリで撮った画面です。AIアカウントなしで遊べて、庭の下にある「遊ぶ」から始めます。',
@@ -136,11 +110,6 @@ export const sections = {
         'play-fishing',
         '釣りと虫とり',
         '水面をクリックし、浮きに「!」が出たらもう一度クリックします。虫は晴れた屋外でクリックしてつかまえます。季節、時間帯、天気によって出会えるものが変わります。',
-      ],
-      [
-        'album',
-        '図鑑',
-        '8冊の図鑑に{count}種類が載ります。まだ見つけていないものには、いつどこで探せばいいかが書いてあります。',
       ],
     ],
     link: '遊び方ガイドを読む',
@@ -254,7 +223,6 @@ export const sections = {
       ['場所と季節', '—', '天気と時間帯が移り変わる4つの場所、季節のイベント、季節の着替え'],
     ],
     source: 'Codexのペットの列：OpenAIのペットガイド（2026年10月時点）',
-    seePlay: '遊ぶようすを見る',
   },
   codexPlusTitle: ['ChatGPTのペットがいるなら、', 'そのまま連れてこられます。'],
   codexPlusLead:
@@ -328,7 +296,6 @@ export const sections = {
     ],
     kind: 'PlayPetsは一日じゅうつけておける、心地よいデスクトップコンパニオンです。やることを進めるあいだ、友だちがそばにいてくれます。',
     link: 'デスクトップモードについて詳しく見る',
-    agents: 'コーディングエージェントと見る',
   },
   togetherTitle: '友だち同士でも話します',
   togetherBody:

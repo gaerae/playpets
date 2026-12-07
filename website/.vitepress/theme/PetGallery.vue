@@ -46,9 +46,9 @@ const select = (id: string) => {
 };
 </script>
 <template>
-  <section class="pet-gallery" id="companions">
+  <div class="pet-gallery" id="companions">
     <header>
-      <h2>{{ words.galleryTitle }}</h2>
+      <h3 class="part-title">{{ words.galleryTitle }}</h3>
       <p class="section-lead">{{ words.galleryLead }}</p>
     </header>
     <div class="pet-detail">
@@ -59,7 +59,7 @@ const select = (id: string) => {
         </button>
       </div>
       <div class="pet-description">
-        <h3>{{ selected.displayName }}</h3>
+        <h4>{{ selected.displayName }}</h4>
         <p>{{ words.petNotes[selected.id] }}</p>
         <p>{{ words.selectedLead }}</p>
         <div class="choice-group pose-controls" role="group" :aria-label="words.posesLabel">
@@ -69,5 +69,5 @@ const select = (id: string) => {
         <p class="pet-download-hint">{{ words.galleryDownloadHint }}</p>
       </div>
     </div>
-  </section>
+  </div>
 </template>

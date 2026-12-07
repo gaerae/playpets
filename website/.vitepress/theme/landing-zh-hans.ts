@@ -49,58 +49,32 @@ export const worldCopy = {
   creatorLink: '打开角色制作室',
   creatorNote:
     '会打开一个单独的制作工具页面，而不是说明文字：选好样子、写下想要的模样，就能下载交给 AI 工具的制作套件。',
-  discovery: '已经有 Codex 宠物了？',
-  discoveryLink: '如何导入宠物',
 };
 export const sections = {
-  // The map under the first screen: every section in groups, then the site's other pages.
-  map: {
-    label: '本页内容',
-    groups: [
-      [
-        '桌面',
-        [
-          ['desktop', '桌面模式'],
-          ['agents', '编码代理'],
-        ],
-      ],
-      [
-        '乐园',
-        [
-          ['play', '能做的事'],
-          ['places', '四个地点'],
-          ['album', '图鉴'],
-          ['seasons', '季节活动'],
-          ['moments', '天气和亲密度'],
-        ],
-      ],
-      [
-        '伙伴',
-        [
-          ['companions', '自带的四位伙伴'],
-          ['chat', '伙伴之间聊天'],
-          ['ai', '哪些需要 AI'],
-          ['codex-pets', 'Codex 宠物'],
-          ['make', '带来或制作宠物'],
-        ],
-      ],
-      [
-        '开始之前',
-        [
-          ['privacy', '保存在哪里'],
-          ['download', '下载'],
-        ],
-      ],
-    ],
-    siteLabel: '其他页面',
-    site: [
-      ['/guide/', '使用指南'],
-      ['/guide/creator-kit', '角色制作室'],
-      ['/guide/background-kit', '背景制作室'],
-      ['/guide/faq', '常见问题'],
-      ['/releases/', '版本与更新说明'],
+  // The bar under the first screen: the page's four chapters.
+  chapters: {
+    label: '本页章节',
+    items: [
+      ['desktop', '桌面'],
+      ['yard', '乐园'],
+      ['friends', '伙伴'],
+      ['start', '开始使用'],
     ],
   },
+  // The yard chapter's parts, one shown at a time.
+  yardTabs: {
+    label: '乐园看点',
+    items: [
+      ['play', '能做的事'],
+      ['places', '地点'],
+      ['album', '图鉴'],
+      ['seasons', '季节活动'],
+      ['moments', '天气和亲密度'],
+    ],
+  },
+  friendsTitle: '会聊天的伙伴，你的宠物也能来',
+  friendsLink: '详细了解和伙伴聊天',
+  installLink: '各系统的安装方法',
   play: {
     title: '在乐园里能做的事',
     lead: '以下都是应用里的真实画面。都不需要 AI 账号，从乐园下方的“玩耍”开始。',
@@ -118,7 +92,6 @@ export const sections = {
         '钓鱼和捉虫',
         '点水面，浮漂上出现“!”时再点一下。晴天在户外点虫子就能捉到。能遇到什么取决于季节、时段和天气。',
       ],
-      ['album', '图鉴', '八册图鉴，共 {count} 种。还没找到的会写明什么时候、在哪里找。'],
     ],
     link: '阅读完整玩法指南',
   },
@@ -228,7 +201,6 @@ export const sections = {
       ['地点与季节', '—', '天气和时段会变的四个地点、季节活动和季节服装'],
     ],
     source: 'Codex 宠物一栏：OpenAI 宠物指南，截至 2026 年 10 月',
-    seePlay: '看看它们怎么玩',
   },
   codexPlusTitle: ['已经有 ChatGPT 宠物？', '直接带过来。'],
   codexPlusLead:
@@ -292,7 +264,6 @@ export const sections = {
     ],
     kind: 'PlayPets 是一款整天开着也不打扰的温馨桌面伴侣，你忙自己的事，伙伴们就在旁边陪着。',
     link: '了解桌面模式',
-    agents: '看看编码代理',
   },
   togetherTitle: '伙伴之间也会聊天',
   togetherBody: '在对话里叫来另一位伙伴，或点“玩耍 → 一起玩 → 聊聊天”。聊聊天需要至少两位已连接 AI 的伙伴。',

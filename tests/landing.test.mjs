@@ -62,13 +62,11 @@ test('the first screen names the coding agents and every question on the landing
   const landing = read('website/.vitepress/theme/Landing.vue');
   assert.match(landing, /class="hero-agents" :href="path\('\/guide\/agents'\)"/);
   assert.ok(landing.indexOf('class="hero-agents"') < landing.indexOf('<WorldPreview'));
-  assert.match(landing, /t\.discovery \}\} <a :href="path\('\/guide\/import'\)">\{\{ t\.discoveryLink \}\}/);
+  // "Have ChatGPT pets?" is answered by the link to importing them, once.
+  assert.match(landing, /class="codex-note">\{\{ t\.diffNote \}\} <a :href="path\('\/guide\/import'\)">/);
+  assert.equal(landing.match(/path\('\/guide\/import'\)/g).length, 1);
   // A phone gets the small chat window, whose words stay readable at that width.
   assert.match(landing, /<source media="\(max-width: 640px\)" :srcset="shotUrl\('mini-chat'\)"/);
-  for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
-    const { worldCopy } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
-    assert.ok(worldCopy.discoveryLink?.length, lang);
-  }
 });
 
 // Most visitors have no Codex pet yet: the first words say friends come with the app, and Codex
@@ -170,8 +168,7 @@ test("lower on the landing, a compact block sets a Codex pet's features beside P
 
 test('real captures show play right after the coding agents, the same pictures in every language', async () => {
   const landing = read('website/.vitepress/theme/Landing.vue');
-  assert.ok(landing.indexOf('class="work-story') < landing.indexOf('class="play-story" id="play"'));
-  assert.match(landing, /<a href="#play">\{\{ t\.compare\.seePlay \}\}/);
+  assert.ok(landing.indexOf('class="work-story') < landing.indexOf('id="play"'));
   assert.match(landing, /v-for="\(\[name, title, body\]\) in t\.play\.shots"/);
   const { CAPTURE_VERSION } = await import('../scripts/site-content.mjs');
   const en = (await import('../website/.vitepress/theme/landing-en.ts')).sections;
@@ -180,13 +177,13 @@ test('real captures show play right after the coding agents, the same pictures i
   for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
     const { sections } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
     const names = sections.play.shots.map(([name]) => name);
-    assert.deepEqual(names, ['play-garden', 'play-tag', 'play-dig', 'play-fishing', 'album'], lang);
+    // The album has a tab of its own beside these, so no capture of it here.
+    assert.deepEqual(names, ['play-garden', 'play-tag', 'play-dig', 'play-fishing'], lang);
     for (const [name, title, body] of sections.play.shots) {
       assert.ok(title.length && body.length, `${lang}: ${name}`);
       assert.ok(existsSync(`website/public/shots/${CAPTURE_VERSION}/${lang}/${name}.webp`), `${lang}: ${name}`);
     }
     for (const key of ['title', 'lead', 'link']) assert.ok(sections.play[key]?.length, `${lang}: play.${key}`);
-    assert.ok(sections.compare.seePlay?.length, `${lang}: compare.seePlay`);
   }
 });
 
@@ -194,7 +191,7 @@ test('real captures show play right after the coding agents, the same pictures i
 // scene draws them on the app's own desktop grass, and each point wears a painted icon.
 test('right after the yard, the landing takes the friends out onto the desktop, in every language', async () => {
   const landing = read('website/.vitepress/theme/Landing.vue');
-  assert.match(landing, /<section class="desk-story" id="desktop">/);
+  assert.match(landing, /<section class="chapter" id="desktop"><div class="desk-story">/);
   assert.match(landing, /href="#desktop">\{\{ t\.meet \}\}/);
   assert.match(landing, /<DeskStory /);
   const desk = read('website/.vitepress/theme/DeskStory.vue');
@@ -216,7 +213,7 @@ test('right after the yard, the landing takes the friends out onto the desktop, 
     const { sections } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
     const { strings } = await import(`../src/core/strings/${lang}.js`);
     const { desk } = sections;
-    for (const key of ['title', 'lead', 'kind', 'link', 'agents']) assert.ok(desk[key]?.length, `${lang}: desk.${key}`);
+    for (const key of ['title', 'lead', 'kind', 'link']) assert.ok(desk[key]?.length, `${lang}: desk.${key}`);
     assert.deepEqual(
       desk.points.map(([icon]) => icon),
       en.points.map(([icon]) => icon),
@@ -253,7 +250,7 @@ test('the landing counts the album from the catalog, so a new find needs no copy
     const source = read(`website/.vitepress/theme/landing-${lang}.ts`);
     assert.doesNotMatch(source, /\b100\b/, lang);
     const { sections } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
-    assert.match(sections.play.shots.find(([name]) => name === 'album')[2], /\{count\}/, lang);
+    assert.match(sections.album.lead, /\{count\}/, lang);
     assert.ok(
       sections.compare.rows.some(row => row[2].includes('{count}')),
       lang,
@@ -758,7 +755,7 @@ test('the landing shows the weather’s moments and every closeness level, in ev
 test('the landing shows each place in its own art, by the app’s own name, in every language', async () => {
   const { PREVIEW_PLACES } = await import('../scripts/site-content.mjs');
   const landing = read('website/.vitepress/theme/Landing.vue');
-  assert.match(landing, /<section class="places-story" id="places">/);
+  assert.match(landing, /<div class="places-story" id="places" role="tabpanel"/);
   assert.ok(landing.indexOf('class="play-story"') < landing.indexOf('class="places-story"'));
   assert.ok(landing.indexOf('class="places-story"') < landing.indexOf('<AlbumBooks'));
   assert.match(landing, /<PlaceCards /);
@@ -837,40 +834,114 @@ test('the landing says what granting a friend’s wish gives, in every language'
   assert.match(landing, /path\('\/guide\/play#wishes'\)/);
 });
 
-// The landing is long: right under the first screen, a map names every section in groups, with a
-// link to each, and the site's other pages, so a visitor sees what is here before scrolling.
-test('a map under the first screen links every section of the landing and the site’s other pages, in every language', async () => {
+// The landing reads as four chapters. A slim bar under the first screen names them, sticks under
+// the site's header, lights the chapter being read (an observer, no scroll handler) and jumps to it.
+test('the landing is four chapters under a bar that sticks and lights the one being read, in every language', async () => {
   const landing = read('website/.vitepress/theme/Landing.vue');
   const gallery = read('website/.vitepress/theme/PetGallery.vue');
-  assert.ok(landing.indexOf('class="hero"') < landing.indexOf('class="landing-map"'));
-  assert.ok(landing.indexOf('class="landing-map"') < landing.indexOf('class="desk-story"'));
-  assert.match(landing, /<nav class="landing-map" :aria-label="t\.map\.label">/);
-  // Every section but the first screen has a stable id, and the map lists each one once.
-  const sections = [...`${landing}${gallery}`.matchAll(/<section\b[^>]*>/g)].map(([tag]) => tag);
-  const ids = sections.filter(tag => !/class="hero"/.test(tag)).map(tag => tag.match(/ id="([a-z-]+)"/)?.[1]);
-  assert.ok(ids.every(Boolean), `a section without an id: ${sections.join(' ')}`);
-  let first;
-  for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
-    const { sections: words } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
-    const listed = words.map.groups.flatMap(([, links]) => links.map(([id]) => id));
-    assert.deepEqual([...listed].sort(), [...ids].sort(), lang);
-    // The same order and groups in every language, each with its own words.
-    const shape = words.map.groups.map(([, links]) => links.map(([id]) => id).join());
-    first ??= shape;
-    assert.deepEqual(shape, first, lang);
-    for (const [title, links] of words.map.groups) {
-      assert.ok(title.length, lang);
-      for (const [id, label] of links) assert.ok(label.length && label.length <= 24, `${lang}: ${id}`);
-    }
-    assert.ok(words.map.label.length && words.map.siteLabel.length, lang);
-    for (const [page, label] of words.map.site) {
-      assert.ok(label.length, lang);
-      const file = `website/${lang === 'en' ? '' : `${lang}/`}${page.slice(1).replace(/\/$/, '/index')}.md`;
-      assert.ok(existsSync(file.replace('/index/index', '/index')), `${lang}: ${page}`);
-    }
+  const css = read('website/.vitepress/theme/landing.css');
+  const CHAPTERS = [
+    ['desktop', '/guide/desktop'],
+    ['yard', '/guide/play'],
+    ['friends', '/guide/chat'],
+    ['start', '/guide/install'],
+  ];
+  assert.doesNotMatch(`${landing}${css}`, /landing-map/);
+  assert.deepEqual(
+    [...landing.matchAll(/<section class="chapter" id="([a-z]+)">/g)].map(([, id]) => id),
+    CHAPTERS.map(([id]) => id),
+  );
+  assert.ok(landing.indexOf('class="hero"') < landing.indexOf('<nav class="chapter-bar"'));
+  assert.ok(landing.indexOf('<nav class="chapter-bar"') < landing.indexOf('id="desktop"'));
+  // One h1 on the page and one h2 per chapter; a part inside a chapter is an h3.
+  const page = `${landing}${gallery}`;
+  assert.equal(page.match(/<h1\b/g).length, 1);
+  assert.equal(page.match(/<h2\b/g).length, CHAPTERS.length);
+  assert.doesNotMatch(gallery, /<section\b/);
+  for (const [id, guide] of CHAPTERS) {
+    const start = landing.indexOf(`<section class="chapter" id="${id}">`);
+    const chapter = landing.slice(start, landing.indexOf('</section>', start));
+    assert.equal(chapter.match(/<h2\b/g)?.length, 1, `${id}: one h2`);
+    // It ends with one link to its guide page.
+    const more = chapter.lastIndexOf('<p class="chapter-more"><a class="more" ');
+    assert.ok(more > 0, `${id}: chapter-more`);
+    assert.ok(chapter.slice(more).includes(`:href="path('${guide}')"`), `${id}: ${guide}`);
+    assert.equal(chapter.slice(more).match(/<a\b/g).length, 1, `${id}: nothing after it`);
   }
-  // Jumping to a section leaves its heading clear of the bar at the top.
-  assert.match(read('website/.vitepress/theme/landing.css'), /\.landing \[id\] \{\s*scroll-margin-top:/);
+  // Links into the old sections still land: every id the long page had is still on it.
+  for (const id of [
+    'desktop',
+    'agents',
+    'play',
+    'places',
+    'album',
+    'seasons',
+    'moments',
+    'companions',
+    'chat',
+    'ai',
+    'codex-pets',
+    'make',
+    'privacy',
+    'download',
+  ])
+    assert.match(page, new RegExp(` id="${id}"`), id);
+  // The bar: links to the chapters, the current one marked, found by an observer.
+  assert.match(landing, /<nav class="chapter-bar" :aria-label="t\.chapters\.label">/);
+  assert.match(landing, /<a :href="`#\$\{id\}`" :aria-current="current === id \? 'true' : undefined">/);
+  assert.match(landing, /new IntersectionObserver\(/);
+  assert.match(landing, /observer\?\.disconnect\(\)/);
+  assert.doesNotMatch(landing, /addEventListener\('scroll'|behavior: 'smooth'/);
+  assert.match(css, /\.chapter-bar \{[^}]*position: sticky;[^}]*top: /s);
+  assert.match(css, /\.chapter-bar ul \{[^}]*overflow-x: auto;/s);
+  assert.match(css, /\.chapter-bar a:focus-visible \{/);
+  assert.match(css, /\.chapter-bar a\[aria-current="true"\] \{/);
+  // A jump leaves a heading clear of the header and the bar.
+  assert.match(css, /\.landing \[id\] \{\s*scroll-margin-top:/);
+  const room = text => [...text].reduce((n, c) => n + (c.codePointAt(0) >= 0x2e80 ? 2 : 1), 0);
+  for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
+    const { sections } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
+    assert.equal('map' in sections, false, `${lang}: no map`);
+    assert.ok(sections.chapters.label.length, lang);
+    assert.deepEqual(
+      sections.chapters.items.map(([id]) => id),
+      CHAPTERS.map(([id]) => id),
+      lang,
+    );
+    for (const [id, label] of sections.chapters.items) assert.ok(label.length && room(label) <= 14, `${lang}: ${id}`);
+    for (const key of ['friendsTitle', 'friendsLink', 'installLink'])
+      assert.ok(sections[key]?.length, `${lang}: ${key}`);
+  }
+});
+
+// The yard's five parts are one chapter: one part shows at a time, under tabs a keyboard can move
+// through. Every part stays in the page's HTML, and a link to a part's old anchor opens its tab.
+test('the yard chapter shows one part at a time behind tabs, and an old anchor opens its tab', async () => {
+  const landing = read('website/.vitepress/theme/Landing.vue');
+  const css = read('website/.vitepress/theme/landing.css');
+  const TABS = ['play', 'places', 'album', 'seasons', 'moments'];
+  assert.match(landing, /role="tablist" :aria-label="t\.yardTabs\.label"/);
+  assert.match(landing, /role="tab" :aria-selected="tab === id" :aria-controls="id" :tabindex="tab === id \? 0 : -1"/);
+  for (const id of TABS)
+    assert.match(
+      landing,
+      new RegExp(`id="${id}" role="tabpanel" aria-labelledby="tab-${id}" :hidden="tab !== '${id}'"`),
+      id,
+    );
+  for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) assert.match(landing, new RegExp(`\\b${key}: `), key);
+  assert.match(landing, /addEventListener\('hashchange', openFromHash\)/);
+  assert.match(landing, /removeEventListener\('hashchange', openFromHash\)/);
+  assert.match(css, /\.choice-group button\[aria-selected="true"\]/);
+  for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
+    const { sections } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
+    assert.ok(sections.yardTabs.label.length, lang);
+    assert.deepEqual(
+      sections.yardTabs.items.map(([id]) => id),
+      TABS,
+      lang,
+    );
+    for (const [id, label] of sections.yardTabs.items) assert.ok(label.length, `${lang}: ${id}`);
+  }
 });
 
 // A studio is a tool, not a page to read: the landing says so where it sends people there.

@@ -53,58 +53,32 @@ export const worldCopy = {
   creatorLink: 'Open the Character studio',
   creatorNote:
     'It opens on its own page, a tool rather than a guide: pick a look, describe it and download a kit for your AI tool to draw from.',
-  discovery: 'Already have a Codex pet?',
-  discoveryLink: 'How to import a pet',
 };
 export const sections = {
-  // The map under the first screen: every section in groups, then the site's other pages.
-  map: {
-    label: 'On this page',
-    groups: [
-      [
-        'On your desktop',
-        [
-          ['desktop', 'Out on the desktop'],
-          ['agents', 'Coding agents'],
-        ],
-      ],
-      [
-        'In the yard',
-        [
-          ['play', 'Things to do'],
-          ['places', 'Four places'],
-          ['album', 'The album'],
-          ['seasons', 'Seasonal events'],
-          ['moments', 'Weather and closeness'],
-        ],
-      ],
-      [
-        'Friends',
-        [
-          ['companions', 'Starter friends'],
-          ['chat', 'Friends chat together'],
-          ['ai', 'What needs an AI'],
-          ['codex-pets', 'Codex pets'],
-          ['make', 'Bring in or make pets'],
-        ],
-      ],
-      [
-        'Before you start',
-        [
-          ['privacy', 'Privacy'],
-          ['download', 'Download'],
-        ],
-      ],
-    ],
-    siteLabel: 'Elsewhere on the site',
-    site: [
-      ['/guide/', 'Guide'],
-      ['/guide/creator-kit', 'Character studio'],
-      ['/guide/background-kit', 'Background studio'],
-      ['/guide/faq', 'FAQ'],
-      ['/releases/', 'Release notes'],
+  // The bar under the first screen: the page's four chapters.
+  chapters: {
+    label: 'Chapters on this page',
+    items: [
+      ['desktop', 'Desktop'],
+      ['yard', 'The yard'],
+      ['friends', 'Friends'],
+      ['start', 'Get started'],
     ],
   },
+  // The yard chapter's parts, one shown at a time.
+  yardTabs: {
+    label: 'Parts of the yard',
+    items: [
+      ['play', 'Things to do'],
+      ['places', 'Places'],
+      ['album', 'Album'],
+      ['seasons', 'Seasons'],
+      ['moments', 'Weather and closeness'],
+    ],
+  },
+  friendsTitle: 'Friends who talk back, and room for yours',
+  friendsLink: 'All about talking with friends',
+  installLink: 'How to install it on your system',
   play: {
     title: 'What you can do in the yard',
     lead: 'Every picture here is from the app. None of it needs an AI account: start from Play at the bottom of the yard.',
@@ -130,7 +104,6 @@ export const sections = {
         'Fishing and bugs',
         'Click the water, then click again when ! appears over the float. Click a bug outdoors on a clear day to catch it. What you find depends on the season, time of day and weather.',
       ],
-      ['album', 'Album', '{count} entries in eight books. Ones you haven’t found yet say when and where to look.'],
     ],
     link: 'Read the full play guide',
   },
@@ -249,7 +222,6 @@ export const sections = {
       ['Places and seasons', '—', 'Four places with weather and time of day, seasonal events and seasonal outfits'],
     ],
     source: 'Codex pet column: OpenAI’s pet guide, October 2026',
-    seePlay: 'See them play',
   },
   codexPlusTitle: ['Have ChatGPT pets?', 'Bring them along.'],
   codexPlusLead:
@@ -323,7 +295,6 @@ export const sections = {
     ],
     kind: 'PlayPets is a Desktop Companion: a cozy app you leave open all day, with friends who keep you company while you get on with things.',
     link: 'All about desktop mode',
-    agents: 'See a coding agent',
   },
   togetherTitle: 'Friends talk to each other too',
   togetherBody:
