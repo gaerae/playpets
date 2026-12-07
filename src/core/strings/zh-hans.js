@@ -1152,7 +1152,7 @@ export const strings = {
   'snowman.melt': ['再见啦，之前的雪人，谢谢你！', '之前的雪人融化了……'],
   'catch.fish_moon_carp': '月光鲤',
   'catch.bug_golden_firefly': '金色萤火虫',
-  'catch.fish_pale_chub': '宽鳍鱲',
+  'catch.fish_pale_chub': '婚姻色宽鳍鱲',
   'catch.bug_garden_snail': '蜗牛',
   'catch.bug_tree_frog': '树蛙',
   'garden.kind_lacecap_hydrangea': '山绣球',

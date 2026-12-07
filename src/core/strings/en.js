@@ -1243,7 +1243,7 @@ export const strings = {
   'snowman.melt': ['Bye, old snowman. Thank you!', 'The old one melted away…'],
   'catch.fish_moon_carp': 'Moonlight carp',
   'catch.bug_golden_firefly': 'Golden firefly',
-  'catch.fish_pale_chub': 'Pale chub',
+  'catch.fish_pale_chub': 'Pale chub in breeding colours',
   'catch.bug_garden_snail': 'Garden snail',
   'catch.bug_tree_frog': 'Tree frog',
   'garden.kind_lacecap_hydrangea': 'Lacecap hydrangea',

@@ -255,7 +255,7 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 | Event | In the yard | Gift, on its dates only |
 |---|---|---|
 | Cherry blossom festival | Petals drift everywhere and more butterflies come out; friends gather for [flower viewing](#flower-viewing) | A cherry sapling |
-| Rainy season | Rain comes more often, and snails and tree frogs come out in it (now and then on a clear morning too). Pale chub come up in the water, and seeds planted now may grow lacecap hydrangeas | An umbrella stand |
+| Rainy season | Rain comes more often, and snails and tree frogs come out in it (now and then on a clear morning too). Pale chub in breeding colours come up in the water, and seeds planted now may grow lacecap hydrangeas | An umbrella stand |
 | Firefly nights | More fireflies at night, and a golden one to catch | A watermelon |
 | Harvest moon | The moonlight carp comes up in the water at night. Called up by hand, the full moon shows. On its own, the moon rises big and golden on the nights around the event's first full moon (two days either side, as at Chuseok and the Mid-Autumn Festival) and keeps its phase on the others | A pumpkin |
 | Falling leaves | Piles of leaves lie on the grass. Now and then a friend jumps into one and the leaves fly; click a pile to send one in | A leaf rake |

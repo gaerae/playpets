@@ -96,3 +96,41 @@ test('nothing a person reads sends a waiting gift to a gift box', () => {
     assert.equal(line, undefined, `${file} still has the gift box`);
   }
 });
+
+// Japanese runs its words together and the album keeps a phrase whole (dialog.css keep-all), so a
+// long name with nowhere to break broke between any two letters on a narrow card
+// ("ウエディングシュー/ズ"). A name of ten letters or more marks where it may break (​), and
+// never before a long-vowel mark or a small kana, which may not start a line.
+test('a long Japanese name in the album says where it may break', async () => {
+  const { strings: ja } = await import('../src/core/strings/ja.js');
+  const { NAME_KEYS } = await import('../src/yard/catalog.js');
+  const unbroken = [];
+  for (const [list, prefix] of Object.entries(NAME_KEYS))
+    for (const kind of catalog[list]) {
+      const name = ja[prefix + kind.id];
+      if (typeof name !== 'string') continue;
+      assert.doesNotMatch(name, /​[ーァィゥェォッャュョヮぁぃぅぇぉっゃゅょ]/, name);
+      if ([...name.replaceAll('​', '')].length >= 10 && !name.includes('​')) unbroken.push(name);
+    }
+  assert.deepEqual(unbroken, []);
+});
+
+// Two cards in one book under one name read as the same find twice ("Pale chub" for the minnow and
+// for the rainy season's pale chub in breeding colours).
+test('no two kinds in a book share a name, in any language', async () => {
+  const { NAME_KEYS } = await import('../src/yard/catalog.js');
+  const same = [];
+  for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
+    const { strings } = await import(`../src/core/strings/${lang}.js`);
+    for (const [list, prefix] of Object.entries(NAME_KEYS)) {
+      const seen = new Map();
+      for (const kind of catalog[list]) {
+        const name = strings[prefix + kind.id];
+        if (typeof name !== 'string') continue;
+        if (seen.has(name)) same.push(`${lang} ${list}: ${seen.get(name)} and ${kind.id} are both ${name}`);
+        seen.set(name, kind.id);
+      }
+    }
+  }
+  assert.deepEqual(same, []);
+});

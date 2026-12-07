@@ -41,6 +41,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 ### Fixed
 
 - Dragging across the names in the menu at the bottom right, or in the panels it opens, no longer selects their text.
+- The rainy season's pale chub is named for its breeding colours, so the Aquatic life book no longer has two cards called Pale chub.
+- Long Japanese names in the album, such as the wedding dresses, break between their words instead of in the middle of one.
 - When the window turns small or large again, a friend standing still no longer stays drawn over a friend in front of it until it moves, and gifts stand on the new floor, which Linux could leave behind.
 - Grok Build's terminal hooks that name their event in camelCase (`hookEventName`) show on its friend again, and a Qoder turn that ends on a rate limit or a sign-in error says so instead of a plain error.
 - In Korean, a friend whose name ends in an English r, such as Clover, takes the particle for a name that ends in a vowel, as the name is read aloud.
@@ -78,6 +80,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The landing says the sleigh comes right after the tree grows and that clicking Santa calls it again, that an event's gifts come one a day you play together, that Santa's sack fills the Christmas gifts from December 15 to 25, and that friends bring seeds or a sapling once every gift has come.
 - The landing page says what granting a friend's wish brings: it grows a little closer and sometimes brings a gift.
 - The guide says a snowman can be built as often as you like.
+- The guide calls the rainy season's fish the pale chub in breeding colours.
 - The coding agents guide says how friends come to help a busy friend while its agent's subagents work.
 - The guide says the Microsoft Store version shows a waiting update without a version number.
 

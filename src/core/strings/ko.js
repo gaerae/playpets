@@ -1187,7 +1187,7 @@ export const strings = {
   'snowman.melt': ['잘 가, 먼저 있던 눈사람. 고마웠어!', '먼저 있던 눈사람이 녹았네…'],
   'catch.fish_moon_carp': '달빛 잉어',
   'catch.bug_golden_firefly': '금빛 반딧불이',
-  'catch.fish_pale_chub': '피라미',
+  'catch.fish_pale_chub': '혼인색 피라미',
   'catch.bug_garden_snail': '달팽이',
   'catch.bug_tree_frog': '청개구리',
   'garden.kind_lacecap_hydrangea': '산수국',
