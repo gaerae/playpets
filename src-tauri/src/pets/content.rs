@@ -659,7 +659,7 @@ mod tests {
         // (tests/finds-come-alive.test.mjs).
         assert_eq!(scale("bug_out", "ladybug"), 0.55);
         assert!(scale("bug_out", "firefly") < scale("bug_out", "swallowtail"));
-        assert_eq!(scale("treasure_out", "freshwater_pearl"), 0.85);
+        assert_eq!(scale("treasure_out", "freshwater_pearl"), 1.15);
         assert_eq!(scale("track_out", "water_deer"), 1.3);
         assert!(scale("track_out", "sparrow") < scale("track_out", "cat"));
         assert_eq!(scale("bug_out", "no-such-bug"), 1.0);
@@ -687,11 +687,11 @@ mod tests {
             Some(110.0)
         );
         let tall = |id: &str| box_h * GIFT_SCALE * scale(id) * c.gift_foot("treasure_out") / 110.0;
-        assert!((tall("wedding_dress") - 0.9).abs() < 1e-9, "{}", tall("wedding_dress"));
-        assert!((tall("wedding_cake") - 0.65).abs() < 1e-9);
+        assert!((tall("wedding_dress") - 1.2).abs() < 1e-9, "{}", tall("wedding_dress"));
+        assert!((tall("wedding_cake") - 0.9).abs() < 1e-9);
         assert!(tall("wedding_cake") > tall("bridal_bouquet") && tall("bridal_bouquet") > tall("satin_heels"));
-        assert_eq!(scale("freshwater_pearl"), 0.85);
-        assert!((scale("toy_robot") - (0.85 + 0.4 * (10f64.ln() / 12f64.ln()))).abs() < 1e-12);
+        assert_eq!(scale("freshwater_pearl"), 1.15);
+        assert!((scale("toy_robot") - (1.15 + 0.55 * (10f64.ln() / 12f64.ln()))).abs() < 1e-12);
         assert!(
             scale("wedding_rings") < scale("toy_robot"),
             "the rings keep their length"

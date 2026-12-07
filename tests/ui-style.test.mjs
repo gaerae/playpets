@@ -55,6 +55,28 @@ test('every notice a press closes is pressed the same way, never selected', asyn
   assert.match(css, /(?:^|\})\.toast>span:has\(\.toast-action\)\{cursor:default;?\}/);
 });
 
+// The dock and the panels it opens are pressed, never read like a page: a drag across a button's
+// name would select it and leave the yard with a blue highlight. They hold no field to type in.
+test('the dock and its panels are pressed, never selected', async () => {
+  const css = await styles(),
+    html = await readFile('src/index.html', 'utf8');
+  for (const selector of ['.yard-dock', '.dock-panel']) {
+    const rules = [...css.matchAll(/(?:^|\})([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) =>
+      sel.split(',').some(s => s.trim() === selector),
+    );
+    assert.ok(
+      rules.some(([, , body]) => /(?:^|;)user-select:none/.test(body) && /-webkit-user-select:none/.test(body)),
+      selector,
+    );
+  }
+  for (const id of ['scene-menu', 'yard-controls-panel', 'play-panel']) {
+    const start = html.indexOf(`id="${id}"`);
+    const end = html.indexOf('</div>\n', html.indexOf('dock-panel-body', start));
+    assert.ok(start > 0, id);
+    assert.doesNotMatch(html.slice(start, end), /<textarea|<input(?![^>]*type="(?:file|checkbox|radio|range)")/, id);
+  }
+});
+
 test('panels, controls and cards share restrained corner tokens while switches stay round', async () => {
   const css = await styles();
   for (const token of ['panel', 'control', 'card']) assert.match(css, new RegExp(`--radius-${token}:\\d+px`));

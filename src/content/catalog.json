@@ -1193,8 +1193,8 @@
     {
       "id": "treasure_out",
       "grow": [
-        [1, 0.85],
-        [12, 1.25]
+        [1, 1.15],
+        [12, 1.7]
       ],
       "friendHeight": 110,
       "list": "treasures",
@@ -3600,7 +3600,7 @@
     {
       "id": "bridal_bouquet",
       "length": 14,
-      "stands": 0.58,
+      "stands": 0.76,
       "art": "discovery/bridal_bouquet.svg",
       "rarity": "common",
       "weight": 1,
@@ -3615,7 +3615,7 @@
     {
       "id": "wedding_cake",
       "length": 16,
-      "stands": 0.65,
+      "stands": 0.9,
       "art": "discovery/wedding_cake.svg",
       "rarity": "common",
       "weight": 1,
@@ -3697,7 +3697,7 @@
     {
       "id": "satin_heels",
       "length": 9,
-      "stands": 0.55,
+      "stands": 0.74,
       "art": "discovery/satin_heels.svg",
       "rarity": "common",
       "weight": 1,
@@ -3712,7 +3712,7 @@
     {
       "id": "wedding_dress",
       "length": 30,
-      "stands": 0.9,
+      "stands": 1.2,
       "art": "discovery/wedding_dress.svg",
       "rarity": "common",
       "weight": 1,

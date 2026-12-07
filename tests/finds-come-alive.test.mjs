@@ -103,7 +103,7 @@ test('bugs, treasures and footprint animals come out sized by their length, as f
   const ladybug = giftSize('bug_out', undefined, ['ladybug']),
     lantern = giftSize('lantern');
   assert.ok(ladybug.w <= lantern.w && ladybug.h < lantern.h, 'a ladybug is smaller than a lantern');
-  assert.equal(s('treasure_out', 'freshwater_pearl'), 0.85, 'the smallest treasure');
+  assert.equal(s('treasure_out', 'freshwater_pearl'), 1.15, 'the smallest treasure');
   // Feedback: a pearl came out 29px beside a friend about 110px tall. The smallest find of every book
   // but the bugs comes out at least 36px tall before the yard's zoom; order by length stays. A bug
   // stays small: one as big as a hand on the desktop is unwelcome (feedback, 2026-11-30).
@@ -162,9 +162,9 @@ test('a keepsake that stands is drawn by the height of a friend beside it, and t
     return (box * pixelRows(sheet, art.crop)) / Math.max(cw, ch) / friend;
   };
   const dress = drawn('wedding_dress');
-  assert.ok(dress >= 0.85 && dress <= 0.95, `a dress stands ${dress} of a friend`);
+  assert.ok(dress >= 1.15 && dress <= 1.25, `a dress stands ${dress} of a friend`);
   const cake = drawn('wedding_cake');
-  assert.ok(cake >= 0.6 && cake <= 0.65 && cake < dress, `a cake stands ${cake} of a friend`);
+  assert.ok(cake >= 0.84 && cake <= 0.9 && cake < dress, `a cake stands ${cake} of a friend`);
   assert.ok(cake > drawn('bridal_bouquet'), 'a cake is taller than a bouquet');
   assert.ok(drawn('bridal_bouquet') > drawn('satin_heels'), 'a bouquet is taller than the shoes');
   // Shoes and a bouquet beside the rings read as things in a friend's hands and on its feet: they
@@ -174,15 +174,15 @@ test('a keepsake that stands is drawn by the height of a friend beside it, and t
   );
   assert.ok(drawn('satin_heels') > jewellery * 1.05, `the shoes ${drawn('satin_heels')} beside jewellery ${jewellery}`);
   for (const [id, share] of [
-    ['wedding_dress', 0.9],
-    ['wedding_cake', 0.65],
-    ['bridal_bouquet', 0.58],
-    ['satin_heels', 0.55],
+    ['wedding_dress', 1.2],
+    ['wedding_cake', 0.9],
+    ['bridal_bouquet', 0.76],
+    ['satin_heels', 0.74],
   ])
     assert.equal(catalog.treasures.find(k => k.id === id).stands, share, id);
   // A keepsake without one is sized exactly as before, and the jewellery keeps its length.
-  assert.equal(findScale('treasure_out', ['freshwater_pearl']), 0.85);
-  assert.ok(Math.abs(findScale('treasure_out', ['toy_robot']) - (0.85 + 0.4 * (Math.log(10) / Math.log(12)))) < 1e-12);
+  assert.equal(findScale('treasure_out', ['freshwater_pearl']), 1.15);
+  assert.ok(Math.abs(findScale('treasure_out', ['toy_robot']) - (1.15 + 0.55 * (Math.log(10) / Math.log(12)))) < 1e-12);
   for (const id of ['wedding_rings', 'stacking_rings', 'pearl_earrings', 'ring_box', 'pearl_necklace', 'pearl_hairpin'])
     assert.equal(catalog.treasures.find(k => k.id === id).stands, undefined, id);
   // The album draws every keepsake in its 40 px box, as before.

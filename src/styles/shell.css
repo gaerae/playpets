@@ -881,6 +881,12 @@ body.compact .toast > span {
 .window-buttons {
   color: var(--ink);
 }
+/* The dock and its panels are pressed, never read: a drag across a name would select it. */
+.yard-dock,
+.dock-panel {
+  user-select: none;
+  -webkit-user-select: none;
+}
 
 /* Where people play, an action shows its painted picture in place of its line icon; the label
    beside it stays. Settings and the window's own controls keep the line icons. */

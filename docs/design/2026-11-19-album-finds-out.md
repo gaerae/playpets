@@ -89,3 +89,11 @@ Replaces the displays first built on this branch (a fishbowl, a bug jar, a speci
 - The friend is a Medium one: `friendHeight` on `treasure_out` is 110px from head to feet at full size, measured on the built-in friends. A Small or Large friend beside the dress makes it look taller or shorter.
 - The box stays the treasure's square, and the drawing is fit in it whole, so it keeps its proportions. A drawing wider than tall fits by its width and stands a little lower than its share (the shoes about 0.47).
 - The yard draws it at the friends' zoom and depth; the desktop at a Medium friend's own pixels (`find_scale` in `pets/content.rs`, `findScale` in `src/yard/find-out.js`).
+
+## Follow-up: keepsakes beside flowers and trees (2026-12-08)
+
+- Set out beside a friend, a cosmos flower and two cherry trees, every keepsake looked small: the robot drew 61px and the dress 108px, against a young tree's 102px and a Medium friend's 110px.
+- The owner asked for keepsakes as big as the flowers and trees around them.
+- The treasures' `grow` is now `[[1, 1.15], [12, 1.7]]`, about 1.35 times the old one at both ends; the order by length is kept.
+- The keepsakes that stand grow by the same share: the dress 1.2 of a friend, the cake 0.9, the bouquet 0.76, the shoes 0.74. The shoes are a wide drawing, so they need a little more to stay bigger than the ring box.
+- Bugs keep their size, as before.

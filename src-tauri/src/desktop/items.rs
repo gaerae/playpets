@@ -517,11 +517,11 @@ mod tests {
         assert!(bw > 2.0 * sw && bh > 2.0 * sh, "{bw}x{bh} against {sw}x{sh}");
     }
 
-    // A wedding dress out on the desktop stands nine tenths as tall as a Medium friend beside it
-    // (about 110 px from head to feet), as in the yard; its box stays square, as the page fits the
+    // A wedding dress out on the desktop stands a fifth taller than a Medium friend beside it
+    // (about 110 px from head to feet), as in the yard, like a young tree; its box stays square, as the page fits the
     // drawing in it whole.
     #[test]
-    fn a_wedding_dress_goes_out_nearly_as_tall_as_a_friend() {
+    fn a_wedding_dress_goes_out_a_little_taller_than_a_friend() {
         let (mut pets, mut garden) = yard();
         garden.decor.push(Decor {
             id: "dress".into(),
@@ -534,7 +534,7 @@ mod tests {
         let dress = out.iter().find(|i| i.id == "dress").unwrap();
         let (_, w, h) = dress.decor.clone().unwrap();
         let tall = h * dress.foot / 110.0;
-        assert!((tall - 0.9).abs() < 0.01, "{h} px tall to its foot {}", dress.foot);
+        assert!((tall - 1.2).abs() < 0.01, "{h} px tall to its foot {}", dress.foot);
         assert_eq!(w, h);
     }
 
