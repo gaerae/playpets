@@ -178,10 +178,11 @@ Nine more trees (2026-12-07):
   poplar's column, the olive's silver leaves, the cedar's layered plates and
   the palm's fans. A larch and a linden were drawn and left out because they
   read as the dawn redwood and as a plain round crown.
-- Fruit, berries and cones hang from stems among the leaves, in the leaves'
+- Fruit and berries hang from stems among the leaves, in the leaves'
   scale; the prompts say so after first sheets drew them on top like stickers.
 - The olive, cedar and palm are evergreen: their seasons change flowers, fruit,
-  cones and new growth, not the leaves.
+  catkins and new growth, not the leaves. The cedar has no cones; drawn cones
+  looked stuck on.
 - Alpha below 50 is cleared as before; the hashes are in `ART-SOURCES.json`.
 
 More finds (2026-11-03):

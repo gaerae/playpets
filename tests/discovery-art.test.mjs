@@ -39,6 +39,16 @@ test('every tree is its own species that grows in three stages, with its seasons
     ['silk_tree', 'summer'],
     ['osmanthus', 'autumn'],
     ['holly', 'winter'],
+    ['apple', 'autumn'],
+    ['zelkova', 'summer'],
+    ['rowan', 'autumn'],
+    ['dogwood', 'spring'],
+    ['smoke_tree', 'summer'],
+    ['poplar', 'autumn'],
+    // Evergreens keep their leaves; their seasons show in flowers, fruit, catkins and new growth.
+    ['olive', 'autumn'],
+    ['cedar', 'winter'],
+    ['windmill_palm', 'summer'],
   ]) {
     const tree = catalog.trees.find(item => item.id === id);
     assert.deepEqual(
@@ -98,6 +108,15 @@ test('whimsical keepsakes have translated names and year-round weighted discover
     'silk_tree',
     'osmanthus',
     'holly',
+    'apple',
+    'zelkova',
+    'rowan',
+    'dogwood',
+    'smoke_tree',
+    'poplar',
+    'olive',
+    'cedar',
+    'windmill_palm',
   ])
     for (const strings of Object.values(STRINGS)) assert.ok(strings[`tree.${id}`]);
 });

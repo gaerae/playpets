@@ -13,7 +13,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 ### Added
 
 - From December 15 to 25, the first time you open the yard, Santa's sleigh leaves every winter lights gift you haven't had yet in the album's Gifts book. The little Christmas tree, the baby reindeer and Santa are among them, so the sleigh can cross the moon on Christmas night. Its card's **See in album** opens the Gifts book on them.
-- Nine more trees to plant and find in the album, each changing through the seasons: an apple tree with blossom and small apples, a zelkova with its vase of limbs, a rowan with drooping berry clusters, a kousa dogwood with white star flowers, a purple smoke tree with pink plumes, a slim poplar that turns gold, and three evergreens, an olive tree, a deodar cedar and a windmill palm, whose flowers, fruit and new growth change instead of their leaves. The album has 228 entries.
+- Nine more trees to plant and find in the album, each changing through the seasons: an apple tree with blossom and small apples, a zelkova with its vase of limbs, a rowan with drooping berry clusters, a kousa dogwood with white star flowers, a purple smoke tree with pink plumes, a slim poplar that turns gold, and three evergreens, an olive tree, a deodar cedar and a windmill palm, whose flowers, fruit, catkins and new growth change instead of their leaves. The album has 228 entries.
 
 ### Changed
 
