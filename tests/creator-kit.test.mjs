@@ -143,6 +143,13 @@ test('the pet art and the kits are the friends the app has, and nothing else', a
   const shipped = await folders('src-tauri/pets');
   assert.deepEqual(await folders('assets/pets'), shipped);
   assert.deepEqual(await folders('assets/creator-kit'), kitEntries.map(entry => entry.id).sort());
+  // One record per generated sheet: what made it and its exact prompt, in a .generation.txt.
+  for (const { id } of kitEntries)
+    assert.deepEqual(
+      (await readdir(`assets/creator-kit/${id}`)).filter(name => name.endsWith('.prompt.txt')),
+      [],
+      id,
+    );
 });
 
 test('the site build clears every kit folder the studio no longer offers', async () => {

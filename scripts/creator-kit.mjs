@@ -174,15 +174,13 @@ export async function copyCreatorKit(
       files.set(`prompts/${name}.txt`, Buffer.from(`${prompt}\n`));
     files.set('pet.json', json(petManifest(spec)));
     for (const name of details) {
-      for (const suffix of ['prompt.txt', 'generation.txt']) {
-        try {
-          files.set(
-            `provenance/${name}.${suffix}`,
-            Buffer.from(publicProvenance(await readFile(`assets/creator-kit/${kit.id}/${name}.${suffix}`, 'utf8'))),
-          );
-        } catch (error) {
-          if (error.code !== 'ENOENT') throw error;
-        }
+      try {
+        files.set(
+          `provenance/${name}.generation.txt`,
+          Buffer.from(publicProvenance(await readFile(`assets/creator-kit/${kit.id}/${name}.generation.txt`, 'utf8'))),
+        );
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
       }
     }
     files.set(

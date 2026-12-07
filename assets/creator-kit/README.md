@@ -11,7 +11,7 @@
 | --- | --- |
 | `turnaround.png` | High-resolution reference: front, profile facing viewer left, back, profile facing viewer right |
 | `face-detail.png` | High-resolution facial reference. Check eyes, nose, mouth, anatomy and materials against the accepted character before making a variant |
-| `turnaround.generation.txt`, `face-detail.generation.txt` (or legacy `.prompt.txt`) | Original generation provenance, where present (Clover and Pip) |
+| `turnaround.generation.txt`, `face-detail.generation.txt` | Original generation provenance, where present (Clover and Pip) |
 | `identity-reference.png`, `wardrobe-reference.png`, `expression-reference.png`, `motion-reference.png` | Supplemental collages copied from accepted production cells. They add no views and no runtime resolution |
 | `identity.json`, `prompts/*.txt`, `kit.json` | Generated from `scripts/creator-specs.mjs` and validated source art. The spec locks identity, anatomy, clothing and accessory side; the manifest records file sizes and SHA-256 hashes |
 

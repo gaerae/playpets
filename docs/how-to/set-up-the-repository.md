@@ -184,9 +184,9 @@ gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD --repo gaerae/playpets
 gh secret set HOMEBREW_TAP_TOKEN --repo gaerae/playpets
 ```
 
-   - Until the app is signed with a Developer ID, Homebrew keeps the download quarantined, so the first launch asks for permission as the dmg does.
-   - The official Homebrew cask repository does not take unsigned apps.
-   - Until step 13, the account's own tap is the only route.
+   - The app is signed with a Developer ID and notarized (step 13), so a cask install opens without a Gatekeeper prompt.
+   - The account's own tap is the route the `distribute` workflow keeps up to date.
+   - The official Homebrew cask repository is open to a signed app too; it adds a notability review ([Acceptable Casks](https://docs.brew.sh/Acceptable-Casks)) and is submitted by hand.
 
 ### winget
 - winget packages are manifests in `microsoft/winget-pkgs`.
@@ -223,7 +223,7 @@ gh secret set WINGET_TOKEN --repo gaerae/playpets
     - The updater key does not expire, so it only needs its backup.
 
 ### Optional: signing accounts
-13. Apple Developer Program: removes the macOS "unidentified developer" step and makes an official Homebrew cask possible.
+13. Apple Developer Program (set up for PlayPets): removes the macOS "unidentified developer" step and makes an official Homebrew cask possible.
     1. Enroll at https://developer.apple.com/programs/enroll/ as an individual with your Apple Account (two-factor authentication on, legal name, $99 a year).
     2. In Certificates, Identifiers & Profiles, create a **Developer ID Application** certificate, install it in the keychain, and export it as a `.p12` with a password.
     3. At https://account.apple.com create an app-specific password for notarization.
