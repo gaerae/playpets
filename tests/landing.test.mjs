@@ -919,7 +919,15 @@ test('the download section links the FAQ in every language', () => {
 test('the Japanese and Chinese hero headline keeps its two halves whole on narrow screens', () => {
   const css = read('website/.vitepress/theme/landing.css');
   for (const lang of ['ja', 'zh']) {
-    assert.match(css, new RegExp(`html\\[lang\\^="${lang}"\\] \\.hero h1 span \\+ span::before[^{]*\\{\\s*content: none;`), lang);
-    assert.match(css, new RegExp(`html\\[lang\\^="${lang}"\\] \\.hero h1 span(,[^{]*)?\\s*\\{\\s*display: block;`), lang);
+    assert.match(
+      css,
+      new RegExp(`html\\[lang\\^="${lang}"\\] \\.hero h1 span \\+ span::before[^{]*\\{\\s*content: none;`),
+      lang,
+    );
+    assert.match(
+      css,
+      new RegExp(`html\\[lang\\^="${lang}"\\] \\.hero h1 span(,[^{]*)?\\s*\\{\\s*display: block;`),
+      lang,
+    );
   }
 });
