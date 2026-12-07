@@ -1,0 +1,1200 @@
+{
+  "target": 92.0,
+  "keep": 25.0,
+  "mid": 0.4,
+  "cap": 12.0,
+  "match": {
+    "reference": "wedding_cake",
+    "ids": ["ring_box", "satin_heels"],
+    "within": 1.0
+  },
+  "sheets": {
+    "collection-extension/aquatic.png": {
+      "untoned": "fb41aada1df242dd5069e577704f40da3687c0af509aff02c1f5fe0a92ec9ce9",
+      "toned": "9292c400fd2ab16c408f301cc42f8ed05178fea93a3b6c6fc07ff4606d3d9652",
+      "before": {
+        "mean": 55.6,
+        "p05": 26.2,
+        "p50": 54.8,
+        "p95": 86.0,
+        "p99": 93.5
+      },
+      "after": {
+        "mean": 58.5,
+        "p05": 26.2,
+        "p50": 57.1,
+        "p95": 91.8,
+        "p99": 96.3
+      },
+      "lift": 6.0,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [54.8, 57.2],
+        [86.0, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/aucha-perch.png": {
+      "untoned": "e9eb273033e2f56d5be54167106f1d8712a302cb0fba4cb182eec9bfbda6fc61",
+      "toned": "e139f480493773ea3a3ef2dd0b18ed148edcb9ec7933cf17763b2a5e9d814843",
+      "before": {
+        "mean": 47.4,
+        "p05": 23.1,
+        "p50": 48.3,
+        "p95": 72.1,
+        "p99": 80.6
+      },
+      "after": {
+        "mean": 52.7,
+        "p05": 23.1,
+        "p50": 53.1,
+        "p95": 84.2,
+        "p99": 89.7
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [48.3, 53.1],
+        [72.1, 84.1],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/beetles.png": {
+      "untoned": "9b1b88d4e89fb7d66bee1a10f86e79a70150ad5e13ab34cc8cdf7ebb3918d8e9",
+      "toned": "6e3b734c35084ff2d6342d778bc95b7aa202ea7baf502432da6d3bb716054dae",
+      "before": {
+        "mean": 40.1,
+        "p05": 9.8,
+        "p50": 31.3,
+        "p95": 85.9,
+        "p99": 94.6
+      },
+      "after": {
+        "mean": 43.4,
+        "p05": 9.8,
+        "p50": 33.8,
+        "p95": 91.9,
+        "p99": 97.0
+      },
+      "lift": 6.1,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [31.3, 33.74],
+        [85.9, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/christmas-guests.png": {
+      "untoned": "a9dacb38f1621690a57c2e216f949232beaddf28e6afdc82a87567568ad66d4b",
+      "toned": "3fba65190eb48081bfd75859323d99f9dfc30f0b50d904639adbf3997c141fcb",
+      "before": {
+        "mean": 54.9,
+        "p05": 22.6,
+        "p50": 54.4,
+        "p95": 84.9,
+        "p99": 88.9
+      },
+      "after": {
+        "mean": 58.6,
+        "p05": 22.6,
+        "p50": 57.5,
+        "p95": 91.9,
+        "p99": 94.1
+      },
+      "lift": 7.5,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [54.4, 57.4],
+        [84.9, 92.4],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/cute-props.png": {
+      "untoned": "6c72969442ed931cc00af6cab7e2200b6d155b721559167cc522689393bf6f6a",
+      "toned": "21f28ca154a568ef04fe7f54bda1f3efbafcceedd842c2708fb1fc87dda84ecf",
+      "before": {
+        "mean": 56.4,
+        "p05": 26.0,
+        "p50": 55.7,
+        "p95": 90.1,
+        "p99": 94.8
+      },
+      "after": {
+        "mean": 57.3,
+        "p05": 26.0,
+        "p50": 56.4,
+        "p95": 91.8,
+        "p99": 95.8
+      },
+      "lift": 1.9,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [55.7, 56.46],
+        [90.1, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/finds.png": {
+      "untoned": "f395f2464be1b657fe4915e6d075ae6e0a7b185f9e0a3ba6770a4e0188a11ce0",
+      "toned": "efec44ae04ba8bde00145d3fbf1aff5d15e0df78003f5a7ff6a81dd6088be5bf",
+      "before": {
+        "mean": 58.8,
+        "p05": 30.2,
+        "p50": 57.5,
+        "p95": 90.2,
+        "p99": 98.5
+      },
+      "after": {
+        "mean": 59.7,
+        "p05": 30.2,
+        "p50": 58.2,
+        "p95": 91.9,
+        "p99": 98.9
+      },
+      "lift": 1.8,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [57.5, 58.22],
+        [90.2, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/fireflies.png": {
+      "untoned": "4b5dc0e365a09b6054e962d919d768ed7bd47418f27214975478d746f874ce5e",
+      "toned": "bb45562a851d5501ff91fcf0ce56eb09aa85a581afaf7b6b924632818e43c451",
+      "before": {
+        "mean": 31.8,
+        "p05": 8.4,
+        "p50": 23.2,
+        "p95": 79.5,
+        "p99": 96.4
+      },
+      "after": {
+        "mean": 34.3,
+        "p05": 8.4,
+        "p50": 23.2,
+        "p95": 90.2,
+        "p99": 98.2
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [79.5, 91.5],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/flowers-2.png": {
+      "untoned": "184a2731272dccab992f59d6f21ab88302be03b3d11d06fa69d4403e8065312d",
+      "toned": "e03d8b2529683d9a7eb300e6539b5a9dcf2be389cddd86504982d78094372edd",
+      "before": {
+        "mean": 54.9,
+        "p05": 27.5,
+        "p50": 54.6,
+        "p95": 83.9,
+        "p99": 90.0
+      },
+      "after": {
+        "mean": 59.0,
+        "p05": 27.5,
+        "p50": 58.3,
+        "p95": 91.6,
+        "p99": 95.8
+      },
+      "lift": 9.5,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [54.6, 58.4],
+        [83.9, 93.4],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/flowers-4.png": {
+      "untoned": "6bda73eceae2277600a808e89ac70aa44a3eb4f0094242f00b7c0026b1f88d9b",
+      "toned": "8d8544fd07cefd68f028aab287981df467f951ceaaf20da8f198f8b131f28094",
+      "before": {
+        "mean": 54.2,
+        "p05": 24.8,
+        "p50": 52.5,
+        "p95": 88.5,
+        "p99": 95.7
+      },
+      "after": {
+        "mean": 55.8,
+        "p05": 24.8,
+        "p50": 54.0,
+        "p95": 91.9,
+        "p99": 97.1
+      },
+      "lift": 3.5,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [52.5, 53.9],
+        [88.5, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/flowers.png": {
+      "untoned": "48454ff51811eabd373c6b08985cd776513ab6e6fd5c56eb95185abd809552d2",
+      "toned": "095521d5813897d9b0318b5f44f0a5e503cf05bf1f7ef019fb08b190415b6960",
+      "before": {
+        "mean": 51.7,
+        "p05": 24.0,
+        "p50": 50.2,
+        "p95": 82.8,
+        "p99": 93.7
+      },
+      "after": {
+        "mean": 56.1,
+        "p05": 24.0,
+        "p50": 54.3,
+        "p95": 91.8,
+        "p99": 97.4
+      },
+      "lift": 10.2,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [50.2, 54.28],
+        [82.8, 93.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/ground-bugs.png": {
+      "untoned": "12042e3609b8046c137162abd87550b9d5765bb6dd576b9a02407f9222de0929",
+      "toned": "b9627c26e8b078fd739a03065c8204c32fc94d26b528a5ca21ddea8358933f34",
+      "before": {
+        "mean": 38.5,
+        "p05": 4.0,
+        "p50": 45.7,
+        "p95": 66.7,
+        "p99": 94.4
+      },
+      "after": {
+        "mean": 41.9,
+        "p05": 4.0,
+        "p50": 50.5,
+        "p95": 75.6,
+        "p99": 96.4
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [45.7, 50.5],
+        [66.7, 78.7],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/gudgeon.png": {
+      "untoned": "a3f30d3afe0d0c3333526ac1988a4f22bc5c478fc9fe7ea70814c032bfc4920c",
+      "toned": "b76a01b3a3f9caf1246162aacdd48d582ebe9d7ada07a529c892488a50d9f0bd",
+      "before": {
+        "mean": 67.4,
+        "p05": 45.5,
+        "p50": 69.5,
+        "p95": 81.5,
+        "p99": 86.7
+      },
+      "after": {
+        "mean": 72.4,
+        "p05": 45.9,
+        "p50": 73.6,
+        "p95": 91.9,
+        "p99": 94.6
+      },
+      "lift": 10.5,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [69.5, 73.7],
+        [81.5, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/hanging-gifts.png": {
+      "untoned": "a29e391a1ef214b33c51c8dd29422a786f86bdfbb439ad129f713fb54a6de53c",
+      "toned": "15d5ae77bf93100a26e6f98a4e8bec44303ca6266e3e860480af33980fe204ec",
+      "before": {
+        "mean": 52.3,
+        "p05": 20.5,
+        "p50": 51.4,
+        "p95": 88.1,
+        "p99": 95.5
+      },
+      "after": {
+        "mean": 54.0,
+        "p05": 20.5,
+        "p50": 53.0,
+        "p95": 91.7,
+        "p99": 96.9
+      },
+      "lift": 3.9,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [51.4, 52.96],
+        [88.1, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/hoppers.png": {
+      "untoned": "bfa0e7a65157c758f865088994b01df6af58b72943477c362f5ea86fd08d0f0b",
+      "toned": "9734d5207f442dc39c2f5c1cee79d9676cd893a19fc9f5a26d6446828d57fb61",
+      "before": {
+        "mean": 41.5,
+        "p05": 15.4,
+        "p50": 38.3,
+        "p95": 76.0,
+        "p99": 88.6
+      },
+      "after": {
+        "mean": 46.7,
+        "p05": 15.4,
+        "p50": 43.0,
+        "p95": 86.7,
+        "p99": 94.4
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [38.3, 43.1],
+        [76.0, 88.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/keepsakes-2.png": {
+      "untoned": "128dd0363de2e769482ac63d60373c4f9f6938e7fdcd4ba0e1ae383bf81aae02",
+      "toned": "8db29a6f3a4f707026db181125c3aa7c225d0661e92493c19f992bfe2ed7ff8c",
+      "before": {
+        "mean": 63.5,
+        "p05": 33.1,
+        "p50": 66.4,
+        "p95": 85.4,
+        "p99": 95.5
+      },
+      "after": {
+        "mean": 66.6,
+        "p05": 33.1,
+        "p50": 69.0,
+        "p95": 92.0,
+        "p99": 97.6
+      },
+      "lift": 6.6,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [66.4, 69.04],
+        [85.4, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/keepsakes-wedding-2.png": {
+      "untoned": "cdda44ed1d48b141e2745dccae1b71187eaa39969473bcc3fd105e2022089b4f",
+      "toned": "3431eb4dc3d87d7b77160dc173bb6404b23ed4d9a022a931e455fd4bf41d3843",
+      "before": {
+        "mean": 62.8,
+        "p05": 39.3,
+        "p50": 64.1,
+        "p95": 85.6,
+        "p99": 93.2
+      },
+      "after": {
+        "mean": 65.8,
+        "p05": 39.7,
+        "p50": 66.7,
+        "p95": 91.9,
+        "p99": 96.4
+      },
+      "lift": 6.4,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [64.1, 66.66],
+        [85.6, 92.0],
+        [100.0, 100.0]
+      ],
+      "matched": {
+        "ring_box": {
+          "lift": 25.0,
+          "anchors": [
+            [0.0, 0.0],
+            [15.0, 15.0],
+            [60.8, 85.8],
+            [83.1, 97.0],
+            [100.0, 100.0]
+          ],
+          "reference": "wedding_cake",
+          "before": 61.5,
+          "after": 81.8
+        },
+        "satin_heels": {
+          "lift": 16.5,
+          "anchors": [
+            [0.0, 0.0],
+            [15.0, 15.0],
+            [72.4, 88.8],
+            [93.8, 97.0],
+            [100.0, 100.0]
+          ],
+          "reference": "wedding_cake",
+          "before": 69.8,
+          "after": 82.1
+        }
+      }
+    },
+    "collection-extension/keepsakes-wedding-3.png": {
+      "untoned": "cf2423ef38927bc5683f08e80b393c060484a05a4bdb77284bb4084814cca1e6",
+      "toned": "5ead59525cda624f94530f626d8ba25d8948c1e2812dbb91136bd84dcf8da100",
+      "before": {
+        "mean": 66.0,
+        "p05": 42.8,
+        "p50": 66.2,
+        "p95": 88.9,
+        "p99": 94.5
+      },
+      "after": {
+        "mean": 67.5,
+        "p05": 43.2,
+        "p50": 67.4,
+        "p95": 92.1,
+        "p99": 96.3
+      },
+      "lift": 3.1,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [66.2, 67.44],
+        [88.9, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/keepsakes-wedding-4.png": {
+      "untoned": "0c7905c103c0b6b0a4fa4cb802b6ae78582005004efd4828da5371b2b75ca9bb",
+      "toned": "db55c6e371e8e99a645fbfbb67fbec67a1c238e02dfa93ecb0a2a017925db84f",
+      "before": {
+        "mean": 75.5,
+        "p05": 58.7,
+        "p50": 76.7,
+        "p95": 87.8,
+        "p99": 90.2
+      },
+      "after": {
+        "mean": 77.5,
+        "p05": 58.7,
+        "p50": 78.5,
+        "p95": 92.0,
+        "p99": 93.9
+      },
+      "lift": 4.2,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [76.7, 78.38],
+        [87.8, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/lake-creatures-2.png": {
+      "untoned": "1c5e851957a7ace11731362e48ba565537f90d54fdb0c3e12725445e3b29a460",
+      "toned": "4b2fc6013f087c18cff49ee123aa1870f96d74a29a06f78e751c961459b425c8",
+      "before": {
+        "mean": 36.6,
+        "p05": 15.9,
+        "p50": 34.6,
+        "p95": 62.7,
+        "p99": 74.8
+      },
+      "after": {
+        "mean": 41.6,
+        "p05": 15.9,
+        "p50": 39.3,
+        "p95": 74.7,
+        "p99": 84.1
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [34.6, 39.4],
+        [62.7, 74.7],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/lake-creatures.png": {
+      "untoned": "f24f95d0b15f99547145d2f3a016e7783b4389be030ff594cb805f30767fc1ba",
+      "toned": "fd39f6320332af57c8bea0564cd1b76e0b63cfebd3ab54ad01d329f0fb35be67",
+      "before": {
+        "mean": 42.5,
+        "p05": 21.1,
+        "p50": 42.2,
+        "p95": 66.9,
+        "p99": 81.2
+      },
+      "after": {
+        "mean": 47.5,
+        "p05": 21.1,
+        "p50": 47.0,
+        "p95": 78.8,
+        "p99": 89.0
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [42.2, 47.0],
+        [66.9, 78.9],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/lake-fish-2.png": {
+      "untoned": "1adf04b2d1d99c9937c7b3b73b9a00f56bac0397b6687dae1f78cfce0f637a4c",
+      "toned": "dd80416dc09566242eb8ef03c2b7ffebf4b063021c1f43c58a1b630879795ca3",
+      "before": {
+        "mean": 58.6,
+        "p05": 29.8,
+        "p50": 60.5,
+        "p95": 82.5,
+        "p99": 90.0
+      },
+      "after": {
+        "mean": 63.0,
+        "p05": 29.8,
+        "p50": 64.3,
+        "p95": 91.7,
+        "p99": 95.8
+      },
+      "lift": 9.5,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [60.5, 64.3],
+        [82.5, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/lake-fish.png": {
+      "untoned": "8dd51351057b6d4fe100e7be4855b4f980d3658ae78ee321e0d541bb3d19a42b",
+      "toned": "fc94def05e5b0ce68037eee4b83f8f8bbf1a2ec00481111712c6ac59198ad987",
+      "before": {
+        "mean": 52.2,
+        "p05": 25.2,
+        "p50": 52.1,
+        "p95": 78.0,
+        "p99": 85.4
+      },
+      "after": {
+        "mean": 57.8,
+        "p05": 25.2,
+        "p50": 56.9,
+        "p95": 89.3,
+        "p99": 93.7
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [52.1, 56.9],
+        [78.0, 90.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/night-bugs.png": {
+      "untoned": "65f066ba27497d7e877b78f3e873d01cc06308efd49cdc47cdc76389db5655b9",
+      "toned": "a9bd208026044dae6e2ba3cdc259d1967a14e51b10e850881c9103fb9f6a447a",
+      "before": {
+        "mean": 47.8,
+        "p05": 14.8,
+        "p50": 51.4,
+        "p95": 79.9,
+        "p99": 94.2
+      },
+      "after": {
+        "mean": 52.9,
+        "p05": 14.8,
+        "p50": 56.1,
+        "p95": 91.5,
+        "p99": 97.3
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [51.4, 56.2],
+        [79.9, 91.9],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/snowman-dress.png": {
+      "untoned": "0ba2caa4341cf78fe5c32d85dd4ca4509c51bbfde44ddec0d67ab8a23f90204f",
+      "toned": "415d0a97756f64b5c3271f393ac51d7e0ca4a6e439bcbec8a846d70aa4a18716",
+      "before": {
+        "mean": 38.5,
+        "p05": 22.3,
+        "p50": 37.5,
+        "p95": 59.9,
+        "p99": 73.5
+      },
+      "after": {
+        "mean": 43.4,
+        "p05": 22.3,
+        "p50": 42.4,
+        "p95": 72.0,
+        "p99": 81.0
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [37.5, 42.3],
+        [59.9, 71.9],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/spring-shoots.png": {
+      "untoned": "a1f7123560e13cd7b4ca96e560f5d90506fd5a1ceff67e98d160fe1f81616d9c",
+      "toned": "33a9a1b63543ccddf1672cbd2a0f0b6016dd3205fd2bd0cdfbb949762eb84068",
+      "before": {
+        "mean": 60.5,
+        "p05": 37.2,
+        "p50": 61.9,
+        "p95": 79.5,
+        "p99": 86.2
+      },
+      "after": {
+        "mean": 66.1,
+        "p05": 37.6,
+        "p50": 66.8,
+        "p95": 91.0,
+        "p99": 94.2
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [61.9, 66.7],
+        [79.5, 91.5],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/village-props.png": {
+      "untoned": "f437d211eaaed99b0efae731bfc92581fe59b39ea53e12d9d36542a57c94b261",
+      "toned": "6b510a1313a20e5ef9c22332186e1cca0f4c49ce89507a3cf3da3e60bd2b4dc1",
+      "before": {
+        "mean": 49.4,
+        "p05": 18.8,
+        "p50": 48.9,
+        "p95": 82.5,
+        "p99": 89.8
+      },
+      "after": {
+        "mean": 53.9,
+        "p05": 18.8,
+        "p50": 52.9,
+        "p95": 92.0,
+        "p99": 95.5
+      },
+      "lift": 9.9,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [48.9, 52.86],
+        [82.5, 92.4],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/wildlife.png": {
+      "untoned": "26ad1b852f79b18bed4c5db401c44756579efd8a8d28646c74b5125be7517292",
+      "toned": "745e9e681b1f16fa384431532b7374d8e9c685651b50c80f7e0fed44b3015de2",
+      "before": {
+        "mean": 60.6,
+        "p05": 24.3,
+        "p50": 63.9,
+        "p95": 85.8,
+        "p99": 91.4
+      },
+      "after": {
+        "mean": 63.5,
+        "p05": 24.3,
+        "p50": 66.5,
+        "p95": 92.0,
+        "p99": 95.5
+      },
+      "lift": 6.2,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [63.9, 66.38],
+        [85.8, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "collection-extension/winter-tails.png": {
+      "untoned": "cb08c0a11d70f1d017d11846b7c9acfed1cbbf25097816b882dd07a5ebce71c0",
+      "toned": "4d0e1c2363038e585065bad31469a746db2d6243f19daf1328d5633316f8751d",
+      "before": {
+        "mean": 56.3,
+        "p05": 23.8,
+        "p50": 56.7,
+        "p95": 88.4,
+        "p99": 91.1
+      },
+      "after": {
+        "mean": 58.2,
+        "p05": 23.8,
+        "p50": 58.2,
+        "p95": 91.9,
+        "p99": 93.9
+      },
+      "lift": 3.6,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [56.7, 58.14],
+        [88.4, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "decor/collection.png": {
+      "untoned": "91982fad471b0a72f8216f06f80cd06950bb2fe699096fafc7ade476308372d0",
+      "toned": "9a95d4d69541d3aff627cc5234301bf9ec2c88ab344c332283e00d957bee6c8f",
+      "before": {
+        "mean": 51.6,
+        "p05": 20.7,
+        "p50": 52.5,
+        "p95": 82.0,
+        "p99": 90.6
+      },
+      "after": {
+        "mean": 56.4,
+        "p05": 20.7,
+        "p50": 57.0,
+        "p95": 91.7,
+        "p99": 96.5
+      },
+      "lift": 11.2,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [52.5, 56.98],
+        [82.0, 93.2],
+        [100.0, 100.0]
+      ]
+    },
+    "decor/props.png": {
+      "untoned": "26aa89fd428879fc50346034c297c659cf9534545508b09d2ec89e02a5a073a3",
+      "toned": "e50dc22a6b6794c3ab43a05ef5aeffdce6896f40c674ab96329c0dc3aca552d2",
+      "before": {
+        "mean": 55.4,
+        "p05": 23.6,
+        "p50": 57.2,
+        "p95": 82.5,
+        "p99": 88.7
+      },
+      "after": {
+        "mean": 59.9,
+        "p05": 23.6,
+        "p50": 61.1,
+        "p95": 91.9,
+        "p99": 94.7
+      },
+      "lift": 9.9,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [57.2, 61.16],
+        [82.5, 92.4],
+        [100.0, 100.0]
+      ]
+    },
+    "fish/specimens.png": {
+      "untoned": "6161b0eefaf0e7b3d660a2c2b005d3240936f5acd2973bef149e68b232b03640",
+      "toned": "35c82916f43ba1bebf54cee0ac393d37add1435c3acb715a15349c58e5586b3f",
+      "before": {
+        "mean": 57.5,
+        "p05": 28.9,
+        "p50": 59.3,
+        "p95": 82.4,
+        "p99": 89.7
+      },
+      "after": {
+        "mean": 62.1,
+        "p05": 28.9,
+        "p50": 63.2,
+        "p95": 91.9,
+        "p99": 95.6
+      },
+      "lift": 10.0,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [59.3, 63.3],
+        [82.4, 92.4],
+        [100.0, 100.0]
+      ]
+    },
+    "fixes/damselfly.png": {
+      "untoned": "723df20ee1681ece67acf3dbd4dc9964da890e878992206db03ca183ac0f83cc",
+      "toned": "8bfd1c948c0daa9dfe7e7dd2c589f02c7b77c8bef7cf232d2f0d48cbd00608ae",
+      "before": {
+        "mean": 58.2,
+        "p05": 24.3,
+        "p50": 57.9,
+        "p95": 90.7,
+        "p99": 97.1
+      },
+      "after": {
+        "mean": 58.8,
+        "p05": 24.3,
+        "p50": 58.3,
+        "p95": 92.1,
+        "p99": 97.4
+      },
+      "lift": 1.3,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [57.9, 58.42],
+        [90.7, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "fixes/field_cricket.png": {
+      "untoned": "a24e69bb8063125e4344a911bf1fbea4c3020ff72f5e34bfbd696d237803384a",
+      "toned": "1b0f4123ebfeb73050e90728c28a98d0d01b6bebb9078daca203928ce49e1b10",
+      "before": {
+        "mean": 19.4,
+        "p05": 3.5,
+        "p50": 14.9,
+        "p95": 55.9,
+        "p99": 82.2
+      },
+      "after": {
+        "mean": 20.4,
+        "p05": 3.5,
+        "p50": 14.9,
+        "p95": 67.9,
+        "p99": 88.0
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [55.9, 67.9],
+        [100.0, 100.0]
+      ]
+    },
+    "fixes/morel.png": {
+      "untoned": "345b628102a9a1991c47888da5c37aaaf1c40f8651413ca12903d225a6f456b4",
+      "toned": "0fb27416922dd7ee1ee469f5385aa783a4b041cf69a25b802f2470c8ca5421a1",
+      "before": {
+        "mean": 59.8,
+        "p05": 35.2,
+        "p50": 59.8,
+        "p95": 85.8,
+        "p99": 89.4
+      },
+      "after": {
+        "mean": 63.1,
+        "p05": 35.6,
+        "p50": 62.5,
+        "p95": 91.7,
+        "p99": 94.1
+      },
+      "lift": 7.1,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [59.8, 62.64],
+        [85.8, 92.9],
+        [100.0, 100.0]
+      ]
+    },
+    "fixes/pond_snail.png": {
+      "untoned": "73d1b1609b805c7034b26a0662f17c2931c11cef36212aec57f1f55ea3625538",
+      "toned": "f95694030384b292bfddab28172a4d5c908a0534c3664569f2dcff7b179c2137",
+      "before": {
+        "mean": 42.6,
+        "p05": 20.0,
+        "p50": 40.5,
+        "p95": 74.3,
+        "p99": 87.3
+      },
+      "after": {
+        "mean": 47.7,
+        "p05": 20.0,
+        "p50": 45.3,
+        "p95": 86.1,
+        "p99": 93.0
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [40.5, 45.3],
+        [74.3, 86.3],
+        [100.0, 100.0]
+      ]
+    },
+    "fixes/whole_water_deer.png": {
+      "untoned": "b03c5dfd86e710f479fdfdfd63f9cc56ecd32d7abeb1a431cda7eee7fdd84f75",
+      "toned": "d88619067a057367990a73513bb88bd6670fc7f73ed5ee5d45c4c445c9b9ba35",
+      "before": {
+        "mean": 63.3,
+        "p05": 41.6,
+        "p50": 62.7,
+        "p95": 84.5,
+        "p99": 88.7
+      },
+      "after": {
+        "mean": 67.2,
+        "p05": 42.4,
+        "p50": 66.1,
+        "p95": 91.8,
+        "p99": 94.2
+      },
+      "lift": 8.2,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [62.7, 65.98],
+        [84.5, 92.7],
+        [100.0, 100.0]
+      ]
+    },
+    "flowers/specimens.png": {
+      "untoned": "94cdb8f3e714db14de70ae694def73627dbc496c8f326faf1dac5869f1903e3a",
+      "toned": "7c48ef2eba5c40c137e61b8324289f4c10334d395e4150d59718e9533c4f7f3b",
+      "before": {
+        "mean": 62.7,
+        "p05": 34.1,
+        "p50": 62.6,
+        "p95": 88.9,
+        "p99": 93.8
+      },
+      "after": {
+        "mean": 64.2,
+        "p05": 34.1,
+        "p50": 63.7,
+        "p95": 91.8,
+        "p99": 95.7
+      },
+      "lift": 3.1,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [62.6, 63.84],
+        [88.9, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "rain-and-leaves/garden_snail.png": {
+      "untoned": "1beb4f9449c5076e6c259e2e7cbb126fced710b39b8292c30cb52dcac119601f",
+      "toned": "2d63939b9f2572aeb748b9dc8b771c3f3a4b822cba9916445c691f820308c446",
+      "before": {
+        "mean": 49.1,
+        "p05": 17.3,
+        "p50": 49.2,
+        "p95": 83.1,
+        "p99": 92.5
+      },
+      "after": {
+        "mean": 53.6,
+        "p05": 17.3,
+        "p50": 53.3,
+        "p95": 91.7,
+        "p99": 96.7
+      },
+      "lift": 10.3,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [49.2, 53.32],
+        [83.1, 93.4],
+        [100.0, 100.0]
+      ]
+    },
+    "rain-and-leaves/lacecap_hydrangea.png": {
+      "untoned": "6f053dc3e1602208a5e2dd15157f4e8c70f6cf0f7dddc7ded46b6695afa9e542",
+      "toned": "55419196a8fa7e4512640dadf6b4ddc56c8f8fc65f9b04276ae8f8dcd14b9bfd",
+      "before": {
+        "mean": 62.1,
+        "p05": 31.0,
+        "p50": 62.1,
+        "p95": 88.3,
+        "p99": 92.8
+      },
+      "after": {
+        "mean": 64.1,
+        "p05": 31.0,
+        "p50": 63.6,
+        "p95": 91.9,
+        "p99": 95.2
+      },
+      "lift": 3.7,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [62.1, 63.58],
+        [88.3, 92.0],
+        [100.0, 100.0]
+      ]
+    },
+    "rain-and-leaves/leaf_rake.png": {
+      "untoned": "09d7b9ebd6d435451c00d27b7824787a7b7964cc79983594846b3c3a914339dd",
+      "toned": "944951f058d8478d8c9baacca8cec2b8bb10940a6dd64d2afeb068436b713baa",
+      "before": {
+        "mean": 59.8,
+        "p05": 27.8,
+        "p50": 60.1,
+        "p95": 85.7,
+        "p99": 91.1
+      },
+      "after": {
+        "mean": 63.1,
+        "p05": 27.8,
+        "p50": 63.2,
+        "p95": 91.6,
+        "p99": 95.3
+      },
+      "lift": 7.6,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [60.1, 63.14],
+        [85.7, 93.3],
+        [100.0, 100.0]
+      ]
+    },
+    "rain-and-leaves/pale_chub.png": {
+      "untoned": "1f7c6d3c3d6e9b650606e385b30a7c039f34f065f2684ba3f582736898b363c1",
+      "toned": "9085955bd28883143524e1eec0dee972af3f900c8c3072c74b9102c09b7ece66",
+      "before": {
+        "mean": 63.7,
+        "p05": 37.7,
+        "p50": 66.0,
+        "p95": 82.8,
+        "p99": 90.3
+      },
+      "after": {
+        "mean": 68.1,
+        "p05": 38.1,
+        "p50": 69.8,
+        "p95": 91.9,
+        "p99": 96.1
+      },
+      "lift": 9.8,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [66.0, 69.92],
+        [82.8, 92.6],
+        [100.0, 100.0]
+      ]
+    },
+    "rain-and-leaves/tree_frog.png": {
+      "untoned": "5c67d3c155247499fbe95c59e4d258eacd0c02c19ba0e8566b14d6c7ec98d6bd",
+      "toned": "506b496b184aba46a0a7b22718181070db44102e04c17db75a6fabb4a0f933ca",
+      "before": {
+        "mean": 61.5,
+        "p05": 43.0,
+        "p50": 62.2,
+        "p95": 80.1,
+        "p99": 94.4
+      },
+      "after": {
+        "mean": 66.9,
+        "p05": 44.1,
+        "p50": 67.0,
+        "p95": 91.7,
+        "p99": 97.9
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [62.2, 67.0],
+        [80.1, 92.1],
+        [100.0, 100.0]
+      ]
+    },
+    "rain-and-leaves/umbrella_stand.png": {
+      "untoned": "04e20fa97892147a868e115880095b09e0847484bcbedc836807e5fcbee2ecb6",
+      "toned": "b9c68918d7bee2fe01a5c36e9643ff9926a856fd18d3cc54e5ed0e658f69a8f9",
+      "before": {
+        "mean": 53.3,
+        "p05": 29.0,
+        "p50": 49.2,
+        "p95": 86.8,
+        "p99": 93.5
+      },
+      "after": {
+        "mean": 56.1,
+        "p05": 29.0,
+        "p50": 51.5,
+        "p95": 91.9,
+        "p99": 96.2
+      },
+      "lift": 5.7,
+      "capped": false,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [49.2, 51.48],
+        [86.8, 92.5],
+        [100.0, 100.0]
+      ]
+    }
+  }
+}

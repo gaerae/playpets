@@ -4,6 +4,10 @@
 - The PNG atlases are unchanged tool outputs, with actual alpha.
 - SVG wrappers select reviewed specimen bounds and keep each existing display size.
 - No script redraws or alters the generated artwork.
+- Later: on 2026-12-08 the fish and gift atlases were toned lighter (see
+  [Album tone](#album-tone-2026-12-08)); their untoned tool outputs are kept in
+  `assets/sources/album-tone-2026-12-08/untoned/`. The bug atlas was bright
+  enough and is unchanged.
 
 - Fish: 19 specimens in a four-column atlas, final slot empty. Source generation: exec-f7ebb832-0567-49f7-acfe-142a0a777802.png.
 - Bugs: 16 specimens in a four-column atlas. Source generation: exec-934c7618-72fc-44d7-8342-e5b9174d0f93.png.
@@ -410,8 +414,13 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
 - Set out, the cake's drawing is about 0.64 of a friend's height (`stands` 0.65
   in `catalog.json`): taller than the bouquet, shorter than the dress.
 - Sheets 2 to 4 are toned so their pale pieces hold on the album's cream paper
-  (`#fffaf0`): a per-channel gamma of 1.35, then saturation ×1.12, alpha
-  unchanged. The bouquet and the cake were not toned.
+  (`#fffaf0`): gamma 1.35 on CIE Lab L only, a* and b* unchanged, no
+  saturation change, alpha unchanged (as `accepted-art.json` records; an
+  earlier note here said per-channel gamma and saturation ×1.12). The bouquet
+  and the cake were not toned.
+- Later: on 2026-12-08 every album sheet was lifted the same way (see Album
+  tone); sheets 2 to 4 went up a little more, the bouquet's and the cake's
+  sheets were already bright enough and are unchanged.
 - Raw sheets, prompts, hashes and measured boxes:
   `assets/sources/wedding-2026-12-07/accepted-art.json`.
 
@@ -434,3 +443,53 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
   14-pixel margin; reproduce the wrappers with `node scripts/pack-collection.mjs`.
 - Raw sources, prompts, hashes, scales and measured boxes:
   `assets/sources/wedding-decor-2026-12-08/accepted-art.json`.
+
+## Album tone (2026-12-08)
+
+- The album's pictures looked dark beside the friends: the friends' sprites
+  sit at CIE Lab L 58 to 66 on average with their light parts (95th
+  percentile) at 93 to 96; the album's books were at 47 to 67 with their
+  light parts at 80 to 91 (fish 52 and 80).
+- Every sheet an album picture or a collection specimen is cut from is lifted
+  by `assets/sources/album-tone-2026-12-08/tone.py`, 43 sheets in all; 17 more
+  (the wedding decorations among them) were bright enough already.
+- Not lifted: the discovery sheets (the yard's trees, which the Trees book
+  shows, and the keepsakes in `discovery/*finds` and `fixes/freshwater_pearl`),
+  because `pnpm run art:pack` copies them afresh from their accepted sources;
+  the friends, the backgrounds and the UI icons.
+- Measured per sheet over the opaque pixels (alpha 245 and over) of the crops
+  cut from it, in CIE Lab L (sRGB, D65).
+- The curve is on L only: a* and b* are kept (a yellow cast cannot creep in),
+  alpha is kept exactly, saturation is not touched, and fully clear pixels keep
+  their bytes.
+- The curve is a monotone cubic through these points:
+  - L 0 to 25 unchanged, so outlines and blacks stay dark;
+  - the sheet's median raised by 0.4 of the lift;
+  - the sheet's 95th percentile raised to 92 (the lift), at most by 12;
+  - L 100 kept at 100.
+- The lift is aimed once more when colours past the sRGB gamut land it short;
+  there a saturated petal can lose a little chroma, but each book's mean b*
+  moves by 0.25 at most.
+- Each book after the lift: fish L 57 (light parts 90), bugs 50 (92), flowers
+  58 (92), gifts 62 (93), keepsakes 68 (93), footprints 64 (92), shoots 66 (92).
+- A sheet already at 92 or over is left as it is.
+- A dark subject keeps its colour: with no cap, the black top hat went chalky
+  grey, the knitted scarf pale pink and the mitten crab washed out. Thirteen
+  sheets reach the cap; the darkest stay darkest (the brown cricket at L 68,
+  the hat, scarf and nose at 72, the mitten crab's sheet at 75).
+- The ring box and the satin shoes were then lifted on their own, within their
+  crops, to the lace cake's mean L (82.6, the ring box 61.5 to 81.8, the shoes
+  69.8 to 82.1), so they stand as light as the cake beside them: the same kind
+  of curve with L up to 15 kept and the highlights under L 97.
+- Each sheet's numbers before and after, its lift and its curve's points:
+  `assets/sources/album-tone-2026-12-08/tone.json`.
+- Running `tone.py` again changes nothing: it skips a sheet whose pixels are
+  the ones it wrote, a sheet already at 92 and a drawing already as light as
+  the cake.
+- A new sheet goes through the same step before `pnpm run assets:webp`;
+  `tests/album-tone.test.mjs` fails on a sheet whose light parts are under L 88
+  unless the record shows it capped, and on a ring box or shoes more than 2
+  darker than the cake.
+- Untoned tool outputs with no other copy (the first fish, gift, flower and
+  prop atlases) are kept in `assets/sources/album-tone-2026-12-08/untoned/`;
+  the other sheets' generated originals were already kept with their records.
