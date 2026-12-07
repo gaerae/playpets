@@ -17,7 +17,7 @@ import { spoken } from '../core/text.js';
 import { everyMinute } from '../core/ticker.js';
 import { artHref, artSize, artSvg, colorStyle } from './art.js';
 import { befriend } from './bond.js';
-import { showCard } from './card.js';
+import { showCard, stampEarned } from './card.js';
 import { setAimingMode } from './care.js';
 import { flowerKind, STAGES, UNIT } from './catalog.js';
 import { flowerSvg } from './creatures.js';
@@ -179,8 +179,12 @@ function bloomed(plant, now) {
     .then(r => {
       asked.add(plant.id);
       bloomRetry.delete(plant.id);
-      if (r?.entry?.count === 1)
-        showCard(flowerSvg(plant.kind), t(`garden.kind_${plant.kind}`), t('catch.bloomed'), true, 'flower');
+      const name = t(`garden.kind_${plant.kind}`),
+        stamp = stampEarned('flower', r?.entry);
+      if (r?.entry?.count === 1) showCard(flowerSvg(plant.kind), name, t('catch.bloomed'), true, 'flower');
+      // Its 5th and 20th bloom earn the album's stamp, shown as it comes.
+      else if (stamp)
+        showCard(flowerSvg(plant.kind), name, t('catch.grown', { count: stamp }), false, 'flower', null, { stamp });
       // A bloom counted just now (the backend answers nothing for one counted before) may be what a
       // friend wished for.
       if (r?.entry) wishAnswered('flower', plant.kind);

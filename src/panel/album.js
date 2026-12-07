@@ -183,7 +183,7 @@ const BOOKS = {
     found: () => data.album?.treasures || {},
     draw: (k, unknown) => specimen(k.art, unknown),
     hint: favored('album.treasure_how'),
-    record: entry => caughtLine(entry, false),
+    record: entry => t('album.found_count', { count: entry.count }),
     rare: k => rareKind('treasure', k),
     action: (k, entry) => findButtons('treasure', k.id, entry),
   },
@@ -218,7 +218,7 @@ const BOOKS = {
     found: () => data.album?.shoots || {},
     draw: (k, unknown) => specimen(k.art, unknown),
     hint: k => t('shoot.hint', { season: t(`catch.season_${k.season}`) }),
-    record: entry => t('shoot.count', { count: entry.count }),
+    record: entry => t('album.found_count', { count: entry.count }),
   },
   secret: {
     tab: 'album.secrets',

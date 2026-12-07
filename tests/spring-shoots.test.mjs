@@ -52,7 +52,7 @@ test('the Spring shoots book shows each shoot, its name and the season', t => {
   assert.equal(morel.children[1].textContent, translate('shoot.morel'));
   assert.equal(
     morel.children.find(c => c.className === 'album-record').textContent,
-    translate('shoot.count', { count: 2 }),
+    translate('album.found_count', { count: 2 }),
   );
   assert.equal(tab.children[1].textContent, '1/8');
   assert.equal(

@@ -81,7 +81,6 @@ export const strings = {
   'album.seen_whole': '今度はふり返って、顔が見られました！',
   'album.shoots': '春の芽',
   'shoot.hint': '{season}、雨のあとや晴れた朝に出て、6時間ほど残ります',
-  'shoot.count': '{count}回見つけました',
   'track.hare': 'ノウサギ',
   'track.fox': 'キツネ',
   'track.water_deer': 'キバノロ',
@@ -114,6 +113,7 @@ export const strings = {
   // a break the line may take after the date (the album keeps phrases whole, dialog.css)
   'album.secret_found': '{date}に\u200bはじめて見つけました',
   'album.stamp': '{count}回達成！',
+  'album.found_count': '{count}回見つけました',
   'secret.found': 'かくれたひみつを見つけました！',
   'secret.found_more': 'ひみつをもうひとつ見つけました！',
   'secret.wish': 'お月さまの願い星',

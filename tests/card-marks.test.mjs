@@ -111,7 +111,7 @@ test('a card rings by what it marks', () => {
   assert.equal(cardSound({}, false), null);
 });
 
-// The 10th and the 50th of a bug earn the album's stamp (stampOf); the card that brings it wears it,
+// The find that reaches a stamp (stampOf: a bug's 10th, a flower's 5th) earns it; the card that brings it wears it,
 // so the moment is seen when it comes, not only on the album's page later.
 test('a catch that earns a stamp wears it on its card; the next one does not', async t => {
   const { node, parts, next } = card(t);
@@ -122,11 +122,17 @@ test('a catch that earns a stamp wears it on its card; the next one does not', a
   showCard('<svg></svg>', 'Ladybug', 'Caught 11 times', false, 'bug', null, { keep: true });
   assert.doesNotMatch(node.innerHTML, /catch-stamp/);
   const { readFile } = await import('node:fs/promises');
-  const catchJs = await readFile(new URL('../src/yard/catch.js', import.meta.url), 'utf8');
+  const source = async file => readFile(new URL(`../src/yard/${file}`, import.meta.url), 'utf8');
+  // Each card a repeated find shows passes the stamp that find earned (card.js stampEarned).
+  const catchJs = await source('catch.js');
+  assert.match(catchJs, /stamp: stampEarned\('fish', entry\)/, 'a fish');
+  assert.match(catchJs, /stamp: stampEarned\('bug', entry\)/, 'a bug');
   assert.match(
-    catchJs,
-    /stamp: stampOf\('bug', entry\) === entry\.count \? entry\.count : 0/,
-    'only the catch that reaches it',
+    await source('discovery.js'),
+    /stamp: stampEarned\('treasure', \{ count: result\.count \}\)/,
+    'a keepsake',
   );
+  assert.match(await source('shoots.js'), /stamp: stampEarned\('shoot', found\.entry\)/, 'a shoot');
+  assert.match(await source('garden.js'), /stampEarned\('flower', r\?\.entry\)/, 'a flower');
   assert.equal(stampOf('bug', { count: 10 }), 10);
 });

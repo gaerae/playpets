@@ -22,12 +22,26 @@ export const rareKind = (book, kind) =>
   book === 'treasure' ? kind?.rarity === 'uncommon' : kind?.rarity === 'rare' || !!kind?.event;
 // The counts a bug or a keepsake found again and again earns a stamp at: on its left page in the
 // album, and on the card of the catch that reaches it.
-const STAMPS = { bug: [10, 50], treasure: [10, 50] };
+// The counts a find earns a stamp at, in every book whose finds come again and again, at the pace
+// they come: a catch or a keepsake can come many times a day; a flower blooms in hours, a tree grows
+// in a day and shoots come only in spring. A gift comes once, prints lead to a face and a secret
+// keeps its day, so those books have none.
+const STAMPS = {
+  fish: [10, 50],
+  bug: [10, 50],
+  treasure: [10, 50],
+  flower: [5, 20],
+  tree: [5, 20],
+  shoot: [5, 20],
+};
 /** The stamp a find of book `bookId` has earned by its `entry`'s count (the highest of STAMPS
  * reached), or null. */
 export function stampOf(bookId, entry) {
   return (STAMPS[bookId] || []).findLast(at => (entry?.count ?? 0) >= at) ?? null;
 }
+/** The stamp the find that brought `entry` to its count earned just now, for its card; 0 when it
+ * reached none. */
+export const stampEarned = (bookId, entry) => (stampOf(bookId, entry) === entry?.count ? entry.count : 0);
 /** The album was opened: Album and Play lose their dot (each book keeps its own, newBooks). */
 export function albumSeen() {
   remember('album-new', '');

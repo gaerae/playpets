@@ -10,7 +10,7 @@ import { dropdown, menuNavigation } from '../core/menu.js';
 import { $, aiming, call, data, game, guard, selected, toast, views } from '../core/state.js';
 import { artSvg } from './art.js';
 import { befriend } from './bond.js';
-import { rareKind, showCard } from './card.js';
+import { rareKind, showCard, stampEarned } from './card.js';
 import { onAimingChange, setAimingMode } from './care.js';
 import { treeArt, TREES, treasureKind } from './catalog.js';
 import { toolGivesWay } from './catch.js';
@@ -356,7 +356,7 @@ export function sendDiscovery(v, point, action, kind, own = false) {
               !before.has(found.id),
               'treasure',
               null,
-              { rare: rareKind('treasure', found) },
+              { rare: rareKind('treasure', found), stamp: stampEarned('treasure', { count: result.count }) },
             );
         } else if (result.outcome === 'sapling') {
           bubble(v, t('discovery.sapling', { kind: t(`tree.${result.kind}`) }), 3000);

@@ -13,6 +13,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 ### Changed
 
 - A snowman can be built as often as you like, not once a day; a new one replaces the one standing.
+- Every book you fill again and again gives stamps at the same pace: fish, bugs and keepsakes at 10 and 50, flowers, trees and shoots at 5 and 20. The stamp shows on the find card when it is earned (trees on their album page) and stays on the page, and keepsakes and shoots say how many times they were found rather than caught.
 - When you grant a friend's wish, a heart and a little bar over the friend show it growing closer, filling toward the next level. A wish that reaches a new level still shows its own card.
 
 ### Fixed

@@ -145,6 +145,9 @@ pub struct DigResult {
     pub kind: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub repeated: bool,
+    /// A keepsake's count in the album after this dig, for its stamp on the find card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub count: Option<u32>,
 }
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -277,7 +280,7 @@ fn keep_reward(
     outcome: &str,
     kind: Option<&str>,
     now: u64,
-) -> Result<(), String> {
+) -> Result<Option<u32>, String> {
     match outcome {
         "keepsake" => {
             let kind = kind.ok_or_else(bad_request)?;
@@ -290,6 +293,7 @@ fn keep_reward(
                 first: now,
             });
             entry.count = entry.count.saturating_add(1);
+            return Ok(Some(entry.count));
         }
         "seed" => garden.seeds += 1,
         "sapling" => {
@@ -300,7 +304,7 @@ fn keep_reward(
         }
         _ => {}
     }
-    Ok(())
+    Ok(None)
 }
 
 /// The caller validates the friend under the same state lock before committing this result.
@@ -348,12 +352,13 @@ pub fn dig(
         return Err(i18n::t("error.discovery_daily_limit"));
     }
     let (outcome, kind) = roll_outcome(garden, roll, choice, context, world)?;
-    keep_reward(garden, album, outcome, kind.as_deref(), now)?;
+    let count = keep_reward(garden, album, outcome, kind.as_deref(), now)?;
     let result = DigResult {
         attempt_id: Uuid::new_v4().to_string(),
         outcome: outcome.into(),
         kind,
         repeated: false,
+        count,
     };
     garden.digs.push(DigAttempt {
         result: result.clone(),
@@ -617,6 +622,72 @@ mod tests {
         // Only a clear sky keeps a rainbow: in rain the patch can be empty as always.
         assert_eq!(outcome(0, &context("rain", true)), "empty");
         assert_eq!(outcome(0, &context("clear", false)), "empty");
+    }
+
+    #[test]
+    fn a_keepsake_dig_answers_how_many_of_its_kind_the_album_holds_and_others_answer_none() {
+        let keepsake = DIG_ODDS[0] + DIG_ODDS[1] + DIG_ODDS[2];
+        let mut garden = Garden::default();
+        let mut album = Album::default();
+        let first = dig(
+            &mut garden,
+            &mut album,
+            "a",
+            "woodland",
+            0.1,
+            0.5,
+            &ground(),
+            10_000,
+            keepsake,
+            0,
+        )
+        .unwrap();
+        let second = dig(
+            &mut garden,
+            &mut album,
+            "b",
+            "woodland",
+            0.6,
+            0.5,
+            &ground(),
+            10_000,
+            keepsake,
+            0,
+        )
+        .unwrap();
+        assert_eq!(first.outcome, "keepsake");
+        assert_eq!(first.kind, second.kind);
+        assert_eq!((first.count, second.count), (Some(1), Some(2)));
+        let again = dig(
+            &mut garden,
+            &mut album,
+            "c",
+            "woodland",
+            0.6,
+            0.5,
+            &ground(),
+            10_000,
+            keepsake,
+            0,
+        )
+        .unwrap();
+        assert!(again.repeated);
+        assert_eq!(again.count, Some(2), "a replay answers what the dig found then");
+        let seed = dig(
+            &mut garden,
+            &mut album,
+            "d",
+            "woodland",
+            0.9,
+            0.9,
+            &ground(),
+            10_000,
+            DIG_ODDS[0],
+            0,
+        )
+        .unwrap();
+        assert_ne!(seed.outcome, "keepsake");
+        assert_eq!(seed.count, None);
     }
 
     #[test]
@@ -1052,6 +1123,7 @@ mod tests {
                 outcome: "empty".into(),
                 kind: None,
                 repeated: false,
+                count: None,
             },
             pet_id: format!("friend-{index}"),
             world: format!("world-{index}"),
