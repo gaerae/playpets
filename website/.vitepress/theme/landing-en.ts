@@ -49,7 +49,7 @@ export const worldCopy = {
   resume: 'Play animations',
   creatorTitle: 'Bring in or make your own pets',
   creatorBody:
-    'Pets in your Codex pets folder show up on their own. You can also import them from community sites, or from a folder or ZIP file on your computer. To make a new friend, use the studio’s reference sheets and prompts.',
+    'Pets in your Codex pets folder show up on their own. You can also import them from community sites, or from a folder or ZIP file on your computer. Or have your AI tool draw a brand-new friend.',
   creatorLink: 'Open the Character studio',
   creatorNote:
     'It opens on its own page, a tool rather than a guide: pick a look, describe it and download a kit for your AI tool to draw from.',

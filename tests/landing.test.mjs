@@ -913,3 +913,13 @@ test('the download section links the FAQ in every language', () => {
   for (const lang of ['en', 'ko', 'ja', 'zh-hans'])
     assert.match(read(`website/.vitepress/theme/landing-${lang}.ts`), /^ {2}faqLink: '.+',$/m, lang);
 });
+
+// A Japanese or Chinese headline has no spaces to break at: on a phone each half takes its own
+// line (rather than splitting a word such as 伙伴), and no space follows the full-width comma.
+test('the Japanese and Chinese hero headline keeps its two halves whole on narrow screens', () => {
+  const css = read('website/.vitepress/theme/landing.css');
+  for (const lang of ['ja', 'zh']) {
+    assert.match(css, new RegExp(`html\\[lang\\^="${lang}"\\] \\.hero h1 span \\+ span::before[^{]*\\{\\s*content: none;`), lang);
+    assert.match(css, new RegExp(`html\\[lang\\^="${lang}"\\] \\.hero h1 span(,[^{]*)?\\s*\\{\\s*display: block;`), lang);
+  }
+});
