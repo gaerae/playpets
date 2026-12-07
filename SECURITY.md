@@ -49,71 +49,20 @@ Detailed architecture: [developer docs](https://playpets.gaerae.com/dev/).
 
 ## Dependency advisories
 
-- The Linux GTK dependency family retains two tracked upstream advisories.
-- Affected versions, limitations and the release review policy:
-  [GTK dependency decision](docs/decisions/2026-10-15-linux-gtk-advisories.md).
-- These advisories stay visible in Cargo audit; they are not treated as resolved.
+### Linux GLib and GTK (resolved 2026-12-07)
 
-### Linux GLib: a compatible upstream update is needed
-
-- Maintainers track it in
-  [Dependabot alert #1](https://github.com/gaerae/playpets/security/dependabot/1).
-- Public advisory:
-  [RUSTSEC-2024-0429 / GHSA-wrw7-89jp-8q8g](https://rustsec.org/advisories/RUSTSEC-2024-0429.html).
-- Affected package: the Rust `glib` binding, not the operating system's GLib
-  version.
-- PlayPets' Linux graph includes Tauri, GTK 0.18 and `glib` 0.18.5 through the
-  webview, window, menu and tray dependencies.
-- The upstream fix is in **glib 0.20.0 and later**.
-- Updating glib alone does not repair this graph: the GTK 0.18 dependencies share
-  glib 0.18 types.
-- A newer direct dependency can leave the affected transitive copy in place.
-- This is a compatibility constraint, not a missing application-level version
-  bump.
-- Checked again on 2026-11-23: gtk 0.19 (on glib 0.22) is published, but the
-  latest Tauri 2.12.7, Tao 0.37.3, Wry 0.57.3, Muda 0.21.2 and tray-icon 0.26.1
-  still require gtk 0.18.
-
-Official upstream references for the remaining work:
-
-- The [GLib fix](https://github.com/gtk-rs/gtk-rs-core/pull/1343) corrects the
-  iterator's native output-pointer handling. Its existence does not mean the
-  locked 0.18.5 source includes that fix.
-- [Tauri's audit policy at commit `59b63ab`](https://github.com/tauri-apps/tauri/blob/59b63ab500da9859f12d8888c3298bc29bba0b92/.cargo/audit.toml)
-  lists this advisory as an exception and ties its removal to GTK4. This records
-  Tauri's upstream handling; an exception is not a code fix or a statement that
-  every downstream app is safe.
-- A [Tauri maintainer's explanation](https://github.com/tauri-apps/tauri/issues/11928#issuecomment-2593850510)
-  describes the coordinated window, webview, menu and tray work in the GTK4
-  migration. Follow the [Tauri migration](https://github.com/tauri-apps/tauri/issues/7335),
-  [Tao port](https://github.com/tauri-apps/tao/pull/1104) and
-  [Wry GTK crate update](https://github.com/tauri-apps/wry/pull/1843) for changes.
-- GTK3 Rust development has not all stopped: the
-  [GTK3 workspace at commit `0d5b7c0`](https://github.com/gtk-rs/gtk3-rs/blob/0d5b7c089e5916663f2910e334d186f4ca342e6a/Cargo.toml)
-  contains a newer development family.
-- Development branches and alpha versions are not evidence that PlayPets' stable
-  dependency graph has been repaired.
-
-### How PlayPets handles the remaining risk
-
-- Keep the advisory visible. Alert #1 is not dismissed and has no audit ignore.
-- What can repair the dependency:
-  - a compatible stable upstream update;
-  - a separately reviewed backport with tests, attribution and a removal plan.
-- What cannot: a blanket ignore, a second glib version or a version-number-only
-  change.
-- Record the current dependency paths, affected API searches and native checks in
-  the pull request or release review.
-- [PR #3](https://github.com/gaerae/playpets/pull/3) contains the current review.
-- A source search that finds no call to `Variant::array_iter_str` does not prove
-  that an indirect or generated call is impossible.
-- Passing CI does not resolve an advisory.
-- Before publishing Linux packages, follow the
-  [Linux release review decision](docs/decisions/2026-10-16-linux-release-readiness.md).
-- The maintainer explicitly accepts the remaining risk or leaves Linux packages
-  out of the release.
-- Building packages, merging a PR and deploying the website are separate from
-  that publication decision.
+- Tauri 2.13.0 moves the Linux graph to `glib` 0.22 and `gtk` 0.19, so
+  `cargo audit` no longer reports
+  [RUSTSEC-2024-0429](https://rustsec.org/advisories/RUSTSEC-2024-0429.html)
+  (GLib's `VariantStrIter`, fixed in glib 0.20) or
+  [RUSTSEC-2024-0370](https://rustsec.org/advisories/RUSTSEC-2024-0370.html)
+  (`proc-macro-error`, used by the GTK 0.18 macros).
+- They had been tracked without an ignore since 2026-10-15:
+  [GTK dependency decision](docs/decisions/2026-10-15-linux-gtk-advisories.md),
+  [Linux release review](docs/decisions/2026-10-16-linux-release-readiness.md).
+- The Linux build and its real-app e2e run in CI on every pull request; a Linux
+  release is still reviewed like the other platforms
+  ([release](docs/how-to/release.md)).
 
 ### picomatch in the website's build tools (2026-11-18)
 
@@ -142,13 +91,12 @@ Official upstream references for the remaining work:
 |---|---|---|---|
 | `zvariant`, `zvariant_derive`, `zbus_names` 5 | [RUSTSEC-2026-0370](https://rustsec.org/advisories/RUSTSEC-2026-0370.html), [RUSTSEC-2026-0371](https://rustsec.org/advisories/RUSTSEC-2026-0371.html), [RUSTSEC-2026-0372](https://rustsec.org/advisories/RUSTSEC-2026-0372.html) | zbus 5, Linux only: `tauri-plugin-single-instance` 2.5 and the keyring's Secret Service store | When both move to zbus 6 (`secret-service` 6 already has) |
 | `chrono` 0.4 | [RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543.html) | Locked through `serde_with` in Tauri's `tauri-utils`; `cargo tree` finds it in no build target | When Tauri drops it, or a maintained fork replaces it |
-| `proc-macro-error` 1 | [RUSTSEC-2024-0370](https://rustsec.org/advisories/RUSTSEC-2024-0370.html) | The GTK 0.18 family | With the GLib update above |
 
 - A yanked crate is not left in the lockfile: `async-executor` 1.14.0 was
   updated to 1.14.1 on 2026-11-23, and `pin-project-lite` 0.2.17 to 0.2.19 on
   2026-12-07.
-- Checked again on 2026-12-07: the GLib 0.18 family, zbus 5 and `chrono` are
-  where the table says, with no version the app can take.
+- Checked again on 2026-12-07: zbus 5 and `chrono` are where the table says,
+  with no version the app can take; the GTK 0.18 family is gone (Tauri 2.13.0).
 
 ## Automated security checks
 

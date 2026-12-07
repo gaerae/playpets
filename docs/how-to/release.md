@@ -87,8 +87,7 @@ Do these in order before publishing a release draft. A local build that succeeds
    - Review informational warnings too.
    - Record unresolved advisories, affected platforms and any reachability assessment in the release review.
    - A passing unit test does not prove that a dependency is safe.
-   - For the Linux GLib warning, use the upstream references and handling policy in [Dependency advisories](https://github.com/gaerae/playpets/blob/main/SECURITY.md#dependency-advisories).
-   - Check the active dependency graph even when an upstream project has added an audit exception or started a newer GTK development branch.
+   - Check the active dependency graph even when an upstream project has added an audit exception; [Dependency advisories](https://github.com/gaerae/playpets/blob/main/SECURITY.md#dependency-advisories) lists what is tracked.
 4. Review third-party license notices for the dependencies bundled in each platform package and in the built website.
    - Ship the required license and copyright texts with those distributions.
    - The repository's MIT license does not replace dependency notices.

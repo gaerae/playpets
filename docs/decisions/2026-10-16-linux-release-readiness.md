@@ -37,3 +37,8 @@ Remove this publication gate after a stable Tauri/Wry release moves the active
 Linux graph to GLib 0.20 or later and `cargo audit --file src-tauri/Cargo.lock`
 no longer reports these records. Run the full Linux install, AppImage license and
 real-app checks again after that migration.
+
+## Follow-up (2026-12-07)
+
+- Tauri 2.13.0 (Tao 0.38, Wry 0.58) moves the Linux graph to `glib` 0.22 and `gtk` 0.19. `cargo audit` no longer reports RUSTSEC-2024-0429 or RUSTSEC-2024-0370, so the removal condition is met without a fork or an ignore.
+- The Linux build and real-app e2e run in CI on the pull request that takes it ([SECURITY.md](../../SECURITY.md#dependency-advisories)).

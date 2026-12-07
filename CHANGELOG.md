@@ -47,6 +47,11 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - In the Microsoft Store version, a waiting update no longer says the version you already have is new. The Store says an update waits but not which version, so the yard, Settings and the tray now say a new version is ready without a number, and **What's new** opens the list of releases.
 - Fruit under an oak, a chestnut or a fig starts its fall at the lower edge of the leaves, which hang lower than on other trees, not from among them.
 - Friends' speech bubbles stack again when the yard changes size: two friends now apart no longer have a bubble hanging high over nothing, and two brought together no longer talk over each other.
+- From December 15 to 25, Santa's sack card waits for you if the yard was hidden just as the sack came, instead of showing to an empty screen; the gifts were already in the album.
+
+### Security
+
+- The Linux app is built on Tauri 2.13, whose GTK and GLib bindings (gtk 0.19, glib 0.22) clear the two advisories Linux packages carried since the first release (RUSTSEC-2024-0429 and RUSTSEC-2024-0370).
 
 ### Website and docs
 

@@ -1,10 +1,10 @@
 {
   "generator": "cargo-about 0.9.2",
   "inputs": {
-    "src-tauri/Cargo.lock": "6dcd046b4c69e191aa1309b8cc3e3e5c4ce373694e042bd5f5a3540589198e7e",
-    "src-tauri/Cargo.toml": "3d8023395b1ffe6c0a6ecb2180cbf44b0a43b47d144830949999fe4c1b5e9ca5",
+    "src-tauri/Cargo.lock": "32cadbdfbad91bab4c4a1b3ef6031ae295b6df63b3d6bd0d64e8eb1da89b8e8d",
+    "src-tauri/Cargo.toml": "636aaf6ac7ff8cdc577ea0c4d6da746f88a86f6352793578b9a23976701ef4bd",
     "packaging/licenses/about.toml": "419e132450dc0eeeec53dbf9e8f7ecd674c170b248cd316f619037eba1d37dc8",
-    "packaging/licenses/rust-supplements.json": "f76f0af8e3969491508ce90c31d5b1eac85c7f12a956096cac5d2cc501611b00",
+    "packaging/licenses/rust-supplements.json": "b653a16628aa7833848bb3edd65dd1fac5ce0205a60aa8d8dc363dad9e554c78",
     "scripts/licenses.mjs": "d7dd8778046c8d4f24c437ce30dfc38104eb0dbeec4b63b6c2dec54b7b0078e2",
     "scripts/licenses-lib.mjs": "9f64b91af81d9148a369f1bdccaa19f4fad6732b4b86b49e1f35771acb62fb91",
     "packaging/licenses/upstream/0af8f1b807512aae.txt": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55",
@@ -14,14 +14,12 @@
     "packaging/licenses/upstream/154397a08d0cb342.txt": "154397a08d0cb342110281129971868cd562542d0780b0d10722788cd11a1399",
     "packaging/licenses/upstream/1c7cf76689c837a6.txt": "1c7cf76689c837a68ed8d704994e52a0f2940c087958f860d17f3186afbdcc0c",
     "packaging/licenses/upstream/1d85bd754b04ceec.txt": "1d85bd754b04ceec93e98e890edd1fa3c6a22e81bcb32135806beeccefa51cd1",
-    "packaging/licenses/upstream/2710a622a896bba6.txt": "2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50",
     "packaging/licenses/upstream/39fa265207450e77.txt": "39fa265207450e77c62e90c5594a06c085b655d8374c7ced4bf7894b6bd95dd2",
     "packaging/licenses/upstream/508a77d2e7b51d98.txt": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1",
     "packaging/licenses/upstream/5ca77347e58205d3.txt": "5ca77347e58205d3b543c04a9c5bdd11d20a9f3108a7b246640edffa999b5f35",
     "packaging/licenses/upstream/5e834fe9788c5242.txt": "5e834fe9788c524210deda859c46a550ffa5aa0cba9ea0572f0d81120e97c008",
     "packaging/licenses/upstream/72af89a828df52a9.txt": "72af89a828df52a9dcc42512ed64663b3b8d7961dd7a5586d44478eede82bc7a",
     "packaging/licenses/upstream/7f976f7e9cb2d87d.txt": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
-    "packaging/licenses/upstream/8173d5c29b4f956d.txt": "8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90",
     "packaging/licenses/upstream/9dd42ea92cff2ede.txt": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
     "packaging/licenses/upstream/a60eea8175145316.txt": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
     "packaging/licenses/upstream/b40930bbcf80744c.txt": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
@@ -34,5 +32,5 @@
     "packaging/licenses/upstream/eb227437252b2a7a.txt": "eb227437252b2a7a9c1fc342c93ade1f3d7ce38cc6dd754f613db07d53ceff0b",
     "packaging/licenses/upstream/fea1d5bf3dd71605.txt": "fea1d5bf3dd71605ce5d7d2ff695c1837e914c77195e523a86b5391716477960"
   },
-  "noticeSha256": "012a8022e4957611e41d0506895b5351dcde62919af344b2c6fb70d8e53acc68"
+  "noticeSha256": "301c92dfd634862967917836d0525a48b3dedda7eb858507b59b52eef8c6d3aa"
 }

@@ -297,8 +297,8 @@ pub fn build(app: &tauri::App) -> tauri::Result<()> {
     let snap = snapshot(&lock(&app.state::<Shared>()));
     let builder = TrayIconBuilder::with_id("tray")
         .tooltip(tooltip(&snap))
+        // Drawn in its own colours on every system, not as a macOS template.
         .icon(icon(None))
-        .icon_as_template(false)
         // Its items are handled with the menu bar's, by the app-wide handler (main.rs, menu::act).
         .menu(&Menu::new(app)?);
     // Windows: a left click opens the yard and the menu is on the right button, as the system's
