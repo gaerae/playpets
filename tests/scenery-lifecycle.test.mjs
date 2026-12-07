@@ -163,7 +163,8 @@ test('catching an existing bug after enabling reduced motion repaints it away on
   reduced.matches = true;
   let caught = 0;
   while (scene.catchAt(500, 420)) caught++;
-  assert.equal(caught, 3);
+  // Two fly by day in summer (scene.js flutterCount).
+  assert.equal(caught, 2);
   const before = draws.paints;
   scene.frame(100, 40);
   assert.equal(draws.paints, before + 1);
@@ -188,7 +189,8 @@ test('catching every stationary bug replenishes them after the normal rest witho
   const { scene, draws } = yard(t);
   let caught = 0;
   while (scene.catchAt(500, 420)) caught++;
-  assert.equal(caught, 3);
+  // Two fly by day in summer (scene.js flutterCount).
+  assert.equal(caught, 2);
   scene.frame(10, 10);
   assert.equal(scene.near(500, 420), false, 'the caught bugs disappear immediately');
   const before = draws.paints;

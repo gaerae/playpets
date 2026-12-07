@@ -3,7 +3,7 @@ import test from 'node:test';
 import './support/content.mjs';
 import * as catalog from '../src/yard/catalog.js';
 import { boostOf } from '../src/yard/events.js';
-import { fireflyCount } from '../src/yard/scene.js';
+import { fireflyCount, flutterCount } from '../src/yard/scene.js';
 
 test('individual wildlife chances share the actual group split and preserve every species', () => {
   assert.equal(typeof catalog.bugChances, 'function');
@@ -105,10 +105,11 @@ test('daytime families renormalize when a season has no members of a family', ()
 });
 
 // A few fireflies for the yard's size: the light of each one counts, so a full yard has a handful,
-// a small window one or two, and no screen is ever crowded.
+// a small window one or two, and no screen is ever crowded. Feedback (2026-12-07): too many bugs at
+// once broke the calm; a few, even small, are enough, since the album keeps what was caught.
 test('fireflies come in a handful for the yard area, a few more in their event, never a crowd', () => {
-  assert.equal(fireflyCount('night', 1180, 850), 5);
-  assert.equal(fireflyCount('evening', 1180, 850), 3);
+  assert.equal(fireflyCount('night', 1180, 850), 4);
+  assert.equal(fireflyCount('evening', 1180, 850), 2);
   assert.equal(fireflyCount('night', 300, 210), 2, 'a small window still has a couple');
   assert.equal(fireflyCount('evening', 300, 210), 1);
   assert.equal(fireflyCount('night', 0, 0), 2, 'a yard not laid out yet still has its floor');
@@ -116,17 +117,46 @@ test('fireflies come in a handful for the yard area, a few more in their event, 
   assert.ok(fireflyCount('night', 600, 420) <= fireflyCount('night', 1180, 850));
   assert.ok(fireflyCount('night', 1180, 850) <= fireflyCount('night', 1600, 1000));
   for (const period of ['evening', 'night']) {
-    assert.ok(fireflyCount(period, 5120, 2880) <= 6, `${period}: a firm cap`);
-    assert.ok(fireflyCount(period, 5120, 2880, boostOf('fireflies', 'fireflies')) <= 8, 'and in the event');
+    assert.ok(fireflyCount(period, 5120, 2880) <= 5, `${period}: a firm cap`);
+    assert.ok(fireflyCount(period, 5120, 2880, boostOf('fireflies', 'fireflies')) <= 6, 'and in the event');
   }
   const festival = fireflyCount('night', 1180, 850, boostOf('fireflies', 'fireflies'));
   assert.ok(festival > fireflyCount('night', 1180, 850), 'the event is richer');
   const small = fireflyCount('night', 300, 210, boostOf('fireflies', 'fireflies'));
   assert.ok(small >= fireflyCount('night', 300, 210) && small <= 3, 'a small window still has only a few');
   // The golden one still turns up now and then: a spell of the event on a full yard has one about
-  // one time in fifteen, a few spells an hour.
+  // one time in twenty, a few spells an hour.
   const golden = catalog
     .bugChances('summer', 'night', 'clear', 'fireflies')
     .find(b => b.id === 'golden_firefly').chance;
-  assert.ok(1 - (1 - golden) ** festival > 0.06);
+  assert.ok(1 - (1 - golden) ** festival > 0.05);
+});
+
+// By day two fly in spring and summer and one after, and the blossom festival's extra butterflies
+// stop at three, so the yard stays calm.
+test('by day only a few fly at once, a festival included', () => {
+  assert.equal(flutterCount(true), 2);
+  assert.equal(flutterCount(false), 1);
+  assert.equal(flutterCount(true, boostOf('blossom', 'butterflies')), 3);
+  assert.equal(flutterCount(false, boostOf('blossom', 'butterflies')), 2);
+});
+
+// A bug's yard size follows its real length against the longest of its kind, eased (a square root)
+// so a small one still shows; the album, not the yard, is where its size is told.
+test('each bug flies at a size by its length among its kind, the longest at full size', () => {
+  for (const kind of ['dragonfly', 'butterfly', 'beetle', 'cricket']) {
+    const bugs = catalog.BUGS.filter(b => b.kind === kind).sort((a, b) => a.length - b.length);
+    const sizes = bugs.map(catalog.yardSize);
+    for (const [i, size] of sizes.entries()) {
+      assert.ok(size >= 0.55 && size <= 1, `${bugs[i].id} ${size}`);
+      if (i) assert.ok(size >= sizes[i - 1], `${bugs[i].id} is no smaller than a shorter one`);
+    }
+    assert.equal(sizes.at(-1), 1, `the longest ${kind} is the full size`);
+  }
+  const of = id => catalog.yardSize(catalog.BUGS.find(b => b.id === id));
+  assert.ok(of('damselfly') < 0.7 * of('emperor_dragonfly'));
+  assert.ok(of('damselfly') < of('dragonfly'));
+  // A firefly is its light, sized by its own look.
+  assert.equal(of('late_firefly'), 1.3);
+  assert.equal(of('firefly'), 1);
 });

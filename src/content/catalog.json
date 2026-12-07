@@ -1874,8 +1874,7 @@
       "weight": 180,
       "look": {
         "body": "#4fa6c4",
-        "wing": "#eef6f8",
-        "size": 0.75
+        "wing": "#eef6f8"
       },
       "art": "bugs/damselfly.svg"
     },

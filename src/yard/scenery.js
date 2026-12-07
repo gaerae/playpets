@@ -14,12 +14,21 @@
 // up and turns into a small glint; the twirls last about a second each, so that is bounded work too.
 import { between } from '../core/math.js';
 import { createAmbientArt, WING_BEAT, wingSpread } from './ambient-art.js';
-import { bugChances, weighted, wildlifeGroup } from './catalog.js';
+import { bugChances, weighted, wildlifeGroup, yardSize } from './catalog.js';
 import { environmentFrame, weatherPanes } from './environment.js';
 import { boostOf } from './events.js';
 import { drawMeteors, drawSparks, drawStars, letGlowsGo, lightYard } from './light-art.js';
 import { shower as showerOf, wish } from './meteors.js';
-import { dropCount, fallerCount, fireflyCount, spawnDrop, spawnFaller, stepDrops, stepFallers } from './scene.js';
+import {
+  dropCount,
+  fallerCount,
+  fireflyCount,
+  flutterCount,
+  spawnDrop,
+  spawnFaller,
+  stepDrops,
+  stepFallers,
+} from './scene.js';
 import { createWeatherArt } from './weather-art.js';
 import { worldAllows, worldFor } from './worlds.js';
 
@@ -76,11 +85,11 @@ export function stepGroundBug(c, dt, bounds, leaving = false, rng = Math.random)
 }
 /**
  * A bug drawn plainly in its kind's shape and colours, for while its collection art is not ready. It
- * keeps its kind's size against the others (catalog.json look.size), so a damselfly does not pass for
- * the dragonfly until the art arrives.
+ * keeps its size among its kind (catalog.js yardSize), so a damselfly does not pass for the
+ * dragonfly until the art arrives.
  */
 export function paintPlainBug(ctx, c, scale) {
-  const s = scale * (c.look.size ?? 1);
+  const s = scale * (c.size ?? 1);
   if (grounded(c.kind)) paintGroundBug(ctx, c, s);
   else if (c.kind === 'dragonfly') paintDragonfly(ctx, c, s);
   else paintButterfly(ctx, c, s);
@@ -210,8 +219,8 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
   const enabled = () =>
     precipitation() || ['sky', 'wildlife', 'seasonalEffects'].some(capability => worldAllows(world, capability));
   const clear = () => weather === 'clear';
-  // Fireflies on spring and summer nights, a couple of crickets on autumn ones, butterflies by day
-  // until autumn, when one is left, and dragonflies with them in summer and autumn; in the rainy
+  // Fireflies on spring and summer nights, a couple of crickets on autumn ones, two butterflies by
+  // day until autumn, when one is left, and dragonflies with them in summer and autumn; in the rainy
   // season's rain, its snails and frogs. Which kinds fly
   // is the catalogue's (catalog.js).
   function lifeCount() {
@@ -223,8 +232,8 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
     if (glow) return { glow, count: fireflyCount(period, w, h, boostOf(event, 'fireflies')) };
     // In rain, a couple of the kinds that like it, when the event that brings them is on.
     if (group === 'rain') return { glow, count: bugChances(season, period, weather, event).length ? 2 : 0 };
-    const count = flutter ? (warm ? 3 : 1) : group === 'cricket' ? 2 : 0;
-    return { glow, count: Math.round(count * boostOf(event, 'butterflies')) };
+    if (flutter) return { glow, count: flutterCount(warm, boostOf(event, 'butterflies')) };
+    return { glow, count: group === 'cricket' ? 2 : 0 };
   }
   // Ground bugs keep to the field, where friends stand.
   const groundBounds = () => ({
@@ -263,6 +272,8 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
       kind,
       species: bug?.id || null,
       look: bug?.look || { wing: '#f6f4ea', edge: '#4a4a44' },
+      // Its size among its kind (catalog.js yardSize), the art and the plain drawing alike.
+      size: bug ? yardSize(bug) : 1,
       x: arriving && !glow ? (side ? -15 : w + 15) : Math.random() * w,
       y,
       ...(ground ? { groundY: y } : {}),
