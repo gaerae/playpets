@@ -1,8 +1,8 @@
 {
   "generator": "cargo-about 0.9.2",
   "inputs": {
-    "src-tauri/Cargo.lock": "32cadbdfbad91bab4c4a1b3ef6031ae295b6df63b3d6bd0d64e8eb1da89b8e8d",
-    "src-tauri/Cargo.toml": "636aaf6ac7ff8cdc577ea0c4d6da746f88a86f6352793578b9a23976701ef4bd",
+    "src-tauri/Cargo.lock": "d5cc6e7f9ded2659b247533558732f49bc79b2f9d6273a5e6003f1d5b1ae37b5",
+    "src-tauri/Cargo.toml": "254f940850e23c7d4fac2f9d91763dee1b52b74f919cb2518e2b307b4e72e412",
     "packaging/licenses/about.toml": "419e132450dc0eeeec53dbf9e8f7ecd674c170b248cd316f619037eba1d37dc8",
     "packaging/licenses/rust-supplements.json": "b653a16628aa7833848bb3edd65dd1fac5ce0205a60aa8d8dc363dad9e554c78",
     "scripts/licenses.mjs": "d7dd8778046c8d4f24c437ce30dfc38104eb0dbeec4b63b6c2dec54b7b0078e2",
@@ -32,5 +32,5 @@
     "packaging/licenses/upstream/eb227437252b2a7a.txt": "eb227437252b2a7a9c1fc342c93ade1f3d7ce38cc6dd754f613db07d53ceff0b",
     "packaging/licenses/upstream/fea1d5bf3dd71605.txt": "fea1d5bf3dd71605ce5d7d2ff695c1837e914c77195e523a86b5391716477960"
   },
-  "noticeSha256": "301c92dfd634862967917836d0525a48b3dedda7eb858507b59b52eef8c6d3aa"
+  "noticeSha256": "a49ed7bcfcdf323409e64f2fe5244a7f02f9455588320680e963b282f317e29d"
 }

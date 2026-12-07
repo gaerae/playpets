@@ -431,7 +431,7 @@ mod store {
     use windows::Services::Store::{StoreContext, StorePackageUpdateState, StorePackageUpdateStatus};
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::Shell::IInitializeWithWindow;
-    use windows::core::Interface;
+    use windows::core::{Interface, Ref};
     use windows_future::{AsyncOperationProgressHandler, AsyncStatus};
 
     /// The Store answers over the network, and a stalled answer must not hold a check forever.
@@ -518,13 +518,16 @@ mod store {
         let own = Package::Current()?.Id()?.FamilyName()?;
         let progress = std::sync::Mutex::new(progress);
         let operation = context.RequestDownloadAndInstallStorePackageUpdatesAsync(&updates)?;
-        operation.SetProgress(&AsyncOperationProgressHandler::new(move |_, status| {
-            let status: &StorePackageUpdateStatus = &status;
-            if status.PackageFamilyName == own {
-                (crate::app::hold(&progress))(status.PackageDownloadProgress);
-            }
-            Ok(())
-        }))?;
+        // windows-future 0.101 lends the status (Ref, which derefs to it) instead of a copy.
+        operation.SetProgress(&AsyncOperationProgressHandler::new(
+            move |_, status: Ref<StorePackageUpdateStatus>| {
+                let status: &StorePackageUpdateStatus = &status;
+                if status.PackageFamilyName == own {
+                    (crate::app::hold(&progress))(status.PackageDownloadProgress);
+                }
+                Ok(())
+            },
+        ))?;
         let mut called_off = false;
         loop {
             match operation.Status()? {
@@ -556,7 +559,7 @@ mod store {
         let family = Package::Current()
             .and_then(|package| package.Id()?.FamilyName())
             .map_err(|_| i18n::t("error.open_browser"))?;
-        Ok(format!("ms-windows-store://pdp/?PFN={family}"))
+        Ok(format!("ms-windows-store://pdp/?PFN={}", family.to_string_lossy()))
     }
 }
 
