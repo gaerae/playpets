@@ -169,10 +169,30 @@
     "svg": "42a5a410d24737143d356e857079f86ab8643e9155dcbf3332c4f99930645ae7",
     "webp": "2b9d08b98b8c55126c9d8bda6696a73857fd5fd0c25bd8ac7895cda3a0c843f0"
   },
+  "album/decor/candle_table.webp": {
+    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
+    "svg": "60a625aa88ebb5d04649efa32c7b6dd74d7311e3764d4174aec37cbae9454aa8",
+    "webp": "a155bb33d2deb516f3e045e551aef288e46f3732be70be3e29297d3ae6f06df4"
+  },
   "album/decor/candy_lamp.webp": {
     "png": "9324fd53a082243a657ca97bbfc25a5b8f1fcb7e30a8580890b134a261cc39c0",
     "svg": "f90fedb2dddfe891e622e9c4ff2b22f1b7f67a770934f629988d15f5b1788248",
     "webp": "3b6e0917381f8886c2b946a6b4e09154e56a8547c9de88c663e87fafc4811ae4"
+  },
+  "album/decor/fairy_lights.webp": {
+    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
+    "svg": "53cb2a19b553135d4bf612ecd9b21740da042f68a58fbf48497574bab6cd7d95",
+    "webp": "47c7e9fdd296466f8cec5a4066151b9333da4c209f0c096d76c65fb65cbbaf4b"
+  },
+  "album/decor/flower_arch.webp": {
+    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
+    "svg": "5aa2addee1c90c691950d43a5d45cb2da515b72a20f352ab7f46c06e4d399c47",
+    "webp": "470cad7d658fad2c9de81904011fd1116630c8007ddf19cb64debe0da81d4851"
+  },
+  "album/decor/flower_stand.webp": {
+    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
+    "svg": "c8b27420e8aae7378505e75c70480328f30fccfcc6a7b2868ee2aa519c1d60e4",
+    "webp": "fb5b820076b7a5e052f84781c5a53fe2a84df634f1fdd2a3b95efb828ff72451"
   },
   "album/decor/gift_stack.webp": {
     "png": "9324fd53a082243a657ca97bbfc25a5b8f1fcb7e30a8580890b134a261cc39c0",
@@ -219,6 +239,11 @@
     "svg": "bb17ee7258cbeba66de0bdb70284f4a506c7c9218a1493b51472ec89f97d014f",
     "webp": "5b3ee621b7b7acf28f340b91a8a66e874e9113ebd36d24272a73e13f5c61b6b1"
   },
+  "album/decor/petal_aisle.webp": {
+    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
+    "svg": "7bb636371dfdf2dc8389a34999fdceb0d3a3e9844a42c33a8760d36270d45e20",
+    "webp": "1320ccd07527bb22dca36ee54866b938a249d4126368c8854f03bc2d58fb4a2d"
+  },
   "album/decor/picnic.webp": {
     "png": "54c472e449d6192a5bbb6055f390a9a58ed5cd64a14b69d17e768ba04a4e77fd",
     "svg": "ecbea81e9318151f8970c9ba17876d55eaffef0f13c98da210cc14a855cc5794",
@@ -238,6 +263,11 @@
     "png": "e7171018930a3ee86b73e86e81c91e8db67478a71ff1603d93caac63eb7eb099",
     "svg": "4e084ee67a19ba3f522704159e924f580dfc14ee218a5178150da222f7242dd4",
     "webp": "9f84a36b238a676a427eadf65a9f40fe9bceac1ea5d438acd5d42782dc0d038a"
+  },
+  "album/decor/ribbon_bench.webp": {
+    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
+    "svg": "e7d246590120ea5d193726642b27f5d326822e47cf4509ee5bd44399054b774e",
+    "webp": "048f56d1887fdee7081b3522e51760ea77037cadaaf3f100454de33dc49cc136"
   },
   "album/decor/ribbon_tree.webp": {
     "png": "e7171018930a3ee86b73e86e81c91e8db67478a71ff1603d93caac63eb7eb099",
@@ -1368,6 +1398,10 @@
   "collection-extension/village-props.png": {
     "png": "f31116a3360b0982ca037350d7565c9712a69096338fc6a064830dab109ce5e4",
     "webp": "ca914cad036ddc906a71ca7a3d966df67512010d4dbef0b12166da8f7c7f2c31"
+  },
+  "collection-extension/wedding-decor.png": {
+    "png": "84fca4c8c9f9386fc80b52eedf58f066c8f20ec077d6719aea3036630aa8be07",
+    "webp": "f369ae823600ebd06e54607b733bb4cf3f600431c86bc0a85784bb875ef8bd21"
   },
   "collection-extension/wildlife.png": {
     "png": "7303eec4e412ed475ef0b5d636c79483c2e4d93d7b2ad58ef0821451bca812c6",

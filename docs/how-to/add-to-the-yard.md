@@ -115,7 +115,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
    | `stack` | `[base ball width ÷ box width, base ball bottom ÷ box height]` |
    | `dress` | `[{id, art, at: [x, y, w]}]`, in drawing order; `at` is the centre and width as fractions of the box, and the backend reads only the ids |
    | `foot` | Where the drawing ends, as a share of its box's height from the top, when its lowest pixels are above the box's edge; the gift stands there, in the yard and on the desktop (`gift_foot` in `pets/content.rs`). 1 if left out |
-   | `shade` | `[width, height, y, x?]` of the contact shadow it stands on, as fractions of its box: centred where the drawing ends (`foot`), at least as wide as its base; `x` only when the base is off the middle (`src/yard/decor.js`). Every gift has one but those drawn as ground (the pond, the stepping stones) |
+   | `shade` | `[width, height, y, x?]` of the contact shadow it stands on, as fractions of its box: centred where the drawing ends (`foot`), at least as wide as its base; `x` only when the base is off the middle (`src/yard/decor.js`). Every gift has one but those drawn as ground (the pond, the stepping stones, the petal aisle) |
    | `feet` | Furniture on spread legs seen at an angle (the bench, the swing): `[[x, y, width]]` of each leg's tip and the leg's width, as fractions of its box. Each gets a small dark shadow, and `shade` becomes the wide soft one under them all, so it holds every foot; the front foot is at `foot` |
    | `hooks` | Where ornaments hang on this drawing, as fractions of its box; only `xmas_tree` has them, and `ORNAMENT_HOOKS` in `garden.rs` is their count |
    | `baubles` | Where the drawing's painted baubles are, `[x, y, width]` like a hook; only `xmas_tree` and its `night` have them. `tests/content.test.mjs` keeps each hook on a painted bauble or clear of them all |
@@ -200,6 +200,7 @@ Name it in the gift's `effects`. The existing effects:
 | `chime` | Rings when a friend visits it (the `chime` sound in `soundmix.js`) |
 
 - A lit gift's halo is round the top of the middle of its drawing. Where its light is elsewhere (a lamp hung to one side, a cart's lantern), give `light: [x, y]` as shares of the drawing's width and height.
+- A wide gift lit along its length (the fairy lights) adds the halo's width as a share of its own, `light: [x, y, width]`; without it the halo is 230% of the gift's width (`worn.css`), which suits a lamp.
 
 To make a new effect:
 1. Add an entry to `EFFECTS` in `src/yard/effects.js`, shaped `{ name: { layer, visited } }`.

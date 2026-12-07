@@ -1,0 +1,107 @@
+{
+  "generated": "2026-12-08",
+  "tool": "Built-in image_gen imagegen, through the Codex CLI, one object per call",
+  "sources": [
+    {
+      "name": "flower_arch",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1024x1024 square image. Style matches the attached reference image exactly: softly sculpted painted miniature, SMOOTH MATTE surfaces (not felt, not plush), soft painterly shading, key light from the UPPER LEFT, restrained warm colours, gentle material detail, crisp clean silhouette that reads at small size, the same front three-quarter view from slightly above as the wooden bench in the reference. The reference is for style, material and palette only: a new object, not a copy of anything in it. Palette: soft ivory, blush pink, sage green and warm brushed gold, like the bridal bouquet and the wedding cake in the reference. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. WEDDING FLOWER ARCH: a freestanding garden wedding arch, a slim round-topped arch of thin warm brushed-gold metal standing on two small square feet, generously dressed with lush clusters of ivory and blush garden roses, white spray roses, baby's breath and trailing sage eucalyptus leaves, fullest over the top left and cascading down the left side, with a soft sheer ivory chiffon drape swagged across the top and falling loosely down the right side. The opening under the arch is clear and empty, fully transparent through it, wide and tall enough to walk through. About 560 px wide and 780 px tall. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "a composite of the bench, the tent and the mailbox from assets/art/decor/props.png and the bridal bouquet and the wedding cake from collection-extension/keepsakes-wedding.png on transparent ground (not kept), sha256 a6cf51a6178cee983217839ce57178c325cd0f440c07b1eb6ac787fd14c5fa38"
+      ],
+      "file": "flower_arch.png",
+      "sha256": "d3c8efe485f82409989e13d1819d5cddbf707774b3a589eb1a058714915f93f7",
+      "size": [1064, 1478],
+      "runtimeAtlas": "collection-extension/wedding-decor.png",
+      "acceptedIds": ["flower_arch"],
+      "scale": 0.393,
+      "at": [20, 25]
+    },
+    {
+      "name": "petal_aisle",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1536x1024 landscape image. Style matches the attached reference image exactly: softly sculpted painted miniature, SMOOTH MATTE surfaces (not felt, not plush), soft painterly shading, key light from the UPPER LEFT, restrained warm colours, gentle material detail, crisp clean silhouette that reads at small size, the same front three-quarter view from slightly above as the wooden bench in the reference. The reference is for style, material and palette only: a new object, not a copy of anything in it. Palette: soft ivory, blush pink, sage green and warm brushed gold, like the bridal bouquet and the wedding cake in the reference. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. PETAL AISLE RUNNER: a long flat ivory linen aisle runner lying completely flat on the ground, seen in perspective from the front three-quarter view from above, running diagonally from the lower left toward the upper right and a little narrower toward the far end, with neat softly hemmed ends, its two long edges lined with scattered blush pink and ivory rose petals and a few tiny sage leaves, more petals sprinkled loosely along its middle. Completely flat on the ground, nothing standing up on it. About 1150 px wide and 440 px tall. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "a composite of the bench, the tent and the mailbox from assets/art/decor/props.png and the bridal bouquet and the wedding cake from collection-extension/keepsakes-wedding.png on transparent ground (not kept), sha256 a6cf51a6178cee983217839ce57178c325cd0f440c07b1eb6ac787fd14c5fa38"
+      ],
+      "file": "petal_aisle.png",
+      "sha256": "2d0123aebe02bf57c08e3a28fea72bbb9e05734898acfd5764732ce528e0058c",
+      "size": [1536, 1024],
+      "runtimeAtlas": "collection-extension/wedding-decor.png",
+      "acceptedIds": ["petal_aisle"],
+      "scale": 0.48,
+      "at": [880, 708]
+    },
+    {
+      "name": "ribbon_bench",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1536x1024 landscape image. Style matches the attached reference image exactly: softly sculpted painted miniature, SMOOTH MATTE surfaces (not felt, not plush), soft painterly shading, key light from the UPPER LEFT, restrained warm colours, gentle material detail, crisp clean silhouette that reads at small size, the same front three-quarter view from slightly above as the wooden bench in the reference. The reference is for style, material and palette only: a new object, not a copy of anything in it. Palette: soft ivory, blush pink, sage green and warm brushed gold, like the bridal bouquet and the wedding cake in the reference. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. RIBBON BENCH: a garden bench in the same pose, angle and proportions as the wooden bench in the reference (its left end nearer to the viewer), but made of soft matte ivory-white painted wood, with a curved slatted back and two armrests, a wide blush pink satin ribbon tied in a big bow on each armrest with long tails falling down, and a soft garland of small ivory and blush roses with sage leaves along the top of the back. All four legs clearly visible and complete down to their feet. About 920 px wide and 740 px tall. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "a composite of the bench, the tent and the mailbox from assets/art/decor/props.png and the bridal bouquet and the wedding cake from collection-extension/keepsakes-wedding.png on transparent ground (not kept), sha256 a6cf51a6178cee983217839ce57178c325cd0f440c07b1eb6ac787fd14c5fa38"
+      ],
+      "file": "ribbon_bench.png",
+      "sha256": "7f34d499e6ea364d3a756e56f44660e328dd41df76bec075f2fe7140cf51a199",
+      "size": [1536, 1024],
+      "runtimeAtlas": "collection-extension/wedding-decor.png",
+      "acceptedIds": ["ribbon_bench"],
+      "scale": 0.4435,
+      "at": [22, 600]
+    },
+    {
+      "name": "candle_table",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1024x1024 square image. Style matches the attached reference image exactly: softly sculpted painted miniature, SMOOTH MATTE surfaces (not felt, not plush), soft painterly shading, key light from the UPPER LEFT, restrained warm colours, gentle material detail, crisp clean silhouette that reads at small size, the same front three-quarter view from slightly above as the wooden bench in the reference. The reference is for style, material and palette only: a new object, not a copy of anything in it. Palette: soft ivory, blush pink, sage green and warm brushed gold, like the bridal bouquet and the wedding cake in the reference. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. CANDLE TABLE: a small round garden side table with slender warm brushed-gold legs and an ivory linen tablecloth falling in soft folds to just above the feet, on top a cluster of three ivory pillar candles of different heights inside clear glass hurricane holders, each with a small warm lit flame, and a low posy of blush roses and sage leaves beside them. The flames glow warm but their light stays inside each flame, never spilling outside the silhouette. About 440 px wide and 560 px tall. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "a composite of the bench, the tent and the mailbox from assets/art/decor/props.png and the bridal bouquet and the wedding cake from collection-extension/keepsakes-wedding.png on transparent ground (not kept), sha256 a6cf51a6178cee983217839ce57178c325cd0f440c07b1eb6ac787fd14c5fa38"
+      ],
+      "file": "candle_table.png",
+      "sha256": "7e6c73973dcd23d824d0635bfd2537566be28ab3be899e042bfa01d5e263867a",
+      "size": [1254, 1254],
+      "runtimeAtlas": "collection-extension/wedding-decor.png",
+      "acceptedIds": ["candle_table"],
+      "scale": 0.3188,
+      "at": [598, 670]
+    },
+    {
+      "name": "flower_stand",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1024x1024 square image. Style matches the attached reference image exactly: softly sculpted painted miniature, SMOOTH MATTE surfaces (not felt, not plush), soft painterly shading, key light from the UPPER LEFT, restrained warm colours, gentle material detail, crisp clean silhouette that reads at small size, the same front three-quarter view from slightly above as the wooden bench in the reference. The reference is for style, material and palette only: a new object, not a copy of anything in it. Palette: soft ivory, blush pink, sage green and warm brushed gold, like the bridal bouquet and the wedding cake in the reference. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. WHITE FLOWER STAND: a tall slender white matte plaster pedestal column with a softly fluted shaft, a small square base and a round top, holding a wide shallow warm brushed-gold footed bowl overflowing with a lush arrangement of ivory and blush garden roses, white hydrangea, baby's breath and trailing sage eucalyptus. About 380 px wide and 800 px tall. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "a composite of the bench, the tent and the mailbox from assets/art/decor/props.png and the bridal bouquet and the wedding cake from collection-extension/keepsakes-wedding.png on transparent ground (not kept), sha256 a6cf51a6178cee983217839ce57178c325cd0f440c07b1eb6ac787fd14c5fa38"
+      ],
+      "file": "flower_stand.png",
+      "sha256": "280daeb71285ed8728a95cab1d4cd6e2164778be331859b595e383da48c202ea",
+      "size": [1254, 1254],
+      "runtimeAtlas": "collection-extension/wedding-decor.png",
+      "acceptedIds": ["flower_stand"],
+      "scale": 0.347,
+      "at": [440, 130]
+    },
+    {
+      "name": "fairy_lights",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1536x1024 landscape image. Style matches the attached reference image exactly: softly sculpted painted miniature, SMOOTH MATTE surfaces (not felt, not plush), soft painterly shading, key light from the UPPER LEFT, restrained warm colours, gentle material detail, crisp clean silhouette that reads at small size, the same front three-quarter view from slightly above as the wooden bench in the reference. The reference is for style, material and palette only: a new object, not a copy of anything in it. Palette: soft ivory, blush pink, sage green and warm brushed gold, like the bridal bouquet and the wedding cake in the reference. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. FAIRY LIGHTS ON TWO POSTS: two warm brushed-gold shepherd's-hook garden posts, sturdy enough to read at small size, standing apart on small round feet on the same baseline, with ONE string of fairy lights swagged between their hooks in a single soft drooping curve and trailing a little way down each post. The string is twined with a soft garland of sage eucalyptus leaves and small ivory and blush roses, so the swag is full and reads clearly, and it carries about fourteen LARGE round warm-white bulbs, each lit with a soft warm golden glow inside the glass. A small ivory satin bow where the string meets each hook. The bulbs are warm and bright, but their light stays inside each bulb, never spilling outside the silhouette. About 1050 px wide and 640 px tall. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "a composite of the bench, the tent and the mailbox from assets/art/decor/props.png and the bridal bouquet and the wedding cake from collection-extension/keepsakes-wedding.png on transparent ground (not kept), sha256 a6cf51a6178cee983217839ce57178c325cd0f440c07b1eb6ac787fd14c5fa38"
+      ],
+      "file": "fairy_lights.png",
+      "sha256": "fc71c704073a656fc467126a09ad4408ec09fee7aa435aa331a7e37f30150f55",
+      "size": [1536, 1024],
+      "runtimeAtlas": "collection-extension/wedding-decor.png",
+      "acceptedIds": ["fairy_lights"],
+      "scale": 0.5746,
+      "at": [720, 68],
+      "notes": "The second of three tries. The first (a bare string of small unlit bulbs on thin posts, prompt: two slim warm brushed-gold shepherd's-hook garden posts standing apart on small round feet, both on the same baseline, with ONE string of small round warm-white fairy-light bulbs swagged between their hooks in a single soft drooping curve and trailing a little way down each post, with a few sage leaves and a tiny ivory satin bow where the string meets each hook. The bulbs are warm and bright, but their light stays inside each bulb, never spilling outside the silhouette. About 1050 px wide and 640 px tall.) read as two thin lines at yard size; this prompt twines a garland of leaves and roses on the string and asks for large lit bulbs. Of the two made from it, this one has the fuller swag and sturdier posts. Neither other try is kept."
+    }
+  ],
+  "processing": [
+    "Each source: alpha 1 or 2 anywhere, and alpha below 25 more than 6 px from the drawing (alpha 128 or more), set to 0,0,0,0 (the 2026-11-21 winter-decor rule); alpha 245 and over set to 255, since the generator tops out at 253 or 254.",
+    "Cropped to its drawing (alpha above 24), scaled by `scale` (Lanczos) and placed with its top left at `at` in a 1536 x 1024 sheet, two rows of three, each standing on its cell's baseline; alpha 245 and over set to 255 again after the resample.",
+    "pnpm run art:pack optimised the sheet losslessly and made the shipped WebP.",
+    "Crops follow measured silhouettes (alpha above 24) with a 14-pixel margin; reproduce the wrappers with node scripts/pack-collection.mjs."
+  ],
+  "measured": {
+    "wedding-decor": {
+      "flower_arch": [20, 25, 400, 488],
+      "flower_stand": [440, 130, 660, 488],
+      "fairy_lights": [720, 68, 1495, 488],
+      "ribbon_bench": [22, 600, 537, 1000],
+      "candle_table": [598, 670, 822, 1000],
+      "petal_aisle": [880, 708, 1516, 1000]
+    }
+  }
+}

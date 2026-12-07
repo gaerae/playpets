@@ -414,3 +414,23 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
   unchanged. The bouquet and the cake were not toned.
 - Raw sheets, prompts, hashes and measured boxes:
   `assets/sources/wedding-2026-12-07/accepted-art.json`.
+
+## Wedding decorations (2026-12-08)
+
+- `collection-extension/wedding-decor` holds six everyday gifts, in reading
+  order: a flower arch (brushed gold, ivory and blush roses, a chiffon drape),
+  a white flower stand (a fluted pedestal with a gold bowl of roses), fairy
+  lights (a garland of lit bulbs, leaves and roses between two gold
+  shepherd's-hook posts), a ribbon bench (ivory wood, blush bows), a candle
+  table (three candles in glass on a clothed round table) and a petal aisle
+  runner lying flat.
+- Each was generated alone, one call each, with a composite of `decor/props.png`
+  (the bench, the tent, the mailbox) and the wedding bouquet and cake as the
+  style and palette reference, then scaled into the sheet.
+- The fairy lights are the second try: the first, a bare string of small bulbs
+  on thin posts, read as two lines at yard size.
+- Alpha 1 or 2, and alpha below 25 more than 6 px from the drawing, is cleared;
+  alpha 245 and over is made whole. Crops follow measured silhouettes with a
+  14-pixel margin; reproduce the wrappers with `node scripts/pack-collection.mjs`.
+- Raw sources, prompts, hashes, scales and measured boxes:
+  `assets/sources/wedding-decor-2026-12-08/accepted-art.json`.

@@ -1757,5 +1757,59 @@
     "crop": [0, 0, 518, 640],
     "size": [48.6, 60],
     "art": "decor/leaf_rake.svg"
+  },
+  {
+    "id": "flower_arch",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [6, 11, 408, 491],
+    "size": [133, 160],
+    "art": "decor/flower_arch.svg"
+  },
+  {
+    "id": "petal_aisle",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [866, 694, 664, 320],
+    "size": [180, 86.7],
+    "art": "decor/petal_aisle.svg"
+  },
+  {
+    "id": "ribbon_bench",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [8, 586, 543, 428],
+    "size": [133.2, 105],
+    "art": "decor/ribbon_bench.svg"
+  },
+  {
+    "id": "candle_table",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [584, 656, 252, 358],
+    "size": [49.3, 70],
+    "art": "decor/candle_table.svg"
+  },
+  {
+    "id": "flower_stand",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [426, 116, 248, 386],
+    "size": [64.2, 100],
+    "art": "decor/flower_stand.svg"
+  },
+  {
+    "id": "fairy_lights",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [706, 54, 803, 448],
+    "size": [188.2, 105],
+    "art": "decor/fairy_lights.svg"
   }
 ]
