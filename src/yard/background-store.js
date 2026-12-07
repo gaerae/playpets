@@ -1,16 +1,19 @@
 // Imported backgrounds live in the data folder (the backend's `backgrounds`). Before 1.4.0 the
 // page kept them in the webview's own storage: each moves over once, and leaves that storage only
-// after the data folder holds it. One that could not move is still shown from there.
+// after the data folder holds it. One that could not move is still shown from there. Once none is
+// left the storage itself goes, and a start that finds none never creates it.
 import { call, data, ownsWebview } from '../core/state.js';
 import { backgroundWorld, validateBackgroundPack } from './background-pack.js';
 import { worlds } from './worlds.js';
 
 const isCustom = id => typeof id === 'string' && id.startsWith('custom-');
+const OLD = 'playpets-backgrounds';
 
 function database() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('playpets-backgrounds', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('packs', { keyPath: 'id' });
+    const request = indexedDB.open(OLD, 1);
+    // Only a version before 1.4.0 made it; opening one that is not there would create it empty.
+    request.onupgradeneeded = () => request.transaction.abort();
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
@@ -30,24 +33,32 @@ async function transaction(mode, action) {
     };
   });
 }
-// The webview's old copies; none when that storage is missing or cannot open.
+// The webview's old copies; null when that storage is missing or cannot open.
 async function oldRows() {
-  if (typeof indexedDB === 'undefined') return [];
+  if (typeof indexedDB === 'undefined') return null;
   try {
     return (await transaction('readonly', store => store.getAll())).filter(row => isCustom(row?.id));
   } catch {
-    return [];
+    return null;
   }
 }
 // Another data folder copies the old rows and leaves them to the installed app (ownsWebview, state.js).
 async function forgetOld(id) {
-  if (typeof indexedDB === 'undefined' || !ownsWebview()) return;
+  if (typeof indexedDB === 'undefined' || !ownsWebview()) return false;
   try {
     await transaction('readwrite', store => store.delete(id));
+    return true;
   } catch {
     /* Left behind, it is read again at the next start and found already moved. */
+    return false;
   }
 }
+// Settles either way: a storage still open elsewhere stays until a later start.
+const dropOld = () =>
+  new Promise(resolve => {
+    const request = indexedDB.deleteDatabase(OLD);
+    request.onsuccess = request.onerror = request.onblocked = () => resolve();
+  });
 export async function restoreBackgrounds() {
   // Unread, the data folder holds nothing as far as this start knows; the old copies still show.
   const saved = await call('listBackgrounds').catch(() => []);
@@ -55,17 +66,21 @@ export async function restoreBackgrounds() {
   // Another data folder copies the installed app's once, before it keeps any: one removed here
   // later is not copied back from the copy it left.
   const copied = !ownsWebview() && data.hasBackgroundsFolder;
-  for (const row of copied ? [] : await oldRows()) {
+  const old = copied ? null : await oldRows();
+  let left = 0;
+  for (const row of old ?? []) {
     if (!rows.has(row.id)) {
       rows.set(row.id, row);
       try {
         await call('saveBackground', row.id, row.pack);
       } catch {
+        left++;
         continue;
       }
     }
-    await forgetOld(row.id);
+    if (!(await forgetOld(row.id))) left++;
   }
+  if (old && !left && ownsWebview()) await dropOld();
   for (const row of rows.values()) {
     try {
       // The data folder names its pictures by address, read only when the place or its card shows.

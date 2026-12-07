@@ -2232,8 +2232,14 @@
     await backgroundStore.restoreBackgrounds();
     await (await import('./yard/sky.js')).moveOldScene();
     const movedPack = (await playPets.listBackgrounds()).data.find(b => b.id === oldId)?.pack?.name,
+      // Emptied, the old storage itself is deleted: opening it again finds nothing to open.
       leftInWebview = await new Promise(resolve => {
         const request = indexedDB.open('playpets-backgrounds', 1);
+        request.onupgradeneeded = () => {
+          request.transaction.abort();
+          resolve('gone');
+        };
+        request.onerror = () => resolve('gone');
         request.onsuccess = () => {
           const db = request.result,
             tx = db.transaction('packs'),
@@ -2250,7 +2256,7 @@
     await L(
       'backgroundUpgrade=' +
         (movedPack === 'Before 1.4.0' &&
-        leftInWebview === 0 &&
+        leftInWebview === 'gone' &&
         shownOnce &&
         localStorage.getItem('period') === null &&
         movedPeriod === 'night'
