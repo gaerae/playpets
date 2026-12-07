@@ -56,6 +56,12 @@ export function celebrate(id, level) {
 }
 // How long the bar shows over a friend growing closer: the fill, then a moment to read it.
 const CLOSER_MS = 2400;
+// The bars showing now, each with its friend's id: a new frame moves them (placeCloser).
+const closer = new Map();
+function place(pop, v) {
+  pop.style.left = `${v.px + sizeOf(v.pet) / 2}px`;
+  pop.style.top = `${Math.max(4, v.py - 30)}px`;
+}
 /** Friend `id` grew closer, from `before` points to `after`, without reaching a new level (a level
  * has its own card, celebrate): a heart and the closeness bar show over it for a moment, filling. */
 export function showCloser(id, before, after) {
@@ -73,12 +79,27 @@ export function showCloser(id, before, after) {
   bar.className = 'bond-pop-bar';
   bar.append(document.createElement('i'));
   pop.append(bar);
-  pop.style.left = `${v.px + sizeOf(v.pet) / 2}px`;
-  pop.style.top = `${Math.max(4, v.py - 30)}px`;
+  place(pop, v);
   pop.style.setProperty('--closer-from', percent(from.share));
   pop.style.setProperty('--closer-to', percent(to.share));
   $('yard').append(pop);
-  setTimeout(() => pop.remove(), CLOSER_MS);
+  closer.set(pop, id);
+  setTimeout(() => {
+    closer.delete(pop);
+    pop.remove();
+  }, CLOSER_MS);
+}
+/** A new frame (app.js refit): each closeness bar showing goes over its friend again, or with it
+ * when the friend has left the yard. */
+export function placeCloser() {
+  for (const [pop, id] of closer) {
+    const v = views.get(id);
+    if (v) place(pop, v);
+    else {
+      closer.delete(pop);
+      pop.remove();
+    }
+  }
 }
 /** Something done together with a friend: `reason` is time, pat, treat, chat, water, catch, dig, play
  * or gift. */

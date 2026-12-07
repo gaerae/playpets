@@ -57,7 +57,9 @@ function showSack(sack) {
   );
 }
 
-/** Wiring: the sack is looked for once a minute. Called once, by app.js. */
+/** Wiring: the sack is looked for as the yard opens, then once a minute. Called once, by app.js. */
 export function setupSantaSack() {
+  // The ticker first wakes at the next whole minute; a yard opened on a sack day looks now.
+  askSack();
   everyMinute(askSack);
 }

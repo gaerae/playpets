@@ -49,7 +49,7 @@ const FOLLOWS = {
   'decorating.js': { refit: 'placeOrnamentCard' },
   'background-ui.js': { own: 'column counts, not positions' },
   'album.js': { own: 'a panel, not the yard' },
-  'bond.js': { own: 'the closeness pop over a friend lasts 2.4 s, as its hearts do (views.js effect)' },
+  'bond.js': { refit: 'placeCloser' },
   'sky.js': { own: 'the sun and moon in percentages of the yard; its scenery is scenery.js' },
 };
 // Measures the yard: its size, the field and the picture's frame, or a box on the screen.

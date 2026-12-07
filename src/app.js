@@ -42,7 +42,7 @@ import { announceInstalledUpdate, checkForUpdates, setupUpdates, updateFound, up
 import { render } from './render.js';
 import { setupWindow } from './window.js';
 import { setupBackgrounds } from './yard/background-ui.js';
-import { befriend, bondTick, levelOf, seen, setupBond } from './yard/bond.js';
+import { befriend, bondTick, levelOf, placeCloser, seen, setupBond } from './yard/bond.js';
 import { setupCard } from './yard/card.js';
 import { react, resizePicnic, setupCare, startChatter } from './yard/care.js';
 import { endFishing, fishingNow, refitFishing, setupCatch, soloFishing } from './yard/catch.js';
@@ -271,6 +271,7 @@ function refit() {
   renderLiving();
   placeMark();
   placeWishCard();
+  placeCloser();
   refitViewing();
   liftWalkMark();
   placeOrnamentCard();

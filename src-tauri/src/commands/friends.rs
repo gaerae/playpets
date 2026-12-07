@@ -65,6 +65,8 @@ pub(super) fn everyday_gift(
     if !d.bonds.together_on(from, day) {
         return Err(i18n::t("error.bad_request"));
     }
+    // The garden changes before befriend below, which cannot refuse once together_on has passed: the
+    // day is one befriend already checked for this friend, and a gift is a reason it knows.
     if d.garden.brings_packet(event, day) {
         let packet = d.garden.packet(day, now)?;
         let (_, level, up) = d.bonds.befriend(from, "gift", day, now)?;

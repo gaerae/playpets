@@ -61,3 +61,14 @@ test('with every Christmas gift received, or the yard not seen, nothing is asked
   assert.equal(askSack(new Date(2026, 11, 20, 10)), null, 'the card would go unseen');
   assert.equal(asks.length, 0);
 });
+
+// The minute ticker first wakes at the next whole minute: without a look at setup, a yard opened on
+// a sack day showed no sack for up to a minute.
+test('the sack is looked for as the yard is set up, not only at the next minute', async t => {
+  fixture(t);
+  t.mock.timers.reset();
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: new Date(2026, 11, 20, 10, 0, 30) });
+  const { setupSantaSack } = await fresh();
+  setupSantaSack();
+  assert.deepEqual(asks, [['2026-12-20', 'lights']]);
+});
