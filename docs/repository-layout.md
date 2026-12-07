@@ -58,7 +58,7 @@ A package passes through three places. Only the first is in Git.
 | `.gitignore` | Local state, credentials and reproducible build output excluded from commits |
 | `.dockerignore`, `packaging/*/.dockerignore` | What reaches Docker: each image's context is only what its Dockerfile copies; the root file lists what never enters a container (everything `.gitignore` lists), and the container builds copy the checkout through it |
 | `.coderabbit.yaml` | Optional CodeRabbit review behavior and area rules |
-| `AGENTS.md` / `CLAUDE.md` | One agent rule source and Claude's pointer to it |
+| `AGENTS.md` | The one file of rules for AI agents and review bots |
 | `.github/` | Workflows, dependency update policy and contribution templates |
 | `.vscode/extensions.json` | Optional editor recommendations; personal settings stay ignored |
 | `README.md` | Product entry point |

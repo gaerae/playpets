@@ -25,7 +25,7 @@ Use [repository ownership](docs/repository-layout.md) to choose a home for new f
 - **Artwork or a scene:** source/provenance, its content references and exports. Check full and small window sizes, relevant seasons/times, dark mode and reduced motion; an asset inventory alone does not prove visual quality.
 - **Local output or credentials:** a narrow ignore rule, the same entry in `.dockerignore`, and a source/fixture counterexample in `tests/repository-config.test.mjs`. Keep secrets outside the checkout; an ignore rule cannot protect files already tracked.
 
-Keep `CLAUDE.md` as the pointer to this file. Put detailed procedures in their owning guide instead of duplicating them here.
+This file is the one place for agent rules; there is no per-tool copy. Put detailed procedures in their owning guide instead of duplicating them here.
 
 ## Checks
 | Command | What it runs |

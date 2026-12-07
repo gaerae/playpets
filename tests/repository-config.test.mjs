@@ -632,3 +632,11 @@ test('documented pnpm commands pass their arguments without --', () => {
       found.push(`${file}: ${line.trim()}`);
   assert.deepEqual(found, []);
 });
+
+// Agent rules live in AGENTS.md alone: a per-tool copy or pointer (CLAUDE.md and the like) is one
+// more file to keep in step, and the owner removed the last one on 2026-12-07.
+test('AGENTS.md is the only file of agent rules', () => {
+  assert.ok(existsSync('AGENTS.md'));
+  for (const file of ['CLAUDE.md', 'GEMINI.md', '.cursorrules', '.github/copilot-instructions.md'])
+    assert.ok(!existsSync(file), `${file} duplicates AGENTS.md`);
+});
