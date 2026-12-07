@@ -968,6 +968,7 @@ export const strings = {
   'update.pill_title': 'A new version is available',
   'update.pill_label': 'Update',
   'update.title': 'PlayPets {version} is available',
+  'update.title_store': 'A new version of PlayPets is available',
   'update.body':
     'Installing downloads it, checks its signature and restarts PlayPets. Your friends and settings stay as they are. (You have {current}.)',
   'update.store_reopen': 'The new version is installed. Close PlayPets and open it again to use it.',

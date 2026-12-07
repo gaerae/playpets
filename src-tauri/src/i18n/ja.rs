@@ -30,6 +30,7 @@ const TABLE: &[(&str, &str)] = &[
     ("tray.state_waiting", "待っています"),
     ("tray.state_error", "問題が起きました"),
     ("tray.update_to", "{version} にアップデート…"),
+    ("tray.update_store", "新しいバージョンをインストール…"),
     ("menu.about", "PlayPets について"),
     ("menu.update", "アップデートを確認…"),
     ("menu.settings", "設定…"),

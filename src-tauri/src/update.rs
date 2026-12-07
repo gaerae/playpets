@@ -28,8 +28,8 @@ struct UpdateState {
     checking: bool,
     installing: bool,
     result: Option<Result<Value, String>>,
-    /// The version waiting in Microsoft Store, for a Store installation.
-    store: Option<String>,
+    /// Whether Microsoft Store has a newer package, for a Store installation.
+    store: bool,
 }
 
 impl UpdateState {
@@ -95,28 +95,46 @@ pub fn check(app: &AppHandle) -> Result<Value, String> {
 /// Store's own catalogue, so a GitHub release still in certification is not announced too early.
 fn check_store(app: &AppHandle) -> Result<Value, String> {
     // An e2e run makes no network request; its test package is not in the Store's catalogue anyway.
-    let version = if crate::commands::e2e_mode() {
-        None
-    } else {
-        store::waiting_version(app).map_err(|()| i18n::t("update.check_failed"))?
-    };
-    crate::app::hold(&app.state::<Found>().state).store = version.clone();
+    let waiting = !crate::commands::e2e_mode() && store::waiting(app).map_err(|()| i18n::t("update.check_failed"))?;
+    crate::app::hold(&app.state::<Found>().state).store = waiting;
     crate::tray::retitle(app);
-    Ok(match version {
-        Some(version) => json!({"channel": "store", "version": version}),
-        None => json!({"channel": "store"}),
-    })
+    Ok(store_answer(waiting))
 }
 
-/// The version the last check found, while it waits to be installed.
-pub fn found_version(app: &AppHandle) -> Option<String> {
+/// What a Store check tells the page: whether an update waits. Not which version: the Store's
+/// update names the package installed now, not the one it would install.
+fn store_answer(waiting: bool) -> Value {
+    if waiting {
+        json!({"channel": "store", "waiting": true})
+    } else {
+        json!({"channel": "store"})
+    }
+}
+
+/// An update found, as the tray names it: a version of the app's own, or one waiting in Microsoft
+/// Store, which does not say which.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Waiting {
+    Version(String),
+    InStore,
+}
+
+/// The update the last check found, while it waits to be installed.
+pub fn waiting(app: &AppHandle) -> Option<Waiting> {
     let found = app.try_state::<Found>()?;
     let state = crate::app::hold(&found.state);
-    state
-        .update
-        .as_ref()
-        .map(|u| u.version.clone())
-        .or_else(|| state.store.clone())
+    match &state.update {
+        Some(update) => Some(Waiting::Version(update.version.clone())),
+        None => state.store.then_some(Waiting::InStore),
+    }
+}
+
+/// What makes a found update news to the page: its version, or the Store's word that one waits.
+fn news_of(found: &Value) -> Option<String> {
+    if let Some(version) = found.get("version").and_then(Value::as_str) {
+        return Some(version.to_owned());
+    }
+    (found.get("waiting") == Some(&Value::Bool(true))).then(|| "store".to_owned())
 }
 
 const DOWNLOAD_LIMIT: std::time::Duration = std::time::Duration::from_secs(20 * 60);
@@ -201,7 +219,7 @@ fn install_from_store(app: &AppHandle) -> Result<Value, String> {
     let found = app.state::<Found>();
     {
         let mut state = crate::app::hold(&found.state);
-        if state.store.is_none() || state.installing {
+        if !state.store || state.installing {
             return Err(i18n::t("update.none"));
         }
         state.installing = true;
@@ -222,7 +240,7 @@ fn install_from_store(app: &AppHandle) -> Result<Value, String> {
     crate::tray::rebuild(app);
     match end {
         Ok(StoreEnd::Installed) => {
-            crate::app::hold(&found.state).store = None;
+            crate::app::hold(&found.state).store = false;
             crate::tray::retitle(app);
             Ok(json!({"installed": true}))
         }
@@ -340,9 +358,9 @@ pub fn check_later(app: &AppHandle) {
             match check(&app) {
                 Ok(found) => {
                     failures = 0;
-                    let version = found.get("version").and_then(Value::as_str);
-                    if version.is_some() && version != announced.as_deref() {
-                        announced = version.map(str::to_owned);
+                    let news = news_of(&found);
+                    if news.is_some() && news != announced {
+                        announced = news;
                         push_event(&app, &json!({"type": "update", "update": found}));
                     }
                 }
@@ -419,9 +437,8 @@ mod store {
     /// The Store answers over the network, and a stalled answer must not hold a check forever.
     const ANSWER_LIMIT: std::time::Duration = std::time::Duration::from_secs(30);
 
-    /// The newer version of this app the Store has, as 1.2.3 (the package's fourth part is
-    /// always 0), or None when there is none.
-    pub fn waiting_version(app: &AppHandle) -> Result<Option<String>, ()> {
+    /// Whether the Store has a newer package of this app.
+    pub fn waiting(app: &AppHandle) -> Result<bool, ()> {
         let owner = owner(app);
         let (sent, answer) = std::sync::mpsc::channel();
         // On a thread of its own: Windows may need the calling thread to finish the operation.
@@ -454,19 +471,19 @@ mod store {
         Ok(context)
     }
 
-    fn ask(owner: Option<isize>) -> windows::core::Result<Option<String>> {
+    fn ask(owner: Option<isize>) -> windows::core::Result<bool> {
         let context = context(owner)?;
         let updates = context.GetAppAndOptionalStorePackageUpdatesAsync()?.join()?;
-        // The list can also hold optional packages; only this app's own package counts.
+        // The list can also hold optional packages; only this app's own package counts. Each
+        // update's Package is the package installed now, so its version is this one's: the Store
+        // does not say which version it would install.
         let own = Package::Current()?.Id()?.FamilyName()?;
         for index in 0..updates.Size()? {
-            let id = updates.GetAt(index)?.Package()?.Id()?;
-            if id.FamilyName()? == own {
-                let v = id.Version()?;
-                return Ok(Some(format!("{}.{}.{}", v.Major, v.Minor, v.Build)));
+            if updates.GetAt(index)?.Package()?.Id()?.FamilyName()? == own {
+                return Ok(true);
             }
         }
-        Ok(None)
+        Ok(false)
     }
 
     /// Asks the Store to download and install this app's waiting version, telling `progress` how
@@ -478,7 +495,7 @@ mod store {
     ) -> Result<super::StoreEnd, ()> {
         let (owner, app) = (owner(app), app.clone());
         let (sent, answer) = std::sync::mpsc::channel();
-        // On a thread of its own, as `waiting_version`. No time limit: a slow download takes what it
+        // On a thread of its own, as `waiting`. No time limit: a slow download takes what it
         // takes, and Cancel ends it.
         std::thread::spawn(move || {
             let cancel = &app.state::<super::Found>().cancel;
@@ -546,8 +563,8 @@ mod store {
 /// Only a Windows package has a Store.
 #[cfg(not(windows))]
 mod store {
-    pub fn waiting_version(_: &tauri::AppHandle) -> Result<Option<String>, ()> {
-        Ok(None)
+    pub fn waiting(_: &tauri::AppHandle) -> Result<bool, ()> {
+        Ok(false)
     }
     pub fn page() -> Result<String, String> {
         Err(crate::i18n::t("error.open_browser"))
@@ -623,6 +640,27 @@ mod tests {
         assert_eq!(store_stage(1.0), ("installing", None));
         assert_eq!(store_stage(f64::NAN), ("downloading", Some(0)));
         assert_eq!(store_stage(-1.0), ("downloading", Some(0)));
+    }
+
+    // Microsoft Store's update names the package installed now, so the version read from it was
+    // this one's: the app said the version it already was is waiting. The Store's answer names none.
+    #[test]
+    fn a_store_check_says_an_update_waits_without_naming_a_version() {
+        let waiting = store_answer(true);
+        assert_eq!(waiting, json!({"channel": "store", "waiting": true}));
+        assert!(waiting.get("version").is_none());
+        assert_eq!(store_answer(false), json!({"channel": "store"}));
+    }
+
+    #[test]
+    fn a_found_update_is_announced_once_by_its_version_or_as_the_stores() {
+        assert_eq!(
+            news_of(&json!({"version": "1.2.0", "notes": ""})),
+            Some("1.2.0".to_owned())
+        );
+        assert_eq!(news_of(&store_answer(true)), Some("store".to_owned()));
+        assert_eq!(news_of(&store_answer(false)), None);
+        assert_eq!(news_of(&Value::Null), None);
     }
 
     #[test]

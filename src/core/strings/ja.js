@@ -963,6 +963,7 @@ export const strings = {
   'update.pill_title': '新しいバージョンがあります',
   'update.pill_label': '新バージョン',
   'update.title': 'PlayPets {version} が出ました',
+  'update.title_store': 'PlayPets の新しいバージョンが出ました',
   'update.body':
     'インストールすると、新しいバージョンをダウンロードして署名を確かめ、PlayPets を再起動します。友だちと設定はそのままです。(今のバージョン {current})',
   'update.store_reopen':

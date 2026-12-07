@@ -29,12 +29,14 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - A flower, gift or tree being dragged when the yard changes size goes back to its place, and letting go then leaves it there, instead of dropping it somewhere it was never shown.
 - A bauble's card in the Christmas tree view stays beside its bauble when the window changes size.
 - A friend fishing keeps its float at the same spot along the lake when the window changes shape.
+- In the Microsoft Store version, a waiting update no longer says the version you already have is new. The Store says an update waits but not which version, so the yard, Settings and the tray now say a new version is ready without a number, and **What's new** opens the list of releases.
 - Friends' speech bubbles stack again when the yard changes size: two friends now apart no longer have a bubble hanging high over nothing, and two brought together no longer talk over each other.
 
 ### Website and docs
 
 - The landing page says what granting a friend's wish brings: it grows a little closer and sometimes brings a gift.
 - The guide says a snowman can be built as often as you like.
+- The guide says the Microsoft Store version shows a waiting update without a version number.
 
 ## [1.10.2] - 2026-11-30
 

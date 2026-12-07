@@ -938,6 +938,7 @@ export const strings = {
   'update.pill_title': '새 버전이 있어요',
   'update.pill_label': '새 버전',
   'update.title': 'PlayPets {version:이/가} 나왔어요',
+  'update.title_store': 'PlayPets 새 버전이 나왔어요',
   'update.body':
     '설치하면 새 버전을 받아 서명을 확인하고 PlayPets를 다시 시작해요. 친구들과 설정은 그대로예요. (지금 버전 {current})',
   'update.store_reopen': '새 버전을 설치했어요. PlayPets를 닫고 다시 열면 새 버전이에요.',

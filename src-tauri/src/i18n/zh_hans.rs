@@ -30,6 +30,7 @@ const TABLE: &[(&str, &str)] = &[
     ("tray.state_waiting", "在等你"),
     ("tray.state_error", "遇到了问题"),
     ("tray.update_to", "更新到 {version}…"),
+    ("tray.update_store", "安装新版本…"),
     ("menu.about", "关于 PlayPets"),
     ("menu.update", "检查更新…"),
     ("menu.settings", "设置…"),

@@ -30,6 +30,7 @@ const TABLE: &[(&str, &str)] = &[
     ("tray.state_waiting", "waiting for you"),
     ("tray.state_error", "ran into trouble"),
     ("tray.update_to", "Update to {version}…"),
+    ("tray.update_store", "Install the new version…"),
     ("menu.about", "About PlayPets"),
     ("menu.update", "Check for updates…"),
     ("menu.settings", "Settings…"),

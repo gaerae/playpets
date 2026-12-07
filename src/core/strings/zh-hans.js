@@ -919,6 +919,7 @@ export const strings = {
   'update.pill_title': '有新版本',
   'update.pill_label': '新版本',
   'update.title': 'PlayPets {version} 已发布',
+  'update.title_store': 'PlayPets 新版本已发布',
   'update.body': '安装时会下载新版本、验证签名，然后重新启动 PlayPets。伙伴和设置都会保留。（当前版本 {current}）',
   'update.store_reopen': '新版本已安装。关闭 PlayPets 后重新打开即可使用。',
   'update.store_body':
