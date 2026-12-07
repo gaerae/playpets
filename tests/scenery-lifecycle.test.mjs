@@ -4,7 +4,7 @@ import test from 'node:test';
 import './support/content.mjs';
 import { WING_BEAT, wingSpread } from '../src/yard/ambient-art.js';
 import { groundFor } from '../src/yard/scene.js';
-import { createScenery, stepGroundBug } from '../src/yard/scenery.js';
+import { createScenery, stepFlier, stepGroundBug } from '../src/yard/scenery.js';
 
 // What flies or falls moves every frame, so the yard runs at its busy pace while it is out
 // (app.js); at the calm pace a butterfly crossed in visible hops.
@@ -224,6 +224,26 @@ test('enabling reduced motion during a natural firefly rest schedules stationary
   assert.equal(scene.near(500, 420), true);
   assert.equal(draws.paints, before + 1);
   assert.equal(scene.catchAt(500, 420)?.kind, 'firefly');
+});
+
+test('a dragonfly crosses the yard once, while a butterfly comes back round', () => {
+  const air = { width: 1000, height: 600 };
+  const fly = kind => {
+    const c = { kind, x: 990, y: 400, heading: 0, phase: 0, light: 1 };
+    let away = false;
+    for (let frame = 0; frame < 120; frame++) {
+      if (!stepFlier(c, 16, air, true, () => 0.5)) {
+        away = true;
+        break;
+      }
+    }
+    return { away, c };
+  };
+  // A quick flier coming back in from the far side, spell after spell, reads as a swarm.
+  assert.equal(fly('dragonfly').away, true, 'a dragonfly past the edge has gone');
+  const butterfly = fly('butterfly');
+  assert.equal(butterfly.away, false, 'a butterfly keeps fluttering about');
+  assert.ok(butterfly.c.x < 500, 'it came back in from the other side');
 });
 
 test('ground bugs crawl or briefly hop within the walkable field', () => {
