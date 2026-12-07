@@ -478,12 +478,12 @@ body.compact .toast > span {
   display: flex;
   align-items: center;
   gap: 0;
-  padding: 2px;
+  padding: 3px;
   max-width: calc(100% - 24px);
-  border: var(--garden-frame-border);
+  border: var(--dock-bar-border);
   border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--shadow-garden);
+  background: var(--garden-paper) padding-box;
+  box-shadow: var(--shadow-dock-bar);
 }
 .yard-dock > .update-pill {
   flex: none;
