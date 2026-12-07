@@ -43,6 +43,12 @@ PlayPets is built with Tauri, so it uses your operating system's webview instead
 
 Something not working? See [the table in the FAQ](./faq.md#troubleshooting).
 
+## Make your own friend or place {#studios}
+
+The two studios are tools, not guide pages. Each opens on a page of its own, where you pick a starting point, describe what you want and download a creation kit. Your AI tool draws from the kit, and you import what it makes into PlayPets.
+
+<StudioLinks lang="en" />
+
 ## All pages
 
 | Page | What you'll find |
@@ -54,7 +60,5 @@ Something not working? See [the table in the FAQ](./faq.md#troubleshooting).
 | [Desktop mode](./desktop.md) | Sending friends, flowers and gifts out onto the desktop |
 | [The yard and games](./play.md) | Places, time of day, weather and seasons, garden and gifts, fishing and bugs, the album, closeness, seasonal events (on their dates, or any day you pick their scene), sounds, four games, resizing the window |
 | [Importing pets](./import.md) | Community pets, pet folders and ZIP files on your computer, making your own |
-| [Character studio](./creator-kit.md) | A creation kit for making your own friend in your AI tool |
-| [Background studio](./background-kit.md) | A creation kit for making your own place in your AI tool |
 | [Settings](./settings.md) | Language, updates, quitting, what is saved and what is not |
 | [FAQ](./faq.md) | Short answers and a troubleshooting table |

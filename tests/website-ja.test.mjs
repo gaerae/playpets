@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { llmsText } from '../website/.vitepress/llms.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 test('Japanese landing uses Japanese fonts and keeps phrases whole when it breaks lines', () => {
@@ -150,7 +151,8 @@ test('a page without its own description is described by its first paragraph', a
   // Cut at a word, never in the middle of one.
   assert.ok(long.length <= 160 && long.endsWith('word…'), long);
   const wide = leadDescription(`# 长\n\n${'伙伴们在院子里一起玩。'.repeat(30)}`);
-  assert.ok(wide.length <= 160 && wide.endsWith('…'), wide);
+  // A Chinese, Japanese or Korean character takes about two Latin letters' room in a result.
+  assert.ok(wide.length <= 80 && wide.endsWith('…'), wide);
 });
 
 test('every FAQ is also read as questions and answers, and only the FAQ', async () => {
@@ -163,7 +165,12 @@ test('every FAQ is also read as questions and answers, and only the FAQ', async 
     assert.equal(attrs.type, 'application/ld+json');
     const data = JSON.parse(json);
     assert.equal(data['@type'], 'FAQPage');
-    const questions = [...markdown.matchAll(/^## (.+)$/gm)].map(([, title]) => title);
+    // A heading's own id ({#at-work}) is for links, not part of the question.
+    const questions = [...markdown.matchAll(/^## (.+)$/gm)].map(([, title]) => title.replace(/\s*\{#[\w-]+\}$/, ''));
+    assert.ok(
+      data.mainEntity.every(entry => !entry.name.includes('{#')),
+      dir || 'en',
+    );
     assert.deepEqual(
       data.mainEntity.map(entry => entry.name),
       questions,
@@ -187,16 +194,116 @@ test('a release page is titled with its version and headline', async () => {
   assert.equal(releaseTitle({ version: '1.4.0', headline: 'Gifts from friends' }), '1.4.0: Gifts from friends');
   assert.equal(releaseTitle({ version: '1.4.0' }), '1.4.0');
   assert.equal(releaseTitle({ title: 'Guide' }), undefined);
+  // A headline too long for a search result leaves the title to the version and the words for
+  // release notes in the page's language, taken from that language's landing copy (the same words
+  // its "Version and release notes" link uses); the page and the release lists still show the headline.
+  const long = {
+    en: 'Flowers in patches, and things that answer a click',
+    ko: '첫 공개 버전: 놀이터, 바탕화면 모드, AI 대화',
+    ja: '初めての公開版：庭、デスクトップ、AI会話、連携',
+    'zh-hans': '首个公开版本：乐园、桌面模式、AI 对话、编码代理联动',
+  };
+  const expected = { en: 'release notes', ko: '변경 사항', ja: 'リリースノート', 'zh-hans': '更新说明' };
+  for (const [lang, headline] of Object.entries(long)) {
+    const { copy } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
+    assert.equal(copy.releaseNotes, expected[lang], lang);
+    assert.ok(
+      copy.releaseLabel.toLowerCase().includes(copy.releaseNotes),
+      `${lang}: releaseLabel says ${copy.releaseNotes}`,
+    );
+    assert.equal(releaseTitle({ version: '0.1.0', headline }, copy.releaseNotes), `0.1.0 ${copy.releaseNotes}`, lang);
+  }
+  assert.equal(releaseTitle({ version: '1.10.1', headline: long.en }), '1.10.1 release notes');
+  // The head's logic holds no language's words: they all come from the landing copies.
+  assert.doesNotMatch(
+    readFileSync(new URL('../website/.vitepress/locale-head.mjs', import.meta.url), 'utf8'),
+    /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/u,
+  );
 });
 
-test('crawlers find the sitemap, and answer engines get a short summary of the app', () => {
+// A search result shows about 60 letters of a title; a Chinese, Japanese or Korean character takes
+// about two letters' room. Every release page's title fits, with the site's name after it.
+test('every release page’s title fits a search result, in every language', async () => {
+  const { releaseTitle } = await import('../website/.vitepress/locale-head.mjs');
+  const room = text => [...text].reduce((n, c) => n + (c.codePointAt(0) >= 0x2e80 ? 2 : 1), 0);
+  for (const [dir, lang] of [
+    ['', 'en'],
+    ['ko/', 'ko'],
+    ['ja/', 'ja'],
+    ['zh-hans/', 'zh-hans'],
+  ]) {
+    const folder = `website/${dir}releases`;
+    for (const name of readdirSync(new URL(`../${folder}`, import.meta.url)).filter(f => /^\d.*\.md$/.test(f))) {
+      const front = read(`${folder}/${name}`).match(/^---\n([\s\S]*?)\n---/)[1];
+      const field = key => front.match(new RegExp(`^${key}: "?(.*?)"?$`, 'm'))?.[1];
+      const title = `${field('title') ?? releaseTitle({ version: field('version'), headline: field('headline') }, lang)} | PlayPets`;
+      assert.ok(room(title) <= 60, `${dir}${name}: ${title} (${room(title)})`);
+    }
+  }
+});
+
+// The front matter's own description is what a search result shows: each fits whole, in every language.
+test('every guide page’s own description fits a search result, in every language', () => {
+  const room = text => [...text].reduce((n, c) => n + (c.codePointAt(0) >= 0x2e80 ? 2 : 1), 0);
+  for (const dir of ['', 'ko/', 'ja/', 'zh-hans/'])
+    for (const name of readdirSync(new URL(`../website/${dir}guide`, import.meta.url)).filter(f => f.endsWith('.md'))) {
+      const description = read(`website/${dir}guide/${name}`).match(/^description: "?(.*?)"?$/m)?.[1];
+      if (description) assert.ok(room(description) <= 160, `${dir}guide/${name} (${room(description)})`);
+    }
+});
+
+test('crawlers find the sitemap, and answer engines get a summary made from the site’s own pages', () => {
   const site = JSON.parse(read('package.json')).homepage;
   assert.match(read('website/public/robots.txt'), new RegExp(`^Sitemap: ${site}sitemap\\.xml$`, 'm'));
-  const llms = read('website/public/llms.txt');
-  assert.match(llms, /^# PlayPets$/m);
-  for (const fact of ['Codex pet', 'Claude Code', 'Gemini CLI', 'Cursor', 'MIT', 'not affiliated with OpenAI'])
+  // Built at the end of the site build from the FAQ and the guide, so it never drifts from them.
+  assert.ok(!existsSync(new URL('../website/public/llms.txt', import.meta.url)), 'no hand-written llms.txt');
+  assert.match(read('website/.vitepress/config.mts'), /writeFileSync\(\s*`\$\{outDir\}\/llms\.txt`,\s*llmsText\(/);
+  assert.match(
+    read('website/.vitepress/config.mts'),
+    /rel: 'alternate', type: 'text\/plain', title: 'llms\.txt', href: `\$\{site\}llms\.txt`/,
+  );
+  const names = ['ko', 'ja'].map(
+    lang => read(`website/.vitepress/theme/landing-${lang}.ts`).match(/nativeName: '(.+?)'/)[1],
+  );
+  const llms = llmsText(new URL('../website/', import.meta.url), site, names);
+  assert.match(llms, /^# PlayPets\n\n> PlayPets is a free, open-source desktop pet app/);
+  for (const fact of [
+    'Codex pet',
+    'Claude Code',
+    'Gemini CLI',
+    'Cursor',
+    'MIT',
+    'not affiliated with OpenAI',
+    ...names,
+  ])
     assert.ok(llms.includes(fact), fact);
-  for (const page of ['guide/faq', 'guide/import', 'guide/agents']) assert.ok(llms.includes(`${site}${page}`), page);
+  for (const [, question] of read('website/guide/faq.md').matchAll(/^## (.+?)(?: \{#.*\})?$/gm))
+    assert.ok(llms.includes(`### ${question}`), question);
+  for (const page of readdirSync(new URL('../website/guide', import.meta.url)).filter(
+    f => f.endsWith('.md') && f !== 'index.md',
+  ))
+    assert.ok(llms.includes(`](${site}guide/${page.replace(/\.md$/, '')})`), page);
+  for (const lang of ['ko/', 'ja/', 'zh-hans/']) assert.ok(llms.includes(`${site}${lang}`), lang);
+  assert.doesNotMatch(llms, /\]\(\.\/|<Since|\{#|\*\*/, 'links are whole addresses and the text is plain');
+});
+
+// Answer engines quote the first sentence under a question, so the questions people ask before
+// downloading each open with a plain answer, in every language.
+test('every FAQ answers whether an AI key is needed and which computers it runs on', () => {
+  for (const [dir, key, systems] of [
+    ['', /^## Do I need an AI account or API key\?\n\n- No\./m, /^## Which computers does it run on\?\n\n- macOS/m],
+    ['ko/', /^## AI 계정이나 API 키가 필요한가요\?\n\n- 아니요\./m, /^## 어떤 컴퓨터에서 쓸 수 있나요\?\n\n- macOS/m],
+    ['ja/', /^## AIのアカウントやAPIキーは必要ですか？\n\n- いいえ。/m, /^## どのパソコンで使えますか？\n\n- macOS/m],
+    ['zh-hans/', /^## 需要 AI 账号或 API 密钥吗？\n\n- 不需要。/m, /^## 能在哪些电脑上用？\n\n- macOS/m],
+  ]) {
+    const faq = read(`website/${dir}guide/faq.md`);
+    assert.match(faq, key, dir || 'en');
+    assert.match(faq, systems, dir || 'en');
+  }
+});
+
+test('Bing reads each page’s language from a content-language tag as well as html lang', () => {
+  assert.match(read('website/.vitepress/config.mts'), /\['meta', \{ 'http-equiv': 'content-language', content: /);
 });
 
 test('every FAQ opens with what PlayPets is and how it relates to Codex pets', () => {
@@ -209,4 +316,36 @@ test('every FAQ opens with what PlayPets is and how it relates to Codex pets', (
     const headings = [...read(`website/${dir}guide/faq.md`).matchAll(/^## (.+)$/gm)].map(([, title]) => title);
     assert.deepEqual(headings.slice(0, 2), [what, codex], dir || 'en');
   }
+});
+
+// A search result can show the site's own name over the address: the landing says it once, in a
+// WebSite block, with the name as said in its language.
+test('each landing names the site for search results, and only the landing does', async () => {
+  const { siteStructuredData } = await import('../website/.vitepress/locale-head.mjs');
+  const site = 'https://example.test/playpets/';
+  const [[tag, attrs, json]] = siteStructuredData('ko/index.md', site, '플레이펫츠');
+  assert.equal(tag, 'script');
+  assert.equal(attrs.type, 'application/ld+json');
+  assert.deepEqual(JSON.parse(json), {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'PlayPets',
+    alternateName: '플레이펫츠',
+    url: site,
+    inLanguage: 'ko',
+  });
+  // The site's name belongs to its home address, in every language.
+  assert.equal(JSON.parse(siteStructuredData('zh-hans/index.md', site, '')[0][2]).url, site);
+  assert.equal(JSON.parse(siteStructuredData('index.md', site, '')[0][2]).alternateName, undefined);
+  for (const page of ['guide/index.md', 'ko/guide/faq.md', '404.md'])
+    assert.deepEqual(siteStructuredData(page, site, ''), []);
+});
+
+// The not-found page is served for any wrong address: it is never indexed or named as canonical.
+test('the not-found page asks not to be indexed and names no canonical or other languages', () => {
+  const config = readFileSync(new URL('../website/.vitepress/config.mts', import.meta.url), 'utf8');
+  assert.match(
+    config,
+    /if \(pageData\.relativePath === '404\.md'\) return \[\['meta', \{ name: 'robots', content: 'noindex' \}\]\];/,
+  );
 });

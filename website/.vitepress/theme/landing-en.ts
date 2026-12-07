@@ -10,7 +10,18 @@ export const copy = {
   // Steam's own names, in this language, for Desktop Companion and Idler (store.steampowered.com/tag/browse,
   // checked 2026-11-27); Cozy and Relaxing are its tags too and only join the keywords.
   steamTags: ['Desktop Companion', 'Idler'],
-  keywords: ['PlayPets', 'desktop pet', 'Desktop Companion', 'Idler', 'Cozy', 'Relaxing', 'Codex pets', 'coding agent'],
+  keywords: [
+    'PlayPets',
+    'desktop pet',
+    'Desktop Companion',
+    'Idler',
+    'Cozy',
+    'Relaxing',
+    'desktop pet for work',
+    'ChatGPT pets',
+    'Codex pets',
+    'coding agent',
+  ],
   eyebrow: 'Free desktop pet app for macOS, Windows and Linux',
   download: 'Download PlayPets',
   meet: 'See them on your desktop',
@@ -22,6 +33,9 @@ export const copy = {
   privacyBody:
     'Friends and settings are saved on your computer. Conversations go to the AI you connect, whose own data policy applies. PlayPets does not save chat history to a file.',
   releaseLabel: 'Version and release notes',
+  // A release page's search title when its headline is too long (locale-head.mjs releaseTitle).
+  releaseNotes: 'release notes',
+  faqLink: 'Questions before you install? Read the FAQ',
 };
 export const worldCopy = {
   places: ['Hill garden', 'Wild garden', 'Lakeside cottage', 'Garden workshop'],
@@ -37,7 +51,7 @@ export const worldCopy = {
     'An interactive scene sample with the app’s artwork. Select a friend to wave; games and weather live in the app.',
   greet: 'Say hello',
   title: ['Little friends on your desktop,', 'keeping you company all day.'],
-  lead: 'Four friends play in a painted yard, then hop out onto your desktop and stay beside your work. Your Codex pets can come and play too.',
+  lead: 'Four friends play in a painted yard, then hop out onto your desktop and keep you company while you work: a glance their way is a small break. Your Codex pets can come and play too.',
   worldsLead: 'Look around: pick a place and a season, say hello to a friend, or let them out onto the desktop.',
   viewLabel: 'Where your friends are',
   views: ['Yard window', 'On the desktop'],
@@ -48,12 +62,36 @@ export const worldCopy = {
   resume: 'Play animations',
   creatorTitle: 'Bring in or make your own pets',
   creatorBody:
-    'Pets in your Codex pets folder show up on their own. You can also import them from community sites, or from a folder or ZIP file on your computer. To make a new friend, use the studio’s reference sheets and prompts.',
-  creatorLink: 'Open the studio',
-  discovery: 'Already have a Codex pet?',
-  discoveryLink: 'How to import a pet',
+    'Pets in your Codex pets folder show up on their own. You can also import them from community sites, or from a folder or ZIP file on your computer. Or have your AI tool draw a brand-new friend.',
+  creatorLink: 'Open the Character studio',
+  creatorNote:
+    'It opens on its own page, a tool rather than a guide: pick a look, describe it and download a kit for your AI tool to draw from.',
 };
 export const sections = {
+  // The bar under the first screen: the page's four chapters.
+  chapters: {
+    label: 'Chapters on this page',
+    items: [
+      ['desktop', 'Desktop'],
+      ['yard', 'The yard'],
+      ['friends', 'Friends'],
+      ['start', 'Get started'],
+    ],
+  },
+  // The yard chapter's parts, one shown at a time.
+  yardTabs: {
+    label: 'Parts of the yard',
+    items: [
+      ['play', 'Things to do'],
+      ['places', 'Places'],
+      ['album', 'Album'],
+      ['seasons', 'Seasons'],
+      ['moments', 'Weather and closeness'],
+    ],
+  },
+  friendsTitle: 'Friends who talk back, and room for yours',
+  friendsLink: 'All about talking with friends',
+  installLink: 'How to install it on your system',
   play: {
     title: 'What you can do in the yard',
     lead: 'Every picture here is from the app. None of it needs an AI account: start from Play at the bottom of the yard.',
@@ -79,7 +117,6 @@ export const sections = {
         'Fishing and bugs',
         'Click the water, then click again when ! appears over the float. Click a bug outdoors on a clear day to catch it. What you find depends on the season, time of day and weather.',
       ],
-      ['album', 'Album', '{count} entries in eight books. Ones you haven’t found yet say when and where to look.'],
     ],
     link: 'Read the full play guide',
   },
@@ -96,7 +133,7 @@ export const sections = {
     seasonal: 'Four seasons',
     indoor: 'Indoors, the same all year',
     link: 'What you can do in each place',
-    own: 'Make your own background',
+    own: 'Make your own place in the background studio',
   },
   album: {
     title: 'Eight books to fill',
@@ -198,12 +235,11 @@ export const sections = {
       ['Places and seasons', '—', 'Four places with weather and time of day, seasonal events and seasonal outfits'],
     ],
     source: 'Codex pet column: OpenAI’s pet guide, October 2026',
-    seePlay: 'See them play',
   },
   codexPlusTitle: ['Have ChatGPT pets?', 'Bring them along.'],
   codexPlusLead:
     'PlayPets reads pet files made for ChatGPT and Codex (pet.json and a sprite sheet) as they are. In the ChatGPT app one pet follows your threads; here up to 12 play, talk to each other and keep several coding agents company.',
-  codexPlusLink: 'Bring in your Codex pets',
+  codexPlusLink: 'How to bring your ChatGPT or Codex pet',
   discoveryGuide: 'See what you can discover',
   galleryCreate: 'Create with this friend',
   galleryDownload: 'Download',
@@ -247,7 +283,7 @@ export const sections = {
   heroAgentsMore: 'and more',
   desk: {
     title: 'Out of the window, onto your desktop',
-    lead: 'Turn on Show on desktop and your friends hop out of the yard window. They wander in front of your other apps, rest while you type, and their eyes follow your pointer.',
+    lead: 'Turn on Show on desktop and your friends hop out of the yard window. They wander in front of your other apps while your clicks go through to the window behind, and their eyes follow your pointer.',
     points: [
       [
         'desktop',
@@ -261,8 +297,8 @@ export const sections = {
       ],
       [
         'hourglass',
-        'Quiet while you work',
-        'Friends rest longer while no one is with them, and nothing is redrawn until something moves. Prefer a window? Shrink the yard to 300 × 210 and keep it on top.',
+        'On all day at work',
+        'The desktop makes a sound only when you click something that rings, like the wind chime, and friends rest longer while no one is with them. Prefer a window? Shrink the yard to 300 × 210 and keep it on top.',
       ],
       [
         'laptop',
@@ -272,12 +308,10 @@ export const sections = {
     ],
     kind: 'PlayPets is a Desktop Companion: a cozy app you leave open all day, with friends who keep you company while you get on with things.',
     link: 'All about desktop mode',
-    agents: 'See a coding agent',
   },
   togetherTitle: 'Friends talk to each other too',
   togetherBody:
     'Bring another friend into a chat, or choose Play → Group games → Let them chat. Let them chat needs at least two friends with an AI connected.',
-  togetherLink: 'How chatting together works',
   workTitle: 'Coding agents',
   workBody:
     'While your coding agent works, a friend tells you what it is doing. In Friends & settings → Settings → Coding tools, press Connect beside the tool you use. Ask your friend “What were you up to?” and it tells you what just happened.',

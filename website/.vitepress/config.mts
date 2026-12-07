@@ -1,17 +1,20 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { sep } from 'node:path';
 import { defineConfig } from 'vitepress';
 import { websiteNotices } from '../../scripts/licenses-lib.mjs';
 import { sitemapSources, unusedShots } from '../../scripts/site-lib.mjs';
+import { llmsText } from './llms.mjs';
 import {
   alternateLinks,
   appStructuredData,
   landingKeywords,
   faqStructuredData,
+  howToStructuredData,
   leadDescription,
   releaseTitle,
+  siteStructuredData,
 } from './locale-head.mjs';
 import { devSidebar } from './sidebar-dev.mts';
 import { copy as enCopy } from './theme/landing-en.ts';
@@ -105,7 +108,7 @@ export default defineConfig({
       label: 'English',
       lang: 'en-US',
       description:
-        'Free, open-source desktop pet app where little friends live on your desktop and keep you company all day, a cozy Desktop Companion and Idler to leave running: four friends come with it, any Codex pet can join, and up to 12 chat with each other and react to Claude Code, Codex and other coding agents.',
+        'Free, cozy desktop pet app, a relaxing Desktop Companion and Idler to leave on at work: four friends live on your desktop, Codex pets join, and they chat.',
       themeConfig: {
         nav: [
           { text: 'Home', link: '/', activeMatch: '^/$' },
@@ -127,10 +130,16 @@ export default defineConfig({
                 { text: 'Desktop mode', link: '/guide/desktop' },
                 { text: 'The yard and games', link: '/guide/play' },
                 { text: 'Importing pets', link: '/guide/import' },
-                { text: 'Character studio', link: '/guide/creator-kit' },
-                { text: 'Background studio', link: '/guide/background-kit' },
                 { text: 'Settings', link: '/guide/settings' },
                 { text: 'FAQ', link: '/guide/faq' },
+              ],
+            },
+            // The studios are tools on pages of their own, apart from the pages to read.
+            {
+              text: 'Creation tools',
+              items: [
+                { text: 'Character studio', link: '/guide/creator-kit' },
+                { text: 'Background studio', link: '/guide/background-kit' },
               ],
             },
           ],
@@ -151,7 +160,7 @@ export default defineConfig({
       lang: 'ko-KR',
       link: '/ko/',
       description:
-        '플레이펫츠(PlayPets)는 펫 친구들이 바탕화면에 살며 하루 종일 곁에 있어 주는 무료 데스크톱 펫 앱이에요. 켜 두고 지내는 데스크톱 컴패니언이자 아이들러이고, 기본 친구 넷이 함께 와요. Codex 펫도 데려올 수 있고, 12명까지 서로 이야기하며 Claude Code, Codex 같은 코딩 에이전트에 반응해요.',
+        '플레이펫츠(PlayPets)는 바탕화면 힐링을 주는 무료 데스크톱 펫 앱이에요. 회사에서도 켜 두는 데스크톱 컴패니언이자 아이들러로, 친구 넷과 Codex 펫이 놀아요.',
       themeConfig: {
         nav: [
           { text: '홈', link: '/ko/', activeMatch: '^/ko/$' },
@@ -173,10 +182,15 @@ export default defineConfig({
                 { text: '바탕화면 모드', link: '/ko/guide/desktop' },
                 { text: '놀이터와 놀이', link: '/ko/guide/play' },
                 { text: '펫 가져오기', link: '/ko/guide/import' },
-                { text: '캐릭터 제작실', link: '/ko/guide/creator-kit' },
-                { text: '배경 제작실', link: '/ko/guide/background-kit' },
                 { text: '설정', link: '/ko/guide/settings' },
                 { text: '자주 묻는 질문', link: '/ko/guide/faq' },
+              ],
+            },
+            {
+              text: '제작 도구',
+              items: [
+                { text: '캐릭터 제작실', link: '/ko/guide/creator-kit' },
+                { text: '배경 제작실', link: '/ko/guide/background-kit' },
               ],
             },
           ],
@@ -206,7 +220,7 @@ export default defineConfig({
       lang: 'ja-JP',
       link: '/ja/',
       description:
-        'プレイペッツ（PlayPets）は、ペットの友だちがデスクトップで暮らし、一日じゅうそばにいてくれる無料アプリ。つけたままにしておくデスクトップコンパニオンで、放置で楽しめます。はじめから4人いて、Codexのペットも迎えられます。12人まで一緒に遊び、友だち同士で話し、Claude CodeやCodexなどのコーディングエージェントに反応します。',
+        'プレイペッツ（PlayPets）は、友だちが住む無料の癒しデスクトップアプリ。仕事中も置ける放置系のデスクトップコンパニオンで、4人の友だちとCodexのペットが遊びます。',
       themeConfig: {
         nav: [
           { text: 'ホーム', link: '/ja/', activeMatch: '^/ja/$' },
@@ -228,10 +242,15 @@ export default defineConfig({
                 { text: 'デスクトップモード', link: '/ja/guide/desktop' },
                 { text: '庭と遊び', link: '/ja/guide/play' },
                 { text: 'ペットを取り込む', link: '/ja/guide/import' },
-                { text: 'キャラクター制作室', link: '/ja/guide/creator-kit' },
-                { text: '背景制作室', link: '/ja/guide/background-kit' },
                 { text: '設定', link: '/ja/guide/settings' },
                 { text: 'よくある質問', link: '/ja/guide/faq' },
+              ],
+            },
+            {
+              text: '制作ツール',
+              items: [
+                { text: 'キャラクター制作室', link: '/ja/guide/creator-kit' },
+                { text: '背景制作室', link: '/ja/guide/background-kit' },
               ],
             },
           ],
@@ -264,7 +283,7 @@ export default defineConfig({
       lang: 'zh-Hans',
       link: '/zh-hans/',
       description:
-        '宠物伙伴住在桌面上、整天陪着你的免费桌面宠物（桌宠）应用，一款开着就好的桌面伴侣、挂机游戏：自带四位伙伴，Codex 宠物也能加入；最多 12 位一起玩、互相聊天，还会对 Claude Code、Codex 等编码代理做出反应。',
+        '免费治愈系桌面宠物（桌宠）应用，上班也能一直开着的桌面伴侣、挂机游戏：自带四位伙伴住在你的桌面上，Codex 宠物也能加入，一起聊天。',
       themeConfig: {
         nav: [
           { text: '首页', link: '/zh-hans/', activeMatch: '^/zh-hans/$' },
@@ -290,10 +309,15 @@ export default defineConfig({
                 { text: '桌面模式', link: '/zh-hans/guide/desktop' },
                 { text: '乐园和游戏', link: '/zh-hans/guide/play' },
                 { text: '导入宠物', link: '/zh-hans/guide/import' },
-                { text: '角色制作室', link: '/zh-hans/guide/creator-kit' },
-                { text: '背景制作室', link: '/zh-hans/guide/background-kit' },
                 { text: '设置', link: '/zh-hans/guide/settings' },
                 { text: '常见问题', link: '/zh-hans/guide/faq' },
+              ],
+            },
+            {
+              text: '制作工具',
+              items: [
+                { text: '角色制作室', link: '/zh-hans/guide/creator-kit' },
+                { text: '背景制作室', link: '/zh-hans/guide/background-kit' },
               ],
             },
           ],
@@ -371,19 +395,26 @@ export default defineConfig({
   transformPageData(pageData) {
     const markdown = source(pageData.relativePath);
     const description = pageData.frontmatter.description ? undefined : leadDescription(markdown);
-    const title = pageData.frontmatter.title ? undefined : releaseTitle(pageData.frontmatter);
+    const lang = pageData.relativePath.match(/^(ko|ja|zh-hans)\//)?.[1] ?? 'en';
+    const title = pageData.frontmatter.title
+      ? undefined
+      : releaseTitle(pageData.frontmatter, LANDING_COPY[lang].releaseNotes);
     return { ...(description && { description }), ...(title && { title }) };
   },
   // The share card in the page's language: og.png for English, og-<language>.png for the others,
   // with the page's own title, description, address (clean URLs: no .html, index → the folder)
   // and locale.
-  transformHead({ pageData, title, description }) {
+  transformHead({ siteData, pageData, title, description }) {
+    // Served for every wrong address: not a page of its own to index, share or translate.
+    if (pageData.relativePath === '404.md') return [['meta', { name: 'robots', content: 'noindex' }]];
     const lang = pageData.relativePath.match(/^(ko|ja|zh-hans)\//)?.[1];
     const image = `${site}og${lang ? `-${lang}` : ''}.png`;
     const url = site + pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '');
     const landing = LANDING_COPY[lang ?? 'en'];
     const locale = lang === 'ko' ? 'ko_KR' : lang === 'ja' ? 'ja_JP' : lang === 'zh-hans' ? 'zh_CN' : 'en_US';
     return [
+      // Bing reads the language from this tag more than from <html lang>.
+      ['meta', { 'http-equiv': 'content-language', content: siteData.locales[lang ?? 'root'].lang }],
       ['link', { rel: 'canonical', href: url }],
       ...alternateLinks(pageData.relativePath, site, path => existsSync(new URL(`../${path}`, import.meta.url))),
       ['meta', { property: 'og:title', content: title }],
@@ -397,9 +428,16 @@ export default defineConfig({
         version,
         alternateName: landing.nativeName || undefined,
         genre: landing.steamTags,
+        keywords: landing.keywords,
       }),
+      ...siteStructuredData(pageData.relativePath, site, landing.nativeName),
+      // Agents find llms.txt through a link far more often than by guessing its address.
+      ...(/^(?:(?:ko|ja|zh-hans)\/)?index\.md$/.test(pageData.relativePath)
+        ? [['link', { rel: 'alternate', type: 'text/plain', title: 'llms.txt', href: `${site}llms.txt` }]]
+        : []),
       ...landingKeywords(pageData.relativePath, landing.keywords),
       ...faqStructuredData(pageData.relativePath, source(pageData.relativePath)),
+      ...howToStructuredData(pageData.relativePath, source(pageData.relativePath)),
     ];
   },
   markdown: {
@@ -420,6 +458,11 @@ export default defineConfig({
   // ones and the few a release page pins. The rest stay out of the deploy, which grows by a capture
   // each release and otherwise outlasts GitHub Pages' deploy timeout.
   buildEnd({ outDir }) {
+    // The summary for answer engines, made from the FAQ and the guide as they are in this build.
+    writeFileSync(
+      `${outDir}/llms.txt`,
+      llmsText(new URL('../', import.meta.url), site, [koCopy.nativeName, jaCopy.nativeName]),
+    );
     const shots = `${outDir}/shots`;
     if (!existsSync(shots)) return;
     const texts = readdirSync(outDir, { recursive: true, encoding: 'utf8' })

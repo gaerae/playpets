@@ -13,7 +13,7 @@ const picture = (place: { seasons?: string; still?: string }) => place.still ?? 
   <ul class="place-cards">
     <li v-for="(place, index) in PREVIEW_PLACES" :key="place.id" :class="`place-${place.id}`">
       <div class="place-art"><img :src="sceneryUrl(picture(place))" :srcset="sceneSrcset(picture(place))" sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1100px) calc(50vw - 42px), 510px" :alt="names[index]" loading="lazy" decoding="async" width="1536" height="1024" draggable="false" /></div>
-      <h3>{{ names[index] }}<span class="place-tag">{{ place.still ? copy.indoor : copy.seasonal }}</span></h3>
+      <h4>{{ names[index] }}<span class="place-tag">{{ place.still ? copy.indoor : copy.seasonal }}</span></h4>
       <p>{{ copy.about[place.id] }}</p>
     </li>
   </ul>

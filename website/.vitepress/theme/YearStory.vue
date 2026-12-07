@@ -54,7 +54,7 @@ const south = (item: { id: string; event?: boolean }) => {
         </template>
       </div>
       <p class="year-when"><b>{{ props.seasons[SEASONS.indexOf(item.season)] }}</b><span v-if="when(item)">{{ when(item) }}</span><span v-if="south(item)" class="year-south-days">{{ props.copy.southWord }} {{ south(item) }}</span></p>
-      <h3>{{ title(item.id, !!item.event) }}</h3>
+      <h4>{{ title(item.id, !!item.event) }}</h4>
       <div v-if="item.event" class="year-pick">
         <p class="recipe-or">{{ props.copy.pick }}</p>
         <SceneChips :lang="props.lang" :event="item.id" :label="props.copy.pick" />

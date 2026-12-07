@@ -18,7 +18,7 @@ const books = ALBUM_BOOKS.map(book => ({ book, count: catalog[book].length, samp
           <img v-if="kindArt(book, id)" v-bind="kindArt(book, id)" :alt="kindName(props.lang, book, id)" :title="kindName(props.lang, book, id)" loading="lazy" decoding="async" />
         </template>
       </div>
-      <h3>{{ bookName(props.lang, book) }} <span class="book-count">{{ count }}</span></h3>
+      <h4>{{ bookName(props.lang, book) }} <span class="book-count">{{ count }}</span></h4>
       <p>{{ props.copy.books[book] }}</p>
     </li>
   </ul>

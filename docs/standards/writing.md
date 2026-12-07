@@ -45,6 +45,7 @@ The release page:
 | `## Also`, the second section | Install ways, the user guide, security updates. Short; one link each | |
 | Last paragraph | A link to the guide for each thing to set up | |
 
+- A search result shows the page as `x.y.z: headline | PlayPets`. When that runs past 60 letters (a Chinese, Japanese or Korean character counts as two), it shows `x.y.z release notes` in the page's language instead; the page and the release lists keep the headline (`releaseTitle` in `website/.vitepress/locale-head.mjs`).
 - The two sections are `## What changed` and `## Also` in English, in that order. Each language has its own two headings, listed in `HEADINGS` in `scripts/release-page.mjs`; the check names the heading it expects.
 
 From the changelog to the page, at release time:

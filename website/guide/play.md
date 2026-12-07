@@ -1,5 +1,5 @@
 ---
-description: How the yard changes with the time of day, the weather and the seasons, and what there is to do in it, from the garden, gifts, fishing and bugs to the album, closeness, seasonal events, yard sounds, four games and a window you can size freely
+description: "How the yard changes with time of day, weather and seasons, and what to do there: garden, gifts, fishing, bugs, the album, closeness, events and games"
 ---
 
 <script setup>

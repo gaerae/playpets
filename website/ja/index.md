@@ -1,7 +1,7 @@
 ---
 layout: page
 title: PlayPets
-titleTemplate: プレイペッツ、ペットの友だちが暮らすデスクトップマスコット
+titleTemplate: プレイペッツ、癒しのデスクトップマスコット
 ---
 
 <Landing />

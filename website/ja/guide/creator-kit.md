@@ -7,7 +7,7 @@ pageClass: creator-studio-page
 prev: false
 next: false
 editLink: false
-description: "キャラクターの希望を書いて、SKILL入りの制作KITを一つダウンロードします。ファイルを扱えるAIエージェントにKITをまるごと渡し、そこで画像を作って確認すると、PlayPetsに取り込めるペットZIPができあがります。"
+description: "キャラクターの希望を書いて制作KITを保存。ファイルを扱えるAIエージェントが絵を作り、PlayPetsに取り込めるペットZIPができます。"
 ---
 
 <script setup>

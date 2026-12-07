@@ -15,6 +15,9 @@ export const copy = {
     '아이들러',
     '아늑함',
     '릴랙싱',
+    '힐링 데스크톱 앱',
+    '업무 중 힐링',
+    'ChatGPT 펫',
     'Codex 펫',
     '코딩 에이전트',
   ],
@@ -29,6 +32,8 @@ export const copy = {
   privacyBody:
     '친구와 설정은 내 컴퓨터에 저장돼요. 대화 내용은 내가 연결한 AI로 보내지고, 그 서비스의 데이터 정책이 적용돼요. PlayPets는 대화 기록을 파일로 저장하지 않아요.',
   releaseLabel: '버전과 변경 사항',
+  releaseNotes: '변경 사항',
+  faqLink: '설치 전 궁금한 점은 FAQ에 있어요',
 };
 export const worldCopy = {
   places: ['언덕 정원', '자연 정원', '호숫가 집', '정원 공방'],
@@ -43,7 +48,7 @@ export const worldCopy = {
   previewNote: '앱의 배경과 캐릭터로 만든 미리보기예요. 친구를 누르면 인사해요. 놀이와 날씨 변화는 앱에서 즐겨 보세요.',
   greet: '인사하기',
   title: ['바탕화면에 사는 친구들이', '하루 종일 곁에 있어요.'],
-  lead: '친구 넷이 그림 같은 놀이터에서 놀다가 바탕화면으로 폴짝 나와 내 작업 곁을 지켜요. 갖고 있는 Codex 펫도 함께 놀 수 있어요.',
+  lead: '친구 넷이 그림 같은 놀이터에서 놀다가 바탕화면으로 폴짝 나와 업무 중에도 곁을 지켜요. 문득 눈길을 주면 작은 쉼이 돼요. 갖고 있는 Codex 펫도 함께 놀 수 있어요.',
   worldsLead: '둘러보세요. 장소와 계절을 고르고, 친구에게 인사하고, 바탕화면으로 내보내 보세요.',
   viewLabel: '친구들이 있는 곳',
   views: ['놀이터 창', '바탕화면'],
@@ -53,12 +58,36 @@ export const worldCopy = {
   resume: '움직임 재생하기',
   creatorTitle: '내 펫 데려오기와 만들기',
   creatorBody:
-    'Codex 펫 폴더에 있는 펫은 알아서 보여요. 커뮤니티 사이트나 내 컴퓨터의 폴더, ZIP 파일에서도 가져와요. 새 친구를 만들 때는 제작실의 참고 시트와 프롬프트를 써요.',
-  creatorLink: '제작실 열기',
-  discovery: '이미 Codex 펫이 있나요?',
-  discoveryLink: '펫 가져오는 법',
+    'Codex 펫 폴더에 있는 펫은 알아서 보여요. 커뮤니티 사이트나 내 컴퓨터의 폴더, ZIP 파일에서도 가져와요. 내 AI 도구로 새 친구를 그려도 돼요.',
+  creatorLink: '캐릭터 제작실 열기',
+  creatorNote:
+    '안내 글이 아니라 따로 있는 제작 도구 페이지가 열려요. 모습을 고르고 원하는 모습을 적으면, 내 AI 도구에 맡길 제작 키트를 받아요.',
 };
 export const sections = {
+  // The bar under the first screen: the page's four chapters.
+  chapters: {
+    label: '페이지 차례',
+    items: [
+      ['desktop', '바탕화면'],
+      ['yard', '놀이터'],
+      ['friends', '친구'],
+      ['start', '시작하기'],
+    ],
+  },
+  // The yard chapter's parts, one shown at a time.
+  yardTabs: {
+    label: '놀이터 둘러보기',
+    items: [
+      ['play', '놀거리'],
+      ['places', '장소'],
+      ['album', '도감'],
+      ['seasons', '계절 이벤트'],
+      ['moments', '날씨와 친밀도'],
+    ],
+  },
+  friendsTitle: '이야기 나누는 친구들, 내 펫도 함께',
+  friendsLink: '친구와 대화하는 법 자세히 보기',
+  installLink: '시스템별 설치 방법 자세히 보기',
   play: {
     title: '놀이터에서 하는 것',
     lead: '모두 앱에서 찍은 화면이에요. AI 계정 없이 되고, 놀이터 아래쪽의 놀기에서 시작해요.',
@@ -84,7 +113,6 @@ export const sections = {
         '낚시와 곤충 채집',
         '물을 누르고 찌에 !가 뜨면 눌러요. 곤충은 맑은 날 야외에서 눌러 잡아요. 계절, 시간대, 날씨에 따라 나오는 것이 달라요.',
       ],
-      ['album', '도감', '도감 여덟 권에 {count}가지가 담겨요. 아직 못 찾은 것은 언제 어디서 찾는지 알려 줘요.'],
     ],
     link: '놀이 안내 전체 보기',
   },
@@ -100,7 +128,7 @@ export const sections = {
     seasonal: '사계절',
     indoor: '실내, 일 년 내내 같은 모습',
     link: '장소마다 할 수 있는 것',
-    own: '나만의 배경 만들기',
+    own: '배경 제작실에서 나만의 장소 그리기',
   },
   album: {
     title: '채워 가는 도감 여덟 권',
@@ -196,12 +224,11 @@ export const sections = {
       ['장소와 계절', '—', '날씨와 시간대가 바뀌는 네 장소, 계절 이벤트와 계절 옷'],
     ],
     source: 'Codex 펫 열: OpenAI 펫 안내, 2026년 10월 기준',
-    seePlay: '노는 모습 보기',
   },
   codexPlusTitle: ['ChatGPT 펫이 있나요?', '그대로 데려와요.'],
   codexPlusLead:
     'ChatGPT와 Codex용 펫 파일(pet.json과 스프라이트 시트)을 그대로 읽어요. ChatGPT 앱에서는 펫 하나가 대화 진행을 알려 주지만, 여기서는 12명까지 모여 놀고 서로 이야기하며 여러 코딩 에이전트 곁을 지켜요.',
-  codexPlusLink: '내 Codex 펫 데려오기',
+  codexPlusLink: '내 ChatGPT 펫, Codex 펫 데려오는 법',
   discoveryGuide: '도감에서 만날 것들',
   galleryCreate: '이 친구로 만들기',
   galleryDownload: '파일 받기',
@@ -243,7 +270,7 @@ export const sections = {
   heroAgentsMore: '외',
   desk: {
     title: '창 밖으로, 바탕화면으로',
-    lead: '바탕화면에 보이기를 켜면 친구들이 놀이터 창에서 폴짝 나와요. 다른 앱 앞을 거닐고, 내가 타자를 치는 동안 쉬고, 마우스를 따라 눈을 맞춰요.',
+    lead: '바탕화면에 보이기를 켜면 친구들이 놀이터 창에서 폴짝 나와요. 다른 앱 앞을 거닐어도 클릭은 뒤의 창으로 그대로 가고, 친구들은 마우스를 따라 눈을 맞춰요.',
     points: [
       [
         'desktop',
@@ -257,8 +284,8 @@ export const sections = {
       ],
       [
         'hourglass',
-        '일할 때는 조용히',
-        '곁에 아무도 없으면 친구들이 더 오래 쉬고, 움직이는 것이 없으면 화면을 다시 그리지 않아요. 창이 편하면 300 × 210까지 줄여 항상 위에 표시해 두세요.',
+        '회사에서 켜 두어도 조용히',
+        '바탕화면은 풍경종처럼 울리는 것을 누를 때만 소리를 내고, 곁에 아무도 없으면 친구들이 더 오래 쉬어요. 창이 편하면 300 × 210까지 줄여 항상 위에 표시해 두세요.',
       ],
       [
         'laptop',
@@ -268,12 +295,10 @@ export const sections = {
     ],
     kind: 'PlayPets는 하루 종일 켜 두는 아늑한 데스크톱 컴패니언이에요. 내가 할 일을 하는 동안 친구들이 곁에 있어 줘요.',
     link: '바탕화면 모드 자세히 보기',
-    agents: '코딩 에이전트와 함께 보기',
   },
   togetherTitle: '친구끼리도 대화해요',
   togetherBody:
     '대화 창에서 다른 친구를 불러오거나, 놀기 → 함께 놀기 → 수다 떨기를 눌러요. 수다 떨기는 AI를 연결한 친구가 둘 이상 있어야 해요.',
-  togetherLink: '함께 대화하는 법',
   workTitle: '코딩 에이전트 연동',
   workBody:
     '코딩 에이전트가 일하는 동안 친구가 무엇을 하는지 알려 줘요. 친구와 설정 → 설정 → 코딩 도구 연결에서 쓰는 도구 옆의 연결을 누르면 돼요. 친구에게 "뭐 하고 있었어?"라고 물으면 방금 한 일을 짧게 들려줘요.',

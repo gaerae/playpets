@@ -15,6 +15,7 @@ import Shot from './Shot.vue';
 import Since from './Since.vue';
 import { seedReleases, setupSiteLocale } from './site-runtime.mjs';
 import Sprite from './Sprite.vue';
+import StudioLinks from './StudioLinks.vue';
 import './style.css';
 import './studio.css';
 
@@ -53,5 +54,6 @@ export default {
     app.component('ReleaseLinks', ReleaseLinks);
     app.component('ReleaseList', ReleaseList);
     app.component('SceneChips', SceneChips);
+    app.component('StudioLinks', StudioLinks);
   },
 } satisfies Theme;

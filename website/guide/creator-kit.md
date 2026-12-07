@@ -7,7 +7,7 @@ pageClass: creator-studio-page
 prev: false
 next: false
 editLink: false
-description: "Describe your character and download one creation KIT with its SKILL. Hand the whole KIT to an AI agent that can work with files, make and review the artwork there, and you get a pet ZIP ready to import into PlayPets."
+description: "Describe your character and download one creation KIT with its SKILL. An AI agent that works with files draws from it: a pet ZIP to import into PlayPets."
 ---
 
 <script setup>

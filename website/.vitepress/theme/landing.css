@@ -39,7 +39,8 @@ html[lang^="ja"] .landing {
 /* Headings in the round display face, one weight: size makes the hierarchy, as in the app's title. */
 .landing h1,
 .landing h2,
-.landing h3 {
+.landing h3,
+.landing h4 {
   font-family: var(--pp-display);
   font-weight: 400;
   font-synthesis: none;
@@ -48,8 +49,8 @@ html[lang^="ja"] .landing {
   text-wrap: balance;
 }
 /* Japanese and Chinese headings use the system face, which has real bold weights. */
-html[lang^="ja"] .landing :is(h1, h2, h3),
-html[lang^="zh"] .landing :is(h1, h2, h3) {
+html[lang^="ja"] .landing :is(h1, h2, h3, h4),
+html[lang^="zh"] .landing :is(h1, h2, h3, h4) {
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -276,6 +277,177 @@ html[lang^="zh"] .hero h1 {
 }
 
 /* ---- the desktop story (DeskStory.vue): the friends out on someone's working desktop ---- */
+/* A jump leaves a heading clear of the site's header and the chapter bar under it. */
+.landing [id] {
+  scroll-margin-top: calc(var(--vp-nav-height, 64px) + 64px);
+}
+/* ---- the chapter bar: the page's four chapters, stuck under the header while you read ---- */
+.chapter-bar {
+  position: sticky;
+  top: var(--vp-nav-height, 64px);
+  z-index: 20;
+  margin-top: 28px;
+  border-block: 1px solid var(--world-rim);
+  background: color-mix(in srgb, var(--world-paper) 90%, transparent);
+  backdrop-filter: blur(10px);
+}
+/* One row; on a narrow screen it scrolls sideways itself, and the page never does. */
+.chapter-bar ul {
+  display: flex;
+  gap: 6px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 7px 24px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chapter-bar li {
+  flex: none;
+}
+/* Centered while it fits, without cutting off the start when it doesn't. */
+.chapter-bar li:first-child {
+  margin-left: auto;
+}
+.chapter-bar li:last-child {
+  margin-right: auto;
+}
+.landing .chapter-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 16px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  color: var(--pp-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .landing .chapter-bar a:hover {
+    background: color-mix(in srgb, var(--pp-honey) 22%, transparent);
+  }
+}
+/* The chapter being read wears the app's honey, like a picked choice. */
+.landing .chapter-bar a[aria-current="true"] {
+  color: var(--pp-on-honey);
+  border-color: var(--pp-wood-edge);
+  background: linear-gradient(180deg, var(--pp-honey), var(--pp-honey-deep));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.6);
+}
+.landing .chapter-bar a:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+/* Under 960px the site's header scrolls away. VitePress puts a slim "Return to top" strip in its
+   place; on the landing the chapter bar takes that place instead. */
+@media (max-width: 959px) {
+  body:has(.landing) .VPLocalNav {
+    display: none;
+  }
+  .chapter-bar {
+    top: 0;
+  }
+}
+@media (max-width: 640px) {
+  .chapter-bar {
+    margin-top: 20px;
+  }
+  .chapter-bar ul {
+    gap: 4px;
+    padding: 6px 12px;
+  }
+  .landing .chapter-bar a {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+/* ---- the four chapters: each opens with one h2 and ends with one link to its guide page ---- */
+.landing .part-title {
+  font-size: clamp(26px, 2.8vw, 34px);
+}
+.chapter-head {
+  max-width: 1180px;
+  margin: 110px auto 0;
+  padding: 0 32px;
+  text-align: center;
+}
+.chapter-head h2 {
+  margin: 0;
+}
+.chapter-head + .pet-gallery {
+  margin-top: 48px;
+}
+.chapter-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px 18px;
+  max-width: 1100px;
+  margin: 56px auto 0;
+  padding: 0 32px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.chapter-more span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--vp-c-text-3);
+}
+/* The yard's parts: a tab row, then the one part picked. */
+.yard-parts {
+  max-width: 1180px;
+  margin: 64px auto 0;
+  padding: 0 32px;
+}
+.yard-parts .yard-tabs {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto;
+}
+.yard-parts > [role="tabpanel"] {
+  max-width: none;
+  margin: 40px 0 0;
+  padding: 0;
+}
+.yard-parts > [role="tabpanel"][hidden] {
+  display: none;
+}
+@media (max-width: 640px) {
+  .chapter-head {
+    margin-top: 80px;
+    padding: 0 16px;
+  }
+  .chapter-more {
+    margin-top: 40px;
+    padding: 0 16px;
+  }
+  .yard-parts {
+    margin-top: 40px;
+    padding: 0 16px;
+  }
+  .yard-parts > [role="tabpanel"] {
+    margin-top: 28px;
+  }
+  /* The tabs stay one row and scroll sideways in their own pill when they don't fit. */
+  .yard-parts .yard-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .yard-parts .yard-tabs button {
+    flex: none;
+    white-space: nowrap;
+  }
+}
 .desk-story {
   max-width: 1180px;
   margin: 96px auto 0;
@@ -698,7 +870,7 @@ html[lang^="zh"] .hero h1 {
   text-align: center;
   margin-bottom: 38px;
 }
-.pet-gallery h2 {
+.pet-gallery .part-title {
   margin: 0 0 16px;
 }
 .section-lead {
@@ -760,7 +932,7 @@ html[lang^="zh"] .hero h1 {
 .dark .pet-portrait {
   background: radial-gradient(ellipse at center, #ffffff12, transparent 65%);
 }
-.pet-description h3 {
+.pet-description h4 {
   font-size: 38px;
   margin: 0 0 14px;
 }
@@ -812,11 +984,10 @@ html[lang^="zh"] .hero h1 {
   grid-column: 1;
   grid-row: 3;
 }
-.codex-plus h2 {
+.codex-plus .part-title {
   margin: 0 0 14px;
-  font-size: clamp(26px, 2.6vw, 34px);
 }
-.codex-plus h2 span {
+.codex-plus .part-title span {
   display: inline-block;
 }
 .codex-plus .section-lead {
@@ -971,14 +1142,19 @@ html[lang^="zh"] .hero h1 {
   padding: 0 32px;
 }
 .play-story header {
-  max-width: 720px;
-  margin-bottom: 32px;
+  max-width: 760px;
+  margin: 0 auto 32px;
+  text-align: center;
+}
+.play-story header .title-vine,
+.chapter-head .title-vine {
+  margin-inline: auto;
 }
 .play-story h2 {
   margin: 0 0 16px;
 }
 .play-story .section-lead {
-  margin: 0;
+  margin: 0 auto;
 }
 /* The film (scripts/reel.mjs) is the window alone, so it takes the same frame as the captures. */
 .play-reel {
@@ -1007,7 +1183,7 @@ html[lang^="zh"] .hero h1 {
 }
 .play-shots {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 30px 20px;
   margin: 0;
   padding: 0;
@@ -1115,7 +1291,7 @@ html[lang^="zh"] .hero h1 {
   max-width: 720px;
   margin-bottom: 32px;
 }
-.places-story h2 {
+.places-story .part-title {
   margin: 0 0 16px;
 }
 .places-story .section-lead {
@@ -1158,7 +1334,7 @@ html[lang^="zh"] .hero h1 {
 .place-cards li:hover .place-art img {
   scale: 1.03;
 }
-.place-cards h3 {
+.place-cards h4 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1201,7 +1377,7 @@ html[lang^="zh"] .hero h1 {
   .place-art {
     border-radius: 16px;
   }
-  .place-cards h3 {
+  .place-cards h4 {
     margin-top: 14px;
     font-size: 19px;
   }
@@ -1232,9 +1408,9 @@ html[lang^="zh"] .hero h1 {
   max-width: 720px;
   margin-bottom: 32px;
 }
-.album-story h2,
-.seasons-story h2,
-.moments-story h2 {
+.album-story .part-title,
+.seasons-story .part-title,
+.moments-story .part-title {
   margin: 0 0 16px;
 }
 .album-story .section-lead,
@@ -1275,10 +1451,10 @@ html[lang^="zh"] .hero h1 {
   height: 68px;
   margin-bottom: 14px;
 }
-.album-books h3,
-.year-story h3,
-.moments-list h3,
-.closeness h3 {
+.album-books h4,
+.year-story h4,
+.moments-list h4,
+.closeness h4 {
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -1571,7 +1747,7 @@ html[lang^="zh"] .hero h1 {
   gap: 60px;
   align-items: center;
 }
-.feature h2 {
+.feature .part-title {
   margin: 0 0 24px;
   overflow-wrap: anywhere;
 }
@@ -1646,7 +1822,7 @@ html[lang^="zh"] .hero h1 {
 .connections header {
   margin-bottom: 38px;
 }
-.connections h2 {
+.connections .part-title {
   margin: 0 0 16px;
 }
 .connections .section-lead {
@@ -1661,7 +1837,7 @@ html[lang^="zh"] .hero h1 {
 .connection-options article {
   padding: 0 0 28px;
 }
-.connection-options h3 {
+.connection-options h4 {
   font-size: 22px;
   margin: 0 0 10px;
 }
@@ -1700,12 +1876,26 @@ html[lang^="zh"] .hero h1 {
   justify-content: center;
   min-height: 270px;
 }
-.creator-story h2 {
+.creator-story .part-title {
   margin: 0 0 22px;
 }
 .creator-story p {
   font-size: 15px;
   margin: 0 0 20px;
+}
+/* The way into the studio is a button, with a line saying it opens a tool page of its own. */
+.creator-story .studio-open {
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+.creator-story .studio-note {
+  max-width: 440px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
 }
 .creator-story .discovery {
   font-size: 13px;
@@ -1846,6 +2036,11 @@ html[lang^="zh"] .hero h1 {
   .hero h1 span + span::before {
     content: " ";
   }
+  /* A full-width comma already ends the first half: no space after it. */
+  html[lang^="ja"] .hero h1 span + span::before,
+  html[lang^="zh"] .hero h1 span + span::before {
+    content: none;
+  }
   .pet-shelf {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1886,14 +2081,13 @@ html[lang^="zh"] .hero h1 {
   .hero h1 {
     font-size: 36px;
   }
-  html[lang^="ja"] .hero h1 {
+  html[lang^="ja"] .hero h1,
+  html[lang^="zh"] .hero h1 {
     font-size: clamp(28px, 8.5vw, 34px);
   }
-  html[lang^="ja"] .hero h1 span {
+  html[lang^="ja"] .hero h1 span,
+  html[lang^="zh"] .hero h1 span {
     display: block;
-  }
-  html[lang^="ja"] .hero h1 span + span::before {
-    content: none;
   }
   .hero .lead {
     font-size: 15px;
@@ -2378,11 +2572,12 @@ html[lang^="zh"] .hero h1 {
   color: inherit;
 }
 @media (hover: hover) {
-  .choice-group button:hover:not(:disabled, [aria-pressed="true"]) {
+  .choice-group button:hover:not(:disabled, [aria-pressed="true"], [aria-selected="true"]) {
     background: color-mix(in srgb, var(--pp-honey) 22%, transparent);
   }
 }
-.choice-group button[aria-pressed="true"] {
+.choice-group button[aria-pressed="true"],
+.choice-group button[aria-selected="true"] {
   font-weight: 700;
   color: var(--pp-on-honey);
   border-color: var(--pp-wood-edge);

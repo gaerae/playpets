@@ -1,5 +1,14 @@
 export const creationCopy = {
   en: {
+    openPetStudio: 'Open the Character studio',
+    openBackgroundStudio: 'Open the Background studio',
+    petStudioDoes:
+      'Pick a starting friend, describe the look you want and download a creation kit. Your AI tool draws the friend from it.',
+    backgroundStudioDoes:
+      'Pick a garden, lakeside or room, describe the place and download a creation kit. Your AI tool paints the place from it.',
+    opensTool: 'Opens the studio, a tool page of its own; it links back here.',
+    backToGuide: 'Guide',
+    backHome: 'PlayPets home',
     installTitle: 'Install in Codex or Claude Code',
     installHint: 'Run the command in the project where you want to use the skill. Node.js and npm are required.',
     installCopy: 'Copy install command',
@@ -68,6 +77,14 @@ export const creationCopy = {
     readyDownload: 'Download ready-to-import pet',
   },
   ko: {
+    openPetStudio: '캐릭터 제작실 열기',
+    openBackgroundStudio: '배경 제작실 열기',
+    petStudioDoes: '시작할 친구를 고르고 원하는 모습을 적은 뒤 제작 키트를 받아요. 친구 그림은 내 AI 도구가 그려요.',
+    backgroundStudioDoes:
+      '정원, 호숫가, 방 중 하나를 고르고 원하는 장소를 적은 뒤 제작 키트를 받아요. 배경 그림은 내 AI 도구가 그려요.',
+    opensTool: '따로 있는 제작 도구 페이지가 열려요. 거기서 이 안내로 돌아올 수 있어요.',
+    backToGuide: '사용 안내',
+    backHome: 'PlayPets 홈',
     installTitle: 'Codex와 Claude Code에 설치하기',
     installHint: '스킬을 사용할 프로젝트에서 실행해요. Node.js와 npm이 필요해요.',
     installCopy: '설치 명령 복사',
@@ -135,6 +152,14 @@ export const creationCopy = {
     readyDownload: '바로 가져오는 펫 받기',
   },
   ja: {
+    openPetStudio: 'キャラクター制作室を開く',
+    openBackgroundStudio: '背景制作室を開く',
+    petStudioDoes: 'はじめの友だちを選び、ほしい見た目を書いて制作キットを保存します。友だちの絵はAIツールが描きます。',
+    backgroundStudioDoes:
+      '庭、湖畔、部屋から選び、ほしい場所を書いて制作キットを保存します。背景の絵はAIツールが描きます。',
+    opensTool: '別の制作ツールのページが開きます。そこからこの使い方に戻れます。',
+    backToGuide: '使い方',
+    backHome: 'PlayPetsホーム',
     installTitle: 'CodexとClaude Codeにインストール',
     installHint: '利用するプロジェクトで実行します。Node.jsとnpmが必要です。',
     installCopy: 'インストールコマンドをコピー',
@@ -201,6 +226,13 @@ export const creationCopy = {
     readyDownload: '取り込み用ペットを保存',
   },
   'zh-hans': {
+    openPetStudio: '打开角色制作室',
+    openBackgroundStudio: '打开背景制作室',
+    petStudioDoes: '选一位起点伙伴，写下想要的模样，然后下载制作套件。伙伴的图由你的 AI 工具来画。',
+    backgroundStudioDoes: '在花园、湖畔和房间中选一个，写下想要的地点，然后下载制作套件。背景图由你的 AI 工具来画。',
+    opensTool: '会打开单独的制作工具页面，从那里可以回到这份指南。',
+    backToGuide: '使用指南',
+    backHome: 'PlayPets 首页',
     installTitle: '安装到Codex或Claude Code',
     installHint: '在需要使用技能的项目中执行。需要Node.js和npm。',
     installCopy: '复制安装命令',
