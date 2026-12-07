@@ -5,7 +5,7 @@
 
 import { t } from '../core/i18n.js';
 import { systemSouth } from '../core/season.js';
-import { unseen } from '../core/seen.js';
+import { unseen, whenSeen } from '../core/seen.js';
 import { call, data } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
 import { artSvg } from './art.js';
@@ -30,7 +30,8 @@ export function askSack(now = new Date()) {
   asked = today;
   return call('santaSack', today, event)
     .then(sack => {
-      if (sack?.length) showSack(sack);
+      // The gifts are in the album already: a yard hidden while asking gets the card once seen.
+      if (sack?.length) whenSeen(() => showSack(sack));
       return sack;
     })
     .catch(() => {

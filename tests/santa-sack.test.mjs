@@ -72,3 +72,24 @@ test('the sack is looked for as the yard is set up, not only at the next minute'
   setupSantaSack();
   assert.deepEqual(asks, [['2026-12-20', 'lights']]);
 });
+
+// The gifts are in the album as soon as the backend answers, so a card shown to a yard hidden
+// meanwhile would be the only word of them, gone unseen.
+test('a sack that comes while the yard is hidden shows its card once the yard is seen', async t => {
+  fixture(t);
+  const { askSack } = await fresh();
+  const { seenNow } = await import('../src/core/seen.js');
+  sack = [{ id: 's0', kind: eventGifts('lights')[0] }];
+  const card = Object.assign(globalThis.document.getElementById('catch-card'), {
+    hidden: true,
+    querySelector: () => element(),
+  });
+  const asking = askSack(new Date(2026, 11, 20, 10));
+  globalThis.document.documentElement = { hasAttribute: name => name === 'data-unseen' };
+  await asking;
+  await flush();
+  assert.equal(card.hidden, true, 'not shown to an empty screen');
+  globalThis.document.documentElement = { hasAttribute: () => false };
+  seenNow();
+  assert.equal(card.hidden, false);
+});
