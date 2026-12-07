@@ -62,8 +62,9 @@ const sceneWhen = (scene: { before?: string; weather: string; periods: string[];
   scene.before ? `change:${scene.before}>${scene.weather}` : `weather:${scene.weather}`,
   `period:${scene.periods.join('|')}`,
 ];
-// The page's four chapters, in order. The bar lights the one crossing a line a third of the way
-// down the screen, found by an observer rather than on every scroll.
+// The page's four chapters, in order. The bar lights the last one in the top third of the screen,
+// found by an observer rather than on every scroll; in the gap between two chapters the one above
+// is still in that band, so the bar never goes dark mid-page.
 const CHAPTERS = ['desktop', 'yard', 'friends', 'start'];
 const current = ref('');
 let observer: IntersectionObserver | undefined;
@@ -73,6 +74,8 @@ const tab = ref('play');
 const { site } = useData();
 const pickTab = (id: string, focus = false) => {
   tab.value = id;
+  // The address names the open part, so a shared or reloaded link opens it again.
+  history.replaceState(history.state, '', `#${id}`);
   if (focus) void nextTick(() => document.getElementById(`tab-${id}`)?.focus());
 };
 // Arrow keys, Home and End move along the tabs, as in any tab list.
@@ -103,9 +106,9 @@ onMounted(() => {
       for (const entry of entries)
         if (entry.isIntersecting) crossing.add(entry.target.id);
         else crossing.delete(entry.target.id);
-      current.value = CHAPTERS.find(id => crossing.has(id)) ?? '';
+      current.value = CHAPTERS.findLast(id => crossing.has(id)) ?? '';
     },
-    { rootMargin: '-33% 0px -66% 0px' },
+    { rootMargin: '0px 0px -66% 0px' },
   );
   for (const id of CHAPTERS) {
     const chapter = document.getElementById(id);

@@ -890,6 +890,10 @@ test('the landing is four chapters under a bar that sticks and lights the one be
   assert.match(landing, /<nav class="chapter-bar" :aria-label="t\.chapters\.label">/);
   assert.match(landing, /<a :href="`#\$\{id\}`" :aria-current="current === id \? 'true' : undefined">/);
   assert.match(landing, /new IntersectionObserver\(/);
+  // The band runs from the top of the screen to a third of the way down, and the last chapter in it
+  // is lit: the gap between two chapters still has the one above in the band, so nothing flickers off.
+  assert.match(landing, /rootMargin: '0px 0px -66% 0px'/);
+  assert.match(landing, /current\.value = CHAPTERS\.findLast\(id => crossing\.has\(id\)\) \?\? ''/);
   assert.match(landing, /observer\?\.disconnect\(\)/);
   assert.doesNotMatch(landing, /addEventListener\('scroll'|behavior: 'smooth'/);
   assert.match(css, /\.chapter-bar \{[^}]*position: sticky;[^}]*top: /s);
@@ -931,6 +935,10 @@ test('the yard chapter shows one part at a time behind tabs, and an old anchor o
   for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) assert.match(landing, new RegExp(`\\b${key}: `), key);
   assert.match(landing, /addEventListener\('hashchange', openFromHash\)/);
   assert.match(landing, /removeEventListener\('hashchange', openFromHash\)/);
+  // A picked tab becomes the address, so a shared or reloaded link opens the part being read; the
+  // replace adds no history entry and fires no hashchange.
+  const pickTab = landing.slice(landing.indexOf('const pickTab'), landing.indexOf('const moveTab'));
+  assert.match(pickTab, /history\.replaceState\(history\.state, '', `#\$\{id\}`\)/);
   assert.match(css, /\.choice-group button\[aria-selected="true"\]/);
   for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
     const { sections } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
@@ -1064,4 +1072,24 @@ test('every FAQ answers whether it can stay on all day at work, with a measured 
     assert.match(answer, /\]\(\.\/desktop\.md/, `${lang}: links the desktop guide`);
     assert.match(answer, /<kbd>Shift<\/kbd> <kbd>S<\/kbd>/, `${lang}: the sounds shortcut`);
   }
+});
+
+// Copy the page no longer shows is still translated four times over: every key of the landing's
+// sections is read somewhere in the site's code.
+test('every piece of the landing copy is read by the site', async () => {
+  const { sections } = await import('../website/.vitepress/theme/landing-en.ts');
+  const code = [];
+  const walk = dir => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const file = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (!['dist', 'cache'].includes(entry.name)) walk(file);
+      } else if (/\.(vue|ts|mts|mjs|js)$/.test(entry.name) && !/\/landing-[\w-]+\.ts$/.test(file))
+        code.push(read(file));
+    }
+  };
+  walk('website/.vitepress');
+  const source = code.join('\n');
+  const unread = Object.keys(sections).filter(key => !new RegExp(`\\.\\??${key}\\b`).test(source));
+  assert.deepEqual(unread, []);
 });

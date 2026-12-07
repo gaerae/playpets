@@ -310,7 +310,6 @@ export const sections = {
   togetherTitle: 'Friends talk to each other too',
   togetherBody:
     'Bring another friend into a chat, or choose Play → Group games → Let them chat. Let them chat needs at least two friends with an AI connected.',
-  togetherLink: 'How chatting together works',
   workTitle: 'Coding agents',
   workBody:
     'While your coding agent works, a friend tells you what it is doing. In Friends & settings → Settings → Coding tools, press Connect beside the tool you use. Ask your friend “What were you up to?” and it tells you what just happened.',
