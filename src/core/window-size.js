@@ -8,7 +8,7 @@ import { t } from './i18n.js';
 import { call, toast } from './state.js';
 
 /** Whether the window is small (window.js `compact`). */
-export const smallWindow = () => document.body.classList.contains('compact');
+const smallWindow = () => document.body.classList.contains('compact');
 
 // How long Reset window size waits for the window it asked for; a resize after that is the
 // person's own and opens nothing.

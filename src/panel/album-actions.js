@@ -22,7 +22,7 @@ export const landing = () => [0.3 + Math.random() * 0.4, 0.8];
 
 /** The copies of an album kind out in the yard, in the order they came, as the backend counts them
  * (garden.rs out_of_album): a flower in bloom, a grown tree, a find out holding it, a gift. */
-export function outOfAlbum(book, item) {
+function outOfAlbum(book, item) {
   const garden = data.garden || {};
   if (book === 'flower') return (garden.plants || []).filter(p => p.kind === item && p.bloomed);
   if (book === 'tree') return (garden.trees || []).filter(tree => tree.kind === item && tree.matured);

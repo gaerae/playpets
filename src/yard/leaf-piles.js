@@ -49,9 +49,6 @@ export function setupLeafPiles() {
   jumping = cadence(() => between(Math.random, JUMP_EVERY));
 }
 
-/** Whether a friend is on its way to a pile or jumping in. */
-export const leafJumping = () => jumps.busy();
-
 // The piles lying now: none unless the yard shows an event that lays them, outdoors; the same ones
 // all day in each place.
 function lying() {
@@ -122,7 +119,7 @@ export function leafPileTick(now) {
 
 /** Sends a friend into the pile `id`: for a click (`asked`) the selected friend when it is free,
  * else the nearest free one; on its own, `friend`. Returns whether a friend set off. */
-export function jumpIn(id, asked, friend = null) {
+function jumpIn(id, asked, friend = null) {
   const spot = laid.spots.find(s => s.id === id);
   if (game || aiming || !spot || jumps.has(id)) return false;
   const at = fieldToYard(spot),
