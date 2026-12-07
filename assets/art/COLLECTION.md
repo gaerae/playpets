@@ -411,8 +411,8 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
 - Alpha below 50 is cleared to fully transparent and alpha 245 and over made
   whole; on the cake's sheet four specks of haze off the drawing are cleared
   too. Crops follow measured silhouettes with a 14-pixel margin.
-- Set out, the cake's drawing is about 0.64 of a friend's height (`stands` 0.65
-  in `catalog.json`): taller than the bouquet, shorter than the dress.
+- Set out, the cake stands by a friend's height (`stands` in `catalog.json`):
+  taller than the bouquet, shorter than the dress.
 - Sheets 2 to 4 are toned so their pale pieces hold on the album's cream paper
   (`#fffaf0`): gamma 1.35 on CIE Lab L only, a* and b* unchanged, no
   saturation change, alpha unchanged (as `accepted-art.json` records; an
