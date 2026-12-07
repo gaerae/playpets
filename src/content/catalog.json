@@ -840,6 +840,155 @@
       }
     },
     {
+      "id": "flower_arch",
+      "art": "decor/flower_arch.svg",
+      "size": [126.9, 160],
+      "foot": 0.972,
+      "shade": [0.84, 0.07, 0.968, 0.468],
+      "feet": [
+        [0.132, 0.97, 0.099],
+        [0.804, 0.972, 0.096]
+      ],
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.4, 0.38, 1.3]
+    },
+    {
+      "id": "petal_aisle",
+      "art": "decor/petal_aisle.svg",
+      "size": [180, 84.3],
+      "flat": true,
+      "stand": "on",
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.5, 0.55, 0.7]
+    },
+    {
+      "id": "ribbon_bench",
+      "art": "decor/ribbon_bench.svg",
+      "size": [132.2, 105],
+      "foot": 0.967,
+      "shade": [0.84, 0.3, 0.87, 0.47],
+      "feet": [
+        [0.208, 0.967, 0.05],
+        [0.104, 0.87, 0.04],
+        [0.83, 0.876, 0.05],
+        [0.688, 0.777, 0.04]
+      ],
+      "stand": "on",
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.6, 0.4, 1.2]
+    },
+    {
+      "id": "candle_table",
+      "art": "decor/candle_table.svg",
+      "size": [49.3, 70],
+      "foot": 0.961,
+      "shade": [0.7, 0.16, 0.925, 0.49],
+      "feet": [
+        [0.236, 0.961, 0.06],
+        [0.744, 0.961, 0.06],
+        [0.494, 0.877, 0.05]
+      ],
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.57, 0.2, 1.6]
+    },
+    {
+      "id": "flower_stand",
+      "art": "decor/flower_stand.svg",
+      "size": [64.1, 108],
+      "foot": 0.967,
+      "shade": [0.3, 0.07, 0.966, 0.476],
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.5, 0.2, 1.4]
+    },
+    {
+      "id": "fairy_lights",
+      "art": "decor/fairy_lights.svg",
+      "size": [188.2, 105],
+      "foot": 0.969,
+      "shade": [0.98, 0.07, 0.965, 0.5],
+      "feet": [
+        [0.071, 0.969, 0.086],
+        [0.926, 0.967, 0.09]
+      ],
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.5, 0.42, 1]
+    },
+    {
+      "id": "lace_chairs",
+      "art": "decor/lace_chairs.svg",
+      "size": [77.1, 86.5],
+      "foot": 0.969,
+      "shade": [0.92, 0.34, 0.84, 0.47],
+      "feet": [
+        [0.067, 0.786, 0.04],
+        [0.178, 0.72, 0.035],
+        [0.447, 0.764, 0.035],
+        [0.36, 0.935, 0.045],
+        [0.52, 0.85, 0.035],
+        [0.735, 0.965, 0.045],
+        [0.876, 0.862, 0.04]
+      ],
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.55, 0.3, 1.1]
+    },
+    {
+      "id": "garden_lanterns",
+      "art": "decor/garden_lanterns.svg",
+      "size": [54.3, 71],
+      "foot": 0.957,
+      "shade": [0.85, 0.12, 0.93, 0.48],
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.47, 0.55, 1.4]
+    },
+    {
+      "id": "peony_wall",
+      "art": "decor/peony_wall.svg",
+      "size": [125, 153],
+      "foot": 0.972,
+      "shade": [0.82, 0.1, 0.953, 0.47],
+      "feet": [
+        [0.12, 0.935, 0.07],
+        [0.817, 0.972, 0.07]
+      ],
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.5, 0.18, 1]
+    },
+    {
+      "id": "dessert_table",
+      "art": "decor/dessert_table.svg",
+      "size": [54.1, 102],
+      "foot": 0.972,
+      "shade": [0.66, 0.14, 0.94, 0.49],
+      "feet": [
+        [0.21, 0.935, 0.045],
+        [0.5, 0.972, 0.045],
+        [0.77, 0.935, 0.045]
+      ],
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.35, 0.68, 1.2]
+    },
+    {
+      "id": "garden_pergola",
+      "art": "decor/garden_pergola.svg",
+      "size": [163.2, 183],
+      "foot": 0.972,
+      "shade": [0.92, 0.07, 0.965, 0.47],
+      "stand": "on",
+      "effects": ["glow"],
+      "poke": "switch",
+      "light": [0.5, 0.22, 1.1]
+    },
+    {
       "id": "kite",
       "art": "decor/kite.svg",
       "size": [70, 90],
@@ -1125,9 +1274,10 @@
     {
       "id": "treasure_out",
       "grow": [
-        [1, 0.85],
-        [12, 1.25]
+        [1, 1.15],
+        [12, 1.7]
       ],
+      "friendHeight": 110,
       "list": "treasures",
       "poke": "twinkle",
       "size": [44, 44],
@@ -2872,6 +3022,266 @@
         "weather": ["clear"],
         "places": ["courtyard"]
       }
+    },
+    {
+      "id": "apple",
+      "stature": 0.86,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/apple-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/apple-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/apple-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/apple-mature-spring.svg",
+        "summer": "trees/apple-mature-summer.svg",
+        "winter": "trees/apple-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      }
+    },
+    {
+      "id": "zelkova",
+      "stature": 1.32,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/zelkova-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/zelkova-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/zelkova-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/zelkova-mature-spring.svg",
+        "autumn": "trees/zelkova-mature-autumn.svg",
+        "winter": "trees/zelkova-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      }
+    },
+    {
+      "id": "rowan",
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/rowan-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/rowan-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/rowan-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/rowan-mature-spring.svg",
+        "summer": "trees/rowan-mature-summer.svg",
+        "winter": "trees/rowan-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["rain"],
+        "places": ["woodland"]
+      }
+    },
+    {
+      "id": "dogwood",
+      "stature": 0.94,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/dogwood-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/dogwood-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/dogwood-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "summer": "trees/dogwood-mature-summer.svg",
+        "autumn": "trees/dogwood-mature-autumn.svg",
+        "winter": "trees/dogwood-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["rain"],
+        "places": ["lakeside"]
+      }
+    },
+    {
+      "id": "smoke_tree",
+      "stature": 0.84,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/smoke_tree-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/smoke_tree-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/smoke_tree-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/smoke_tree-mature-spring.svg",
+        "autumn": "trees/smoke_tree-mature-autumn.svg",
+        "winter": "trees/smoke_tree-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["woodland"]
+      }
+    },
+    {
+      "id": "poplar",
+      "stature": 1.32,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/poplar-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/poplar-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/poplar-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/poplar-mature-spring.svg",
+        "summer": "trees/poplar-mature-summer.svg",
+        "winter": "trees/poplar-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      }
+    },
+    {
+      "id": "olive",
+      "stature": 0.94,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/olive-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/olive-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/olive-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/olive-mature-spring.svg",
+        "summer": "trees/olive-mature-summer.svg",
+        "winter": "trees/olive-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      }
+    },
+    {
+      "id": "cedar",
+      "stature": 1.39,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/cedar-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/cedar-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/cedar-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/cedar-mature-spring.svg",
+        "summer": "trees/cedar-mature-summer.svg",
+        "autumn": "trees/cedar-mature-autumn.svg"
+      },
+      "affinity": {
+        "seasons": ["winter"],
+        "weather": ["snow"],
+        "places": ["woodland"]
+      }
+    },
+    {
+      "id": "windmill_palm",
+      "stature": 0.94,
+      "stages": [
+        {
+          "name": "seedling",
+          "art": "trees/windmill_palm-seedling.svg"
+        },
+        {
+          "name": "young",
+          "art": "trees/windmill_palm-young.svg"
+        },
+        {
+          "name": "mature",
+          "art": "trees/windmill_palm-mature.svg"
+        }
+      ],
+      "footprint": [22, 9],
+      "seasonArt": {
+        "spring": "trees/windmill_palm-mature-spring.svg",
+        "autumn": "trees/windmill_palm-mature-autumn.svg",
+        "winter": "trees/windmill_palm-mature-winter.svg"
+      },
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["rain"],
+        "places": ["lakeside"]
+      }
     }
   ],
   "treasures": [
@@ -3253,6 +3663,207 @@
         "weather": ["clear"],
         "places": ["lakeside"]
       }
+    },
+    {
+      "id": "wedding_rings",
+      "length": 2.5,
+      "art": "discovery/wedding_rings.svg",
+      "rarity": "uncommon",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      },
+      "poke": { "motion": "twinkle", "cue": "chime" }
+    },
+    {
+      "id": "bridal_bouquet",
+      "length": 14,
+      "stands": 0.76,
+      "art": "discovery/bridal_bouquet.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "wedding_cake",
+      "length": 16,
+      "stands": 0.9,
+      "art": "discovery/wedding_cake.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      }
+    },
+    {
+      "id": "ring_box",
+      "length": 5,
+      "art": "discovery/ring_box.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["winter"],
+        "weather": ["snow"],
+        "places": ["courtyard"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "stacking_rings",
+      "length": 2,
+      "art": "discovery/stacking_rings.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      }
+    },
+    {
+      "id": "pearl_necklace",
+      "length": 6,
+      "art": "discovery/pearl_necklace.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "pearl_earrings",
+      "length": 3,
+      "art": "discovery/pearl_earrings.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["rain"],
+        "places": ["lakeside"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "pearl_hairpin",
+      "length": 7,
+      "art": "discovery/pearl_hairpin.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["clear"],
+        "places": ["woodland"]
+      }
+    },
+    {
+      "id": "satin_heels",
+      "length": 9,
+      "stands": 0.74,
+      "art": "discovery/satin_heels.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      },
+      "poke": { "motion": "hop" }
+    },
+    {
+      "id": "wedding_dress",
+      "length": 30,
+      "stands": 1.2,
+      "art": "discovery/wedding_dress.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "pearl_lace_gown",
+      "length": 30,
+      "stands": 1.2,
+      "art": "discovery/pearl_lace_gown.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "off_shoulder_gown",
+      "length": 30,
+      "stands": 1.2,
+      "art": "discovery/off_shoulder_gown.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "cape_veil_gown",
+      "length": 30,
+      "stands": 1.2,
+      "art": "discovery/cape_veil_gown.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["winter"],
+        "weather": ["snow"],
+        "places": ["woodland"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "wedding_tuxedo",
+      "length": 32,
+      "stands": 1.25,
+      "art": "discovery/wedding_tuxedo.svg",
+      "rarity": "uncommon",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["winter"],
+        "weather": ["snow"],
+        "places": ["woodland"]
+      },
+      "poke": { "motion": "rock" }
     }
   ],
   "tracks": [

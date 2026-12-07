@@ -131,7 +131,7 @@ test('tree and keepsake books use saved counts, mature artwork and explicit keep
 });
 
 // A hint names what finding a kind takes, not only where it is likelier: a dig for seeds, saplings
-// and keepsakes, how long a flower or a tree takes, a winter yard and once a day for a snowman, the
+// and keepsakes, how long a flower or a tree takes, a winter yard for a snowman (as often as you like), the
 // yard's own season for a dated gift, new prints and new snow for a trail, how long a shoot stays.
 test('each book says what finding a kind takes', t => {
   const before = data;
@@ -159,7 +159,10 @@ test('each book says what finding a kind takes', t => {
   const gifts = hints('gift');
   for (const [index, kind] of GIFTS.entries()) {
     const hint = gifts[index];
-    if (kind.built) assert.match(hint, /winter yard, once a day/, hint);
+    if (kind.built) {
+      assert.match(hint, /winter yard/, hint);
+      assert.doesNotMatch(hint, /once a day/, hint);
+    }
     // blossom, the rainy season, fireflies, the harvest moon and the falling leaves also need the
     // yard to show their season; the winter lights and the new year come on their dates wherever
     // the yard is (events.js giftEvent)

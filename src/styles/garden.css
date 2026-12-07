@@ -21,8 +21,10 @@
    the night's blue (#night-tint), so they sit in the blue snow and grass instead of turning grey.
    The tint keeps nearly half of their own colour: a red gift stays red and a bench brown beside the
    friends, who are not tinted.
-   A drawing inside its box (a tree's or a flower's <use>) takes the same light bounded by that box
-   (--drawing-light). Night comes last, so rain at night is night. */
+   A drawing inside its box (a tree's or a flower's <use>) takes the light bounded by that box
+   (--drawing-light), and keeps 60% of its own colour in it: flowers and trees from the album stay
+   brighter than a bench beside them, yet still in the evening or the night. Night comes last, so
+   rain at night is night. */
 .yard.period-morning {
   --prop-light: url(#morning-light);
   --drawing-light: url(#morning-light-drawing);
@@ -46,6 +48,21 @@
 .yard.period-night {
   --prop-light: url(#night-tint);
   --drawing-light: url(#night-tint-drawing);
+}
+/* Santa, a season's other gifts and a find out of the album keep their own colours in every light,
+   as friends do: what was gathered or given to keep is drawn bright, everyday furniture sits in
+   the scene. Unset here, the drawing falls back to none, and to the focus ring alone. */
+.decor[data-colours="own"] {
+  --prop-light: initial;
+}
+/* Santa and the baby reindeer are painted deeper and less saturated than the friends: on the
+   evening's haze or the night's blue they still read darker beside them, so their light then is a
+   small lift. Kept in --prop-light, so the focus ring follows it as it follows any light. */
+.period-evening .decor[data-kind="santa"],
+.period-evening .decor[data-kind="baby_reindeer"],
+.period-night .decor[data-kind="santa"],
+.period-night .decor[data-kind="baby_reindeer"] {
+  --prop-light: brightness(1.12) saturate(1.25);
 }
 /* ---- the garden: plants and gifts drawn from symbols, at the friends' depth ---- */
 /* Inside the friends' layer and no layer of its own, so a plant or a gift stands in front of a

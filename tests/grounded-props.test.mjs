@@ -294,21 +294,28 @@ function lightMatrix(filter, tint) {
   return [r, g, b].map((c, i) => [...m[i].map(v => v * (1 - a)), 0, c * a]);
 }
 
-test('gifts, flowers and trees take the morning, the evening and the rain as the picture does', async () => {
+test('gifts take the morning, the evening and the rain as the picture does, and flowers and trees a lighter share of it', async () => {
   const html = await readFile('src/index.html', 'utf8'),
     css = await readFile('src/styles/garden.css', 'utf8');
   for (const [id, period, weather, selector] of LIGHTS) {
     const { filter, tint } = environmentLook({ world: 'woodland', season: 'summer', period, weather });
     const expected = [...lightMatrix(filter, tint).flat(), 0, 0, 0, 1, 0];
-    for (const light of [id, `${id}-drawing`]) {
+    // A flower or a tree (a drawing inside its box) keeps 60% of its own colour (garden.css).
+    const identity = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+    for (const [light, keep] of [
+      [id, 0],
+      [`${id}-drawing`, 0.6],
+    ]) {
       const values = html
         .match(new RegExp(`<filter id="${light}"[^>]*><feColorMatrix type="matrix" values="([^"]+)"`))?.[1]
         ?.trim()
         .split(/\s+/)
         .map(Number);
       assert.ok(values?.length === 20, `index.html has #${light}`);
-      for (const [i, v] of expected.entries())
+      for (const [i, light0] of expected.entries()) {
+        const v = keep * identity[i] + (1 - keep) * light0;
         assert.ok(Math.abs(values[i] - v) < 0.002, `#${light}[${i}]: ${values[i]} is ${v.toFixed(4)}`);
+      }
     }
     assert.match(
       css,

@@ -726,12 +726,16 @@ export function syncView(id) {
 // Called once, by app.js.
 export function setupViews(handlers) {
   on = handlers;
-  new ResizeObserver(() => {
-    measureYard();
-    // The friends first, so what follows them (a wish card beside a tag) reads them where they stand.
-    const box = dockBox();
-    for (const v of views.values()) fit(v, box, true);
-    restackBubbles();
-    on.resized();
-  }).observe($('yard'));
+  new ResizeObserver(refitYard).observe($('yard'));
+}
+/** Measures the yard and stands every friend again, for a new size or a new small layout, whose
+ * room under the field changes their depth (field.js footRoom): WebKitGTK may observe the size
+ * before the window's resize event sets the layout, so window.js calls this again then. */
+export function refitYard() {
+  measureYard();
+  // The friends first, so what follows them (a wish card beside a tag) reads them where they stand.
+  const box = dockBox();
+  for (const v of views.values()) fit(v, box, true);
+  restackBubbles();
+  on?.resized?.();
 }

@@ -689,6 +689,177 @@
         }
       ],
       "notes": "Alpha below 50 cleared to 0,0,0,0 from the generated sheet; crops follow measured silhouettes. Six-cell tree sheets reuse one source per species across growth and seasons."
+    },
+    {
+      "id": "apple",
+      "file": "apple-source.png",
+      "atlas": "trees/apple.png",
+      "size": [1536, 1024],
+      "sha256": "304370c1318de4d845547694149d062e3a29bb22bfcdb60e600ca06bbfb61d04",
+      "prompt": "Use case: stylized-concept. Asset type: PlayPets cozy illustrated game transparent sprite sheet. The first two reference images are STYLE ONLY: match their warm tactile miniature sculpted illustration, detailed natural hand-painted wood and leaves, crisp botanical silhouette, soft top-left light. Charming and lovable, a tree people want to collect: warm, saturated, glowing colours like the best reference trees, clean readable shapes that still read at 80 pixels, never dull, muddy, grey or cluttered. Genuine transparent RGBA background, no floor, cast shadow, background colour, haze, glow, checkerboard ink, labels, text, grid, pot, grass tuft or dirt mound. NO snow, NO frost anywhere. Landscape 1536x1024 canvas: six isolated trees in a generous equally spaced 3-column by 2-row sheet, entire silhouettes remain inside their cells with wide transparent gutters, nothing touches or crosses a cell edge. Front orthographic view with slightly visible top surfaces. All roots at cell baseline, centered, a few short spreading surface roots at the base like the magnolia reference. Row1: small seedling (30% cell height), young sapling (60%), mature tree in its DEFAULT look (85%). Row2: the SAME mature tree in three other seasons (all 85%, same trunk, branching, root identity, crown size and proportions). Designed to look polished at 35/70/160 CSS pixels. Row1 col3 mature DEFAULT = AUTUMN. Row2 (in this order): SPRING, SUMMER, WINTER. APPLE TREE (Malus domestica), a DECIDUOUS orchard tree. Signature: a wide, slightly flattened rounded crown of soft mid-green oval leaves on a short sturdy gnarled brown trunk that splits low into a few curving limbs. Seedling: a thin stem with four small oval leaves. Young: a small round-crowned sapling, leaves only, NO fruit. Row1 col3 mature DEFAULT AUTUMN: leaves turning warm green-gold and amber, with about twelve small red apples with a yellow blush, each hanging from a short stem under the leaves, several half hidden. Row2 col1 SPRING: clusters of white blossoms with pink buds among fresh light-green leaves, no fruit; col2 SUMMER: a full deep-green crown with about ten small green apples hanging half hidden among the leaves; col3 WINTER: the same bare gnarled branching with fine twigs, no leaves, no fruit. Every pixel outside the six trees is fully transparent (alpha 0): no white, cream or semi-transparent haze or vignette anywhere. STRICT LAYOUT: the canvas is six equal 512x512 cells; each tree is centered horizontally in its own cell (centers x=256, 768, 1280), every tree at most 420 px wide, at least 45 px of empty transparent space on every side of every cell, nothing leans toward a neighbour. The three row-2 trees are exact copies of the row-1 mature tree's trunk thickness, branching, outline and size; only leaf colour, flowers and fruit change. FRUIT AND BERRIES (when present): small and in true scale with the leaves, each hanging DOWN from a short visible stem attached to a twig, tucked partly among and under the leaves with some half hidden behind leaves and shaded, in loose natural groups of different sizes; never sitting on top of leaves like stickers, never floating, never evenly spaced polka dots, never on the seedling. CORRECTION: apples must be TINY, each apple only about 18 to 22 px across on the mature tree (much smaller than one leaf), and most apples are partly covered by the edges of leaves in front of them so only part of each apple shows; fewer, smaller fruit is better than big shiny fruit. Every mature crown is at most 420 px wide, narrower than before. Genuine transparent RGBA background, alpha 0 everywhere outside the trees, no white or cream fill. A SHORT stout gnarled trunk, about one fifth of the tree's height, that splits LOW into three or four curving limbs, like the oak reference. In every season the apples are the same small size, about half a leaf, hanging from stems and partly covered by leaves. SIZE: every mature crown is at most 400 px wide, centred on x=256, 768 or 1280, with at least 50 px of empty transparent space between the crown and the left and right edges of its cell.",
+      "references": [
+        {
+          "path": "assets/discovery/magnolia-source.png",
+          "role": "Style reference only"
+        },
+        {
+          "path": "assets/discovery/oak-source.png",
+          "role": "Style reference only"
+        }
+      ],
+      "notes": "Alpha below 50 cleared to 0,0,0,0 and 245 or more set to 255 from the generated sheet; crops follow measured silhouettes. Six-cell tree sheets reuse one source per species across growth and seasons."
+    },
+    {
+      "id": "zelkova",
+      "file": "zelkova-source.png",
+      "atlas": "trees/zelkova.png",
+      "size": [1536, 1024],
+      "sha256": "7358d1abb1bcaa05925875ca05ddd93da3880a34a38b718ec34694aa6bdbd1d4",
+      "prompt": "Use case: stylized-concept. Asset type: PlayPets cozy illustrated game transparent sprite sheet. The first two reference images are STYLE ONLY: match their warm tactile miniature sculpted illustration, detailed natural hand-painted wood and leaves, crisp botanical silhouette, soft top-left light. Charming and lovable, a tree people want to collect: warm, saturated, glowing colours like the best reference trees, clean readable shapes that still read at 80 pixels, never dull, muddy, grey or cluttered. Genuine transparent RGBA background, no floor, cast shadow, background colour, haze, glow, checkerboard ink, labels, text, grid, pot, grass tuft or dirt mound. NO snow, NO frost anywhere. Landscape 1536x1024 canvas: six isolated trees in a generous equally spaced 3-column by 2-row sheet, entire silhouettes remain inside their cells with wide transparent gutters, nothing touches or crosses a cell edge. Front orthographic view with slightly visible top surfaces. All roots at cell baseline, centered, a few short spreading surface roots at the base like the magnolia reference. Row1: small seedling (30% cell height), young sapling (60%), mature tree in its DEFAULT look (85%). Row2: the SAME mature tree in three other seasons (all 85%, same trunk, branching, root identity, crown size and proportions). Designed to look polished at 35/70/160 CSS pixels. Row1 col3 mature DEFAULT = SUMMER. Row2 (in this order): SPRING, AUTUMN, WINTER. ZELKOVA (Zelkova serrata), the great Korean village shade tree, DECIDUOUS. Signature no other tree in the set has: a short thick trunk that splits low into MANY straight limbs rising and fanning outward like a VASE or an upturned broom, holding a broad FLAT-TOPPED umbrella crown clearly wider than it is tall, of small fine toothed leaves with a soft feathery texture; the fan of limbs is plainly visible beneath the crown. Seedling: a thin stem with five small toothed leaves. Young: a sapling whose trunk already forks into a small V fan of thin limbs with a light flat-topped crown. Row1 col3 mature DEFAULT SUMMER: a deep fresh-green feathery umbrella crown over the visible vase of limbs. Row2 col1 SPRING: the same crown in pale lime new leaves, lighter and airier so the fanning limbs show through; col2 AUTUMN: a warm mix of russet brown, rust orange and amber yellow (not maple red); col3 WINTER: the bare vase of straight fanning limbs ending in a fine dome of twigs, a clear V-shaped broom silhouette. Every pixel outside the six trees is fully transparent (alpha 0): no white, cream or semi-transparent haze or vignette anywhere. STRICT LAYOUT: the canvas is six equal 512x512 cells; each tree is centered horizontally in its own cell (centers x=256, 768, 1280), every tree at most 420 px wide, at least 45 px of empty transparent space on every side of every cell, nothing leans toward a neighbour. The three row-2 trees are exact copies of the row-1 mature tree's trunk thickness, branching, outline and size; only leaf colour, flowers and fruit change. FRUIT AND BERRIES (when present): small and in true scale with the leaves, each hanging DOWN from a short visible stem attached to a twig, tucked partly among and under the leaves with some half hidden behind leaves and shaded, in loose natural groups of different sizes; never sitting on top of leaves like stickers, never floating, never evenly spaced polka dots, never on the seedling. CROWN SHAPE IS CRITICAL: on every mature tree the crown is a wide, thin, FLAT-TOPPED umbrella canopy about 1.7 times wider than tall with a nearly straight level top edge and a flat underside, sitting on top like a parasol, NEVER a round dome, ball or mushroom; the lower 45% of the tree height shows the short trunk forking into many straight bare limbs fanning upward in a clear V; it must not resemble a maple or oak.",
+      "references": [
+        {
+          "path": "assets/discovery/magnolia-source.png",
+          "role": "Style reference only"
+        },
+        {
+          "path": "assets/discovery/oak-source.png",
+          "role": "Style reference only"
+        }
+      ],
+      "notes": "Alpha below 50 cleared to 0,0,0,0 and 245 or more set to 255 from the generated sheet; crops follow measured silhouettes. Six-cell tree sheets reuse one source per species across growth and seasons."
+    },
+    {
+      "id": "rowan",
+      "file": "rowan-source.png",
+      "atlas": "trees/rowan.png",
+      "size": [1536, 1024],
+      "sha256": "cd8392b2ad50b2108d05a30dbad18b40261a2de8283e438f0bc6ed721f3134a5",
+      "prompt": "Use case: stylized-concept. Asset type: PlayPets cozy illustrated game transparent sprite sheet. The first two reference images are STYLE ONLY: match their warm tactile miniature sculpted illustration, detailed natural hand-painted wood and leaves, crisp botanical silhouette, soft top-left light. Charming and lovable, a tree people want to collect: warm, saturated, glowing colours like the best reference trees, clean readable shapes that still read at 80 pixels, never dull, muddy, grey or cluttered. Genuine transparent RGBA background, no floor, cast shadow, background colour, haze, glow, checkerboard ink, labels, text, grid, pot, grass tuft or dirt mound. NO snow, NO frost anywhere. Landscape 1536x1024 canvas: six isolated trees in a generous equally spaced 3-column by 2-row sheet, entire silhouettes remain inside their cells with wide transparent gutters, nothing touches or crosses a cell edge. Front orthographic view with slightly visible top surfaces. All roots at cell baseline, centered, a few short spreading surface roots at the base like the magnolia reference. Row1: small seedling (30% cell height), young sapling (60%), mature tree in its DEFAULT look (85%). Row2: the SAME mature tree in three other seasons (all 85%, same trunk, branching, root identity, crown size and proportions). Designed to look polished at 35/70/160 CSS pixels. Row1 col3 mature DEFAULT = AUTUMN. Row2 (in this order): SPRING, SUMMER, WINTER. ROWAN / MOUNTAIN ASH (Sorbus commixta), a DECIDUOUS tree. Signature: an upright oval, open crown of feathery compound leaves (rows of narrow toothed leaflets) on a smooth silver-grey trunk. Seedling: a thin stem with two small feathery compound leaves. Young: a slender sapling with feathery leaves, no berries. Row1 col3 mature DEFAULT AUTUMN: leaflets turned flame orange and scarlet, with six to eight clusters of small glossy red berries, each cluster drooping DOWN from a twig end on fine stalks beneath the leaves, each berry smaller than a leaflet tip. Row2 col1 SPRING: flat creamy-white flower heads at the branch ends among fresh green leaves; col2 SUMMER: a deep-green feathery crown with four or five drooping clusters of small orange berries half hidden under the leaves; col3 WINTER: the same bare silver-grey branches, no leaves, four or five red berry clusters still drooping from the twig tips on their stalks, clearly attached. Every pixel outside the six trees is fully transparent (alpha 0): no white, cream or semi-transparent haze or vignette anywhere. STRICT LAYOUT: the canvas is six equal 512x512 cells; each tree is centered horizontally in its own cell (centers x=256, 768, 1280), every tree at most 420 px wide, at least 45 px of empty transparent space on every side of every cell, nothing leans toward a neighbour. The three row-2 trees are exact copies of the row-1 mature tree's trunk thickness, branching, outline and size; only leaf colour, flowers and fruit change. FRUIT AND BERRIES (when present): small and in true scale with the leaves, each hanging DOWN from a short visible stem attached to a twig, tucked partly among and under the leaves with some half hidden behind leaves and shaded, in loose natural groups of different sizes; never sitting on top of leaves like stickers, never floating, never evenly spaced polka dots, never on the seedling. Rowan berries look like real fruit, not beads: each cluster is a loose, slightly lopsided flat-topped spray of 15-30 tiny berries of slightly different sizes and shades (scarlet, orange-red, a few darker), with a soft matte sheen, held on thin branching reddish stalks; the clusters droop and are partly hidden under the leaflets, only four to six per tree, different sizes, the colour echoing the autumn leaves so they blend in. In WINTER keep only three or four smaller, partly shrivelled clusters hanging from twig ends on their stalks. CROWN SHAPE: every mature crown is an upright, taller-than-wide open oval (about 330 px wide, never wider than 380 px), airy with sky gaps between feathery leaf sprays, not a broad round dome. CORRECTION: the berry clusters must NOT be tight round balls of equal size placed symmetrically; make them loose open sprays where individual stalks and gaps between berries show, sizes clearly unequal (one large, two medium, the rest small), placed irregularly and asymmetrically, and at least two of them mostly tucked behind leaflets so only part of the spray peeks out. Keep 50 px of empty space above every crown.",
+      "references": [
+        {
+          "path": "assets/discovery/magnolia-source.png",
+          "role": "Style reference only"
+        },
+        {
+          "path": "assets/discovery/oak-source.png",
+          "role": "Style reference only"
+        }
+      ],
+      "notes": "Alpha below 50 cleared to 0,0,0,0 and 245 or more set to 255 from the generated sheet; crops follow measured silhouettes. Six-cell tree sheets reuse one source per species across growth and seasons. The winter tree keeps one small berry cluster: the other three were cleared with their stalks, the twigs kept, as the owner asked for fewer berries in winter."
+    },
+    {
+      "id": "dogwood",
+      "file": "dogwood-source.png",
+      "atlas": "trees/dogwood.png",
+      "size": [1536, 1024],
+      "sha256": "911e533535c7c2341412a9dd535b3e04633d68843683c0874d9996d1fe1a6838",
+      "prompt": "Use case: stylized-concept. Asset type: PlayPets cozy illustrated game transparent sprite sheet. The first two reference images are STYLE ONLY: match their warm tactile miniature sculpted illustration, detailed natural hand-painted wood and leaves, crisp botanical silhouette, soft top-left light. Charming and lovable, a tree people want to collect: warm, saturated, glowing colours like the best reference trees, clean readable shapes that still read at 80 pixels, never dull, muddy, grey or cluttered. Genuine transparent RGBA background, no floor, cast shadow, background colour, haze, glow, checkerboard ink, labels, text, grid, pot, grass tuft or dirt mound. NO snow, NO frost anywhere. Landscape 1536x1024 canvas: six isolated trees in a generous equally spaced 3-column by 2-row sheet, entire silhouettes remain inside their cells with wide transparent gutters, nothing touches or crosses a cell edge. Front orthographic view with slightly visible top surfaces. All roots at cell baseline, centered, a few short spreading surface roots at the base like the magnolia reference. Row1: small seedling (30% cell height), young sapling (60%), mature tree in its DEFAULT look (85%). Row2: the SAME mature tree in three other seasons (all 85%, same trunk, branching, root identity, crown size and proportions). Designed to look polished at 35/70/160 CSS pixels.  Row1 col3 mature DEFAULT = SPRING in bloom. Row2 (in this order): SUMMER, AUTUMN, WINTER. KOUSA DOGWOOD TREE (Cornus kousa), a DECIDUOUS small flowering tree. SHAPE: A naturally grown kousa dogwood: a broad, slightly asymmetric vase-shaped crown, wider than tall, whose branches spread almost horizontally so the foliage falls into soft, gently overlapping layers of uneven width and height (two or three loose layers, not separate discs, no straight central pole, the leader leaning a little). Oval pointed leaves with curved veins, on a short trunk with mottled tan-and-grey patchwork bark. Seedling: a thin stem with exactly four small oval pointed leaves. Young: a small sapling with two loose uneven leaf layers and three or four white star flowers. Row1 col3 mature DEFAULT SPRING: the layered crown of fresh green leaves covered in big creamy-white four-pointed STAR flowers resting on the layers. Row2 col1 SUMMER: the same full deep-green layered crown, no flowers, no fruit; col2 AUTUMN: leaves turned deep crimson and wine red with five to seven small round raspberry-red fruits, scattered irregularly (not at the layer ends, not mirrored), each dangling on a thin stalk just below the leaves, some half hidden; col3 WINTER: Winter shows those same spreading, slightly zig-zag horizontal branches with fine upturned twigs, irregular like a real tree; same trunk thickness and height as the mature tree, patchwork bark visible. Keep every mature, summer, autumn and winter crown at most about 420 px wide with at least 25 px of empty space at both sides of its cell; nothing touches a cell edge. Every pixel outside the six trees is fully transparent (alpha 0): no white, cream or semi-transparent haze or vignette anywhere. STRICT LAYOUT: the canvas is six equal 512x512 cells; each tree is centered horizontally in its own cell (centers x=256, 768, 1280), every tree at most 420 px wide, at least 45 px of empty transparent space on every side of every cell, nothing leans toward a neighbour. The three row-2 trees are exact copies of the row-1 mature tree's trunk thickness, branching, outline and size; only leaf colour, flowers and fruit change. FRUIT AND BERRIES (when present): small and in true scale with the leaves, each hanging DOWN from a short visible stem attached to a twig, tucked partly among and under the leaves with some half hidden behind leaves and shaded, in loose natural groups of different sizes; never sitting on top of leaves like stickers, never floating, never evenly spaced polka dots, never on the seedling. CORRECTION: the last try became a generic round bushy crown and too wide; the layered habit must stay readable: show the near-horizontal limbs and a few small shaded gaps where you can see between two or three soft, uneven, overlapping foliage layers, the top of the crown fairly flat and wide, never a rounded dome or ball; draw each mature-size crown no wider than 400 px, centred in its cell.",
+      "references": [
+        {
+          "path": "assets/discovery/magnolia-source.png",
+          "role": "Style reference only"
+        },
+        {
+          "path": "assets/discovery/oak-source.png",
+          "role": "Style reference only"
+        }
+      ],
+      "notes": "Alpha below 50 cleared to 0,0,0,0 and 245 or more set to 255 from the generated sheet; crops follow measured silhouettes. Six-cell tree sheets reuse one source per species across growth and seasons. The four grown trees were moved sideways to their cells’ centres (mature +24 px, summer −10, autumn +4, winter +10) without scaling, so none crosses a cell edge."
+    },
+    {
+      "id": "smoke_tree",
+      "file": "smoke_tree-source.png",
+      "atlas": "trees/smoke_tree.png",
+      "size": [1536, 1024],
+      "sha256": "c183dc55f2d4cab71c9c35bf609d36141a979dbdbfe25572297a07417ef36c63",
+      "prompt": "Use case: stylized-concept. Asset type: PlayPets cozy illustrated game transparent sprite sheet. The first two reference images are STYLE ONLY: match their warm tactile miniature sculpted illustration, detailed natural hand-painted wood and leaves, crisp botanical silhouette, soft top-left light. Charming and lovable, a tree people want to collect: warm, saturated, glowing colours like the best reference trees, clean readable shapes that still read at 80 pixels, never dull, muddy, grey or cluttered. Genuine transparent RGBA background, no floor, cast shadow, background colour, haze, glow, checkerboard ink, labels, text, grid, pot, grass tuft or dirt mound. NO snow, NO frost anywhere. Landscape 1536x1024 canvas: six isolated trees in a generous equally spaced 3-column by 2-row sheet, entire silhouettes remain inside their cells with wide transparent gutters, nothing touches or crosses a cell edge. Front orthographic view with slightly visible top surfaces. All roots at cell baseline, centered, a few short spreading surface roots at the base like the magnolia reference. Row1: small seedling (30% cell height), young sapling (60%), mature tree in its DEFAULT look (85%). Row2: the SAME mature tree in three other seasons (all 85%, same trunk, branching, root identity, crown size and proportions). Designed to look polished at 35/70/160 CSS pixels. Row1 col3 mature DEFAULT = SUMMER. Row2 (in this order): SPRING, AUTUMN, WINTER. PURPLE SMOKE TREE (Cotinus coggygria Royal Purple), a DECIDUOUS small bushy tree. Signature no other tree in the set has: a loose rounded crown of smooth round paddle-shaped leaves in deep wine-purple and burgundy, on a short trunk that divides low into a few grey-brown stems. Seedling: a thin stem with four small round purple-red leaves. Young: a small rounded sapling of round burgundy leaves, no plumes. Row1 col3 mature DEFAULT SUMMER: the wine-purple crown with seven or eight large soft fluffy pale-pink and mauve plumes like little clouds of smoke, rising from the branch tips among the leaves, airy and feathery, clearly attached to the twigs. Row2 col1 SPRING: glossy new leaves in bright ruby-red and plum, no plumes; col2 AUTUMN: leaves glowing scarlet, orange and gold, no plumes; col3 WINTER: the same bare short multi-stemmed branches with fine twigs. Every pixel outside the six trees is fully transparent (alpha 0): no white, cream or semi-transparent haze or vignette anywhere. STRICT LAYOUT: the canvas is six equal 512x512 cells; each tree is centered horizontally in its own cell (centers x=256, 768, 1280), every tree at most 420 px wide, at least 45 px of empty transparent space on every side of every cell, nothing leans toward a neighbour. The three row-2 trees are exact copies of the row-1 mature tree's trunk thickness, branching, outline and size; only leaf colour, flowers and fruit change. FRUIT AND BERRIES (when present): small and in true scale with the leaves, each hanging DOWN from a short visible stem attached to a twig, tucked partly among and under the leaves with some half hidden behind leaves and shaded, in loose natural groups of different sizes; never sitting on top of leaves like stickers, never floating, never evenly spaced polka dots, never on the seedling.",
+      "references": [
+        {
+          "path": "assets/discovery/magnolia-source.png",
+          "role": "Style reference only"
+        },
+        {
+          "path": "assets/discovery/oak-source.png",
+          "role": "Style reference only"
+        }
+      ],
+      "notes": "Alpha below 50 cleared to 0,0,0,0 and 245 or more set to 255 from the generated sheet; crops follow measured silhouettes. Six-cell tree sheets reuse one source per species across growth and seasons."
+    },
+    {
+      "id": "poplar",
+      "file": "poplar-source.png",
+      "atlas": "trees/poplar.png",
+      "size": [1536, 1024],
+      "sha256": "f0cee3701ad47bf4e6f4416bff8cb9910272662150c160c70fa9eb2440125a44",
+      "prompt": "Use case: stylized-concept. Asset type: PlayPets cozy illustrated game transparent sprite sheet. The first two reference images are STYLE ONLY: match their warm tactile miniature sculpted illustration, detailed natural hand-painted wood and leaves, crisp botanical silhouette, soft top-left light. Charming and lovable, a tree people want to collect: warm, saturated, glowing colours like the best reference trees, clean readable shapes that still read at 80 pixels, never dull, muddy, grey or cluttered. Genuine transparent RGBA background, no floor, cast shadow, background colour, haze, glow, checkerboard ink, labels, text, grid, pot, grass tuft or dirt mound. NO snow, NO frost anywhere. Landscape 1536x1024 canvas: six isolated trees in a generous equally spaced 3-column by 2-row sheet, entire silhouettes remain inside their cells with wide transparent gutters, nothing touches or crosses a cell edge. Front orthographic view with slightly visible top surfaces. All roots at cell baseline, centered, a few short spreading surface roots at the base like the magnolia reference. Row1: small seedling (30% cell height), young sapling (60%), mature tree in its DEFAULT look (85%). Row2: the SAME mature tree in three other seasons (all 85%, same trunk, branching, root identity, crown size and proportions). Designed to look polished at 35/70/160 CSS pixels. Row1 col3 mature DEFAULT = AUTUMN. Row2 (in this order): SPRING, SUMMER, WINTER. LOMBARDY POPLAR (Populus nigra Italica), a DECIDUOUS tree. Signature no other tree in the set has: a very tall, SLIM COLUMN shaped like a candle flame, many short branches sweeping UPWARD and hugging one straight trunk, small fluttering triangular heart-shaped leaves with paler undersides, pale grey furrowed bark at the base. The crown is at most one third as wide as it is tall (about 140 px wide, 85% of cell height). Seedling: a thin stem with three small triangular leaves. Young: a slim narrow sapling, already column-shaped. Row1 col3 mature DEFAULT AUTUMN: the column turned bright butter-gold and lemon yellow, a few leaves amber. Row2 col1 SPRING: fresh light yellow-green leaves with a few dangling red catkins; col2 SUMMER: a glossy mid-green column; col3 WINTER: the same bare upright twigs forming the same slim flame silhouette. Every pixel outside the six trees is fully transparent (alpha 0): no white, cream or semi-transparent haze or vignette anywhere. STRICT LAYOUT: the canvas is six equal 512x512 cells; each tree is centered horizontally in its own cell (centers x=256, 768, 1280), every tree at most 420 px wide, at least 45 px of empty transparent space on every side of every cell, nothing leans toward a neighbour. The three row-2 trees are exact copies of the row-1 mature tree's trunk thickness, branching, outline and size; only leaf colour, flowers and fruit change. FRUIT AND BERRIES (when present): small and in true scale with the leaves, each hanging DOWN from a short visible stem attached to a twig, tucked partly among and under the leaves with some half hidden behind leaves and shaded, in loose natural groups of different sizes; never sitting on top of leaves like stickers, never floating, never evenly spaced polka dots, never on the seedling.",
+      "references": [
+        {
+          "path": "assets/discovery/magnolia-source.png",
+          "role": "Style reference only"
+        },
+        {
+          "path": "assets/discovery/oak-source.png",
+          "role": "Style reference only"
+        }
+      ],
+      "notes": "Alpha below 50 cleared to 0,0,0,0 and 245 or more set to 255 from the generated sheet; crops follow measured silhouettes. Six-cell tree sheets reuse one source per species across growth and seasons."
+    },
+    {
+      "id": "olive",
+      "file": "olive-source.png",
+      "atlas": "trees/olive.png",
+      "size": [1536, 1024],
+      "sha256": "826d376bd15537e8ea2e77f7718348ed3bb98d030fe52295db779232cf1e8c3e",
+      "prompt": "Use case: stylized-concept. Asset type: PlayPets cozy illustrated game transparent sprite sheet. The first two reference images are STYLE ONLY: match their warm tactile miniature sculpted illustration, detailed natural hand-painted wood and leaves, crisp botanical silhouette, soft top-left light. Charming and lovable, a tree people want to collect: warm, saturated, glowing colours like the best reference trees, clean readable shapes that still read at 80 pixels, never dull, muddy, grey or cluttered. Genuine transparent RGBA background, no floor, cast shadow, background colour, haze, glow, checkerboard ink, labels, text, grid, pot, grass tuft or dirt mound. NO snow, NO frost anywhere. Landscape 1536x1024 canvas: six isolated trees in a generous equally spaced 3-column by 2-row sheet, entire silhouettes remain inside their cells with wide transparent gutters, nothing touches or crosses a cell edge. Front orthographic view with slightly visible top surfaces. All roots at cell baseline, centered, a few short spreading surface roots at the base like the magnolia reference. Row1: small seedling (30% cell height), young sapling (60%), mature tree in its DEFAULT look (85%). Row2: the SAME mature tree in three other seasons (all 85%, same trunk, branching, root identity, crown size and proportions). Designed to look polished at 35/70/160 CSS pixels. Row1 col3 mature DEFAULT = AUTUMN. Row2 (in this order): SPRING, SUMMER, WINTER. OLIVE TREE (Olea europaea), an EVERGREEN tree that keeps its leaves in every season. Signature no other tree in the set has: a short, thick, twisted and gnarled silver-grey trunk with a hollow or two, and a loose airy rounded crown of narrow willow-like leaves, grey-green on top with silvery undersides so the crown shimmers silver-green. Seedling: a thin stem with six narrow silvery leaves. Young: a small airy sapling with a slightly twisting trunk, no fruit. Row1 col3 mature DEFAULT AUTUMN: the silver-green crown with about fifteen small oval olives, most ripening deep purple-black and a few still green, hanging in little groups of two or three on short stems among the leaves, each olive smaller than a leaf. Row2 col1 SPRING: the same silver-green crown with tiny creamy-white flower sprays among the leaves, no fruit; col2 SUMMER: the same crown with about ten small green olives hanging half hidden; col3 WINTER: the same evergreen silver-green crown, leaves kept, plain, no fruit. Every pixel outside the six trees is fully transparent (alpha 0): no white, cream or semi-transparent haze or vignette anywhere. STRICT LAYOUT: the canvas is six equal 512x512 cells; each tree is centered horizontally in its own cell (centers x=256, 768, 1280), every tree at most 420 px wide, at least 45 px of empty transparent space on every side of every cell, nothing leans toward a neighbour. The three row-2 trees are exact copies of the row-1 mature tree's trunk thickness, branching, outline and size; only leaf colour, flowers and fruit change. FRUIT AND BERRIES (when present): small and in true scale with the leaves, each hanging DOWN from a short visible stem attached to a twig, tucked partly among and under the leaves with some half hidden behind leaves and shaded, in loose natural groups of different sizes; never sitting on top of leaves like stickers, never floating, never evenly spaced polka dots, never on the seedling.",
+      "references": [
+        {
+          "path": "assets/discovery/magnolia-source.png",
+          "role": "Style reference only"
+        },
+        {
+          "path": "assets/discovery/oak-source.png",
+          "role": "Style reference only"
+        }
+      ],
+      "notes": "Alpha below 50 cleared to 0,0,0,0 and 245 or more set to 255 from the generated sheet; crops follow measured silhouettes. Six-cell tree sheets reuse one source per species across growth and seasons."
+    },
+    {
+      "id": "cedar",
+      "file": "cedar-source.png",
+      "atlas": "trees/cedar.png",
+      "size": [1536, 1024],
+      "sha256": "a034e61317da8b555ef24d596b2075436816d9fba1c3cd485ddde3bf550d1484",
+      "prompt": "Use case: stylized-concept. Asset type: PlayPets cozy illustrated game transparent sprite sheet. The first two reference images are STYLE ONLY: match their warm tactile miniature sculpted illustration, detailed natural hand-painted wood and leaves, crisp botanical silhouette, soft top-left light. Charming and lovable, a tree people want to collect: warm, saturated, glowing colours like the best reference trees, clean readable shapes that still read at 80 pixels, never dull, muddy, grey or cluttered. Genuine transparent RGBA background, no floor, cast shadow, background colour, haze, glow, checkerboard ink, labels, text, grid, pot, grass tuft or dirt mound. NO snow, NO frost anywhere. Landscape 1536x1024 canvas: six isolated trees in a generous equally spaced 3-column by 2-row sheet, entire silhouettes remain inside their cells with wide transparent gutters, nothing touches or crosses a cell edge. Front orthographic view with slightly visible top surfaces. All roots at cell baseline, centered, a few short spreading surface roots at the base like the magnolia reference. Row1: small seedling (30% cell height), young sapling (60%), mature tree in its DEFAULT look (85%). Row2: the SAME mature tree in three other seasons (all 85%, same trunk, branching, root identity, crown size and proportions). Designed to look polished at 35/70/160 CSS pixels. Row1 col3 mature DEFAULT = WINTER. Row2 (in this order): SPRING, SUMMER, AUTUMN. DEODAR CEDAR (Cedrus deodara), an EVERGREEN conifer. Signature unlike any pine, fir or metasequoia: a broad, airy PYRAMID built of wide, FLAT, horizontal layered tiers of soft blue-green needle tufts, each tier a flat plate whose ends droop softly, clear gaps between the tiers showing a straight reddish-brown trunk, and the very top leader nodding gracefully to one side. Seedling: a thin stem with a few soft tufts of blue-green needles. Young: a small pyramid of three thin flat tiers with a nodding tip. Row1 col3 mature DEFAULT WINTER: deep silvery blue-green tiers, plain. Row2 col1 SPRING: the same tiers with pale fresh lime-green new tufts at every branch tip; col2 SUMMER: rich blue-green tiers; col3 AUTUMN: the same blue-green tiers with a faint warm golden-bronze glow on the tufts' tips and many tiny soft golden pollen catkins tucked among the needles, subtle and blended in, NO cones. Every pixel outside the six trees is fully transparent (alpha 0): no white, cream or semi-transparent haze or vignette anywhere. STRICT LAYOUT: the canvas is six equal 512x512 cells; each tree is centered horizontally in its own cell (centers x=256, 768, 1280), every tree at most 420 px wide, at least 45 px of empty transparent space on every side of every cell, nothing leans toward a neighbour. The three row-2 trees are exact copies of the row-1 mature tree's trunk thickness, branching, outline and size; only leaf colour, flowers and fruit change. FRUIT AND BERRIES (when present): small and in true scale with the leaves, each hanging DOWN from a short visible stem attached to a twig, tucked partly among and under the leaves with some half hidden behind leaves and shaded, in loose natural groups of different sizes; never sitting on top of leaves like stickers, never floating, never evenly spaced polka dots, never on the seedling. CORRECTION: the trees came out too wide; keep every tree at most 400 px wide so at least 55 px of empty space stays on both sides of every cell, and keep the wide tiers inside that width. No glow, halo or coloured light around any tree; the background stays fully empty. Fully transparent empty space between the tiers and between the branches: no pale fill, mist or glow behind the needles; the trunk is clearly visible through the gaps. The young sapling's tiers are all attached to its trunk.",
+      "references": [
+        {
+          "path": "assets/discovery/magnolia-source.png",
+          "role": "Style reference only"
+        },
+        {
+          "path": "assets/discovery/oak-source.png",
+          "role": "Style reference only"
+        }
+      ],
+      "notes": "Alpha below 50 cleared to 0,0,0,0 and 245 or more set to 255 from the generated sheet; crops follow measured silhouettes. Six-cell tree sheets reuse one source per species across growth and seasons."
+    },
+    {
+      "id": "windmill_palm",
+      "file": "windmill_palm-source.png",
+      "atlas": "trees/windmill_palm.png",
+      "size": [1536, 1024],
+      "sha256": "17d0f769451dbc455dc38f163060fb29d9246ee0a0e9bc40cef814986d6fb386",
+      "prompt": "Use case: stylized-concept. Asset type: PlayPets cozy illustrated game transparent sprite sheet. The first two reference images are STYLE ONLY: match their warm tactile miniature sculpted illustration, detailed natural hand-painted wood and leaves, crisp botanical silhouette, soft top-left light. Charming and lovable, a tree people want to collect: warm, saturated, glowing colours like the best reference trees, clean readable shapes that still read at 80 pixels, never dull, muddy, grey or cluttered. Genuine transparent RGBA background, no floor, cast shadow, background colour, haze, glow, checkerboard ink, labels, text, grid, pot, grass tuft or dirt mound. NO snow, NO frost anywhere. Landscape 1536x1024 canvas: six isolated trees in a generous equally spaced 3-column by 2-row sheet, entire silhouettes remain inside their cells with wide transparent gutters, nothing touches or crosses a cell edge. Front orthographic view with slightly visible top surfaces. All roots at cell baseline, centered, a few short spreading surface roots at the base like the magnolia reference. Row1: small seedling (30% cell height), young sapling (60%), mature tree in its DEFAULT look (85%). Row2: the SAME mature tree in three other seasons (all 85%, same trunk, branching, root identity, crown size and proportions). Designed to look polished at 35/70/160 CSS pixels. Row1 col3 mature DEFAULT = SUMMER. Row2 (in this order): SPRING, AUTUMN, WINTER. WINDMILL PALM (Trachycarpus fortunei), an EVERGREEN palm that grows outdoors in southern Korea and Japan. Signature no other tree in the set has: one slim upright trunk wrapped in shaggy brown fibre, topped by a rounded head of large stiff FAN leaves (each a round pleated fan split into many pointed segments) on long stalks, the older fans drooping below the younger ones. Seedling: two small pleated fan leaves on short stalks. Young: a short fibrous trunk with a small head of five or six fans. Row1 col3 mature DEFAULT SUMMER: glossy deep-green fans. Row2 col1 SPRING: the same head with two or three big drooping clusters of tiny butter-yellow flowers hanging down from among the fan stalks just under the crown; col2 AUTUMN: two or three drooping bunches of small blue-black berries hanging under the fans on their branched stalks; col3 WINTER: the same green fans, kept, plain. Every pixel outside the six trees is fully transparent (alpha 0): no white, cream or semi-transparent haze or vignette anywhere. STRICT LAYOUT: the canvas is six equal 512x512 cells; each tree is centered horizontally in its own cell (centers x=256, 768, 1280), every tree at most 420 px wide, at least 45 px of empty transparent space on every side of every cell, nothing leans toward a neighbour. The three row-2 trees are exact copies of the row-1 mature tree's trunk thickness, branching, outline and size; only leaf colour, flowers and fruit change. FRUIT AND BERRIES (when present): small and in true scale with the leaves, each hanging DOWN from a short visible stem attached to a twig, tucked partly among and under the leaves with some half hidden behind leaves and shaded, in loose natural groups of different sizes; never sitting on top of leaves like stickers, never floating, never evenly spaced polka dots, never on the seedling. No glow, aura or soft halo around any tree: every fan leaf, including the back and lower drooping fans, is fully opaque with hard clean edges. Each mature crown stays below 400 px wide with 50 px of empty space above it. The flower and berry bunches hang down beneath the fans beside the trunk, never resting on top of a fan.",
+      "references": [
+        {
+          "path": "assets/discovery/magnolia-source.png",
+          "role": "Style reference only"
+        },
+        {
+          "path": "assets/discovery/oak-source.png",
+          "role": "Style reference only"
+        }
+      ],
+      "notes": "Alpha below 50 cleared to 0,0,0,0 and 245 or more set to 255 from the generated sheet; crops follow measured silhouettes. Six-cell tree sheets reuse one source per species across growth and seasons."
     }
   ],
   "assets": [
@@ -2031,6 +2202,474 @@
       "crop": [1049, 519, 458, 488],
       "anchor": [0.5, 1],
       "frame": [1043.5, 519, 464, 488]
+    },
+    {
+      "id": "apple-seedling",
+      "source": "apple",
+      "art": "trees/apple-seedling.svg",
+      "size": [35, 40],
+      "crop": [210, 330, 97, 110],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "apple-young",
+      "source": "apple",
+      "art": "trees/apple-young.svg",
+      "size": [70, 95],
+      "crop": [629, 143, 257, 299],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "apple-mature",
+      "source": "apple",
+      "art": "trees/apple-mature.svg",
+      "size": [160, 170],
+      "crop": [1051, 65, 446, 377],
+      "anchor": [0.5, 1],
+      "frame": [1039.6, 61, 457, 381]
+    },
+    {
+      "id": "apple-mature-spring",
+      "source": "apple",
+      "art": "trees/apple-mature-spring.svg",
+      "size": [160, 170],
+      "crop": [29, 576, 451, 378],
+      "anchor": [0.5, 1],
+      "frame": [16.0, 573, 457, 381]
+    },
+    {
+      "id": "apple-mature-summer",
+      "source": "apple",
+      "art": "trees/apple-mature-summer.svg",
+      "size": [160, 170],
+      "crop": [542, 577, 447, 377],
+      "anchor": [0.5, 1],
+      "frame": [527.8, 573, 457, 381]
+    },
+    {
+      "id": "apple-mature-winter",
+      "source": "apple",
+      "art": "trees/apple-mature-winter.svg",
+      "size": [160, 170],
+      "crop": [1056, 580, 440, 374],
+      "anchor": [0.5, 1],
+      "frame": [1040.1, 573, 457, 381]
+    },
+    {
+      "id": "zelkova-seedling",
+      "source": "zelkova",
+      "art": "trees/zelkova-seedling.svg",
+      "size": [35, 40],
+      "crop": [200, 283, 124, 155],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "zelkova-young",
+      "source": "zelkova",
+      "art": "trees/zelkova-young.svg",
+      "size": [70, 95],
+      "crop": [569, 143, 377, 295],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "zelkova-mature",
+      "source": "zelkova",
+      "art": "trees/zelkova-mature.svg",
+      "size": [160, 170],
+      "crop": [1035, 107, 456, 331],
+      "anchor": [0.5, 1],
+      "frame": [1041.6, 104, 462, 334]
+    },
+    {
+      "id": "zelkova-mature-spring",
+      "source": "zelkova",
+      "art": "trees/zelkova-mature-spring.svg",
+      "size": [160, 170],
+      "crop": [33, 622, 447, 328],
+      "anchor": [0.5, 1],
+      "frame": [18.5, 616, 462, 334]
+    },
+    {
+      "id": "zelkova-mature-autumn",
+      "source": "zelkova",
+      "art": "trees/zelkova-mature-autumn.svg",
+      "size": [160, 170],
+      "crop": [533, 620, 453, 330],
+      "anchor": [0.5, 1],
+      "frame": [530.1, 616, 462, 334]
+    },
+    {
+      "id": "zelkova-mature-winter",
+      "source": "zelkova",
+      "art": "trees/zelkova-mature-winter.svg",
+      "size": [160, 170],
+      "crop": [1045, 626, 443, 324],
+      "anchor": [0.5, 1],
+      "frame": [1042.4, 616, 462, 334]
+    },
+    {
+      "id": "rowan-seedling",
+      "source": "rowan",
+      "art": "trees/rowan-seedling.svg",
+      "size": [35, 40],
+      "crop": [204, 329, 160, 148],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "rowan-young",
+      "source": "rowan",
+      "art": "trees/rowan-young.svg",
+      "size": [70, 95],
+      "crop": [643, 146, 239, 332],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "rowan-mature",
+      "source": "rowan",
+      "art": "trees/rowan-mature.svg",
+      "size": [160, 170],
+      "crop": [1054, 26, 386, 454],
+      "anchor": [0.5, 1],
+      "frame": [1046.3, 20, 400, 460]
+    },
+    {
+      "id": "rowan-mature-spring",
+      "source": "rowan",
+      "art": "trees/rowan-mature-spring.svg",
+      "size": [160, 170],
+      "crop": [72, 534, 392, 457],
+      "anchor": [0.5, 1],
+      "frame": [67.8, 531, 400, 460]
+    },
+    {
+      "id": "rowan-mature-summer",
+      "source": "rowan",
+      "art": "trees/rowan-mature-summer.svg",
+      "size": [160, 170],
+      "crop": [562, 534, 394, 457],
+      "anchor": [0.5, 1],
+      "frame": [562.6, 531, 400, 460]
+    },
+    {
+      "id": "rowan-mature-winter",
+      "source": "rowan",
+      "art": "trees/rowan-mature-winter.svg",
+      "size": [160, 170],
+      "crop": [1055, 541, 393, 450],
+      "anchor": [0.5, 1],
+      "frame": [1047.7, 531, 400, 460]
+    },
+    {
+      "id": "dogwood-seedling",
+      "source": "dogwood",
+      "art": "trees/dogwood-seedling.svg",
+      "size": [35, 40],
+      "crop": [193, 307, 132, 145],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "dogwood-young",
+      "source": "dogwood",
+      "art": "trees/dogwood-young.svg",
+      "size": [70, 95],
+      "crop": [577, 148, 297, 305],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "dogwood-mature",
+      "source": "dogwood",
+      "art": "trees/dogwood-mature.svg",
+      "size": [160, 170],
+      "crop": [1033, 98, 493, 358],
+      "anchor": [0.5, 1],
+      "frame": [1027.5, 81, 499, 375]
+    },
+    {
+      "id": "dogwood-mature-summer",
+      "source": "dogwood",
+      "art": "trees/dogwood-mature-summer.svg",
+      "size": [160, 170],
+      "crop": [16, 584, 479, 370],
+      "anchor": [0.5, 1],
+      "frame": [1.4, 579, 499, 375]
+    },
+    {
+      "id": "dogwood-mature-autumn",
+      "source": "dogwood",
+      "art": "trees/dogwood-mature-autumn.svg",
+      "size": [160, 170],
+      "crop": [531, 582, 474, 372],
+      "anchor": [0.5, 1],
+      "frame": [513.1, 579, 499, 375]
+    },
+    {
+      "id": "dogwood-mature-winter",
+      "source": "dogwood",
+      "art": "trees/dogwood-mature-winter.svg",
+      "size": [160, 170],
+      "crop": [1035, 587, 489, 366],
+      "anchor": [0.5, 1],
+      "frame": [1013.2, 578, 499, 375]
+    },
+    {
+      "id": "smoke_tree-seedling",
+      "source": "smoke_tree",
+      "art": "trees/smoke_tree-seedling.svg",
+      "size": [35, 40],
+      "crop": [193, 298, 122, 165],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "smoke_tree-young",
+      "source": "smoke_tree",
+      "art": "trees/smoke_tree-young.svg",
+      "size": [70, 95],
+      "crop": [616, 164, 277, 301],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "smoke_tree-mature",
+      "source": "smoke_tree",
+      "art": "trees/smoke_tree-mature.svg",
+      "size": [160, 170],
+      "crop": [1034, 15, 472, 455],
+      "anchor": [0.5, 1],
+      "frame": [1036.2, 12, 478, 458]
+    },
+    {
+      "id": "smoke_tree-mature-spring",
+      "source": "smoke_tree",
+      "art": "trees/smoke_tree-mature-spring.svg",
+      "size": [160, 170],
+      "crop": [14, 552, 462, 430],
+      "anchor": [0.5, 1],
+      "frame": [13.1, 524, 478, 458]
+    },
+    {
+      "id": "smoke_tree-mature-autumn",
+      "source": "smoke_tree",
+      "art": "trees/smoke_tree-mature-autumn.svg",
+      "size": [160, 170],
+      "crop": [528, 552, 461, 430],
+      "anchor": [0.5, 1],
+      "frame": [525.9, 524, 478, 458]
+    },
+    {
+      "id": "smoke_tree-mature-winter",
+      "source": "smoke_tree",
+      "art": "trees/smoke_tree-mature-winter.svg",
+      "size": [160, 170],
+      "crop": [1056, 551, 443, 431],
+      "anchor": [0.5, 1],
+      "frame": [1038.1, 524, 478, 458]
+    },
+    {
+      "id": "poplar-seedling",
+      "source": "poplar",
+      "art": "trees/poplar-seedling.svg",
+      "size": [35, 40],
+      "crop": [221, 315, 102, 167],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "poplar-young",
+      "source": "poplar",
+      "art": "trees/poplar-young.svg",
+      "size": [70, 95],
+      "crop": [712, 129, 105, 355],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "poplar-mature",
+      "source": "poplar",
+      "art": "trees/poplar-mature.svg",
+      "size": [160, 170],
+      "crop": [1183, 12, 149, 473],
+      "anchor": [0.5, 1],
+      "frame": [1178.8, 6, 160, 479]
+    },
+    {
+      "id": "poplar-mature-spring",
+      "source": "poplar",
+      "art": "trees/poplar-mature-spring.svg",
+      "size": [160, 170],
+      "crop": [192, 522, 154, 476],
+      "anchor": [0.5, 1],
+      "frame": [191.6, 519, 160, 479]
+    },
+    {
+      "id": "poplar-mature-summer",
+      "source": "poplar",
+      "art": "trees/poplar-mature-summer.svg",
+      "size": [160, 170],
+      "crop": [690, 522, 153, 476],
+      "anchor": [0.5, 1],
+      "frame": [687.5, 519, 160, 479]
+    },
+    {
+      "id": "poplar-mature-winter",
+      "source": "poplar",
+      "art": "trees/poplar-mature-winter.svg",
+      "size": [160, 170],
+      "crop": [1186, 523, 140, 475],
+      "anchor": [0.5, 1],
+      "frame": [1179.3, 519, 160, 479]
+    },
+    {
+      "id": "olive-seedling",
+      "source": "olive",
+      "art": "trees/olive-seedling.svg",
+      "size": [35, 40],
+      "crop": [187, 231, 152, 230],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "olive-young",
+      "source": "olive",
+      "art": "trees/olive-young.svg",
+      "size": [70, 95],
+      "crop": [611, 90, 317, 372],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "olive-mature",
+      "source": "olive",
+      "art": "trees/olive-mature.svg",
+      "size": [160, 170],
+      "crop": [1040, 15, 479, 455],
+      "anchor": [0.5, 1],
+      "frame": [1013.3, 12, 486, 458]
+    },
+    {
+      "id": "olive-mature-spring",
+      "source": "olive",
+      "art": "trees/olive-mature-spring.svg",
+      "size": [160, 170],
+      "crop": [16, 528, 480, 454],
+      "anchor": [0.5, 1],
+      "frame": [-10.9, 524, 486, 458]
+    },
+    {
+      "id": "olive-mature-summer",
+      "source": "olive",
+      "art": "trees/olive-mature-summer.svg",
+      "size": [160, 170],
+      "crop": [528, 528, 479, 455],
+      "anchor": [0.5, 1],
+      "frame": [501.1, 525, 486, 458]
+    },
+    {
+      "id": "olive-mature-winter",
+      "source": "olive",
+      "art": "trees/olive-mature-winter.svg",
+      "size": [160, 170],
+      "crop": [1040, 528, 479, 455],
+      "anchor": [0.5, 1],
+      "frame": [1012.8, 525, 486, 458]
+    },
+    {
+      "id": "cedar-seedling",
+      "source": "cedar",
+      "art": "trees/cedar-seedling.svg",
+      "size": [35, 40],
+      "crop": [199, 281, 119, 191],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "cedar-young",
+      "source": "cedar",
+      "art": "trees/cedar-young.svg",
+      "size": [70, 95],
+      "crop": [633, 154, 266, 319],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "cedar-mature",
+      "source": "cedar",
+      "art": "trees/cedar-mature.svg",
+      "size": [160, 170],
+      "crop": [1058, 40, 446, 433],
+      "anchor": [0.5, 1],
+      "frame": [1062.7, 37, 452, 436]
+    },
+    {
+      "id": "cedar-mature-spring",
+      "source": "cedar",
+      "art": "trees/cedar-mature-spring.svg",
+      "size": [160, 170],
+      "crop": [34, 553, 446, 432],
+      "anchor": [0.5, 1],
+      "frame": [38.8, 549, 452, 436]
+    },
+    {
+      "id": "cedar-mature-summer",
+      "source": "cedar",
+      "art": "trees/cedar-mature-summer.svg",
+      "size": [160, 170],
+      "crop": [546, 553, 446, 432],
+      "anchor": [0.5, 1],
+      "frame": [550.7, 549, 452, 436]
+    },
+    {
+      "id": "cedar-mature-autumn",
+      "source": "cedar",
+      "art": "trees/cedar-mature-autumn.svg",
+      "size": [160, 170],
+      "crop": [1058, 553, 446, 432],
+      "anchor": [0.5, 1],
+      "frame": [1062.5, 549, 452, 436]
+    },
+    {
+      "id": "windmill_palm-seedling",
+      "source": "windmill_palm",
+      "art": "trees/windmill_palm-seedling.svg",
+      "size": [35, 40],
+      "crop": [181, 318, 178, 156],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "windmill_palm-young",
+      "source": "windmill_palm",
+      "art": "trees/windmill_palm-young.svg",
+      "size": [70, 95],
+      "crop": [612, 141, 302, 334],
+      "anchor": [0.5, 1]
+    },
+    {
+      "id": "windmill_palm-mature",
+      "source": "windmill_palm",
+      "art": "trees/windmill_palm-mature.svg",
+      "size": [160, 170],
+      "crop": [1089, 29, 373, 446],
+      "anchor": [0.5, 1],
+      "frame": [1085.9, 25, 380, 450]
+    },
+    {
+      "id": "windmill_palm-mature-spring",
+      "source": "windmill_palm",
+      "art": "trees/windmill_palm-mature-spring.svg",
+      "size": [160, 170],
+      "crop": [85, 540, 374, 447],
+      "anchor": [0.5, 1],
+      "frame": [81.1, 537, 380, 450]
+    },
+    {
+      "id": "windmill_palm-mature-autumn",
+      "source": "windmill_palm",
+      "art": "trees/windmill_palm-mature-autumn.svg",
+      "size": [160, 170],
+      "crop": [578, 540, 373, 447],
+      "anchor": [0.5, 1],
+      "frame": [574.6, 537, 380, 450]
+    },
+    {
+      "id": "windmill_palm-mature-winter",
+      "source": "windmill_palm",
+      "art": "trees/windmill_palm-mature-winter.svg",
+      "size": [160, 170],
+      "crop": [1089, 540, 373, 447],
+      "anchor": [0.5, 1],
+      "frame": [1085.8, 537, 380, 450]
     }
   ]
 }

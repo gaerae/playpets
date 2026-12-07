@@ -11,13 +11,20 @@
 // Without any effect, a drawing still follows the scene through the colours it paints with
 // (--lamp lights up in the evening, --bird is 0 at night and in rain or snow, --sky-* mirror the sky).
 // The halo is round the light: the top of the middle, or the point the catalogue gives ("light", as
-// shares of the drawing: a lamp hung to one side of its post).
+// shares of the drawing: a lamp hung to one side of its post). A third share is the halo's width
+// against the gift's, for a gift lit along its length or with small lights (the wedding pieces),
+// whose halo at a lamp's 230% (worn.css) would cloud the ground around it; its pool keeps the lamp's
+// proportion to the halo (300% to 230%), so a row of them does not lay one band across the grass.
 const halo = light =>
   light
-    ? `<span class="fx-glow" style="left: ${light[0] * 100}%; top: ${light[1] * 100}%" aria-hidden="true"></span>`
+    ? `<span class="fx-glow" style="left: ${light[0] * 100}%; top: ${light[1] * 100}%${light[2] ? `; width: ${light[2] * 100}%` : ''}" aria-hidden="true"></span>`
     : '<span class="fx-glow" aria-hidden="true"></span>';
+const pool = light =>
+  light?.[2]
+    ? `<span class="fx-pool" style="width: ${Math.round((light[2] * 300) / 2.3)}%" aria-hidden="true"></span>`
+    : '<span class="fx-pool" aria-hidden="true"></span>';
 const EFFECTS = {
-  glow: { layer: light => `${halo(light)}<span class="fx-pool" aria-hidden="true"></span>` },
+  glow: { layer: light => halo(light) + pool(light) },
   halo: { layer: halo },
   chime: { visited: yard => yard.cue('chime') },
 };

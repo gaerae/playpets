@@ -39,7 +39,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
 | Aquatic life, Bugs | `fish`, `bugs` | `catch.fish_<id>`, `catch.bug_<id>` | `src/art/collection.json` | [Add a fish or a bug](#add-a-fish-or-a-bug) |
 | Gifts | `gifts` | `decor.kind_<id>`, `decor.visit_<id>` | a gift SVG or `src/art/collection.json` | At the end of the list, before the winter lights' gifts ([Add a gift](#add-a-gift)) |
 | Trees | `trees` | `tree.<id>` | `assets/discovery/ART-SOURCES.json` | Three stages and seasonal art ([Planted trees](#planted-trees-and-discoveries)) |
-| Keepsakes | `treasures` | `treasure.<id>` | `src/art/collection.json` | `rarity`, and `length` in cm, which sizes it out of the album; the drawing stands on the bottom of its box |
+| Keepsakes | `treasures` | `treasure.<id>` | `src/art/collection.json` | `rarity`, and `length` in cm, which sizes it out of the album; the drawing stands on the bottom of its box. A big keepsake (a dress, a cake) adds `stands`, its height set out as a share of a friend's (0.9 for the dress), since the length's scale tops out at a toy robot's size |
 | Footprints, Spring shoots | `tracks`, `shoots` | `track.<id>`, `shoot.<id>` | their own SVGs | [Footprints](#add-an-animal-s-footprints), [Spring shoots](#planted-trees-and-discoveries) |
 
 1. Add the entry to its list, and its name to all four string tables (ko, en, ja, zh-hans). Friends read the same names when they talk about the yard (`src-tauri/src/chat/today.rs`); its test fails while one is missing.
@@ -104,7 +104,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
    |---|---|
    | `art` | `decor/<id>.svg` |
    | `flat` | True if it lies on the ground under plants and friends, like the pond |
-   | `stand` | `"on"` if friends stand on it, like the bench. Without it, friends stand beside it |
+   | `stand` | `"on"` if friends stand on it, like the bench or the pergola's low floor. Without it, friends stand beside it |
    | `effects` | See below |
    | `size` | `[width, height]` in catalogue units, in the drawing's shape. Usually its SVG view box; furniture may need a different footprint. The desktop draws the gift at this size too (`gift_size` in `pets/content.rs`) |
    | `event` | An event's id. The gift comes only during that event. Several gifts of one event come in catalogue order, one each time a gift is due |
@@ -115,7 +115,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
    | `stack` | `[base ball width ÷ box width, base ball bottom ÷ box height]` |
    | `dress` | `[{id, art, at: [x, y, w]}]`, in drawing order; `at` is the centre and width as fractions of the box, and the backend reads only the ids |
    | `foot` | Where the drawing ends, as a share of its box's height from the top, when its lowest pixels are above the box's edge; the gift stands there, in the yard and on the desktop (`gift_foot` in `pets/content.rs`). 1 if left out |
-   | `shade` | `[width, height, y, x?]` of the contact shadow it stands on, as fractions of its box: centred where the drawing ends (`foot`), at least as wide as its base; `x` only when the base is off the middle (`src/yard/decor.js`). Every gift has one but those drawn as ground (the pond, the stepping stones) |
+   | `shade` | `[width, height, y, x?]` of the contact shadow it stands on, as fractions of its box: centred where the drawing ends (`foot`), at least as wide as its base; `x` only when the base is off the middle (`src/yard/decor.js`). Every gift has one but those drawn as ground (the pond, the stepping stones, the petal aisle) |
    | `feet` | Furniture on spread legs seen at an angle (the bench, the swing): `[[x, y, width]]` of each leg's tip and the leg's width, as fractions of its box. Each gets a small dark shadow, and `shade` becomes the wide soft one under them all, so it holds every foot; the front foot is at `foot` |
    | `hooks` | Where ornaments hang on this drawing, as fractions of its box; only `xmas_tree` has them, and `ORNAMENT_HOOKS` in `garden.rs` is their count |
    | `baubles` | Where the drawing's painted baubles are, `[x, y, width]` like a hook; only `xmas_tree` and its `night` have them. `tests/content.test.mjs` keeps each hook on a painted bauble or clear of them all |
@@ -155,6 +155,7 @@ A fish, a bug or a treasure comes out of its album card on its own: a kind with 
    | `poke` (optional) | How its finds answer a click on the desktop, when not by their own `poke` or, for a bug, by its `kind`: a motion `src/overlay/overlay.css` draws, such as `swim` or `twinkle` |
    | `slots` | Where the find is drawn, one `[x, y, width, height]` as shares of its box |
    | `grow` | Its size by the find's length: `[[cm, scale], [cm, scale]]`, the shortest and longest ends of a log scale over its box. A fish's length is its longest `size`, anything else's its `length`; `tests/finds-come-alive.test.mjs` checks every find has one. The page (`findScale`) and the desktop (`find_scale` in `pets/content.rs`) read it alike |
+   | `friendHeight` (keepsakes) | A Medium friend's drawn height in pixels, head to feet (110): a keepsake with `stands` is drawn up to its foot that share of it, beside a friend at the same depth in the yard and on the desktop. `tests/finds-come-alive.test.mjs` measures it on the built-in friends |
 
 2. Point its album book's `action` in `src/panel/album.js` at `findButtons` (`src/panel/album-actions.js`), and add its book to `holds` in `pets/content.rs` and `take_out_find` in `pets/garden.rs`.
 3. Add `decor.visit_<id>` to every string table: what friends say when they visit it. A find out is named for the find, so it needs no `decor.kind_<id>`.
@@ -199,6 +200,8 @@ Name it in the gift's `effects`. The existing effects:
 | `chime` | Rings when a friend visits it (the `chime` sound in `soundmix.js`) |
 
 - A lit gift's halo is round the top of the middle of its drawing. Where its light is elsewhere (a lamp hung to one side, a cart's lantern), give `light: [x, y]` as shares of the drawing's width and height.
+- A gift lit along its length or by small lights (the wedding pieces) adds the halo's width as a share of its own, `light: [x, y, width]`; without it the halo is 230% of the gift's width (`worn.css`), which suits a lamp.
+- With a width, the pool on the ground narrows in the lamp's proportion (300% under a 230% halo), so a row of lit gifts does not lay one band of light across the grass (`src/yard/effects.js`).
 
 To make a new effect:
 1. Add an entry to `EFFECTS` in `src/yard/effects.js`, shaped `{ name: { layer, visited } }`.
@@ -407,7 +410,7 @@ Affinity:
 - Write readable habitat clues in the existing four-language strings instead of repeating prose for each species.
 - The page and site share `src/yard/discovery-rewards.js`.
 - The backend allows one uncommon reward per rolling 24 hours, across all friends and places, based on saved dig history.
-- During that window, the 3% uncommon share becomes common keepsakes.
+- During that window, the 4% uncommon share becomes common keepsakes.
 - See the [environmental discovery contract](../design/2026-10-19-environmental-discovery.md).
 
 Places and ground:

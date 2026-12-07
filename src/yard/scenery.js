@@ -83,6 +83,38 @@ export function stepGroundBug(c, dt, bounds, leaving = false, rng = Math.random)
   }
   return true;
 }
+/** A butterfly, dragonfly or firefly flies a step above the field; false once it has left. */
+export function stepFlier(c, dt, { width, height }, spell, rng = Math.random) {
+  c.phase += dt * (c.kind === 'firefly' ? fireflyPace(c.look) : c.kind === 'dragonfly' ? 0.05 : 0.02);
+  // Its wings beat on their own time, slower than the phase that sways its flight (WING_BEAT).
+  if (WING_BEAT[c.kind]) c.beat = ((c.beat ?? 0) + dt / WING_BEAT[c.kind]) % 1;
+  c.heading += (rng() - 0.5) * dt * 0.004;
+  if (c.kind === 'firefly') {
+    c.light = Math.max(0, Math.min(1, c.light + (spell ? 1 : -1) * (dt / FADE_MS)));
+    if (!spell && c.light === 0) return false;
+  } else if (!spell) {
+    // Leaving: it turns gently toward the nearer side.
+    const away = c.x < width / 2 ? Math.PI : 0;
+    c.heading += Math.sin(away - c.heading) * dt * 0.002;
+  }
+  const speed = c.kind === 'butterfly' ? 0.035 : c.kind === 'dragonfly' ? 0.06 : 0.014;
+  c.x += Math.cos(c.heading) * speed * dt;
+  c.y += Math.sin(c.heading) * speed * dt * 0.6 + Math.sin(c.phase * 0.4) * 0.02 * dt;
+  if (c.x < -20 || c.x > width + 20) {
+    // A dragonfly crosses once: darting back in from the far side, it would read as several.
+    if (!spell || c.kind === 'dragonfly') return false;
+    c.x = c.x < -20 ? width + 20 : -20;
+  }
+  // Creatures keep to the air just above the field.
+  if (c.y < height * 0.42) {
+    c.y = height * 0.42;
+    c.heading = Math.abs(c.heading % TAU);
+  } else if (c.y > height * 0.94) {
+    c.y = height * 0.94;
+    c.heading = -Math.abs(c.heading % TAU);
+  }
+  return true;
+}
 /**
  * A bug drawn plainly in its kind's shape and colours, for while its collection art is not ready. It
  * keeps its size among its kind (catalog.js yardSize), so a damselfly does not pass for the
@@ -487,34 +519,7 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
   // Moves a creature; returns false once it has left (a butterfly off the side, a firefly faded).
   function roam(c, dt) {
     if (grounded(c.kind)) return stepGroundBug(c, dt, groundBounds(), !spell);
-    c.phase += dt * (c.kind === 'firefly' ? fireflyPace(c.look) : c.kind === 'dragonfly' ? 0.05 : 0.02);
-    // Its wings beat on their own time, slower than the phase that sways its flight (WING_BEAT).
-    if (WING_BEAT[c.kind]) c.beat = ((c.beat ?? 0) + dt / WING_BEAT[c.kind]) % 1;
-    c.heading += (Math.random() - 0.5) * dt * 0.004;
-    if (c.kind === 'firefly') {
-      c.light = Math.max(0, Math.min(1, c.light + (spell ? 1 : -1) * (dt / FADE_MS)));
-      if (!spell && c.light === 0) return false;
-    } else if (!spell) {
-      // Leaving: it turns gently toward the nearer side.
-      const away = c.x < w / 2 ? Math.PI : 0;
-      c.heading += Math.sin(away - c.heading) * dt * 0.002;
-    }
-    const speed = c.kind === 'butterfly' ? 0.035 : c.kind === 'dragonfly' ? 0.06 : 0.014;
-    c.x += Math.cos(c.heading) * speed * dt;
-    c.y += Math.sin(c.heading) * speed * dt * 0.6 + Math.sin(c.phase * 0.4) * 0.02 * dt;
-    if (c.x < -20 || c.x > w + 20) {
-      if (!spell) return false;
-      c.x = c.x < -20 ? w + 20 : -20;
-    }
-    // Creatures keep to the air just above the field.
-    if (c.y < h * 0.42) {
-      c.y = h * 0.42;
-      c.heading = Math.abs(c.heading % TAU);
-    } else if (c.y > h * 0.94) {
-      c.y = h * 0.94;
-      c.heading = -Math.abs(c.heading % TAU);
-    }
-    return true;
+    return stepFlier(c, dt, { width: w, height: h }, spell);
   }
   // The sky layer: the stars, and a shooting star while one crosses.
   function paintStars(now) {

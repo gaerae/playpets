@@ -43,12 +43,15 @@ export async function quitApp() {
   await call('quitApp');
 }
 
+// Told when the small layout comes or goes, once its class is set (setupWindow).
+let compactChanged = () => {};
 function fitWindow() {
   const compact = innerWidth <= 640 || innerHeight <= 480;
   const changed = document.body.classList.contains('compact') !== compact;
   const focused = changed && CONTROL_MENUS.some(id => $(id)?.contains(document.activeElement));
   document.body.classList.toggle('compact', compact);
   if (changed && $('play-panel')?.hidden !== false) closeControls(focused);
+  if (changed) compactChanged();
 }
 
 // Surfaces that open at the top of a small window: over them the window's buttons would cover their
@@ -59,7 +62,9 @@ const TOP_SURFACES = '.side-panel, .dock-panel, .empty-yard';
 export const nearTop = (y, target = null) => y < 56 && !target?.closest?.(TOP_SURFACES);
 
 // Window movement and resizing use native gestures, so every platform keeps its own edge behavior.
-export function setupWindow() {
+// `handlers.compactChanged()` runs when the window crosses into the small layout or out of it.
+export function setupWindow(handlers = {}) {
+  compactChanged = handlers.compactChanged ?? (() => {});
   // The platform, for the few rules that differ: macOS's window buttons, Windows' scrollbars (base.css).
   if (/Mac/.test(navigator.userAgent)) document.documentElement.classList.add('mac');
   else if (/Windows/.test(navigator.userAgent)) document.documentElement.classList.add('windows');

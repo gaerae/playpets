@@ -10,6 +10,9 @@ import { lines, list, t } from '../core/i18n.js';
 import { artSvg } from './art.js';
 import { FINDS_OUT, LISTS, nameKey } from './catalog.js';
 
+/** How much bigger a gift's box is drawn than its catalogue footprint (props.js giftSize), as on the
+ * desktop (content.rs GIFT_SCALE). */
+export const GIFT_SCALE = 1.05;
 /** The kind a find of `book` comes out as, or null. */
 export const findOutFor = book => FINDS_OUT.find(d => d.holds === book) || null;
 /** A find out's kind by its id, or null for a gift. */
@@ -20,6 +23,11 @@ export const giftsOut = decor => (decor || []).filter(d => !findOutKind(d.kind))
 export const findsOut = decor => (decor || []).filter(d => findOutKind(d.kind));
 /** A find of `book` by its id, as the catalogue has it (the find out's `list`), or null. */
 const heldKind = (book, id) => LISTS[findOutFor(book)?.list]?.find(k => k.id === id) || null;
+/** Whether a find out of `kind` holding `holds` stands by a friend's height (findScale). */
+export const standsOut = (kind, holds = []) => {
+  const out = findOutKind(kind);
+  return Boolean(out?.holds === 'treasure' && out.friendHeight && heldKind(out.holds, holds[0])?.stands);
+};
 // The drawing a find out shows of its find: its painting, or for a footprint animal, the whole animal
 // (`drawing`: "whole"), never the tail the yard's trail shows.
 const drawingOf = (out, found) => found?.[out.drawing || 'art'];
@@ -52,12 +60,15 @@ export function pokeOf(book, id) {
 /** How much bigger than its book's box a find out is drawn: by the length of what it holds in cm (a
  * fish's longest, catalog.json "size"; anything else's "length"), on a log scale between the two
  * [cm, scale] ends of its find out's "grow", so a ladybug comes out smaller than a swallowtail and a
- * killifish than a sturgeon. 1 for a gift or a find with no length. The backend sizes it the same
- * (content.rs find_scale). */
+ * killifish than a sturgeon. 1 for a gift or a find with no length. A treasure that "stands" is
+ * drawn up to its foot that share of a friend's height instead (the find out's "friendHeight"), its
+ * box being drawn GIFT_SCALE its size: a dress no taller than a toy robot looked wrong beside a
+ * friend. The backend sizes it the same (content.rs find_scale). */
 export function findScale(kind, holds = []) {
   const out = findOutKind(kind),
     found = out?.grow && heldKind(out.holds, holds[0]),
     cm = out?.holds === 'fish' ? found?.size?.[1] : found?.length;
+  if (standsOut(kind, holds)) return (found.stands * out.friendHeight) / (out.size[1] * GIFT_SCALE * (out.foot ?? 1));
   if (!cm) return 1;
   const [[short, smallest], [long, biggest]] = out.grow,
     at = Math.min(1, Math.max(0, (Math.log(cm) - Math.log(short)) / (Math.log(long) - Math.log(short))));

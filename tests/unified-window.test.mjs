@@ -247,3 +247,20 @@ test('the page is marked with its platform: windows or mac, never both', async t
     assert.equal(document.documentElement.classList.contains(other), false, agent);
   }
 });
+
+// The yard's friends and gifts stand on a field whose room below follows the small layout, so the
+// yard is fitted again whenever the window crosses into it or out of it, and only then.
+test('crossing into or out of the small layout tells the yard, after the class is set', async t => {
+  const { document } = page(t);
+  const seen = [];
+  windowUi.setupWindow({ compactChanged: () => seen.push(document.body.classList.contains('compact')) });
+  globalThis.innerWidth = 460;
+  globalThis.innerHeight = 320;
+  await window.dispatch('resize');
+  globalThis.innerWidth = 500;
+  await window.dispatch('resize');
+  globalThis.innerWidth = 1180;
+  globalThis.innerHeight = 850;
+  await window.dispatch('resize');
+  assert.deepEqual(seen, [true, false]);
+});

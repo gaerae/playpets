@@ -112,19 +112,19 @@ test('the refit, the ground and the yard work hold what each module says they do
 });
 
 test('the yard places its friends at the new size before the refit, so what follows them reads them there', async () => {
+  // The yard's ResizeObserver and the small layout's change (window.js) both run refitYard.
   const views = await readFile('src/yard/views.js', 'utf8'),
-    observer = views.slice(
-      views.indexOf('new ResizeObserver'),
-      views.indexOf('.observe(', views.indexOf('new ResizeObserver')),
-    );
+    start = views.indexOf('export function refitYard'),
+    observer = views.slice(start, views.indexOf('\n}', start));
+  assert.match(views, /new ResizeObserver\(refitYard\)/);
   assert.ok(
     observer.indexOf('fit(v, box, true)') >= 0 &&
-      observer.indexOf('fit(v, box, true)') < observer.indexOf('on.resized()'),
+      observer.indexOf('fit(v, box, true)') < observer.indexOf('resized?.()'),
   );
   // Their bubbles, once each stands where it does now.
   assert.ok(
     observer.indexOf('fit(v, box, true)') < observer.indexOf('restackBubbles()') &&
-      observer.indexOf('restackBubbles()') < observer.indexOf('on.resized()'),
+      observer.indexOf('restackBubbles()') < observer.indexOf('resized?.()'),
   );
 });
 

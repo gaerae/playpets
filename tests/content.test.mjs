@@ -20,6 +20,7 @@ import {
 } from '../src/yard/catalog.js';
 import { SHOWN } from '../src/yard/decor-shown.js';
 import { EFFECT_NAMES } from '../src/yard/effects.js';
+import { GIFT_SCALE } from '../src/yard/find-out.js';
 import { readPalette } from '../src/yard/palette.js';
 import { MOMENT_KINDS } from '../src/yard/tree-moment-rules.js';
 import { catalog, events, yard } from './support/content.mjs';
@@ -171,9 +172,9 @@ test('every effect a gift names exists', () => {
 // lowest drawn pixels are (1 when they are on the box's edge), and its contact shade is centred
 // there, as wide as its base. Furniture seen from the side at an angle stands on spread feet
 // (`feet`), each a small dark shade of its own, inside the wide soft one under it all. Only what
-// is drawn as ground itself (a pond, stepping stones) has none. Shares of the box, measured from
-// the drawings (docs/how-to/add-to-the-yard.md).
-const GROUND_ITSELF = new Set(['pond', 'stepping_stones']);
+// is drawn as ground itself (a pond, stepping stones, the petal aisle) has none. Shares of the box,
+// measured from the drawings (docs/how-to/add-to-the-yard.md).
+const GROUND_ITSELF = new Set(['pond', 'stepping_stones', 'petal_aisle']);
 test('every gift that stands on the ground stands on its foot and a shade there', () => {
   const share = (v, lo = 0, hi = 1) => typeof v === 'number' && v > lo && v <= hi;
   for (const g of catalog.gifts) {
@@ -202,6 +203,65 @@ test('every gift that stands on the ground stands on its foot and a shade there'
   }
   // A flower's stem may end above its box's edge; it stands where its drawing ends.
   for (const f of catalog.flowers) assert.ok(f.foot === undefined || share(f.foot, 0.75), `${f.id}: foot`);
+});
+
+// The wedding corner stands by a friend at the same depth: a Medium friend is drawn `friendHeight`
+// tall (treasure_out, measured in tests/finds-come-alive.test.mjs) and a gift its size times
+// GIFT_SCALE, up to its foot. The arch rises well over a friend; the flower stand, the bench's back
+// and the fairy lights' posts are about its height; the candle table is low, its cloth top near a
+// friend's waist. The garden ceremony's pieces that came next: the pergola a little over the arch,
+// the flower wall about as tall, the chairs' backs below a friend's shoulder (their seats near its
+// knee), the dessert table's sweets stand at about its height, the taller lantern at its waist.
+const WEDDING = [
+  'flower_arch',
+  'petal_aisle',
+  'ribbon_bench',
+  'candle_table',
+  'flower_stand',
+  'fairy_lights',
+  'lace_chairs',
+  'garden_lanterns',
+  'peony_wall',
+  'dessert_table',
+  'garden_pergola',
+];
+test('the wedding decorations stand in proportion to a friend', () => {
+  const friend = catalog.findsOut.find(k => k.id === 'treasure_out').friendHeight;
+  const tall = id => {
+    const g = giftKind(id);
+    return (g.size[1] * (g.foot ?? 1) * GIFT_SCALE) / friend;
+  };
+  const between = (id, lo, hi) => assert.ok(tall(id) >= lo && tall(id) <= hi, `${id} stands ${tall(id)} of a friend`);
+  between('flower_arch', 1.3, 1.6);
+  between('flower_stand', 0.85, 1.05);
+  between('ribbon_bench', 0.85, 1.05);
+  between('fairy_lights', 0.85, 1.1);
+  between('candle_table', 0.55, 0.75);
+  between('garden_pergola', 1.55, 1.85);
+  assert.ok(tall('garden_pergola') > tall('flower_arch'), 'the pergola over the arch');
+  between('peony_wall', 1.3, 1.6);
+  between('lace_chairs', 0.7, 0.9);
+  between('dessert_table', 0.85, 1.05);
+  between('garden_lanterns', 0.55, 0.75);
+  // The runner lies on the grass like the stepping stones; friends stand on it, on the bench and on
+  // the pergola's low floor.
+  assert.ok(giftKind('petal_aisle').flat);
+  for (const id of ['petal_aisle', 'ribbon_bench', 'garden_pergola']) assert.equal(giftKind(id).stand, 'on', id);
+  // Every piece holds small lights (bulbs in the arch's flowers and along the bench's back, tea
+  // lights along the aisle and on the dessert table, candles on the stand, the table and in the
+  // lanterns, the fairy lights' string, bulbs in the chairs' posies, the flower wall's tulle and
+  // along the pergola's beam): lit from evening on, a click switches it, and its halo is sized to it
+  // rather than a lamp's 230%, so a corner of them is warm at night without a fog over it.
+  for (const id of WEDDING) {
+    const g = giftKind(id);
+    assert.ok(g.effects?.includes('glow'), `${id}: glows`);
+    assert.equal(g.poke, 'switch', id);
+    assert.equal(g.light?.length, 3, `${id}: names its light and its halo's width`);
+    assert.ok(g.light[2] <= 1.6, `${id}: a halo ${g.light[2]} of its width`);
+  }
+  // Everyday gifts, after every older one, so they come to a yard that has had them all too.
+  const everyday = catalog.gifts.filter(g => !g.event && !g.built).map(g => g.id);
+  assert.deepEqual(everyday.slice(-WEDDING.length), WEDDING);
 });
 
 test('every layer of the scenery names a painter, every thing a kind, and every colour the palette', () => {
@@ -303,12 +363,15 @@ test('a gift that names where its light is is lit, and the light is on its drawi
       g.effects?.some(e => e === 'glow' || e === 'halo'),
       `${g.id}: lit`,
     );
-    assert.equal(g.light.length, 2, g.id);
+    assert.ok(g.light.length === 2 || g.light.length === 3, g.id);
     assert.ok(
-      g.light.every(v => v > 0 && v < 1),
+      g.light.slice(0, 2).every(v => v > 0 && v < 1),
       `${g.id}: on the drawing`,
     );
+    // A halo's own width, as a share of the gift's: narrower than a lamp's 230%.
+    if (g.light.length === 3) assert.ok(g.light[2] > 0 && g.light[2] < 2.3, `${g.id}: halo width`);
   }
+  assert.equal(giftKind('fairy_lights').light.length, 3, 'the fairy lights halo along their width');
 });
 
 test("a gift's Christmas night names its drawings, its star, its bulbs and its guests", () => {
