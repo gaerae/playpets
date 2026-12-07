@@ -368,7 +368,7 @@ There is one wish at a time, and it is fine to let it pass: nobody asks twice, a
 
 | A dig finds | Rules |
 |---|---|
-| A flower seed, a sapling, one of 39 keepsakes (**Album → Keepsakes**), or nothing | After a rare find, every friend and place waits 24 hours for another. The same patch gives nothing more for 24 hours. Each friend waits eight seconds between digs. Repeats happen, so a full set can take a while |
+| A flower seed, a sapling, one of 43 keepsakes (**Album → Keepsakes**), or nothing | After a rare find, every friend and place waits 24 hours for another. The same patch gives nothing more for 24 hours. Each friend waits eight seconds between digs. Repeats happen, so a full set can take a while |
 
 - Limits: 20 seeds, and 20 saplings per kind. A full pocket doesn't turn a find into something else.
 
@@ -486,7 +486,7 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 
 ## Collecting at your own pace
 
-The album has 249 entries across aquatic life, bugs, flowers, gifts, trees, footprints, spring shoots and little finds. Look for Korean aucha perch and mitten crabs, a rare sturgeon on cold nights, mantises in the grass, and katydids and crickets on autumn nights. Grow dandelions, peonies, red spider lilies and poinsettias, plant a lilac or a persimmon tree, dig up a pinecone, a heart locket or, now and then, a four-leaf clover, and make room for a water wheel, a hammock or a crock stand from a friend. Set out on the desktop, a find answers a click: a butterfly flaps its wings, a locket sways and a perfume bottle gives a little spray.
+The album has 253 entries across aquatic life, bugs, flowers, gifts, trees, footprints, spring shoots and little finds. Look for Korean aucha perch and mitten crabs, a rare sturgeon on cold nights, mantises in the grass, and katydids and crickets on autumn nights. Grow dandelions, peonies, red spider lilies and poinsettias, plant a lilac or a persimmon tree, dig up a pinecone, a heart locket or, now and then, a four-leaf clover, and make room for a water wheel, a hammock or a crock stand from a friend. Set out on the desktop, a find answers a click: a butterfly flaps its wings, a locket sways and a perfume bottle gives a little spray.
 
 ### How long it takes
 

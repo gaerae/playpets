@@ -517,25 +517,37 @@ mod tests {
         assert!(bw > 2.0 * sw && bh > 2.0 * sh, "{bw}x{bh} against {sw}x{sh}");
     }
 
-    // A wedding dress out on the desktop stands a fifth taller than a Medium friend beside it
-    // (about 110 px from head to feet), as in the yard, like a young tree; its box stays square, as the page fits the
-    // drawing in it whole.
+    // Every wedding dress out on the desktop stands a fifth taller than a Medium friend beside it
+    // (about 110 px from head to feet), as in the yard, like a young tree, and the groom's tuxedo a
+    // touch taller; its box stays square, as the page fits the drawing in it whole.
     #[test]
     fn a_wedding_dress_goes_out_a_little_taller_than_a_friend() {
-        let (mut pets, mut garden) = yard();
-        garden.decor.push(Decor {
-            id: "dress".into(),
-            kind: "treasure_out".into(),
-            holds: vec!["wedding_dress".into()],
-            ..Decor::default()
-        });
-        set(&mut pets, &mut garden, "dress", true).unwrap();
-        let out = items(&pets, &garden, Some(&[]));
-        let dress = out.iter().find(|i| i.id == "dress").unwrap();
-        let (_, w, h) = dress.decor.clone().unwrap();
-        let tall = h * dress.foot / 110.0;
-        assert!((tall - 1.2).abs() < 0.01, "{h} px tall to its foot {}", dress.foot);
-        assert_eq!(w, h);
+        for (kind, share) in [
+            ("wedding_dress", 1.2),
+            ("pearl_lace_gown", 1.2),
+            ("off_shoulder_gown", 1.2),
+            ("cape_veil_gown", 1.2),
+            ("wedding_tuxedo", 1.25),
+        ] {
+            let (mut pets, mut garden) = yard();
+            garden.decor.push(Decor {
+                id: "dress".into(),
+                kind: "treasure_out".into(),
+                holds: vec![kind.into()],
+                ..Decor::default()
+            });
+            set(&mut pets, &mut garden, "dress", true).unwrap();
+            let out = items(&pets, &garden, Some(&[]));
+            let dress = out.iter().find(|i| i.id == "dress").unwrap();
+            let (_, w, h) = dress.decor.clone().unwrap();
+            let tall = h * dress.foot / 110.0;
+            assert!(
+                (tall - share).abs() < 0.01,
+                "{kind}: {h} px tall to its foot {}",
+                dress.foot
+            );
+            assert_eq!(w, h, "{kind}");
+        }
     }
 
     fn garden_with_growing() -> (Vec<Pet>, Garden) {

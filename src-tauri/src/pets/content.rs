@@ -162,10 +162,11 @@ pub struct Track {
     pub finds: Vec<String>,
 }
 
-/// How many times likelier a find an animal leans to is, at the end of its trail. Seven shows the
+/// How many times likelier a find an animal leans to is, at the end of its trail. Eight shows the
 /// leaning without making the other finds rare; it was six until the ten wedding keepsakes made the
-/// common book 31 kinds, where six left a trail's two finds about a third of it.
-pub const TRAIL_LEAN: u64 = 7;
+/// common book 31 kinds, and seven until the dresses made it 34, where seven left a
+/// trail's two finds about a third of it.
+pub const TRAIL_LEAN: u64 = 8;
 
 /// How much bigger a gift's box is drawn than its catalogue footprint, beside a friend in the yard
 /// (src/yard/props.js giftSize) and on the desktop (desktop/items.rs DECOR_SCALE).
@@ -687,7 +688,19 @@ mod tests {
             Some(110.0)
         );
         let tall = |id: &str| box_h * GIFT_SCALE * scale(id) * c.gift_foot("treasure_out") / 110.0;
-        assert!((tall("wedding_dress") - 1.2).abs() < 1e-9, "{}", tall("wedding_dress"));
+        for dress in [
+            "wedding_dress",
+            "pearl_lace_gown",
+            "off_shoulder_gown",
+            "cape_veil_gown",
+        ] {
+            assert!((tall(dress) - 1.2).abs() < 1e-9, "{dress}: {}", tall(dress));
+        }
+        assert!(
+            (tall("wedding_tuxedo") - 1.25).abs() < 1e-9,
+            "{}",
+            tall("wedding_tuxedo")
+        );
         assert!((tall("wedding_cake") - 0.9).abs() < 1e-9);
         assert!(tall("wedding_cake") > tall("bridal_bouquet") && tall("bridal_bouquet") > tall("satin_heels"));
         assert_eq!(scale("freshwater_pearl"), 1.15);
@@ -789,7 +802,7 @@ mod tests {
                 })
                 .count()
         };
-        // Seven times the weight turns about 8% into about 38% of the common finds (31 kinds).
+        // Eight times the weight turns about 7% into about 38% of the common finds (34 kinds).
         assert!(share("common", Some("squirrel"), &["pinecone", "acorn_teacup"]) > 350);
         assert!(share("common", None, &["pinecone", "acorn_teacup"]) < 250);
         assert!(share("uncommon", Some("magpie"), &["star_fragment", "quartz", "tiny_crown"]) > 700);

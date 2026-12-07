@@ -195,7 +195,11 @@ export const strings = {
   'treasure.pearl_earrings': '진주 귀걸이',
   'treasure.pearl_hairpin': '진주 헤어핀',
   'treasure.satin_heels': '웨딩 구두',
-  'treasure.wedding_dress': '웨딩드레스',
+  'treasure.wedding_dress': '작약 웨딩드레스',
+  'treasure.pearl_lace_gown': '진주 레이스 드레스',
+  'treasure.off_shoulder_gown': '오프숄더 새틴 드레스',
+  'treasure.cape_veil_gown': '케이프 베일 드레스',
+  'treasure.wedding_tuxedo': '신랑 턱시도',
 
   'controls.picnic': '소풍 간식',
   'controls.play': '놀기',

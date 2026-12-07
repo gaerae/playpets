@@ -80,7 +80,10 @@ test('whimsical keepsakes have translated names and year-round weighted discover
     ...['heart_locket', 'pearl_hair_clip', 'shell_mirror'].map(id => [id, 'common']),
     ['perfume_bottle', 'uncommon'],
     ['wedding_rings', 'uncommon'],
+    // One tuxedo beside four dresses comes seldom.
+    ['wedding_tuxedo', 'uncommon'],
     ...['ring_box', 'pearl_necklace', 'wedding_dress'].map(id => [id, 'common']),
+    ...['pearl_lace_gown', 'off_shoulder_gown', 'cape_veil_gown'].map(id => [id, 'common']),
     ...['bridal_bouquet', 'wedding_cake', 'stacking_rings'].map(id => [id, 'common']),
     ...['pearl_earrings', 'pearl_hairpin', 'satin_heels'].map(id => [id, 'common']),
   ]) {
@@ -186,27 +189,31 @@ test('the redrawn keepsakes come from their reviewed sheet, each whole inside it
     );
 });
 
-// The wedding keepsakes (2026-12-07) are cut from reviewed sheets: each sheet's record names the
-// finds taken from it and keeps the raw sheet, each crop holds its drawing's box with room around
+// The wedding keepsakes (2026-12-07) are cut from reviewed sheets: each sheet's records name the
+// finds taken from it and keep the raw pictures, each crop holds its drawing's box with room around
 // it, nothing is drawn past a crop, and the first sheet's geese are not used. The cake was redrawn
-// on its own sheet (option B, 2026-12-08).
+// on its own sheet (option B, 2026-12-08); the four front-view dresses, the groom's tuxedo and the
+// new ring box share one sheet, and the back-view dress is gone.
 const WEDDING = {
   'collection-extension/keepsakes-wedding.png': ['bridal_bouquet'],
-  'collection-extension/keepsakes-wedding-2.png': [
-    'ring_box',
-    'stacking_rings',
-    'pearl_earrings',
-    'pearl_hairpin',
-    'satin_heels',
-  ],
+  'collection-extension/keepsakes-wedding-2.png': ['stacking_rings', 'pearl_earrings', 'pearl_hairpin', 'satin_heels'],
   'collection-extension/keepsakes-wedding-3.png': ['wedding_rings', 'pearl_necklace'],
-  'collection-extension/keepsakes-wedding-4.png': ['wedding_dress'],
   'collection-extension/keepsakes-wedding-5.png': ['wedding_cake'],
+  'collection-extension/keepsakes-wedding-6.png': [
+    'wedding_dress',
+    'pearl_lace_gown',
+    'off_shoulder_gown',
+    'cape_veil_gown',
+    'ring_box',
+    'wedding_tuxedo',
+  ],
 };
 test('the wedding keepsakes come from their reviewed sheets, each whole inside its crop', () => {
   const records = JSON.parse(read('src/art/collection.json'));
   const accepted = JSON.parse(read('assets/sources/wedding-2026-12-07/accepted-art.json')).sources;
-  assert.deepEqual(Object.fromEntries(accepted.map(source => [source.runtimeAtlas, source.acceptedIds])), WEDDING);
+  const bySheet = {};
+  for (const source of accepted) (bySheet[source.runtimeAtlas] ??= []).push(...source.acceptedIds);
+  assert.deepEqual(bySheet, WEDDING);
   for (const source of accepted) {
     const atlas = source.runtimeAtlas.replace(/\.png$/, '.webp');
     const sheet = decodePng(read(`assets/art/${source.runtimeAtlas}`));
@@ -231,6 +238,10 @@ test('the wedding keepsakes come from their reviewed sheets, each whole inside i
     }
   }
   assert.ok(!catalog.treasures.some(item => item.id === 'wedding_geese'), 'the geese are not used');
+  assert.ok(
+    !records.some(item => item.atlas === 'collection-extension/keepsakes-wedding-4.webp'),
+    'the back-view dress is gone',
+  );
 });
 
 // A keepsake stands on the ground: its drawing sits on the bottom of its box, so a wide one (the

@@ -3804,6 +3804,66 @@
         "places": ["courtyard"]
       },
       "poke": { "motion": "rock" }
+    },
+    {
+      "id": "pearl_lace_gown",
+      "length": 30,
+      "stands": 1.2,
+      "art": "discovery/pearl_lace_gown.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["autumn"],
+        "weather": ["clear"],
+        "places": ["courtyard"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "off_shoulder_gown",
+      "length": 30,
+      "stands": 1.2,
+      "art": "discovery/off_shoulder_gown.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["summer"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "cape_veil_gown",
+      "length": 30,
+      "stands": 1.2,
+      "art": "discovery/cape_veil_gown.svg",
+      "rarity": "common",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["winter"],
+        "weather": ["snow"],
+        "places": ["woodland"]
+      },
+      "poke": { "motion": "rock" }
+    },
+    {
+      "id": "wedding_tuxedo",
+      "length": 32,
+      "stands": 1.25,
+      "art": "discovery/wedding_tuxedo.svg",
+      "rarity": "uncommon",
+      "weight": 1,
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "affinity": {
+        "seasons": ["spring"],
+        "weather": ["clear"],
+        "places": ["lakeside"]
+      },
+      "poke": { "motion": "rock" }
     }
   ],
   "tracks": [

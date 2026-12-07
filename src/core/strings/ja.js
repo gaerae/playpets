@@ -199,7 +199,11 @@ export const strings = {
   'treasure.pearl_earrings': 'パールのイヤリング',
   'treasure.pearl_hairpin': 'パールの髪飾り',
   'treasure.satin_heels': 'ウエディングシューズ',
-  'treasure.wedding_dress': 'ウエディングドレス',
+  'treasure.wedding_dress': 'シャクヤクのウエディングドレス',
+  'treasure.pearl_lace_gown': 'パールレースのドレス',
+  'treasure.off_shoulder_gown': 'オフショルダーのサテンドレス',
+  'treasure.cape_veil_gown': 'ケープベールのドレス',
+  'treasure.wedding_tuxedo': '新郎のタキシード',
 
   'controls.picnic': 'おやつ',
   'controls.play': '遊ぶ',

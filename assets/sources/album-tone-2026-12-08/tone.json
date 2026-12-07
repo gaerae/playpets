@@ -415,7 +415,7 @@
     },
     "collection-extension/keepsakes-wedding-2.png": {
       "untoned": "cdda44ed1d48b141e2745dccae1b71187eaa39969473bcc3fd105e2022089b4f",
-      "toned": "3431eb4dc3d87d7b77160dc173bb6404b23ed4d9a022a931e455fd4bf41d3843",
+      "toned": "18604dab4ed3269c727d1abb43a995f5c8dd68d3cca74d0c5398cc3b55e83301",
       "before": {
         "mean": 62.8,
         "p05": 39.3,
@@ -440,19 +440,6 @@
         [100.0, 100.0]
       ],
       "matched": {
-        "ring_box": {
-          "lift": 25.0,
-          "anchors": [
-            [0.0, 0.0],
-            [15.0, 15.0],
-            [60.8, 85.8],
-            [83.1, 97.0],
-            [100.0, 100.0]
-          ],
-          "reference": "wedding_cake",
-          "before": 61.5,
-          "after": 81.8
-        },
         "satin_heels": {
           "lift": 16.5,
           "anchors": [
@@ -492,33 +479,6 @@
         [25.0, 25.0],
         [66.2, 67.44],
         [88.9, 92.0],
-        [100.0, 100.0]
-      ]
-    },
-    "collection-extension/keepsakes-wedding-4.png": {
-      "untoned": "0c7905c103c0b6b0a4fa4cb802b6ae78582005004efd4828da5371b2b75ca9bb",
-      "toned": "db55c6e371e8e99a645fbfbb67fbec67a1c238e02dfa93ecb0a2a017925db84f",
-      "before": {
-        "mean": 75.5,
-        "p05": 58.7,
-        "p50": 76.7,
-        "p95": 87.8,
-        "p99": 90.2
-      },
-      "after": {
-        "mean": 77.5,
-        "p05": 58.7,
-        "p50": 78.5,
-        "p95": 92.0,
-        "p99": 93.9
-      },
-      "lift": 4.2,
-      "capped": false,
-      "anchors": [
-        [0.0, 0.0],
-        [25.0, 25.0],
-        [76.7, 78.38],
-        [87.8, 92.0],
         [100.0, 100.0]
       ]
     },

@@ -194,7 +194,11 @@ export const strings = {
   'treasure.pearl_earrings': 'Pearl earrings',
   'treasure.pearl_hairpin': 'Pearl hair comb',
   'treasure.satin_heels': 'Satin wedding shoes',
-  'treasure.wedding_dress': 'Wedding dress',
+  'treasure.wedding_dress': 'Peony ball gown',
+  'treasure.pearl_lace_gown': 'Pearl lace gown',
+  'treasure.off_shoulder_gown': 'Off-shoulder satin gown',
+  'treasure.cape_veil_gown': 'Cape veil gown',
+  'treasure.wedding_tuxedo': 'Groom’s tuxedo',
 
   'controls.picnic': 'Picnic',
   'controls.play': 'Play',

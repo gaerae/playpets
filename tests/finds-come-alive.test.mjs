@@ -20,7 +20,9 @@ const NEW = {
   trees: ['lilac', 'silk_tree', 'osmanthus', 'holly'],
   treasures: ['heart_locket', 'perfume_bottle', 'pearl_hair_clip', 'shell_mirror'],
 };
-// The wedding keepsakes joined later (2026-12-07), painted and named the same way.
+// The wedding keepsakes joined later (2026-12-07), painted and named the same way; the one dress
+// seen from the back became four seen from the front, with a groom's tuxedo (2026-12-08).
+const DRESSES = ['wedding_dress', 'pearl_lace_gown', 'off_shoulder_gown', 'cape_veil_gown'];
 const WEDDING = [
   'wedding_rings',
   'bridal_bouquet',
@@ -31,7 +33,8 @@ const WEDDING = [
   'pearl_earrings',
   'pearl_hairpin',
   'satin_heels',
-  'wedding_dress',
+  ...DRESSES,
+  'wedding_tuxedo',
 ];
 const NAME = { flowers: id => `garden.kind_${id}`, trees: id => `tree.${id}`, treasures: id => `treasure.${id}` };
 // A tree is drawn by its stages, the rest by one painting.
@@ -60,6 +63,8 @@ test('the wedding keepsakes are painted, named in every language and answer a po
   // The rings chime when poked, as the perfume sprays; the shoes take a little hop.
   assert.deepEqual(pokeOf('treasure', 'wedding_rings'), { motion: 'twinkle', cue: 'chime' });
   assert.equal(pokeOf('treasure', 'satin_heels').motion, 'hop');
+  // Every dress and the tuxedo sway on their forms.
+  for (const id of [...DRESSES, 'wedding_tuxedo']) assert.equal(pokeOf('treasure', id).motion, 'rock', id);
 });
 
 test('a fish comes out sized by its length, from a killifish to a sturgeon', () => {
@@ -161,10 +166,15 @@ test('a keepsake that stands is drawn by the height of a friend beside it, and t
       box = giftSize('treasure_out', undefined, [id]).h;
     return (box * pixelRows(sheet, art.crop)) / Math.max(cw, ch) / friend;
   };
-  const dress = drawn('wedding_dress');
-  assert.ok(dress >= 1.15 && dress <= 1.25, `a dress stands ${dress} of a friend`);
+  // Every dress stands a little taller than a friend, like a young tree.
+  const dresses = DRESSES.map(drawn);
+  for (const [i, dress] of dresses.entries())
+    assert.ok(dress >= 1.15 && dress <= 1.25, `${DRESSES[i]} stands ${dress} of a friend`);
+  // The tuxedo stands a touch taller than the dresses beside it.
+  const tuxedo = drawn('wedding_tuxedo');
+  assert.ok(tuxedo > Math.max(...dresses) && tuxedo <= 1.3, `the tuxedo stands ${tuxedo} of a friend`);
   const cake = drawn('wedding_cake');
-  assert.ok(cake >= 0.84 && cake <= 0.9 && cake < dress, `a cake stands ${cake} of a friend`);
+  assert.ok(cake >= 0.84 && cake <= 0.9 && cake < Math.min(...dresses), `a cake stands ${cake} of a friend`);
   assert.ok(cake > drawn('bridal_bouquet'), 'a cake is taller than a bouquet');
   assert.ok(drawn('bridal_bouquet') > drawn('satin_heels'), 'a bouquet is taller than the shoes');
   // Shoes and a bouquet beside the rings read as things in a friend's hands and on its feet: they
@@ -174,7 +184,8 @@ test('a keepsake that stands is drawn by the height of a friend beside it, and t
   );
   assert.ok(drawn('satin_heels') > jewellery * 1.05, `the shoes ${drawn('satin_heels')} beside jewellery ${jewellery}`);
   for (const [id, share] of [
-    ['wedding_dress', 1.2],
+    ...DRESSES.map(id => [id, 1.2]),
+    ['wedding_tuxedo', 1.25],
     ['wedding_cake', 0.9],
     ['bridal_bouquet', 0.76],
     ['satin_heels', 0.74],

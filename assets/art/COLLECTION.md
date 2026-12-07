@@ -383,31 +383,54 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
 
 ## Wedding keepsakes (2026-12-07)
 
-- Ten wedding keepsakes join the Keepsakes book, from five sheets:
+- Fourteen wedding keepsakes join the Keepsakes book, from five sheets:
   - `collection-extension/keepsakes-wedding`: the bridal bouquet (ivory garden
     roses and baby's breath in a satin wrap). Its first rings, its carved geese
     (they read as ducks) and its first cake are not used, so their cells are
     cleared.
-  - `collection-extension/keepsakes-wedding-2`: the ring box (blush velvet, an
-    oval solitaire), the stacking rings, the pearl earrings, the pearl hair comb
-    and the satin wedding shoes. Its necklace is not used; its cell is cleared.
+  - `collection-extension/keepsakes-wedding-2`: the stacking rings, the pearl
+    earrings, the pearl hair comb and the satin wedding shoes. Its necklace is
+    not used and its ring box was redrawn on `keepsakes-wedding-6`; their cells
+    are cleared.
   - `collection-extension/keepsakes-wedding-3`: the wedding rings (two matte
     gold bands tied with an ivory bow) and the pearl necklace (a pearl drop on a
     V of fine chain).
-  - `collection-extension/keepsakes-wedding-4`: the wedding dress (option A:
-    off-shoulder matte satin with a big bow and long tails at the back) on a
-    gold dress form. The generator's 1192 × 1320 px was padded to a square and
-    scaled to 1024 px. An earlier lace dress was rejected and is not used.
   - `collection-extension/keepsakes-wedding-5`: the wedding cake (option B,
     2026-12-08: three ivory tiers with piped white lace and pearl dots, blush
     peonies and white roses on top and at the side, on a pale gold scalloped
     stand). The generator's 1131 × 1391 px was cut to a square around the cake,
     where it takes 85% of the height, and scaled to 1024 px. The first cake, a
     small one on the first sheet, is no longer drawn.
-- The wedding rings are rare; the other nine are common, which keeps the
-  Keepsakes book at 8 rare of 39.
-- Sheets 2 to 4 used `keepsakes-2` as the style reference, the cake's sheet the
-  wedding dress; the first sheet's generation log does not record its reference.
+  - `collection-extension/keepsakes-wedding-6` (2026-12-08): four dresses seen
+    from the front on gold dress forms, which the owner chose from eight, a
+    groom's tuxedo, so the dresses come as a pair, and the ring box. Three cells
+    of 768 px across, two down.
+    - `wedding_dress`: a peony ball gown (puff tulle straps, blush peonies at
+      the waist, a blush-tinted tulle skirt).
+    - `pearl_lace_gown`: pearl straps, a satin bow at the waist and a scalloped
+      lace hem.
+    - `off_shoulder_gown`: off-shoulder satin with a small bow.
+    - `cape_veil_gown`: lace with a sheer pearl-edged cape veil.
+    - `wedding_tuxedo`: charcoal black with satin peak lapels, a white shirt, a
+      bow tie and a blush peony buttonhole; it stands a touch taller than the
+      dresses. It is dark by design: its shirt and lapels reach L 95, so it
+      reads at night.
+    - `ring_box`: a round brilliant solitaire on six claws in a blush velvet box
+      with cream lace and pearl trim, like the cake.
+    - Each picture was cut to a square around its drawing, where it takes 85%
+      of the height, and scaled to its cell; the ring box's specks of haze were
+      cleared first.
+    - The ring box's crop has 32 px of room instead of 14, so it comes out the
+      same size as before beside the shoes and the rings.
+    - The back-view dress it replaces (`keepsakes-wedding-4`: off-shoulder satin
+      with a big bow and long tails at the back) is removed with its raw
+      picture; Git history keeps them.
+- The wedding rings and the tuxedo are rare (one tuxedo beside four dresses
+  comes seldom); the other twelve are common, which keeps the Keepsakes book at
+  9 rare of 43, about one in five.
+- Sheets 2 and 3 used `keepsakes-2` as the style reference, the cake's sheet the
+  back-view dress, and the dresses, the tuxedo and the ring box the lace cake; the first
+  sheet's generation log does not record its reference.
 - Alpha below 50 is cleared to fully transparent and alpha 245 and over made
   whole; on the cake's sheet four specks of haze off the drawing are cleared
   too. Crops follow measured silhouettes with a 14-pixel margin.
@@ -501,6 +524,10 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
   crops, to the lace cake's mean L (82.6, the ring box 61.5 to 81.8, the shoes
   69.8 to 82.1), so they stand as light as the cake beside them: the same kind
   of curve with L up to 15 kept and the highlights under L 97.
+- The redrawn ring box (2026-12-08) came out at mean L 84.1 and the four dresses
+  at 88.8 to 89.9, already as light as the cake, so they are not lifted. Their
+  sheet's light parts are over L 92, so the album tone keeps it as it is; the
+  tuxedo keeps its black.
 - Each sheet's numbers before and after, its lift and its curve's points:
   `assets/sources/album-tone-2026-12-08/tone.json`.
 - Running `tone.py` again changes nothing: it skips a sheet whose pixels are

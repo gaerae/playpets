@@ -1545,9 +1545,9 @@
   {
     "id": "ring_box",
     "kind": "treasure",
-    "atlas": "collection-extension/keepsakes-wedding-2.webp",
-    "atlasSize": [1536, 1024],
-    "crop": [143, 151, 273, 317],
+    "atlas": "collection-extension/keepsakes-wedding-6.webp",
+    "atlasSize": [2304, 1536],
+    "crop": [856, 794, 591, 717],
     "size": [40, 40],
     "art": "discovery/ring_box.svg"
   },
@@ -1608,11 +1608,47 @@
   {
     "id": "wedding_dress",
     "kind": "treasure",
-    "atlas": "collection-extension/keepsakes-wedding-4.webp",
-    "atlasSize": [1024, 1024],
-    "crop": [218, 70, 583, 897],
+    "atlas": "collection-extension/keepsakes-wedding-6.webp",
+    "atlasSize": [2304, 1536],
+    "crop": [122, 43, 524, 681],
     "size": [40, 40],
     "art": "discovery/wedding_dress.svg"
+  },
+  {
+    "id": "pearl_lace_gown",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-6.webp",
+    "atlasSize": [2304, 1536],
+    "crop": [933, 43, 438, 681],
+    "size": [40, 40],
+    "art": "discovery/pearl_lace_gown.svg"
+  },
+  {
+    "id": "off_shoulder_gown",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-6.webp",
+    "atlasSize": [2304, 1536],
+    "crop": [1688, 43, 464, 681],
+    "size": [40, 40],
+    "art": "discovery/off_shoulder_gown.svg"
+  },
+  {
+    "id": "cape_veil_gown",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-6.webp",
+    "atlasSize": [2304, 1536],
+    "crop": [149, 811, 468, 682],
+    "size": [40, 40],
+    "art": "discovery/cape_veil_gown.svg"
+  },
+  {
+    "id": "wedding_tuxedo",
+    "kind": "treasure",
+    "atlas": "collection-extension/keepsakes-wedding-6.webp",
+    "atlasSize": [2304, 1536],
+    "crop": [1802, 812, 238, 680],
+    "size": [40, 40],
+    "art": "discovery/wedding_tuxedo.svg"
   },
   {
     "id": "ribbon_tree",

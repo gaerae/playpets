@@ -196,7 +196,11 @@ export const strings = {
   'treasure.pearl_earrings': '珍珠耳环',
   'treasure.pearl_hairpin': '珍珠发梳',
   'treasure.satin_heels': '婚鞋',
-  'treasure.wedding_dress': '婚纱',
+  'treasure.wedding_dress': '芍药婚纱',
+  'treasure.pearl_lace_gown': '珍珠蕾丝婚纱',
+  'treasure.off_shoulder_gown': '露肩缎面婚纱',
+  'treasure.cape_veil_gown': '斗篷头纱婚纱',
+  'treasure.wedding_tuxedo': '新郎礼服',
 
   'controls.picnic': '野餐',
   'controls.play': '玩耍',
