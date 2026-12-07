@@ -13,6 +13,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 ### Changed
 
 - A snowman can be built as often as you like, not once a day; a new one replaces the one standing.
+- When you grant a friend's wish, a heart and a little bar over the friend show it growing closer, filling toward the next level. A wish that reaches a new level still shows its own card.
 
 ### Fixed
 

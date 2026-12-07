@@ -266,7 +266,7 @@ test('a wish granted while nobody sees the yard is thanked when it is seen', () 
   const wish = readFileSync(new URL('../src/yard/wish.js', import.meta.url), 'utf8');
   // Each step waits while the yard is not seen, the gift and the level after the thanks too
   // (core/seen.js inTurn; tests/seen.test.mjs).
-  assert.match(wish, /inTurn\(thank\(answer, received\)\)/);
+  assert.match(wish, /inTurn\(thank\(answer, received, before\)\)/);
   assert.doesNotMatch(wish, /setTimeout\(/, 'no step on a timer of its own');
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
   assert.match(app, /seenNow\(\)/, 'the app says when the yard is seen again');

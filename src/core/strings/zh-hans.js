@@ -529,6 +529,7 @@ export const strings = {
   'bond.next': '下一级“{level}”：{unlock}',
   'bond.max': '已经亲密无间了',
   'bond.up_card': '你和{name}更亲近了！',
+  'bond.closer': '和{name}更亲近了一点',
   'bond.up_line': ['越来越喜欢你了！', '我们越来越熟啦～', '嘿嘿，真好！'],
   'bond.welcome': ['你回来啦！', '好想你！', '欢迎回来～'],
   'bond.dear': ['有你在真好。', '今天也谢谢你。', '我们要一直一起玩哦。'],

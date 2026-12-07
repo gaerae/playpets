@@ -14,7 +14,7 @@ import { inTurn, unseen } from '../core/seen.js';
 import { $, aiming, call, data, game, name, toast, views } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
 import { previewSvg } from './art.js';
-import { celebrate } from './bond.js';
+import { celebrate, showCloser } from './bond.js';
 import { markNew } from './card.js';
 import { BUGS, FISH, FLOWERS } from './catalog.js';
 import { bugSvg, fishSvg } from './creatures.js';
@@ -311,7 +311,7 @@ function offer(now) {
 
 // The friend whose wish came true thanks the person, and a gift and a new level follow: the steps
 // told in turn (core/seen.js inTurn), each waiting while the yard is not seen.
-function thank(answer, received) {
+function thank(answer, received, before = 0) {
   // Told on the desktop, where its friend is (overlay.js wished); the yard is not seen. A first gift
   // of its kind waits in the album marked new, as any gift brought out there (decor.js bring).
   if (answer.desktop) {
@@ -338,6 +338,8 @@ function thank(answer, received) {
         effect(v, 'heart');
         cue('level');
         bubble(v, pick(list('wish.thanks')), 3500);
+        // How much closer it grew; a new level shows its own card after.
+        if (!answer.up) showCloser(answer.friend, before, answer.points);
       },
     ],
   ];
@@ -362,14 +364,15 @@ export function wishAnswered(book, kind) {
   if (granting || !answers(wish, today, book, kind)) return;
   const v = views.get(wish.friend),
     at = v ? giftSpot(v) : { x: 0.5, y: 0.8 },
-    received = new Set(data.garden?.received || []);
+    received = new Set(data.garden?.received || []),
+    before = data.bonds?.[wish.friend]?.points || 0;
   granting = true;
   // A bloom may grant it while the window is covered: the backend hears nobody sees the yard.
   call('grantWish', today, at.x, at.y, unseen())
     .then(answer => {
       wish.granted = true;
       renderWish(today);
-      inTurn(thank(answer, received));
+      inTurn(thank(answer, received, before));
     })
     .catch(() => {})
     .finally(() => {

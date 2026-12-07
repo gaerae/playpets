@@ -548,6 +548,7 @@ export const strings = {
   'bond.next': 'Next, {level}: {unlock}',
   'bond.max': 'As close as can be',
   'bond.up_card': 'You and {name} are closer now!',
+  'bond.closer': '{name} grew a little closer',
   'bond.up_line': ['I like you more and more!', 'We’re getting close~', 'Hehe, this is nice!'],
   'bond.welcome': ['You’re back!', 'I missed you!', 'Welcome back~'],
   'bond.dear': ['I’m happy you’re here.', 'Thanks for another good day.', 'Let’s play together for a long time.'],

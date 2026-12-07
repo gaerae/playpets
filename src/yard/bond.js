@@ -8,10 +8,11 @@
 
 import { joinList, t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
-import { call, data, name, views } from '../core/state.js';
+import { $, call, data, name, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
 import { showCard } from './card.js';
 import { heartSvg } from './creatures.js';
+import { sizeOf } from './field.js';
 import { localDay } from './growth.js';
 import { cue } from './sound.js';
 import { bubble, effect, pose } from './views.js';
@@ -51,6 +52,32 @@ export function celebrate(id, level) {
     joinList([t(`bond.level_${level}`), t(`bond.unlock_${level}`)]),
     false,
   );
+}
+// How long the bar shows over a friend growing closer: the fill, then a moment to read it.
+const CLOSER_MS = 2400;
+/** Friend `id` grew closer, from `before` points to `after`, without reaching a new level (a level
+ * has its own card, celebrate): a heart and the closeness bar show over it for a moment, filling. */
+export function showCloser(id, before, after) {
+  const v = views.get(id),
+    steps = levels();
+  if (!v || !(after > before)) return;
+  const from = bondProgress(before, steps),
+    to = bondProgress(after, steps);
+  if (from.level !== to.level) return;
+  const pop = document.createElement('span'),
+    bar = document.createElement('span');
+  pop.className = 'bond-pop';
+  pop.setAttribute('role', 'img');
+  pop.setAttribute('aria-label', t('bond.closer', { name: name(v.pet) }));
+  bar.className = 'bond-pop-bar';
+  bar.append(document.createElement('i'));
+  pop.append(bar);
+  pop.style.left = `${v.px + sizeOf(v.pet) / 2}px`;
+  pop.style.top = `${Math.max(4, v.py - 30)}px`;
+  pop.style.setProperty('--closer-from', `${(from.share * 100).toFixed(1).replace(/\.0$/, '')}%`);
+  pop.style.setProperty('--closer-to', `${(to.share * 100).toFixed(1)}%`);
+  $('yard').append(pop);
+  setTimeout(() => pop.remove(), CLOSER_MS);
 }
 /** Something done together with a friend: `reason` is time, pat, treat, chat, water, catch, dig, play
  * or gift. */

@@ -542,6 +542,7 @@ export const strings = {
   'bond.next': '{level}: {unlock}',
   'bond.max': '더없이 가까운 사이예요',
   'bond.up_card': '{name:과/와} 더 가까워졌어요!',
+  'bond.closer': '{name:과/와} 조금 더 가까워졌어요',
   'bond.up_line': ['점점 더 좋아져!', '우리 많이 친해졌다~', '헤헤, 좋다!'],
   'bond.welcome': ['돌아왔구나!', '보고 싶었어!', '어서 와~'],
   'bond.dear': ['네가 있어서 좋아.', '오늘도 고마워.', '우리 오래오래 같이 놀자.'],

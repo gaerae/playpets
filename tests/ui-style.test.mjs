@@ -991,6 +991,8 @@ const SET_FROM_CODE = {
   '--moon-lit': 'src/yard/sky.js',
   '--bubble-lift': 'src/yard/views.js',
   '--bubble-shift': 'src/yard/views.js',
+  '--closer-from': 'src/yard/bond.js',
+  '--closer-to': 'src/yard/bond.js',
   '--depth': 'src/yard/views.js',
   '--album-found': 'src/panel/album.js',
   '--album-card': 'src/panel/album.js',

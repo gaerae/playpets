@@ -547,6 +547,7 @@ export const strings = {
   'bond.next': '次は「{level}」：{unlock}',
   'bond.max': 'これ以上ないほどなかよしです',
   'bond.up_card': '{name}ともっとなかよくなりました！',
+  'bond.closer': '{name}と少しなかよくなりました',
   'bond.up_line': ['どんどん好きになるよ！', 'すっかり仲よしだね〜', 'えへへ、うれしい！'],
   'bond.welcome': ['帰ってきたんだね！', '会いたかった！', 'おかえりなさい〜'],
   'bond.dear': ['いてくれてうれしい。', '今日もありがとう。', 'ずっと一緒に遊ぼうね。'],
