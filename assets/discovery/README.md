@@ -183,6 +183,8 @@ Nine more trees (2026-12-07):
 - The olive, cedar and palm are evergreen: their seasons change flowers, fruit,
   catkins and new growth, not the leaves. The cedar has no cones; drawn cones
   looked stuck on.
+- The rowan's winter tree keeps one small berry cluster; the other three were
+  cleared from the sheet with their stalks, leaving the twigs.
 - Alpha below 50 is cleared as before; the hashes are in `ART-SOURCES.json`.
 
 More finds (2026-11-03):
