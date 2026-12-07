@@ -3532,7 +3532,7 @@
     {
       "id": "bridal_bouquet",
       "length": 14,
-      "stands": 0.42,
+      "stands": 0.58,
       "art": "discovery/bridal_bouquet.svg",
       "rarity": "common",
       "weight": 1,
@@ -3547,7 +3547,7 @@
     {
       "id": "wedding_cake",
       "length": 16,
-      "stands": 0.6,
+      "stands": 0.68,
       "art": "discovery/wedding_cake.svg",
       "rarity": "common",
       "weight": 1,
@@ -3629,7 +3629,7 @@
     {
       "id": "satin_heels",
       "length": 9,
-      "stands": 0.34,
+      "stands": 0.55,
       "art": "discovery/satin_heels.svg",
       "rarity": "common",
       "weight": 1,

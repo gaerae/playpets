@@ -85,7 +85,7 @@ Replaces the displays first built on this branch (a fishbowl, a bug jar, a speci
 
 - With the wedding keepsakes, the treasures' `grow` ran out at 12 cm: set out side by side, the rings (49px) stood almost as tall as the dress (61px), and the dress stood half as tall as a friend.
 - A wider `grow` was tried and dropped: it grew every keepsake, the small finds and the older ones too, and still left the dress short beside a friend.
-- `grow` stays `[[1, 0.85], [12, 1.25]]`. A keepsake can say instead how tall it `stands` set out, as a share of a friend's drawn height: the dress 0.9, the cake 0.6, the bouquet 0.42, the shoes 0.34. The jewellery keeps its length.
+- `grow` stays `[[1, 0.85], [12, 1.25]]`. A keepsake can say instead how tall it `stands` set out, as a share of a friend's drawn height: the dress 0.9, the cake 0.68, the bouquet 0.58, the shoes 0.55, so the shoes and the bouquet come out bigger than any jewellery. The jewellery keeps its length.
 - The friend is a Medium one: `friendHeight` on `treasure_out` is 110px from head to feet at full size, measured on the built-in friends. A Small or Large friend beside the dress makes it look taller or shorter.
-- The box stays the treasure's square, and the drawing is fit in it whole, so it keeps its proportions. A drawing wider than tall fits by its width and stands a little lower than its share (the shoes about 0.31).
+- The box stays the treasure's square, and the drawing is fit in it whole, so it keeps its proportions. A drawing wider than tall fits by its width and stands a little lower than its share (the shoes about 0.47).
 - The yard draws it at the friends' zoom and depth; the desktop at a Medium friend's own pixels (`find_scale` in `pets/content.rs`, `findScale` in `src/yard/find-out.js`).

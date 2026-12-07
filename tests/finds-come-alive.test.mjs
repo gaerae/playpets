@@ -165,11 +165,17 @@ test('a keepsake that stands is drawn by the height of a friend beside it, and t
   assert.ok(dress >= 0.85 && dress <= 0.95, `a dress stands ${dress} of a friend`);
   assert.ok(drawn('wedding_cake') > drawn('bridal_bouquet'), 'a cake is taller than a bouquet');
   assert.ok(drawn('bridal_bouquet') > drawn('satin_heels'), 'a bouquet is taller than the shoes');
+  // Shoes and a bouquet beside the rings read as things in a friend's hands and on its feet: they
+  // come out bigger than the jewellery, which keeps the length's scale.
+  const jewellery = Math.max(
+    ...['wedding_rings', 'stacking_rings', 'ring_box', 'pearl_earrings', 'pearl_hairpin'].map(drawn),
+  );
+  assert.ok(drawn('satin_heels') > jewellery * 1.05, `the shoes ${drawn('satin_heels')} beside jewellery ${jewellery}`);
   for (const [id, share] of [
     ['wedding_dress', 0.9],
-    ['wedding_cake', 0.6],
-    ['bridal_bouquet', 0.42],
-    ['satin_heels', 0.34],
+    ['wedding_cake', 0.68],
+    ['bridal_bouquet', 0.58],
+    ['satin_heels', 0.55],
   ])
     assert.equal(catalog.treasures.find(k => k.id === id).stands, share, id);
   // A keepsake without one is sized exactly as before, and the jewellery keeps its length.
