@@ -521,6 +521,7 @@ export const strings = {
   'decor.visit_xmas_tree': ['The star is so shiny!', 'Let’s make a wish on the tree.'],
   'decor.visit_baby_reindeer': ['Your bell jingles!', 'Want to play in the snow?'],
   'decor.visit_santa': ['Santa! What’s in the sack?', 'I was good this year!'],
+  'decor.sleigh_seen': ['Santa’s sleigh!', 'Did you see? It flew past the moon!', 'Merry Christmas!'],
   'decor.visit_ribbon_tree': ['Look at all the bows!', 'The pearls are so pretty.'],
   'decor.visit_light_arch': ['Let’s walk under the arch!', 'It’s like a tunnel of lights.'],
   'decor.visit_gift_stack': ['Who are these for?', 'No shaking, right?'],

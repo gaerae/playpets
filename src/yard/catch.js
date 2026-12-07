@@ -19,7 +19,7 @@ import { reduced } from '../core/sprites.js';
 import { $, aiming, call, data, game, guard, remember, selected, toast, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
 import { befriend, levelOf } from './bond.js';
-import { rareKind, showCard, stampEarned } from './card.js';
+import { rareKind, showCard } from './card.js';
 import { setAimingMode } from './care.js';
 import { bite, kindOf } from './catalog.js';
 import { bugSvg, fishSvg } from './creatures.js';
@@ -209,9 +209,9 @@ const land = guard(async () => {
   if (reelAction) {
     reelingArtwork.set(v, tackle);
   } else removeTackle(tackle);
-  let first, entry;
+  let first;
   try {
-    [{ first, entry }] = await Promise.all([
+    [{ first }] = await Promise.all([
       call('catch', 'fish', fish.id, size),
       reelAction
         ? new Promise(resolve => {
@@ -239,7 +239,6 @@ const land = guard(async () => {
     keep: true,
     rare: rareKind('fish', fish),
     record: !first && best > 0 && size > best,
-    stamp: stampEarned('fish', entry),
   });
   wishAnswered('fish', fish.id);
 });
@@ -371,8 +370,6 @@ const catchBug = guard(async (caught, chosen = null) => {
   showCard(bugSvg(bug), t(`catch.bug_${bug.id}`), t('catch.count', { count: entry.count }), first, 'bug', null, {
     keep: true,
     rare: rareKind('bug', bug),
-    // The catch that reaches a stamp wears it, as the album's page will.
-    stamp: stampEarned('bug', entry),
   });
   wishAnswered('bug', bug.id);
 });

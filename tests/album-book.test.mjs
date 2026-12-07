@@ -9,7 +9,7 @@ import { installDom } from './support/dom.mjs';
 const state = await import('../src/core/state.js');
 const { language, t } = await import('../src/core/i18n.js');
 const { openAlbum, setupAlbum } = await import('../src/panel/album.js');
-const { stampEarned, stampOf } = await import('../src/yard/card.js');
+const { stampOf } = await import('../src/yard/card.js');
 const { FLOWERS } = await import('../src/yard/catalog.js');
 
 function album(ctx, found) {
@@ -206,16 +206,6 @@ test('every book found again and again earns stamps at its own pace, the others 
   }
   for (const book of ['gift', 'track', 'secret']) assert.equal(stampOf(book, { count: 400 }), null, book);
   assert.equal(stampOf('bug', null), null);
-});
-
-// The find that reaches a stamp earns it; the next one, and one that has passed it, do not.
-test('only the find that reaches a stamp earns it on its card', () => {
-  assert.equal(stampEarned('fish', { count: 10 }), 10);
-  assert.equal(stampEarned('fish', { count: 11 }), 0);
-  assert.equal(stampEarned('flower', { count: 5 }), 5);
-  assert.equal(stampEarned('shoot', { count: 20 }), 20);
-  assert.equal(stampEarned('gift', { count: 10 }), 0);
-  assert.equal(stampEarned('treasure', undefined), 0);
 });
 
 // A keepsake is dug up, not caught: its page counts it as found, as a shoot's does.

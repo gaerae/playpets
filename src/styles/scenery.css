@@ -263,7 +263,7 @@
   position: absolute;
   left: var(--orb-x, 68%);
   top: var(--orb-y, 14%);
-  height: min(5%, 34px);
+  height: min(7%, 56px);
   aspect-ratio: 110 / 57;
   z-index: -2;
   pointer-events: none;
@@ -277,7 +277,7 @@
   filter: url(#sleigh-silhouette) drop-shadow(0 0 0.6px #ffe0a0b3);
 }
 .xmas-sleigh.flying {
-  animation: xmas-sleigh-fly 4.2s linear both;
+  animation: xmas-sleigh-fly 6s linear both;
 }
 /* The gold dust it trails as it flies, behind it on the right: specks of light on a soft warm tail
    that thins out away from it and glitters as it goes. It moves with the sleigh, so nothing is left
@@ -315,7 +315,7 @@
   opacity: 0;
 }
 .xmas-sleigh.flying .xmas-trail {
-  animation: xmas-trail 4.2s linear both;
+  animation: xmas-trail 6s linear both;
 }
 .xmas-sleigh.still .xmas-trail {
   display: none;
@@ -327,7 +327,7 @@
   position: absolute;
   left: var(--orb-x, 68%);
   top: var(--orb-y, 14%);
-  height: min(5%, 34px);
+  height: min(7%, 56px);
   aspect-ratio: 110 / 57;
   z-index: -2;
   pointer-events: none;
@@ -395,19 +395,27 @@
   transform: translate(-40%, -82%);
   opacity: 0.9;
 }
+/* Right to left over the moon's face, rising and dipping once on the way (christmas-night.js
+   FLIGHT keeps the same points for the dust it lets fall). */
 @keyframes xmas-sleigh-fly {
   0% {
     transform: translate(170%, -30%);
     opacity: 0;
   }
   12% {
-    opacity: 0.92;
+    opacity: 1;
+  }
+  25% {
+    transform: translate(60%, -54%);
   }
   50% {
     transform: translate(-50%, -62%);
   }
+  75% {
+    transform: translate(-160%, -64%);
+  }
   88% {
-    opacity: 0.92;
+    opacity: 1;
   }
   100% {
     transform: translate(-270%, -78%);

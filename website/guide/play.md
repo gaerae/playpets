@@ -283,7 +283,7 @@ In Hill garden, Wild garden or Lakeside cottage, with the little Christmas tree 
 <SceneChips lang="en" :when="['season:winter', 'period:evening|night', 'weather:snow', 'gift:xmas_tree']" label="What it takes" />
 
 - The grand tree stays while the snow falls, a bulb glinting now and then. It shrinks back when the snow stops, and grows again when the snow comes back.
-- With the baby reindeer and Santa out too, they look up at night, and a sleigh crosses the moon each time the tree grows.
+- With the baby reindeer and Santa out too, they look up at night, and right after the tree grows a sleigh crosses the moon. Click Santa to call it again whenever you like; the friends wave as it goes by.
 - A tree out on the desktop grows along with the one in the yard.
 
 ### Decorating the Christmas tree

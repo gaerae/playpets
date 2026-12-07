@@ -19,6 +19,8 @@
    dug soil take the morning, the evening and the rain as the picture is graded (yard/environment.js
    environmentLook, one colour matrix each in index.html), and at night lose their daylight toward
    the night's blue (#night-tint), so they sit in the blue snow and grass instead of turning grey.
+   The tint keeps nearly half of their own colour: a red gift stays red and a bench brown beside the
+   friends, who are not tinted.
    A drawing inside its box (a tree's or a flower's <use>) takes the same light bounded by that box
    (--drawing-light). Night comes last, so rain at night is night. */
 .yard.period-morning {
@@ -779,6 +781,26 @@
 }
 .xmas-mote.m2 {
   animation: xmas-mote-c 3s ease-out both;
+}
+/* When it has passed, Santa waves after it: a few quick rocks from the foot. */
+.decor.waving > svg {
+  transform-origin: 50% 100%;
+  animation: xmas-wave 1.6s ease-in-out both;
+}
+@keyframes xmas-wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15%,
+  45%,
+  75% {
+    transform: rotate(-6deg);
+  }
+  30%,
+  60% {
+    transform: rotate(5deg);
+  }
 }
 @keyframes xmas-look-up {
   0%,

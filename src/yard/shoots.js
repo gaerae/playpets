@@ -17,7 +17,7 @@ import { list, t } from '../core/i18n.js';
 import { pick } from '../core/math.js';
 import { aiming, call, data, game, guard, recall, remember, views } from '../core/state.js';
 import { artSvg } from './art.js';
-import { showCard, stampEarned } from './card.js';
+import { showCard } from './card.js';
 import { shootKind } from './catalog.js';
 import { behind, groundAllows, treeStage } from './discovery-rules.js';
 import { errands, friendFor } from './errands.js';
@@ -244,8 +244,6 @@ export function gatherShoot(id) {
               found.first ? '' : t('discovery.kept'),
               found.first,
               'shoot',
-              null,
-              { stamp: stampEarned('shoot', found.entry) },
             );
           } finally {
             task.pending = false;

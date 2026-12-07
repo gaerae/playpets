@@ -524,6 +524,7 @@ export const strings = {
   'decor.visit_xmas_tree': ['お星さま、キラキラだね！', 'ツリーにお願いごとしよう。'],
   'decor.visit_baby_reindeer': ['鈴の音がかわいいね！', '一緒に雪で遊ぼうよ。'],
   'decor.visit_santa': ['サンタさん！袋の中は何？', '今年はいい子にしてたよ！'],
+  'decor.sleigh_seen': ['サンタのそりだ！', '見た？月の前を通ったよ！', 'メリークリスマス！'],
   'decor.visit_ribbon_tree': ['リボンがかわいすぎる！', '真珠がキラキラしてるね。'],
   'decor.visit_light_arch': ['アーチをくぐってみよう！', '光のトンネルみたい。'],
   'decor.visit_gift_stack': ['だれへのプレゼントかな？', 'ふったらダメだよね？'],

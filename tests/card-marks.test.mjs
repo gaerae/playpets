@@ -123,28 +123,16 @@ test('a card rings by what it marks', () => {
   assert.equal(cardSound({}, false), null);
 });
 
-// The find that reaches a stamp (stampOf: a bug's 10th, a flower's 5th) earns it; the card that brings it wears it,
-// so the moment is seen when it comes, not only on the album's page later.
-test('a catch that earns a stamp wears it on its card; the next one does not', async t => {
-  const { node, parts, next } = card(t);
+// A find card stays short: its name, what it is and the book. The stamps a find earns by coming
+// again and again (stampOf) are kept on its album page, not told on the card.
+test('a find card wears no stamp; the album page keeps them', async t => {
+  const { node, next } = card(t);
   showCard('<svg></svg>', 'Ladybug', 'Caught 10 times', false, 'bug', null, { stamp: 10, keep: true });
-  assert.match(node.innerHTML, /class="catch-stamp"/);
-  assert.equal(parts.get('.catch-stamp').textContent, '10 times!');
+  assert.doesNotMatch(node.innerHTML, /stamp/);
   next();
-  showCard('<svg></svg>', 'Ladybug', 'Caught 11 times', false, 'bug', null, { keep: true });
-  assert.doesNotMatch(node.innerHTML, /catch-stamp/);
   const { readFile } = await import('node:fs/promises');
   const source = async file => readFile(new URL(`../src/yard/${file}`, import.meta.url), 'utf8');
-  // Each card a repeated find shows passes the stamp that find earned (card.js stampEarned).
-  const catchJs = await source('catch.js');
-  assert.match(catchJs, /stamp: stampEarned\('fish', entry\)/, 'a fish');
-  assert.match(catchJs, /stamp: stampEarned\('bug', entry\)/, 'a bug');
-  assert.match(
-    await source('discovery.js'),
-    /stamp: stampEarned\('treasure', \{ count: result\.count \}\)/,
-    'a keepsake',
-  );
-  assert.match(await source('shoots.js'), /stamp: stampEarned\('shoot', found\.entry\)/, 'a shoot');
-  assert.match(await source('garden.js'), /stampEarned\('flower', r\?\.entry\)/, 'a flower');
+  for (const file of ['catch.js', 'discovery.js', 'shoots.js', 'garden.js'])
+    assert.doesNotMatch(await source(file), /stamp/i, file);
   assert.equal(stampOf('bug', { count: 10 }), 10);
 });

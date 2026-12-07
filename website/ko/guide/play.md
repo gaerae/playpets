@@ -283,7 +283,7 @@ import DiscoveryGuide from '../../.vitepress/theme/DiscoveryGuide.vue';
 <SceneChips lang="ko" :when="['season:winter', 'period:evening|night', 'weather:snow', 'gift:xmas_tree']" label="필요한 것" />
 
 - 눈이 오는 동안 커다란 트리로 남아서 꼬마전구가 이따금 반짝여요. 눈이 그치면 작은 트리로 돌아가고, 다시 내리면 또 자라나요.
-- 아기 순록과 산타 할아버지도 나와 있으면 밤에 함께 하늘을 올려다보고, 트리가 자랄 때마다 썰매가 달 앞을 지나가요.
+- 아기 순록과 산타 할아버지도 나와 있으면 밤에 함께 하늘을 올려다보고, 트리가 자라면 곧바로 썰매가 달 앞을 지나가요. 산타 할아버지를 누르면 언제든 다시 불러올 수 있고, 썰매가 지나가면 친구들이 손을 흔들어요.
 - 바탕화면에 꺼내 둔 트리도 놀이터의 트리와 함께 자라나요.
 
 ### 크리스마스트리 꾸미기

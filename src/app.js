@@ -46,7 +46,7 @@ import { befriend, bondTick, levelOf, seen, setupBond } from './yard/bond.js';
 import { setupCard } from './yard/card.js';
 import { react, resizePicnic, setupCare, startChatter } from './yard/care.js';
 import { endFishing, fishingNow, refitFishing, setupCatch, soloFishing } from './yard/catch.js';
-import { christmasNightCheck, setupChristmasNight } from './yard/christmas-night.js';
+import { callSleigh, christmasNightCheck, setupChristmasNight } from './yard/christmas-night.js';
 import { loadContent } from './yard/content.js';
 import {
   awayGiftTick,
@@ -385,8 +385,14 @@ setupDecor({
     // The dress tray follows its snowman the same way.
     renderDress();
   },
-  // The mailbox takes a press while a letter waits in it; otherwise a friend visits it.
-  press: { xmas_tree: openDecorating, snowman: openDress, mailbox: { take: letterPress } },
+  // The mailbox takes a press while a letter waits in it, and Santa on Christmas night calls the
+  // sleigh; otherwise a friend visits it.
+  press: {
+    xmas_tree: openDecorating,
+    snowman: openDress,
+    mailbox: { take: letterPress },
+    santa: { take: callSleigh },
+  },
 });
 setupDress({ redraw: renderDecor, button: decorButton });
 setupSnowTrail();

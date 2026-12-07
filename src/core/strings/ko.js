@@ -519,6 +519,7 @@ export const strings = {
   'decor.visit_xmas_tree': ['별이 반짝반짝해!', '트리 앞에서 소원 빌자.'],
   'decor.visit_baby_reindeer': ['방울 소리 예쁘다!', '같이 눈밭에서 놀래?'],
   'decor.visit_santa': ['산타 할아버지! 자루에 뭐 있어?', '나 올해 착하게 지냈어!'],
+  'decor.sleigh_seen': ['산타 썰매다!', '봤어? 달 앞을 지나갔어!', '메리 크리스마스!'],
   'decor.visit_ribbon_tree': ['리본이 너무 예쁘다!', '진주 장식이 반짝반짝해.'],
   'decor.visit_light_arch': ['아치 밑으로 지나가 보자!', '불빛 터널 같아.'],
   'decor.visit_gift_stack': ['누구 선물일까?', '흔들어 보면 안 되겠지?'],

@@ -510,6 +510,7 @@ export const strings = {
   'decor.visit_xmas_tree': ['星星闪闪发亮！', '对着圣诞树许个愿吧。'],
   'decor.visit_baby_reindeer': ['铃铛叮当响！', '一起去雪地里玩吧？'],
   'decor.visit_santa': ['圣诞老人！袋子里装着什么？', '我今年很乖哦！'],
+  'decor.sleigh_seen': ['是圣诞老人的雪橇！', '看到了吗？它从月亮前飞过去了！', '圣诞快乐！'],
   'decor.visit_ribbon_tree': ['蝴蝶结好可爱！', '珍珠亮晶晶的。'],
   'decor.visit_light_arch': ['从拱门下走过去吧！', '像一条灯光隧道。'],
   'decor.visit_gift_stack': ['是给谁的礼物呢？', '不可以摇一摇吧？'],

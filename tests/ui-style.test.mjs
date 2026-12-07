@@ -178,14 +178,13 @@ test('one yard fills the freely resized window without mode-specific scene rules
 test('a small window shows a find in one line: its name, a short New and its book, without Close', async () => {
   const css = await styles();
   // The short New is a paper tag beside the name at every size (card.js), the sentence read aloud.
-  assert.match(
-    css,
-    /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record,\.catch-stamp\)\{display:inline-flex;/,
-  );
+  assert.match(css, /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record\)\{display:inline-flex;/);
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\{display:flex;[^}]*align-items:baseline/);
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\.catch-new\{display:none;/);
   assert.match(css, /body\.compact \.catch-card \.catch-new-short\{display:block;/);
   assert.match(css, /body\.compact \.catch-dismiss\{display:none;/);
+  // A stamp is the album page's alone: the card has no tag for it.
+  assert.doesNotMatch(css, /catch-stamp/);
 });
 
 test('a tool name in a small window takes a second line instead of running into the next tool', async () => {
@@ -1139,7 +1138,8 @@ test("the bush at a trail's end takes the trail end's scale, so a smaller window
 });
 
 // A grey dimming left the gifts, the bush and the plants a neutral grey against the night's blue
-// snow and grass; one tint (index.html #night-tint) darkens them toward that blue instead.
+// snow and grass; one tint (index.html #night-tint) darkens them toward that blue instead. The full
+// tint left them too dark beside the friends, so it keeps nearly half of their own colour.
 test('at night the drawings in the yard darken toward the blue of the night, all with one tint', async () => {
   const css = await styles();
   assert.doesNotMatch(css, /brightness\(0\.6[0-9]*\)saturate/, 'no grey night dimming is left');
@@ -1162,7 +1162,13 @@ test('at night the drawings in the yard darken toward the blue of the night, all
   const m = matrix[1].trim().split(/\s+/).map(Number);
   const gain = row => m.slice(row * 5, row * 5 + 3).reduce((a, b) => a + b, 0);
   assert.ok(gain(2) > gain(1) && gain(1) > gain(0), 'blue kept most, red least');
-  assert.ok(gain(0) < 0.62 && gain(2) < 0.9, 'darker than day');
+  assert.ok(gain(0) < 0.8 && gain(2) < 0.9, 'darker than day');
+  // Nearly half of a thing's own colour stays: a red gift or ladybug is still red and a wooden bench
+  // still brown at night, not a dark grey beside the friends, who keep their own colours.
+  const red = [0, 1, 2].map(row => m.slice(row * 5, row * 5 + 3).reduce((a, k, i) => a + k * [0.8, 0.15, 0.15][i], 0));
+  assert.ok(red[0] > 2 * Math.max(red[1], red[2]), `a red thing stays red: ${red.map(v => v.toFixed(2))}`);
+  const wood = [0, 1, 2].map(row => m.slice(row * 5, row * 5 + 3).reduce((a, k, i) => a + k * [0.6, 0.4, 0.25][i], 0));
+  assert.ok(wood[0] > 0.4 && wood[0] > wood[2] + 0.1, `wood stays brown: ${wood.map(v => v.toFixed(2))}`);
   // A white, a warm cream or the snowman's painted white (a touch pink) reads as moonlit white: a
   // pale grey-blue with the night snow's own hue (green about a third of the way from red to blue,
   // as on the yard's snow at night), not lilac.
