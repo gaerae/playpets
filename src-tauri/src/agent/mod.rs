@@ -14,6 +14,8 @@ use crate::chat::prompt;
 use crate::i18n;
 use serde_json::{Value, json};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 use tauri::{AppHandle, Manager};
 
 /// A subagent at work for a friend's agent: a friend comes to help while it runs
@@ -34,7 +36,7 @@ const MAX_HELPERS: usize = 4;
 /// A run started or ended; gives how many are at work now. An end with no id lets go of the
 /// session's oldest run, as Cursor's subagentStop names none.
 fn tally(runs: &mut Vec<HelperRun>, started: bool, by: &str, id: &str, now: u64) -> usize {
-    runs.retain(|r| now.saturating_sub(r.at) < HELPER_MS);
+    prune(runs, now);
     let same = |r: &HelperRun| r.by == by && r.id == id;
     if started {
         match runs.iter_mut().find(|r| !id.is_empty() && same(r)) {
@@ -55,6 +57,56 @@ fn tally(runs: &mut Vec<HelperRun>, started: bool, by: &str, id: &str, now: u64)
         runs.remove(at);
     }
     runs.len()
+}
+
+/// Lets go of the runs whose end never came; gives how many are left.
+fn prune(runs: &mut Vec<HelperRun>, now: u64) -> usize {
+    runs.retain(|r| fresh(r, now));
+    runs.len()
+}
+fn fresh(run: &HelperRun, now: u64) -> bool {
+    now.saturating_sub(run.at) < HELPER_MS
+}
+/// How many of a friend's runs are at work, as the pages are told (app.rs public_state), whether
+/// or not the last prune has let the stale ones go yet.
+pub fn at_work(runs: &[HelperRun], now: u64) -> usize {
+    runs.iter().filter(|r| fresh(r, now)).count()
+}
+/// The session reported work: its runs are still going, however long they take.
+fn keep_busy(runs: &mut [HelperRun], by: &str, now: u64) {
+    for run in runs.iter_mut().filter(|r| !by.is_empty() && r.by == by) {
+        run.at = now;
+    }
+}
+
+static PRUNING: AtomicBool = AtomicBool::new(false);
+/// How often the runs are looked over while any is at work.
+const PRUNE_EVERY: Duration = Duration::from_secs(60);
+/// While any run is at work, one thread looks them over every minute and lets go of those whose
+/// end never came, so a helper does not stay until the agent's next subagent. It waits without the
+/// state and stops when none is left.
+fn prune_later(app: &AppHandle) {
+    if PRUNING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(PRUNE_EVERY);
+            let state = app.state::<Shared>();
+            let mut d = lock(&state);
+            let now = crate::app::now_ms();
+            for (pet_id, runs) in d.helpers.iter_mut() {
+                let before = runs.len();
+                helpers_now(&app, pet_id, before, prune(runs, now));
+            }
+            if d.helpers.values().all(Vec::is_empty) {
+                // Cleared while the state is held: a run started after this starts a thread again.
+                PRUNING.store(false, Ordering::SeqCst);
+                break;
+            }
+        }
+    });
 }
 
 /// The session ended or was cancelled: its runs end with it.
@@ -101,6 +153,9 @@ fn on_event(app: &AppHandle, d: &mut AppData, event: bridge::AgentEvent) {
                 let before = runs.len();
                 let count = tally(runs, *started, by, id, crate::app::now_ms());
                 helpers_now(app, pet_id, before, count);
+                if count > 0 {
+                    prune_later(app);
+                }
             }
             return;
         }
@@ -123,13 +178,16 @@ fn on_event(app: &AppHandle, d: &mut AppData, event: bridge::AgentEvent) {
     if kind == "say" {
         push_event(app, &json!({"type": "say", "petId": pet_id, "message": message}));
     } else {
-        // The session ended or its turn was called off: its helpers go too.
-        if state == "idle"
-            && let Some(runs) = d.helpers.get_mut(&pet_id)
-        {
-            let before = runs.len();
-            let count = end_session(runs, &by);
-            helpers_now(app, &pet_id, before, count);
+        // The session ended or its turn was called off: its helpers go too. Any other word from it
+        // keeps its runs going.
+        if let Some(runs) = d.helpers.get_mut(&pet_id) {
+            if state == "idle" {
+                let before = runs.len();
+                let count = end_session(runs, &by);
+                helpers_now(app, &pet_id, before, count);
+            } else {
+                keep_busy(runs, &by, crate::app::now_ms());
+            }
         }
         set_status(app, d, &pet_id, &state, &message, Source::Agent, &by);
     }
@@ -226,5 +284,23 @@ mod tests {
             tally(&mut runs, true, "grok:g", &i.to_string(), HELPER_MS + 20);
         }
         assert_eq!(runs.len(), MAX_HELPERS);
+    }
+
+    #[test]
+    fn a_run_whose_end_never_came_is_let_go_unless_its_session_still_works() {
+        let mut runs = Vec::new();
+        tally(&mut runs, true, "claude:s1", "a", 0);
+        tally(&mut runs, true, "claude:s2", "b", 0);
+        // Its session still reports work: its run is still at work.
+        keep_busy(&mut runs, "claude:s1", HELPER_MS - 1);
+        assert_eq!(
+            at_work(&runs, HELPER_MS),
+            1,
+            "counted as the yard shows it, before any prune"
+        );
+        assert_eq!(prune(&mut runs, HELPER_MS), 1);
+        assert_eq!(runs[0].by, "claude:s1");
+        assert_eq!(prune(&mut runs, 2 * HELPER_MS), 0);
+        keep_busy(&mut runs, "", 0);
     }
 }

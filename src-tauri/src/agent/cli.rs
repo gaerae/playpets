@@ -289,7 +289,6 @@ fn mcp_tools() -> Value {
 /// its version in `_meta`), then the `initialize` handshake's. The four tools mean the same in all.
 const MCP_VERSIONS: [&str; 5] = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MCP_VERSION_KEY: &str = "io.modelcontextprotocol/protocolVersion";
-/// How long a client may keep the tool list or the discovery answer: they change only with the app.
 /// A request to the running app: the route, and a body when it is a POST.
 type BridgeCall<'a> = &'a dyn Fn(&str, Option<Value>) -> Result<Value, String>;
 
@@ -321,10 +320,12 @@ pub fn mcp_reply(line: &str, call: BridgeCall) -> Option<String> {
                 .to_string(),
         );
     }
-    // The client may keep these until the app is updated; a day is the hint.
+    // A stateless client may keep these until the app is updated; a day is the hint.
     let cached = |mut result: Value| {
-        result["ttlMs"] = json!(86_400_000);
-        result["cacheScope"] = json!("public");
+        if asked.is_some() {
+            result["ttlMs"] = json!(86_400_000);
+            result["cacheScope"] = json!("public");
+        }
         result
     };
     let mut result = match message.get("method").and_then(|v| v.as_str()).unwrap_or("") {
@@ -371,9 +372,10 @@ pub fn mcp_reply(line: &str, call: BridgeCall) -> Option<String> {
             );
         }
     };
-    // 2026-07-28 asks every result for its kind and the server's name; earlier clients pass over both.
-    result["resultType"] = json!("complete");
+    // 2026-07-28 asks every result for its kind and the server's name; a handshake client gets the
+    // results it knows.
     if asked.is_some() {
+        result["resultType"] = json!("complete");
         result["_meta"] = json!({"io.modelcontextprotocol/serverInfo": server});
     }
     Some(json!({"jsonrpc": "2.0", "id": id, "result": result}).to_string())
@@ -517,6 +519,12 @@ mod tests {
         assert_eq!(shake("2024-11-05"), "2024-11-05");
         assert_eq!(shake("2025-06-18"), "2025-06-18");
         assert_eq!(shake("2099-01-01"), "2025-11-25");
+        // A client of the handshake gets the results it knows, without the stateless protocol's fields.
+        let legacy = &reply(r#"{"jsonrpc":"2.0","id":6,"method":"tools/list"}"#)["result"];
+        assert!(legacy["tools"].is_array());
+        for key in ["resultType", "_meta", "ttlMs", "cacheScope"] {
+            assert!(legacy.get(key).is_none(), "{key}");
+        }
     }
 
     #[test]

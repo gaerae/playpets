@@ -404,7 +404,7 @@ pub fn public_state(app: &AppHandle, d: &AppData) -> Value {
         "warnings": d.warnings,
         "statuses": d.statuses,
         // How many subagents each friend's agent has at work, for its helpers (yard/helpers.js).
-        "helpers": d.helpers.iter().filter(|(_, runs)| !runs.is_empty()).map(|(id, runs)| (id.clone(), runs.len())).collect::<HashMap<_, _>>(),
+        "helpers": d.helpers.iter().map(|(id, runs)| (id.clone(), crate::agent::at_work(runs, now_ms()))).filter(|(_, count)| *count > 0).collect::<HashMap<_, _>>(),
         "busy": d.talks.busy_ids().collect::<Vec<_>>(),
         "desktopLayout": layout,
         "desktopGround": ground,

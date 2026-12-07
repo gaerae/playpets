@@ -11,7 +11,7 @@ const shared = await import('../src/core/state.js');
 const { setData, views } = shared;
 const { applyHelpers } = await import('../src/core/status.js');
 const { EDGE, geometry } = await import('../src/yard/field.js');
-const { seeToHelpers } = await import('../src/yard/helpers.js');
+const { followBoss, seeToHelpers } = await import('../src/yard/helpers.js');
 const { release } = await import('../src/yard/trips.js');
 
 function yard(t) {
@@ -65,8 +65,8 @@ test('a subagent brings the nearest free friend to work beside the busy one, wit
   assert.ok(Math.abs(near.target.y - boss.y) < 0.05, "it stands on the busy friend's row");
   const nearSide = Math.sign(near.target.x - boss.x);
   arrive(near);
-  assert.equal(near.pose, 'working');
-  assert.equal(near.until, Infinity);
+  assert.equal(near.doing.pose, 'working', 'it works beside the busy friend');
+  assert.ok(!(near.until > performance.now() + 60_000), 'as a doing, not an endless pose that keeps the yard busy');
   applyHelpers(shared.data, { petId: 'boss', count: 2 });
   seeToHelpers();
   assert.equal(far.helping, 'boss', 'a second subagent brings the next friend');
@@ -120,8 +120,63 @@ test('anything that takes a helper ends its help, and the next count brings anot
   arrive(a);
   release(a);
   assert.equal(a.helping, null);
-  assert.notEqual(a.until, Infinity, 'the working pose ends with it');
+  assert.equal(a.doing, null, 'the work ends with it');
   a.drag = {};
   seeToHelpers();
   assert.equal(b.helping, 'boss');
+});
+
+test('a friend only strolling comes to help, and one whose busy friend leaves goes home', t => {
+  yard(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  friend('boss', 0.5);
+  const v = friend('stroller', 0.3);
+  v.target = { x: 0.35, y: 0.5 };
+  v.trip = { slow: true };
+  state({ boss: 1 });
+  seeToHelpers();
+  assert.equal(v.helping, 'boss', 'a stroll gives way to helping');
+  arrive(v);
+  views.delete('boss');
+  seeToHelpers();
+  assert.equal(v.helping, null);
+  assert.equal(v.doing, null);
+  t.mock.timers.tick(1200);
+  assert.deepEqual(v.target, { x: 0.3, y: 0.5 });
+});
+
+test('a helper let go leaves its spot to the next one, and the last to come goes first', t => {
+  yard(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const boss = friend('boss', 0.5),
+    a = friend('a', 0.6),
+    b = friend('b', 0.4),
+    c = friend('c', 0.8);
+  state({ boss: 2 });
+  seeToHelpers();
+  const right = a.target.x;
+  b.drag = {};
+  release(b);
+  seeToHelpers();
+  assert.equal(c.helping, 'boss', 'the next free friend comes');
+  assert.ok(Math.abs(c.target.x - (2 * boss.x - right)) < 0.02, "it takes the spot b left, not a's");
+  applyHelpers(shared.data, { petId: 'boss', count: 1 });
+  seeToHelpers();
+  assert.equal(a.helping, 'boss', 'the first helper stays');
+  assert.equal(c.helping, null, 'the last to come goes first');
+});
+
+test('a helper never lands on its busy friend at the edge, and follows it to a new spot', t => {
+  yard(t);
+  const boss = friend('boss', 0.995),
+    v = friend('helper', 0.5);
+  state({ boss: 1 });
+  seeToHelpers();
+  assert.ok(boss.x - v.target.x > 0.03, 'the side with room');
+  arrive(v);
+  boss.target = { x: 0.2, y: 0.7 };
+  followBoss(boss);
+  assert.equal(v.helping, 'boss');
+  assert.ok(Math.abs(v.target.y - 0.7) < 0.05, 'it goes where its busy friend goes');
+  assert.ok(Math.abs(v.target.x - 0.2) < 0.2, 'beside it');
 });
