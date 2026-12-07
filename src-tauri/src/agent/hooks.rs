@@ -9,9 +9,19 @@ fn clip(value: Option<&Value>, max: usize) -> String {
         .unwrap_or_default()
 }
 
+/// A payload key as Claude Code writes it, or as Grok Build's guide does (camelCase).
+fn field<'a>(payload: &'a Value, snake: &str, camel: &str) -> Option<&'a Value> {
+    payload.get(snake).or_else(|| payload.get(camel))
+}
+
+/// The event a hook payload is for, under either key.
+fn event_name(payload: &Value) -> Option<&str> {
+    field(payload, "hook_event_name", "hookEventName").and_then(|v| v.as_str())
+}
+
 /// The tool an agent is about to use, as the friend says it, or "a tool" when it names none.
 fn tool_label(payload: &Value) -> String {
-    let tool = clip(payload.get("tool_name"), 60);
+    let tool = clip(field(payload, "tool_name", "toolName"), 60);
     if tool.is_empty() {
         "@tool_any".into()
     } else {
@@ -39,7 +49,7 @@ pub fn hook_event(agent: &str, payload: &Value) -> Option<(String, String)> {
         let message = clip(payload.get("last-assistant-message"), 120);
         return Some(("done".into(), if message.is_empty() { "@done".into() } else { message }));
     }
-    let event = payload.get("hook_event_name").and_then(|v| v.as_str())?;
+    let event = event_name(payload)?;
     if agent == "grok" {
         return grok_event(event, payload);
     }
@@ -58,12 +68,16 @@ pub fn hook_event(agent: &str, payload: &Value) -> Option<(String, String)> {
         ("cursor", "afterFileEdit") => ("working", "@editing".into()),
         ("cursor", "afterShellExecution") => ("working", "@command".into()),
         ("cursor", "subagentStart") => ("working", "@subtask".into()),
+        ("claude", "SubagentStart") if !clip(payload.get("agent_type"), 60).is_empty() => {
+            ("working", "@subtask".into())
+        }
         ("claude", "Notification") if !claude_asks(payload) => return None,
         ("claude", "Notification") | ("gemini", "Notification") => ("waiting", asks(payload)),
         ("claude", "Stop") | ("gemini", "AfterAgent") | ("cursor", "stop") => ("done", "@done".into()),
+        // Qoder names the kind `error_type` (docs.qoder.com/cli/hooks), Claude Code `error`.
         ("claude", "StopFailure") => (
             "error",
-            failure_message(payload.get("error").and_then(|v| v.as_str())).into(),
+            failure_message(field(payload, "error", "error_type").and_then(|v| v.as_str())).into(),
         ),
         ("claude", "SessionEnd") | ("gemini", "SessionEnd") | ("cursor", "sessionEnd") => ("idle", String::new()),
         _ => return None,
@@ -76,16 +90,17 @@ pub fn hook_event(agent: &str, payload: &Value) -> Option<(String, String)> {
 /// SubagentStop), and only some notifications wait on the person. Its non-Claude keys are
 /// camelCase (xai-grok-hooks event.rs).
 fn grok_event(event: &str, payload: &Value) -> Option<(String, String)> {
-    let field = |key: &str| payload.get(key).and_then(|v| v.as_str());
+    let text = |key: &str| payload.get(key).and_then(|v| v.as_str());
     // A subagent's turn ending is not the session's.
     let main_session = payload.get("subagentType").is_none();
     let (state, message) = match event {
         "UserPromptSubmit" if main_session => ("working", "@thinking".to_string()),
         "PreToolUse" => ("working", tool_label(payload)),
-        "Notification" if field("notificationType") == Some("permission_prompt") => ("waiting", asks(payload)),
-        "Stop" if field("reason") == Some("end_turn") => ("done", "@done".into()),
+        "SubagentStart" => ("working", "@subtask".into()),
+        "Notification" if text("notificationType") == Some("permission_prompt") => ("waiting", asks(payload)),
+        "Stop" if text("reason") == Some("end_turn") => ("done", "@done".into()),
         // The error is a kind (rate_limit, server_error, …), not an exit code like `@failed`'s.
-        "StopFailure" if main_session => ("error", failure_message(field("error")).into()),
+        "StopFailure" if main_session => ("error", failure_message(text("error")).into()),
         "StopCancelled" | "SessionEnd" if main_session => ("idle", String::new()),
         _ => return None,
     };
@@ -100,6 +115,7 @@ fn kimi_event(event: &str, payload: &Value) -> Option<(String, String)> {
         "UserPromptSubmit" => ("working", "@thinking".to_string()),
         "PreToolUse" => ("working", tool_label(payload)),
         "PermissionRequest" => ("waiting", "@confirm".into()),
+        "SubagentStart" => ("working", "@subtask".into()),
         "Stop" => ("done", "@done".into()),
         "StopFailure" => ("error", "@error".into()),
         "Interrupt" | "SessionEnd" => ("idle", String::new()),
@@ -149,8 +165,7 @@ fn settles_when_working(agent: &str, payload: &Value) -> bool {
         "claude" | "qoder" => "notification_type",
         _ => return false,
     };
-    payload.get("hook_event_name").and_then(|v| v.as_str()) == Some("Notification")
-        && payload.get(key).and_then(|v| v.as_str()) == Some("idle_prompt")
+    event_name(payload) == Some("Notification") && payload.get(key).and_then(|v| v.as_str()) == Some("idle_prompt")
 }
 
 /// Whether the friend a hook reports to (`--pet`, or the first one) is working on the turn `by`
@@ -191,6 +206,52 @@ fn reporter(agent: &str, payload: &Value) -> String {
     by.chars().take(80).collect()
 }
 
+/// A subagent the agent started or that ended: a friend comes to help while it runs
+/// (src/yard/helpers.js). `id` tells one run from another where the agent names it; an empty id
+/// ends the oldest helper of the same session.
+#[derive(Debug, PartialEq)]
+pub(super) struct Helper {
+    pub started: bool,
+    pub id: String,
+}
+
+pub(super) fn helper_event(agent: &str, payload: &Value) -> Option<Helper> {
+    let started = match (agent, event_name(payload)?) {
+        ("claude" | "qoder" | "grok" | "kimi", "SubagentStart") | ("cursor", "subagentStart") => true,
+        ("claude" | "qoder" | "grok" | "kimi", "SubagentStop") | ("cursor", "subagentStop") => false,
+        _ => return None,
+    };
+    let id = match agent {
+        // Claude Code also runs helpers of its own (prompt suggestions, /btw) with no type
+        // (code.claude.com/docs/en/hooks); nobody comes for those.
+        "claude" | "qoder" => {
+            if clip(payload.get("agent_type"), 60).is_empty() {
+                return None;
+            }
+            clip(payload.get("agent_id"), 80)
+        }
+        "cursor" => clip(payload.get("subagent_id"), 80),
+        "grok" => clip(
+            ["agentId", "subagentId", "agent_id"]
+                .iter()
+                .find_map(|k| payload.get(*k)),
+            80,
+        ),
+        // Kimi Code names the subagent (agent_name), not the run of it.
+        _ => String::new(),
+    };
+    Some(Helper { started, id })
+}
+
+/// The `/helpers` body a hook sends, if any.
+pub(super) fn helper_report(agent: &str, payload: &Value, borrowed: bool) -> Option<Value> {
+    if borrowed {
+        return None;
+    }
+    let Helper { started, id } = helper_event(agent, payload)?;
+    Some(json!({"started": started, "id": id, "by": reporter(agent, payload)}))
+}
+
 /// The `/events` body a hook sends, if any: `borrowed` is a hook Grok ran from another agent's file.
 pub(super) fn hook_report(
     agent: &str,
@@ -216,6 +277,177 @@ pub(super) fn hook_report(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn grok_build_keys_read_camel_case_and_qoder_names_its_failure_in_error_type() {
+        // docs.grok.com/build/features/hooks names hookEventName and toolName.
+        assert_eq!(
+            hook_event("grok", &json!({"hookEventName": "PreToolUse", "toolName": "Shell"})),
+            Some(("working".into(), "@tool Shell".into()))
+        );
+        assert_eq!(
+            hook_event(
+                "grok",
+                &json!({"hookEventName": "Notification", "notificationType": "permission_prompt"})
+            ),
+            Some(("waiting".into(), "@confirm".into()))
+        );
+        // docs.qoder.com/cli/hooks: StopFailure carries the kind in error_type.
+        for agent in ["qoder", "claude"] {
+            assert_eq!(
+                hook_event(
+                    agent,
+                    &json!({"hook_event_name": "StopFailure", "error_type": "rate_limit"})
+                ),
+                Some(("error".into(), "@rate_limit".into())),
+                "{agent}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_subagent_starting_or_ending_is_a_helper_and_leaves_the_turn_alone() {
+        let h = |agent: &str, v: Value| helper_event(agent, &v);
+        let start = |id: &str| {
+            Some(Helper {
+                started: true,
+                id: id.into(),
+            })
+        };
+        let stop = |id: &str| {
+            Some(Helper {
+                started: false,
+                id: id.into(),
+            })
+        };
+        // Claude Code and Qoder: agent_id and agent_type (code.claude.com/docs/en/hooks).
+        for agent in ["claude", "qoder"] {
+            assert_eq!(
+                h(
+                    agent,
+                    json!({"hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "Explore"})
+                ),
+                start("a1")
+            );
+            assert_eq!(
+                h(
+                    agent,
+                    json!({"hook_event_name": "SubagentStop", "agent_id": "a1", "agent_type": "Explore"})
+                ),
+                stop("a1")
+            );
+            // Its own helpers (prompt suggestions, /btw) have no type: nobody comes to help.
+            assert_eq!(
+                h(
+                    agent,
+                    json!({"hook_event_name": "SubagentStart", "agent_id": "a2", "agent_type": ""})
+                ),
+                None
+            );
+            assert_eq!(
+                h(agent, json!({"hook_event_name": "SubagentStop", "agent_id": "a2"})),
+                None
+            );
+            assert_eq!(
+                hook_event(
+                    agent,
+                    &json!({"hook_event_name": "SubagentStop", "agent_id": "a1", "agent_type": "Explore"})
+                ),
+                None,
+                "a subagent's end is not the turn's"
+            );
+            assert_eq!(
+                hook_event(
+                    agent,
+                    &json!({"hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "Explore"})
+                ),
+                Some(("working".into(), "@subtask".into()))
+            );
+            assert_eq!(
+                hook_event(
+                    agent,
+                    &json!({"hook_event_name": "SubagentStart", "agent_id": "a2", "agent_type": ""})
+                ),
+                None
+            );
+        }
+        // Grok Build: camelCase, with or without an id.
+        assert_eq!(
+            h(
+                "grok",
+                json!({"hookEventName": "SubagentStart", "subagentType": "explore", "subagentId": "g1"})
+            ),
+            start("g1")
+        );
+        assert_eq!(
+            h(
+                "grok",
+                json!({"hook_event_name": "SubagentStop", "subagentType": "explore"})
+            ),
+            stop("")
+        );
+        // Kimi Code names the subagent, not the run of it.
+        assert_eq!(
+            h(
+                "kimi",
+                json!({"hook_event_name": "SubagentStart", "agent_name": "coder"})
+            ),
+            start("")
+        );
+        for agent in ["grok", "kimi"] {
+            assert_eq!(
+                hook_event(agent, &json!({"hook_event_name": "SubagentStart"})),
+                Some(("working".into(), "@subtask".into()))
+            );
+            assert_eq!(hook_event(agent, &json!({"hook_event_name": "SubagentStop"})), None);
+        }
+        assert_eq!(
+            h(
+                "kimi",
+                json!({"hook_event_name": "SubagentStop", "agent_name": "coder"})
+            ),
+            stop("")
+        );
+        // Cursor's Agents Window: subagentStop carries no id (docs.grok.com/build/agents-window/hooks).
+        assert_eq!(
+            h(
+                "cursor",
+                json!({"hook_event_name": "subagentStart", "subagent_id": "c1", "subagent_type": "explore"})
+            ),
+            start("c1")
+        );
+        assert_eq!(
+            h(
+                "cursor",
+                json!({"hook_event_name": "subagentStop", "subagent_type": "explore"})
+            ),
+            stop("")
+        );
+        assert_eq!(
+            h("claude", json!({"hook_event_name": "PreToolUse", "tool_name": "Bash"})),
+            None
+        );
+        assert_eq!(h("codex", json!({"type": "agent-turn-complete"})), None);
+    }
+
+    #[test]
+    fn a_helper_reports_to_the_friend_with_its_session() {
+        let body = helper_report(
+            "claude",
+            &json!({"hook_event_name": "SubagentStart", "session_id": "s1", "agent_id": "a1", "agent_type": "Plan"}),
+            false,
+        );
+        assert_eq!(body, Some(json!({"started": true, "id": "a1", "by": "claude:s1"})));
+        assert_eq!(
+            helper_report(
+                "claude",
+                &json!({"hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "Plan"}),
+                true
+            ),
+            None,
+            "a hook Grok borrowed reports nothing"
+        );
+    }
 
     #[test]
     fn qoder_reports_as_claude_code_and_kimi_code_asks_through_permission_requests() {

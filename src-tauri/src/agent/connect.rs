@@ -730,7 +730,7 @@ mod tests {
         assert!(text.starts_with(original), "{text}");
         let doc: toml_edit::DocumentMut = text.parse().unwrap();
         let rows = doc["hooks"].as_array_of_tables().unwrap();
-        assert_eq!(rows.len(), 8);
+        assert_eq!(rows.len(), 10);
         assert_eq!(rows.get(0).unwrap()["command"].as_str(), Some("guard.sh"));
         for row in rows.iter().skip(1) {
             let mut keys: Vec<&str> = row.iter().map(|(k, _)| k).collect();
