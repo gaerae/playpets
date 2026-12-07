@@ -59,9 +59,9 @@ Every friend at once:
 Right-click a gift in the yard, such as the bench or a flowerpot, and choose **Show on desktop**. It stays in the yard too.
 
 - Drag it to move it, onto another monitor too. It stays where you leave it.
-- Friends strolling on the desktop walk over to a gift now and then, stand beside it and say something about it. On the bench, swing, hammock, stump or picnic blanket they stand on it.
-- The lantern and the campfire light up from evening, by your computer's clock.
-- A click answers: the pinwheel spins, the wind chime swings and rings, the lantern switches off and on until the time of day changes, and the others bob. Now and then a friend standing near says something about it. With reduced motion nothing turns, but the light still switches and the chime still rings.
+- Friends strolling on the desktop walk over to a gift now and then, stand beside it and say something about it. On the bench, swing, hammock, stump, picnic blanket, stepping stones, ribbon bench, petal aisle or garden pergola they stand on it.
+- The lantern, the campfire and the wedding decorations light up from evening, by your computer's clock.
+- A click answers: the pinwheel spins, the wind chime swings and rings, the lantern and the wedding decorations switch off and on until the time of day changes, and the others bob. Now and then a friend standing near says something about it. With reduced motion nothing turns, but the light still switches and the chime still rings.
 - Set the wind chime, the hanging pot or the mobile down near the top of a screen and it hangs from there on a cord, swinging when clicked.
 - A fish, bug, keepsake or footprint animal set out from the album goes out like a gift, or straight from its card with the small screen button ([Album](./play.md#album)). Each answers a click its own way: a fish swims a turn with a few bubbles, a butterfly flaps, a firefly blinks, a keepsake sparkles and an animal hops.
 - While the yard window is closed, a gift that is due comes to a friend out on the desktop. The friend hops, tells you, and the gift pops up beside it; when the yard is full, the friend says it is waiting in the album. Opening the yard later brings no second one.

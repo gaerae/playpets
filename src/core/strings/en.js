@@ -677,7 +677,7 @@ export const strings = {
   'catch.grown': 'Grown {count}',
   'catch.trees_grown': 'Grown {count}',
   'catch.gift_hint': 'A friend you played with brings one every other day',
-  'catch.built_hint': 'Build one with friends in a winter yard, once a day',
+  'catch.built_hint': 'Build one with friends in a winter yard',
   'catch.flower_hint': 'Dig up a seed and plant it in {season}. It blooms 4 hours later',
   'catch.tab_gifts': 'Gifts',
   'catch.tab_flowers': 'Flowers',

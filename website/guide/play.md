@@ -176,7 +176,7 @@ Gifts come from friends you spend time with, not from the clock.
 - The first gifts come in this order: bench, lantern, birdhouse, little pond, mailbox, picnic blanket, pinwheel, campfire, swing, flowerpot, stump stool, tent, signpost, wind chime. Once every everyday gift has come, none comes twice: about once a week a friend brings a packet of seeds or a sapling instead, for the seed and sapling pockets. Closeness and wish gifts do the same; a memento still comes as itself.
 - Gifts are things for the yard that a friend sets down. The small things you dig up are keepsakes, in their own book.
 
-Friends use what they get. They sit on the bench, the swing and the stump, gather on the blanket and look into the pond, which mirrors the sky. The lantern and the campfire glow from evening on, a bird sits on the birdhouse by day, and the wind chime rings when a friend visits it.
+Friends use what they get. They sit on the bench, the swing and the stump, gather on the blanket and look into the pond, which mirrors the sky. The lantern, the campfire and the wedding decorations glow from evening on, a bird sits on the birdhouse by day, and the wind chime rings when a friend visits it.
 
 | On a gift | What happens |
 |---|---|
