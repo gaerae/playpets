@@ -90,17 +90,17 @@ pub fn hook_event(agent: &str, payload: &Value) -> Option<(String, String)> {
 /// SubagentStop), and only some notifications wait on the person. Its non-Claude keys are
 /// camelCase (xai-grok-hooks event.rs).
 fn grok_event(event: &str, payload: &Value) -> Option<(String, String)> {
-    let field = |key: &str| payload.get(key).and_then(|v| v.as_str());
+    let text = |key: &str| payload.get(key).and_then(|v| v.as_str());
     // A subagent's turn ending is not the session's.
     let main_session = payload.get("subagentType").is_none();
     let (state, message) = match event {
         "UserPromptSubmit" if main_session => ("working", "@thinking".to_string()),
         "PreToolUse" => ("working", tool_label(payload)),
         "SubagentStart" => ("working", "@subtask".into()),
-        "Notification" if field("notificationType") == Some("permission_prompt") => ("waiting", asks(payload)),
-        "Stop" if field("reason") == Some("end_turn") => ("done", "@done".into()),
+        "Notification" if text("notificationType") == Some("permission_prompt") => ("waiting", asks(payload)),
+        "Stop" if text("reason") == Some("end_turn") => ("done", "@done".into()),
         // The error is a kind (rate_limit, server_error, …), not an exit code like `@failed`'s.
-        "StopFailure" if main_session => ("error", failure_message(field("error")).into()),
+        "StopFailure" if main_session => ("error", failure_message(text("error")).into()),
         "StopCancelled" | "SessionEnd" if main_session => ("idle", String::new()),
         _ => return None,
     };
