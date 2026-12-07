@@ -11,6 +11,7 @@ import {
   appStructuredData,
   landingKeywords,
   faqStructuredData,
+  howToStructuredData,
   leadDescription,
   releaseTitle,
   siteStructuredData,
@@ -107,7 +108,7 @@ export default defineConfig({
       label: 'English',
       lang: 'en-US',
       description:
-        'Free desktop pet app, a cozy Desktop Companion and Idler: four friends live on your desktop, Codex pets can join, and they chat and react to coding agents.',
+        'Free, cozy desktop pet app, a relaxing Desktop Companion and Idler to leave on at work: four friends live on your desktop, Codex pets join, and they chat.',
       themeConfig: {
         nav: [
           { text: 'Home', link: '/', activeMatch: '^/$' },
@@ -159,7 +160,7 @@ export default defineConfig({
       lang: 'ko-KR',
       link: '/ko/',
       description:
-        '플레이펫츠(PlayPets)는 친구들이 바탕화면에 사는 무료 데스크톱 펫 앱이에요. 켜 두는 데스크톱 컴패니언이자 아이들러로, 기본 친구 넷과 Codex 펫이 함께 놀아요.',
+        '플레이펫츠(PlayPets)는 바탕화면 힐링을 주는 무료 데스크톱 펫 앱이에요. 회사에서도 켜 두는 데스크톱 컴패니언이자 아이들러로, 친구 넷과 Codex 펫이 놀아요.',
       themeConfig: {
         nav: [
           { text: '홈', link: '/ko/', activeMatch: '^/ko/$' },
@@ -219,7 +220,7 @@ export default defineConfig({
       lang: 'ja-JP',
       link: '/ja/',
       description:
-        'プレイペッツ（PlayPets）は、友だちがデスクトップに住む無料アプリ。デスクトップコンパニオンで放置でも楽しめます。4人の友だちとCodexのペットが遊んで話します。',
+        'プレイペッツ（PlayPets）は、友だちが住む無料の癒しデスクトップアプリ。仕事中も置ける放置系のデスクトップコンパニオンで、4人の友だちとCodexのペットが遊びます。',
       themeConfig: {
         nav: [
           { text: 'ホーム', link: '/ja/', activeMatch: '^/ja/$' },
@@ -282,7 +283,7 @@ export default defineConfig({
       lang: 'zh-Hans',
       link: '/zh-hans/',
       description:
-        '宠物伙伴住在桌面上的免费桌面宠物（桌宠）应用，一款开着就好的桌面伴侣、挂机游戏：自带四位伙伴，Codex 宠物也能加入，一起聊天，陪你写代码。',
+        '免费治愈系桌面宠物（桌宠）应用，上班也能一直开着的桌面伴侣、挂机游戏：自带四位伙伴住在你的桌面上，Codex 宠物也能加入，一起聊天。',
       themeConfig: {
         nav: [
           { text: '首页', link: '/zh-hans/', activeMatch: '^/zh-hans/$' },
@@ -425,6 +426,7 @@ export default defineConfig({
         version,
         alternateName: landing.nativeName || undefined,
         genre: landing.steamTags,
+        keywords: landing.keywords,
       }),
       ...siteStructuredData(pageData.relativePath, site, landing.nativeName),
       // Agents find llms.txt through a link far more often than by guessing its address.
@@ -433,6 +435,7 @@ export default defineConfig({
         : []),
       ...landingKeywords(pageData.relativePath, landing.keywords),
       ...faqStructuredData(pageData.relativePath, source(pageData.relativePath)),
+      ...howToStructuredData(pageData.relativePath, source(pageData.relativePath)),
     ];
   },
   markdown: {

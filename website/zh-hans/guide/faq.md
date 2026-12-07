@@ -14,6 +14,7 @@
 - 能。PlayPets 原样读取 Codex 宠物文件：一个装有 `pet.json` 和精灵图的文件夹就是一只宠物。所有动作都能用；精灵图里有视线方向时，十六个方向也都能用。
 - Codex 宠物文件夹（`~/.codex/pets`）里的宠物会自动出现在**邀请伙伴**里。还可以从社区网站、GitHub 文件夹或电脑上的文件夹[带来更多](./import.md)。
 - 不需要 Codex。如果你在用 ChatGPT 桌面应用，那边的宠物照常用就好；PlayPets 读取的是同样的宠物文件。
+- 如果宠物是在 ChatGPT 桌面应用里做的，[把 ChatGPT 宠物和 Codex 宠物带到桌面上](../chatgpt-pets.md)写了文件在哪里、怎么带进来。
 - PlayPets 与 OpenAI 无关。ChatGPT 和 Codex 是 OpenAI 的商标。
 
 ## 要花钱吗？
@@ -37,6 +38,14 @@
 
 - macOS（Apple 芯片和 Intel）、Windows 10 和 11（x64 和 ARM）、Linux（x64 和 arm64，Ubuntu 22.04 或更新）（[运行环境](./install.md#requirements)）。
 - 可以从 Microsoft Store、winget 或 Homebrew 安装，也可以下载适合你系统的文件。
+
+## 上班时能一直开着吗？ {#at-work}
+
+- 能。在桌面上，只要不是点在伙伴或摆出来的东西上，点击都会照样落到后面的窗口。不点风铃这类会响的东西，就不会有声音。
+- 乐园的声音只在乐园窗口显示时才有。按 <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>S</kbd> 就能关掉（Windows 和 Linux 上是 <kbd>Ctrl</kbd>）。
+- 身边没人时伙伴会多歇一会儿，没有东西在动就不重画画面。隐藏乐园、让三位伙伴待在桌面上时，PlayPets 在 Apple M2 Pro 上只用了一个 CPU 核心的 2.3–2.9%（2026 年 11 月测量）。
+- 按 <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>D</kbd> 让大家一起回到乐园，托盘菜单里也有同样的开关（[桌面模式](./desktop.md)）。
+- 上班累了想治愈一下，就摸摸伙伴，或者点它的名字聊几句。
 
 ## 没有网络也能用吗？
 

@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
           <tbody role="rowgroup"><tr role="row" v-for="([label, codex, ours]) in t.compare.rows" :key="label"><th scope="row" role="rowheader">{{ label }}</th><td role="cell">{{ codex }}</td><td class="ours" role="cell">{{ counted(ours) }}</td></tr></tbody>
         </table>
         <p class="codex-source"><a href="https://learn.chatgpt.com/docs/pets">{{ t.compare.source }}</a></p>
-        <p class="codex-note">{{ t.diffNote }} <a :href="path('/guide/import')">{{ t.codexPlusLink }} →</a></p>
+        <p class="codex-note">{{ t.diffNote }} <a :href="path('/chatgpt-pets')">{{ t.codexPlusLink }} →</a></p>
       </div>
       <div class="creator-story" id="make"><div class="creator-friend"><VisibleSprite equal-height v-for="pet in LANDING_PETS" :key="pet.id" :pet="pet.id" state="wave" :scale="0.55" /></div><div><h3 class="part-title">{{ t.creatorTitle }}</h3><p>{{ t.creatorBody }}</p><a class="world-button studio-open" :href="path('/guide/creator-kit')">{{ t.creatorLink }} <span aria-hidden="true">→</span></a><p class="studio-note">{{ t.creatorNote }}</p></div></div>
       <p class="chapter-more"><a class="more" :href="path('/guide/chat')">{{ t.friendsLink }} →</a></p>

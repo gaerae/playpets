@@ -14,6 +14,7 @@ Short answers first. If something isn't working, go straight to [the troubleshoo
 - Yes. PlayPets reads Codex pet files as they are: a folder with a `pet.json` and a sprite sheet. It plays every action, and the sixteen look directions when the sheet has them.
 - Pets in Codex's pet folder (`~/.codex/pets`) show up in **Invite a friend** on their own. [Bring in more](./import.md) from community sites, a GitHub folder or a folder on your computer.
 - You don't need Codex. If you use the ChatGPT desktop app, keep your pet there too; PlayPets reads the same pet files.
+- Made your pet in the ChatGPT desktop app? [ChatGPT pets on your desktop](../chatgpt-pets.md) shows where its files are and how to bring it in.
 - PlayPets is not affiliated with OpenAI. ChatGPT and Codex are OpenAI's trademarks.
 
 ## Does it cost anything?
@@ -37,6 +38,14 @@ Short answers first. If something isn't working, go straight to [the troubleshoo
 
 - macOS on Apple Silicon and Intel, Windows 10 and 11 on x64 and ARM, and Linux on x64 and arm64 (Ubuntu 22.04 or newer) ([What you need](./install.md#requirements)).
 - Install it from the Microsoft Store, winget or Homebrew, or download the file for your system.
+
+## Can I leave it on all day at work? {#at-work}
+
+- Yes. On the desktop, clicks go through to the window behind, except on a friend or something you set out. Nothing makes a sound unless you click something that rings, like the wind chime.
+- Yard sounds play only while the yard window shows. <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>S</kbd> turns them off (<kbd>Ctrl</kbd> on Windows and Linux).
+- Friends rest longer while no one is with them, and nothing is redrawn while nothing moves. With the yard hidden and three friends on the desktop, PlayPets used 2.3–2.9% of one CPU core on an Apple M2 Pro (measured November 2026).
+- <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>D</kbd> sends everyone back to the yard at once, and the tray menu has the same switch ([Desktop mode](./desktop.md)).
+- When you look over, pat a friend or click its name to chat for a moment.
 
 ## Does it work without the internet?
 

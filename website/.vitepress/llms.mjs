@@ -59,6 +59,8 @@ export function llmsText(root, site, alternateNames) {
       return { title: frontMatter(markdown, 'title'), name, description: frontMatter(markdown, 'description') };
     });
   const entry = ({ title, name, description }) => `- [${title}](${page(name)}): ${description}`;
+  // The page for people who already have a pet from the ChatGPT app or Codex, outside the guide.
+  const pets = read('chatgpt-pets.md');
   const [korean, japanese] = alternateNames;
   return [
     '# PlayPets',
@@ -81,6 +83,10 @@ export function llmsText(root, site, alternateNames) {
         .split(/\n\s*\n/)[0],
     )}`,
     ...listed.map(entry),
+    '',
+    '## ChatGPT and Codex pets',
+    '',
+    `- [${frontMatter(pets, 'title')}](${site}chatgpt-pets): ${frontMatter(pets, 'description')}`,
     '',
     '## Creation tools',
     '',

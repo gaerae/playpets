@@ -14,6 +14,7 @@
 - 네. PlayPets는 Codex 펫 파일을 그대로 읽어요. `pet.json`과 스프라이트 시트가 든 폴더 하나가 펫 하나예요. 모든 동작을 쓰고, 시트에 시선 방향이 있으면 열여섯 방향 시선도 써요.
 - Codex 펫 폴더(`~/.codex/pets`)에 있는 펫은 따로 가져오지 않아도 **친구 초대**에 보여요. 커뮤니티 사이트, GitHub 폴더, 내 컴퓨터 폴더에서 [더 데려올 수 있어요](./import.md).
 - Codex가 없어도 돼요. ChatGPT 데스크톱 앱을 쓴다면 거기 펫도 그대로 두세요. PlayPets는 같은 펫 파일을 읽어요.
+- ChatGPT 데스크톱 앱에서 만든 펫이라면 [ChatGPT 펫을 바탕화면에서](../chatgpt-pets.md)에 파일 위치와 데려오는 방법이 있어요.
 - PlayPets는 OpenAI와 관계없는 앱이에요. ChatGPT와 Codex는 OpenAI의 상표예요.
 
 ## 돈이 드나요?
@@ -37,6 +38,14 @@
 
 - macOS(Apple 실리콘, Intel), Windows 10과 11(x64, ARM), Linux(x64, arm64, Ubuntu 22.04 이상)에서 돌아가요([필요한 환경](./install.md#requirements)).
 - Microsoft Store, winget, Homebrew로 설치하거나, 내 시스템에 맞는 파일을 내려받아요.
+
+## 회사에서 하루 종일 켜 둬도 되나요? {#at-work}
+
+- 네. 바탕화면에서는 친구나 꺼내 둔 것 위가 아니면 클릭이 뒤의 창으로 그대로 가요. 풍경종처럼 울리는 것을 누르지 않으면 소리도 나지 않아요.
+- 놀이터 소리는 놀이터 창이 보일 때만 나요. <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>S</kbd>로 끌 수 있어요(Windows와 Linux에서는 <kbd>Ctrl</kbd>).
+- 곁에 아무도 없으면 친구들이 더 오래 쉬고, 움직이는 것이 없으면 화면을 다시 그리지 않아요. 놀이터를 숨기고 친구 셋을 바탕화면에 두었을 때 Apple M2 Pro에서 CPU 코어 하나의 2.3–2.9%를 썼어요(2026년 11월 측정).
+- <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>D</kbd>를 누르면 모두 한 번에 놀이터로 돌아가요. 트레이 메뉴에도 같은 스위치가 있어요([바탕화면 모드](./desktop.md)).
+- 업무 중 힐링이 필요할 때 친구를 쓰다듬거나 이름을 눌러 잠깐 이야기해 보세요.
 
 ## 인터넷 없이 되나요?
 

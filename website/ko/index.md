@@ -1,7 +1,7 @@
 ---
 layout: page
 title: PlayPets
-titleTemplate: 플레이펫츠, 바탕화면에 친구가 사는 데스크톱 펫
+titleTemplate: 플레이펫츠, 친구가 사는 힐링 데스크톱 펫
 ---
 
 <Landing />

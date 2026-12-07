@@ -8,7 +8,20 @@ export const copy = {
   nativeName: '',
   // Steam's own names, in this language, for Desktop Companion and Idler (store.steampowered.com/tag/browse).
   steamTags: ['桌面伴侣', '挂机游戏'],
-  keywords: ['PlayPets', '桌面宠物', '桌宠', '桌面伴侣', '挂机游戏', '温馨惬意', '放松', 'Codex 宠物', '编码代理'],
+  keywords: [
+    'PlayPets',
+    '桌面宠物',
+    '桌宠',
+    '桌面伴侣',
+    '挂机游戏',
+    '温馨惬意',
+    '放松',
+    '治愈系桌面应用',
+    '上班 治愈',
+    'ChatGPT 宠物',
+    'Codex 宠物',
+    '编码代理',
+  ],
   eyebrow: '适用于 macOS、Windows、Linux 的免费桌面宠物（桌宠）应用',
   download: '下载 PlayPets',
   meet: '看看它们在桌面上',
@@ -35,7 +48,7 @@ export const worldCopy = {
   previewNote: '用应用里的画作做的互动小样。点一下伙伴，它会向你挥手；游戏和天气请到应用里体验。',
   greet: '打个招呼',
   title: ['住在桌面上的伙伴，', '整天陪着你。'],
-  lead: '四位伙伴在画里一样的乐园里玩耍，再蹦到你的桌面上，陪在你工作的旁边。你的 Codex 宠物也能一起来玩。',
+  lead: '四位伙伴在画里一样的乐园里玩耍，再蹦到你的桌面上，上班时也陪在你旁边。偶尔看一眼，就是一点小小的治愈。你的 Codex 宠物也能一起来玩。',
   worldsLead: '四处看看吧：选个地点和季节，跟伙伴打招呼，或者把它们放到桌面上。',
   viewLabel: '伙伴所在的地方',
   views: ['乐园窗口', '桌面'],
@@ -205,7 +218,7 @@ export const sections = {
   codexPlusTitle: ['已经有 ChatGPT 宠物？', '直接带过来。'],
   codexPlusLead:
     'PlayPets 直接读取为 ChatGPT 和 Codex 制作的宠物文件（pet.json 和精灵图）。在 ChatGPT 应用里只有一只宠物提示对话进度；这里最多 12 位一起玩、互相聊天，还会陪着多种编码代理。',
-  codexPlusLink: '带来你的 Codex 宠物',
+  codexPlusLink: '如何带来你的 ChatGPT 或 Codex 宠物',
   discoveryGuide: '看看都能发现什么',
   galleryCreate: '用这位伙伴来创作',
   galleryDownload: '下载文件',
@@ -247,7 +260,7 @@ export const sections = {
   heroAgentsMore: '等',
   desk: {
     title: '跳出窗口，来到桌面',
-    lead: '打开“在桌面上显示”，伙伴们就从乐园窗口里蹦出来。它们在其他应用前面走来走去，你打字时就歇一会儿，眼睛还会跟着鼠标转。',
+    lead: '打开“在桌面上显示”，伙伴们就从乐园窗口里蹦出来。它们在其他应用前面走来走去，点击照样落到后面的窗口上，眼睛还会跟着鼠标转。',
     points: [
       [
         'desktop',
@@ -257,8 +270,8 @@ export const sections = {
       ['gift', '花园也跟出来', '礼物、花和树都能摆到伙伴身边。傍晚灯笼会亮起来，点一下风铃就会叮当作响。'],
       [
         'hourglass',
-        '工作时很安静',
-        '身边没人时伙伴会多歇一会儿，没有东西在动就不重画画面。更喜欢窗口？把乐园缩到 300 × 210，再设为始终置顶。',
+        '上班开着也安静',
+        '桌面上只有点了风铃这类会响的东西才有声音，身边没人时伙伴会多歇一会儿。更喜欢窗口？把乐园缩到 300 × 210，再设为始终置顶。',
       ],
       ['laptop', '陪着编码代理', 'Claude Code、Codex 等编码代理工作时，伙伴会告诉你它在做什么，完成后一起欢呼。'],
     ],

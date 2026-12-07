@@ -6,6 +6,8 @@ description: Import a pet from a pet page address on a community site, or from a
 
 The starter pets and the pets in Codex's pet folder (`~/.codex/pets`) show up in **Invite a friend** on their own. Any other pet has to be imported.
 
+Made your pet in the ChatGPT desktop app? [ChatGPT pets on your desktop](../chatgpt-pets.md) has the steps from there.
+
 ::: tip At a glance
 | From | Use | Kept in |
 |---|---|---|

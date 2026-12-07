@@ -10,7 +10,18 @@ export const copy = {
   // Steam's own names, in this language, for Desktop Companion and Idler (store.steampowered.com/tag/browse,
   // checked 2026-11-27); Cozy and Relaxing are its tags too and only join the keywords.
   steamTags: ['Desktop Companion', 'Idler'],
-  keywords: ['PlayPets', 'desktop pet', 'Desktop Companion', 'Idler', 'Cozy', 'Relaxing', 'Codex pets', 'coding agent'],
+  keywords: [
+    'PlayPets',
+    'desktop pet',
+    'Desktop Companion',
+    'Idler',
+    'Cozy',
+    'Relaxing',
+    'desktop pet for work',
+    'ChatGPT pets',
+    'Codex pets',
+    'coding agent',
+  ],
   eyebrow: 'Free desktop pet app for macOS, Windows and Linux',
   download: 'Download PlayPets',
   meet: 'See them on your desktop',
@@ -38,7 +49,7 @@ export const worldCopy = {
     'An interactive scene sample with the app’s artwork. Select a friend to wave; games and weather live in the app.',
   greet: 'Say hello',
   title: ['Little friends on your desktop,', 'keeping you company all day.'],
-  lead: 'Four friends play in a painted yard, then hop out onto your desktop and stay beside your work. Your Codex pets can come and play too.',
+  lead: 'Four friends play in a painted yard, then hop out onto your desktop and keep you company while you work: a glance their way is a small break. Your Codex pets can come and play too.',
   worldsLead: 'Look around: pick a place and a season, say hello to a friend, or let them out onto the desktop.',
   viewLabel: 'Where your friends are',
   views: ['Yard window', 'On the desktop'],
@@ -226,7 +237,7 @@ export const sections = {
   codexPlusTitle: ['Have ChatGPT pets?', 'Bring them along.'],
   codexPlusLead:
     'PlayPets reads pet files made for ChatGPT and Codex (pet.json and a sprite sheet) as they are. In the ChatGPT app one pet follows your threads; here up to 12 play, talk to each other and keep several coding agents company.',
-  codexPlusLink: 'Bring in your Codex pets',
+  codexPlusLink: 'How to bring your ChatGPT or Codex pet',
   discoveryGuide: 'See what you can discover',
   galleryCreate: 'Create with this friend',
   galleryDownload: 'Download',
@@ -270,7 +281,7 @@ export const sections = {
   heroAgentsMore: 'and more',
   desk: {
     title: 'Out of the window, onto your desktop',
-    lead: 'Turn on Show on desktop and your friends hop out of the yard window. They wander in front of your other apps, rest while you type, and their eyes follow your pointer.',
+    lead: 'Turn on Show on desktop and your friends hop out of the yard window. They wander in front of your other apps while your clicks go through to the window behind, and their eyes follow your pointer.',
     points: [
       [
         'desktop',
@@ -284,8 +295,8 @@ export const sections = {
       ],
       [
         'hourglass',
-        'Quiet while you work',
-        'Friends rest longer while no one is with them, and nothing is redrawn until something moves. Prefer a window? Shrink the yard to 300 × 210 and keep it on top.',
+        'On all day at work',
+        'The desktop makes a sound only when you click something that rings, like the wind chime, and friends rest longer while no one is with them. Prefer a window? Shrink the yard to 300 × 210 and keep it on top.',
       ],
       [
         'laptop',

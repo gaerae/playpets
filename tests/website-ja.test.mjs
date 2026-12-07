@@ -165,7 +165,12 @@ test('every FAQ is also read as questions and answers, and only the FAQ', async 
     assert.equal(attrs.type, 'application/ld+json');
     const data = JSON.parse(json);
     assert.equal(data['@type'], 'FAQPage');
-    const questions = [...markdown.matchAll(/^## (.+)$/gm)].map(([, title]) => title);
+    // A heading's own id ({#at-work}) is for links, not part of the question.
+    const questions = [...markdown.matchAll(/^## (.+)$/gm)].map(([, title]) => title.replace(/\s*\{#[\w-]+\}$/, ''));
+    assert.ok(
+      data.mainEntity.every(entry => !entry.name.includes('{#')),
+      dir || 'en',
+    );
     assert.deepEqual(
       data.mainEntity.map(entry => entry.name),
       questions,

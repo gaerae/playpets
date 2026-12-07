@@ -62,9 +62,9 @@ test('the first screen names the coding agents and every question on the landing
   const landing = read('website/.vitepress/theme/Landing.vue');
   assert.match(landing, /class="hero-agents" :href="path\('\/guide\/agents'\)"/);
   assert.ok(landing.indexOf('class="hero-agents"') < landing.indexOf('<WorldPreview'));
-  // "Have ChatGPT pets?" is answered by the link to importing them, once.
-  assert.match(landing, /class="codex-note">\{\{ t\.diffNote \}\} <a :href="path\('\/guide\/import'\)">/);
-  assert.equal(landing.match(/path\('\/guide\/import'\)/g).length, 1);
+  // "Have ChatGPT pets?" is answered by the page for them, once.
+  assert.match(landing, /class="codex-note">\{\{ t\.diffNote \}\} <a :href="path\('\/chatgpt-pets'\)">/);
+  assert.equal(landing.match(/path\('\/chatgpt-pets'\)/g).length, 1);
   // A phone gets the small chat window, whose words stay readable at that width.
   assert.match(landing, /<source media="\(max-width: 640px\)" :srcset="shotUrl\('mini-chat'\)"/);
 });
@@ -150,7 +150,7 @@ test("lower on the landing, a compact block sets a Codex pet's features beside P
   // The Codex column is dated and sourced, and the difference from OpenAI's feature sits under it.
   assert.match(landing, /href="https:\/\/learn\.chatgpt\.com\/docs\/pets">\{\{ t\.compare\.source \}\}/);
   assert.match(landing, /class="codex-note">\{\{ t\.diffNote \}\}/);
-  assert.match(landing, /path\('\/guide\/import'\)">\{\{ t\.codexPlusLink \}\}/);
+  assert.match(landing, /path\('\/chatgpt-pets'\)">\{\{ t\.codexPlusLink \}\}/);
   const en = (await import('../website/.vitepress/theme/landing-en.ts')).sections.compare;
   for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
     const { copy, sections } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
@@ -1000,5 +1000,68 @@ test('the Japanese and Chinese hero headline keeps its two halves whole on narro
       new RegExp(`html\\[lang\\^="${lang}"\\] \\.hero h1 span(,[^{]*)?\\s*\\{\\s*display: block;`),
       lang,
     );
+  }
+});
+
+// People look for a calm, cozy app to leave on while they work. Each landing says so in its own
+// words where a search result and a person read it, once or twice, and only what the app does.
+test('each landing says it is a cozy app to leave on while you work, without stuffing, in every language', async () => {
+  const config = read('website/.vitepress/config.mts');
+  const descriptions = [...config.matchAll(/^ {6}description:\s*'([^']+)'/gm)].map(([, d]) => d);
+  const WORDS = {
+    en: { title: /cozy/i, description: /relaxing/i, work: /work/i, phrases: [/cozy/gi, /relaxing/gi] },
+    ko: { title: /힐링/, description: /바탕화면 힐링/, work: /회사|업무/, phrases: [/힐링/g] },
+    ja: { title: /癒し/, description: /癒し/, work: /仕事/, phrases: [/癒し/g] },
+    'zh-hans': { title: /治愈/, description: /治愈/, work: /上班|工作/, phrases: [/治愈/g] },
+  };
+  const { appStructuredData } = await import('../website/.vitepress/locale-head.mjs');
+  for (const [i, lang] of ['en', 'ko', 'ja', 'zh-hans'].entries()) {
+    const { copy, worldCopy, sections } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
+    const page = read(`website/${lang === 'en' ? '' : `${lang}/`}index.md`);
+    const template = page.match(/^titleTemplate: (.+)$/m)[1];
+    const words = WORDS[lang];
+    assert.match(template, words.title, `${lang}: title`);
+    assert.match(descriptions[i], words.description, `${lang}: description`);
+    assert.match(descriptions[i], words.work, `${lang}: description says at work`);
+    assert.match(worldCopy.lead, words.work, `${lang}: hero lead says at work`);
+    // Each phrase once or twice in what a result shows, never more.
+    for (const phrase of words.phrases)
+      for (const [what, text] of [
+        ['title', template],
+        ['description', descriptions[i]],
+        ['hero', [copy.eyebrow, ...worldCopy.title, worldCopy.lead].join(' ')],
+      ])
+        assert.ok((text.match(phrase) ?? []).length <= 2, `${lang}: ${what} repeats ${phrase}`);
+    // The structured data names the kind of app in Steam's tags and the landing's keywords.
+    const [[, , json]] = appStructuredData(`${lang === 'en' ? '' : `${lang}/`}index.md`, 'https://example.org/', {
+      description: descriptions[i],
+      version: '0.0.0',
+      genre: copy.steamTags,
+      keywords: copy.keywords,
+    });
+    const data = JSON.parse(json);
+    for (const tag of ['Desktop Companion', 'Idler', 'Cozy', 'Relaxing'])
+      assert.ok(data.genre.includes(tag), `${lang}: ${tag}`);
+    assert.equal(data.keywords, copy.keywords.join(', '), lang);
+    // Friends rest while nobody is with them; nothing in the app watches the keyboard.
+    assert.doesNotMatch(sections.desk.lead, /type|타자|入力している|打字/, `${lang}: no typing claim`);
+  }
+  assert.match(config, /keywords: landing\.keywords,/);
+});
+
+// "Can I keep it on at work?" has an answer in every FAQ, with the measured number and where it
+// was measured, and the desktop guide for the switches.
+test('every FAQ answers whether it can stay on all day at work, with a measured number', () => {
+  const performance = read('docs/standards/performance.md');
+  assert.match(performance, /desktop only \(yard hidden\) 4\.4–5\.1% before, 2\.3–2\.9% after/);
+  for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
+    const faq = read(`website/${lang === 'en' ? '' : `${lang}/`}guide/faq.md`);
+    const at = faq.search(/^## .*\{#at-work\}$/m);
+    assert.ok(at >= 0, `${lang}: an at-work question`);
+    const answer = faq.slice(at).split(/\n## /)[0];
+    assert.match(answer, /2\.3–2\.9\s?%/, `${lang}: the measured share of one core`);
+    assert.match(answer, /M2 Pro/, `${lang}: where it was measured`);
+    assert.match(answer, /\]\(\.\/desktop\.md/, `${lang}: links the desktop guide`);
+    assert.match(answer, /<kbd>Shift<\/kbd> <kbd>S<\/kbd>/, `${lang}: the sounds shortcut`);
   }
 });
