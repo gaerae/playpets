@@ -112,7 +112,7 @@ import { resizeTrails, setupTrails, trailsCheck, trailsSeen } from './yard/trail
 import { cancelTreeVisit, setupTreeMoments, syncTreeMoments, treeMomentTick } from './yard/tree-moments.js';
 import { release } from './yard/trips.js';
 import { refitViewing, setupViewing, viewing, viewingTick } from './yard/viewing.js';
-import { bubble, place, setupViews, syncView, syncViews } from './yard/views.js';
+import { bubble, place, refitYard, setupViews, syncView, syncViews } from './yard/views.js';
 import { liftWalkMark, setupWalkHere } from './yard/walk-here.js';
 import { drawWelcome, setupWelcome } from './yard/welcome.js';
 import { setupWinter } from './yard/winter.js';
@@ -173,7 +173,8 @@ setupNotices();
 setupToast();
 setupProblemReports();
 setupInteractions();
-setupWindow();
+// The small layout leaves less room under the field, so the yard stands everything again.
+setupWindow({ compactChanged: refitYard });
 setupTabs({ beforeOpen: cancelDiscovery });
 setupControls({
   openChat,

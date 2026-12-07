@@ -41,6 +41,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 ### Fixed
 
 - Dragging across the names in the menu at the bottom right, or in the panels it opens, no longer selects their text.
+- When the window turns small or large again, a friend standing still no longer stays drawn over a friend in front of it until it moves, and gifts stand on the new floor, which Linux could leave behind.
 - Grok Build's terminal hooks that name their event in camelCase (`hookEventName`) show on its friend again, and a Qoder turn that ends on a rate limit or a sign-in error says so instead of a plain error.
 - In Korean, a friend whose name ends in an English r, such as Clover, takes the particle for a name that ends in a vowel, as the name is read aloud.
 - On Christmas night a friend walking behind the grand tree no longer cuts it down to a box with only part of the tree showing; the tree stays whole and only fades a little round the friend.
