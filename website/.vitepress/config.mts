@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { sep } from 'node:path';
 import { defineConfig } from 'vitepress';
 import { websiteNotices } from '../../scripts/licenses-lib.mjs';
 import { sitemapSources, unusedShots } from '../../scripts/site-lib.mjs';
+import { llmsText } from './llms.mjs';
 import {
   alternateLinks,
   appStructuredData,
@@ -400,7 +401,7 @@ export default defineConfig({
   // The share card in the page's language: og.png for English, og-<language>.png for the others,
   // with the page's own title, description, address (clean URLs: no .html, index → the folder)
   // and locale.
-  transformHead({ pageData, title, description }) {
+  transformHead({ siteData, pageData, title, description }) {
     // Served for every wrong address: not a page of its own to index, share or translate.
     if (pageData.relativePath === '404.md') return [['meta', { name: 'robots', content: 'noindex' }]];
     const lang = pageData.relativePath.match(/^(ko|ja|zh-hans)\//)?.[1];
@@ -409,6 +410,8 @@ export default defineConfig({
     const landing = LANDING_COPY[lang ?? 'en'];
     const locale = lang === 'ko' ? 'ko_KR' : lang === 'ja' ? 'ja_JP' : lang === 'zh-hans' ? 'zh_CN' : 'en_US';
     return [
+      // Bing reads the language from this tag more than from <html lang>.
+      ['meta', { 'http-equiv': 'content-language', content: siteData.locales[lang ?? 'root'].lang }],
       ['link', { rel: 'canonical', href: url }],
       ...alternateLinks(pageData.relativePath, site, path => existsSync(new URL(`../${path}`, import.meta.url))),
       ['meta', { property: 'og:title', content: title }],
@@ -424,6 +427,10 @@ export default defineConfig({
         genre: landing.steamTags,
       }),
       ...siteStructuredData(pageData.relativePath, site, landing.nativeName),
+      // Agents find llms.txt through a link far more often than by guessing its address.
+      ...(/^(?:(?:ko|ja|zh-hans)\/)?index\.md$/.test(pageData.relativePath)
+        ? [['link', { rel: 'alternate', type: 'text/plain', title: 'llms.txt', href: `${site}llms.txt` }]]
+        : []),
       ...landingKeywords(pageData.relativePath, landing.keywords),
       ...faqStructuredData(pageData.relativePath, source(pageData.relativePath)),
     ];
@@ -446,6 +453,11 @@ export default defineConfig({
   // ones and the few a release page pins. The rest stay out of the deploy, which grows by a capture
   // each release and otherwise outlasts GitHub Pages' deploy timeout.
   buildEnd({ outDir }) {
+    // The summary for answer engines, made from the FAQ and the guide as they are in this build.
+    writeFileSync(
+      `${outDir}/llms.txt`,
+      llmsText(new URL('../', import.meta.url), site, [koCopy.nativeName, jaCopy.nativeName]),
+    );
     const shots = `${outDir}/shots`;
     if (!existsSync(shots)) return;
     const texts = readdirSync(outDir, { recursive: true, encoding: 'utf8' })

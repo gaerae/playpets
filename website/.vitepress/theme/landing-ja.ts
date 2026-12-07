@@ -30,6 +30,7 @@ export const copy = {
   privacyBody:
     '友だちと設定はお使いのパソコンに保存されます。会話は接続したAIに送られ、そのサービスのデータポリシーが適用されます。PlayPetsが会話の履歴をファイルに残すことはありません。',
   releaseLabel: 'バージョンとリリースノート',
+  faqLink: 'インストール前に気になることはFAQで',
 };
 export const worldCopy = {
   places: ['丘の庭', '自然の庭', '湖畔の家', 'ガーデン工房'],

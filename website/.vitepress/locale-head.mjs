@@ -75,7 +75,7 @@ export const landingKeywords = (relativePath, keywords) =>
 const jsonLd = data => ['script', { type: 'application/ld+json' }, JSON.stringify(data).replaceAll('<', '\\u003c')];
 
 // Markdown read as the words a person sees: links keep their text, emphasis and code marks go.
-const plainText = markdown =>
+export const plainText = markdown =>
   markdown
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')

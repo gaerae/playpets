@@ -63,7 +63,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The landing page says what granting a friend's wish brings: it grows a little closer and sometimes brings a gift.
 - The guide says a snowman can be built as often as you like.
 - The guide says the Microsoft Store version shows a waiting update without a version number.
-- Under its first screen the landing has a map of every section, with links to the guide, the studios, the FAQ and the release notes. The guide and the landing open the Character and Background studios with a button that says it opens a tool page of its own and what you do there, and each studio links back to the guide and the landing. Search results get a shorter title and description for the landing, the studios, the play and settings guides, and release pages whose headline is long, in each language.
+- Under its first screen the landing has a map of every section, with links to the guide, the studios, the FAQ and the release notes. The guide and the landing open the Character and Background studios with a button that says it opens a tool page of its own and what you do there, and each studio links back to the guide and the landing. Search results get a shorter title and description for the landing, the studios, the play and settings guides, and release pages whose headline is long, in each language. The FAQ now answers whether you need an AI account or key and which computers PlayPets runs on, and the landing's download section links to it. `llms.txt` is built from the FAQ and the guide, so it stays in step with them.
 
 ## [1.10.2] - 2026-11-30
 

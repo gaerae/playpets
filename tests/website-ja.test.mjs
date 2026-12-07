@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { llmsText } from '../website/.vitepress/llms.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 test('Japanese landing uses Japanese fonts and keeps phrases whole when it breaks lines', () => {
@@ -237,14 +238,58 @@ test('every guide page’s own description fits a search result, in every langua
     }
 });
 
-test('crawlers find the sitemap, and answer engines get a short summary of the app', () => {
+test('crawlers find the sitemap, and answer engines get a summary made from the site’s own pages', () => {
   const site = JSON.parse(read('package.json')).homepage;
   assert.match(read('website/public/robots.txt'), new RegExp(`^Sitemap: ${site}sitemap\\.xml$`, 'm'));
-  const llms = read('website/public/llms.txt');
-  assert.match(llms, /^# PlayPets$/m);
-  for (const fact of ['Codex pet', 'Claude Code', 'Gemini CLI', 'Cursor', 'MIT', 'not affiliated with OpenAI'])
+  // Built at the end of the site build from the FAQ and the guide, so it never drifts from them.
+  assert.ok(!existsSync(new URL('../website/public/llms.txt', import.meta.url)), 'no hand-written llms.txt');
+  assert.match(read('website/.vitepress/config.mts'), /writeFileSync\(\s*`\$\{outDir\}\/llms\.txt`,\s*llmsText\(/);
+  assert.match(
+    read('website/.vitepress/config.mts'),
+    /rel: 'alternate', type: 'text\/plain', title: 'llms\.txt', href: `\$\{site\}llms\.txt`/,
+  );
+  const names = ['ko', 'ja'].map(
+    lang => read(`website/.vitepress/theme/landing-${lang}.ts`).match(/nativeName: '(.+?)'/)[1],
+  );
+  const llms = llmsText(new URL('../website/', import.meta.url), site, names);
+  assert.match(llms, /^# PlayPets\n\n> PlayPets is a free, open-source desktop pet app/);
+  for (const fact of [
+    'Codex pet',
+    'Claude Code',
+    'Gemini CLI',
+    'Cursor',
+    'MIT',
+    'not affiliated with OpenAI',
+    ...names,
+  ])
     assert.ok(llms.includes(fact), fact);
-  for (const page of ['guide/faq', 'guide/import', 'guide/agents']) assert.ok(llms.includes(`${site}${page}`), page);
+  for (const [, question] of read('website/guide/faq.md').matchAll(/^## (.+?)(?: \{#.*\})?$/gm))
+    assert.ok(llms.includes(`### ${question}`), question);
+  for (const page of readdirSync(new URL('../website/guide', import.meta.url)).filter(
+    f => f.endsWith('.md') && f !== 'index.md',
+  ))
+    assert.ok(llms.includes(`](${site}guide/${page.replace(/\.md$/, '')})`), page);
+  for (const lang of ['ko/', 'ja/', 'zh-hans/']) assert.ok(llms.includes(`${site}${lang}`), lang);
+  assert.doesNotMatch(llms, /\]\(\.\/|<Since|\{#|\*\*/, 'links are whole addresses and the text is plain');
+});
+
+// Answer engines quote the first sentence under a question, so the questions people ask before
+// downloading each open with a plain answer, in every language.
+test('every FAQ answers whether an AI key is needed and which computers it runs on', () => {
+  for (const [dir, key, systems] of [
+    ['', /^## Do I need an AI account or API key\?\n\n- No\./m, /^## Which computers does it run on\?\n\n- macOS/m],
+    ['ko/', /^## AI 계정이나 API 키가 필요한가요\?\n\n- 아니요\./m, /^## 어떤 컴퓨터에서 쓸 수 있나요\?\n\n- macOS/m],
+    ['ja/', /^## AIのアカウントやAPIキーは必要ですか？\n\n- いいえ。/m, /^## どのパソコンで使えますか？\n\n- macOS/m],
+    ['zh-hans/', /^## 需要 AI 账号或 API 密钥吗？\n\n- 不需要。/m, /^## 能在哪些电脑上用？\n\n- macOS/m],
+  ]) {
+    const faq = read(`website/${dir}guide/faq.md`);
+    assert.match(faq, key, dir || 'en');
+    assert.match(faq, systems, dir || 'en');
+  }
+});
+
+test('Bing reads each page’s language from a content-language tag as well as html lang', () => {
+  assert.match(read('website/.vitepress/config.mts'), /\['meta', \{ 'http-equiv': 'content-language', content: /);
 });
 
 test('every FAQ opens with what PlayPets is and how it relates to Codex pets', () => {

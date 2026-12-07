@@ -903,3 +903,13 @@ test('each landing’s title and description fit a search result, in every langu
     assert.ok(room(descriptions[i]) >= 110, `${lang}: description says enough (${room(descriptions[i])})`);
   }
 });
+
+// The questions people ask before installing (cost, AI key, systems, privacy) are answered beside
+// the last download button, not only in the guide.
+test('the download section links the FAQ in every language', () => {
+  const landing = read('website/.vitepress/theme/Landing.vue');
+  const section = landing.slice(landing.indexOf('id="download"'));
+  assert.match(section, /<div class="closing-links"><a :href="path\('\/guide\/faq'\)">\{\{ t\.faqLink \}\}<\/a>/);
+  for (const lang of ['en', 'ko', 'ja', 'zh-hans'])
+    assert.match(read(`website/.vitepress/theme/landing-${lang}.ts`), /^ {2}faqLink: '.+',$/m, lang);
+});

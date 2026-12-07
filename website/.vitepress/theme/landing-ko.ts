@@ -29,6 +29,7 @@ export const copy = {
   privacyBody:
     '친구와 설정은 내 컴퓨터에 저장돼요. 대화 내용은 내가 연결한 AI로 보내지고, 그 서비스의 데이터 정책이 적용돼요. PlayPets는 대화 기록을 파일로 저장하지 않아요.',
   releaseLabel: '버전과 변경 사항',
+  faqLink: '설치 전 궁금한 점은 FAQ에 있어요',
 };
 export const worldCopy = {
   places: ['언덕 정원', '자연 정원', '호숫가 집', '정원 공방'],

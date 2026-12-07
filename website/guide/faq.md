@@ -14,6 +14,7 @@ Short answers first. If something isn't working, go straight to [the troubleshoo
 - Yes. PlayPets reads Codex pet files as they are: a folder with a `pet.json` and a sprite sheet. It plays every action, and the sixteen look directions when the sheet has them.
 - Pets in Codex's pet folder (`~/.codex/pets`) show up in **Invite a friend** on their own. [Bring in more](./import.md) from community sites, a GitHub folder or a folder on your computer.
 - You don't need Codex. If you use the ChatGPT desktop app, keep your pet there too; PlayPets reads the same pet files.
+- PlayPets is not affiliated with OpenAI. ChatGPT and Codex are OpenAI's trademarks.
 
 ## Does it cost anything?
 
@@ -26,6 +27,17 @@ Short answers first. If something isn't working, go straight to [the troubleshoo
 | Local Ollama model | Runs on your computer, no hosted inference fees |
 | API-key connections, compatible servers, Ollama cloud models | Their provider's billing |
 
+## Do I need an AI account or API key?
+
+- No. Friends play, garden, fish and go out onto the desktop with no AI at all.
+- To chat, connect one AI. A signed-in Claude Code or Codex CLI, or an Ollama model on your computer, needs no API key ([AI connections](./chat.md#kinds-of-ai-connections)).
+- An API key you do add stays in your system's secure storage.
+
+## Which computers does it run on?
+
+- macOS on Apple Silicon and Intel, Windows 10 and 11 on x64 and ARM, and Linux on x64 and arm64 (Ubuntu 22.04 or newer) ([What you need](./install.md#requirements)).
+- Install it from the Microsoft Store, winget or Homebrew, or download the file for your system.
+
 ## Does it work without the internet?
 
 | Works offline | Needs the internet |
@@ -35,7 +47,7 @@ Short answers first. If something isn't working, go straight to [the troubleshoo
 
 ## Does my code or my prompt go to the pet?
 
-- [Coding-agent hooks](./agents.md) omit user prompts and tool inputs.
+- Your prompts and tool inputs don't: [coding-agent hooks](./agents.md) leave them out.
 - The local bridge uses `127.0.0.1` and token authentication.
 - Short completion or notification reports, including a clipped agent answer, may contain work details. They can be included in a friend’s conversation with your chosen AI provider.
 - Review what you send through terminal or MCP messages.
