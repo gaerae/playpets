@@ -188,6 +188,53 @@ test('a release page is titled with its version and headline', async () => {
   assert.equal(releaseTitle({ version: '1.4.0', headline: 'Gifts from friends' }), '1.4.0: Gifts from friends');
   assert.equal(releaseTitle({ version: '1.4.0' }), '1.4.0');
   assert.equal(releaseTitle({ title: 'Guide' }), undefined);
+  // A headline too long for a search result leaves the title to the version and the words for
+  // release notes in the page's language; the page and the release lists still show the headline.
+  const long = 'Flowers in patches, and things that answer a click';
+  assert.equal(releaseTitle({ version: '1.10.1', headline: long }), '1.10.1 release notes');
+  assert.equal(
+    releaseTitle({ version: '0.1.0', headline: '첫 공개 버전: 놀이터, 바탕화면 모드, AI 대화' }, 'ko'),
+    '0.1.0 변경 사항',
+  );
+  assert.equal(
+    releaseTitle({ version: '0.1.0', headline: '初めての公開版：庭、デスクトップ、AI会話、連携' }, 'ja'),
+    '0.1.0 リリースノート',
+  );
+  assert.equal(
+    releaseTitle({ version: '0.1.0', headline: '首个公开版本：乐园、桌面模式、AI 对话、编码代理联动' }, 'zh-hans'),
+    '0.1.0 更新说明',
+  );
+});
+
+// A search result shows about 60 letters of a title; a Chinese, Japanese or Korean character takes
+// about two letters' room. Every release page's title fits, with the site's name after it.
+test('every release page’s title fits a search result, in every language', async () => {
+  const { releaseTitle } = await import('../website/.vitepress/locale-head.mjs');
+  const room = text => [...text].reduce((n, c) => n + (c.codePointAt(0) >= 0x2e80 ? 2 : 1), 0);
+  for (const [dir, lang] of [
+    ['', 'en'],
+    ['ko/', 'ko'],
+    ['ja/', 'ja'],
+    ['zh-hans/', 'zh-hans'],
+  ]) {
+    const folder = `website/${dir}releases`;
+    for (const name of readdirSync(new URL(`../${folder}`, import.meta.url)).filter(f => /^\d.*\.md$/.test(f))) {
+      const front = read(`${folder}/${name}`).match(/^---\n([\s\S]*?)\n---/)[1];
+      const field = key => front.match(new RegExp(`^${key}: "?(.*?)"?$`, 'm'))?.[1];
+      const title = `${field('title') ?? releaseTitle({ version: field('version'), headline: field('headline') }, lang)} | PlayPets`;
+      assert.ok(room(title) <= 60, `${dir}${name}: ${title} (${room(title)})`);
+    }
+  }
+});
+
+// The front matter's own description is what a search result shows: each fits whole, in every language.
+test('every guide page’s own description fits a search result, in every language', () => {
+  const room = text => [...text].reduce((n, c) => n + (c.codePointAt(0) >= 0x2e80 ? 2 : 1), 0);
+  for (const dir of ['', 'ko/', 'ja/', 'zh-hans/'])
+    for (const name of readdirSync(new URL(`../website/${dir}guide`, import.meta.url)).filter(f => f.endsWith('.md'))) {
+      const description = read(`website/${dir}guide/${name}`).match(/^description: "?(.*?)"?$/m)?.[1];
+      if (description) assert.ok(room(description) <= 160, `${dir}guide/${name} (${room(description)})`);
+    }
 });
 
 test('crawlers find the sitemap, and answer engines get a short summary of the app', () => {

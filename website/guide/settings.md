@@ -1,5 +1,5 @@
 ---
-description: Language and startup, friends and AI, About and app updates, menus and shortcuts, quitting, the data folder and environment variables, and what PlayPets saves and what it doesn't
+description: Language and startup, friends and AI, updates, menus and shortcuts, quitting, the data folder, and what PlayPets saves and what it doesn't
 ---
 
 # Settings

@@ -89,9 +89,10 @@ const plainText = markdown =>
 // letters' room. A longer description is cut at a word (anywhere in CJK).
 const DESCRIPTION_ROOM = 160;
 const room = char => (char.codePointAt(0) >= 0x2e80 ? 2 : 1);
+const textRoom = text => [...text].reduce((n, char) => n + room(char), 0);
 function clamp(text) {
   const chars = [...text];
-  if (chars.reduce((n, char) => n + room(char), 0) <= DESCRIPTION_ROOM) return text;
+  if (textRoom(text) <= DESCRIPTION_ROOM) return text;
   let used = 1;
   const kept = chars.findIndex(char => (used += room(char)) > DESCRIPTION_ROOM);
   const cut = chars.slice(0, kept).join('');
@@ -145,7 +146,14 @@ export function faqStructuredData(relativePath, markdown) {
 }
 
 // A release page's title: "1.4.0: Gifts from friends" says more in a result than the bare version.
-export function releaseTitle(frontmatter) {
+// A headline too long for a result's 60 letters, with " | PlayPets" after it, leaves the title to
+// the version and the words for release notes; the page and the release lists still show it.
+const TITLE_ROOM = 60;
+const RELEASE_NOTES = { en: 'release notes', ko: '변경 사항', ja: 'リリースノート', 'zh-hans': '更新说明' };
+export function releaseTitle(frontmatter, lang = 'en') {
   if (!frontmatter.version) return undefined;
-  return frontmatter.headline ? `${frontmatter.version}: ${frontmatter.headline}` : String(frontmatter.version);
+  const version = String(frontmatter.version);
+  if (!frontmatter.headline) return version;
+  const full = `${version}: ${frontmatter.headline}`;
+  return textRoom(`${full} | PlayPets`) <= TITLE_ROOM ? full : `${version} ${RELEASE_NOTES[lang]}`;
 }
