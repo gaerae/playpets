@@ -400,15 +400,15 @@
   }
 }
 /* and, once it has passed, stars along its way twinkle one after another, each a small four-point
-   glint that swells and fades. */
+   glint that swells and fades, sized with the sleigh's box so it stays small in a small window. */
 .xmas-star-glint {
   position: absolute;
-  width: 34px;
+  width: 27%;
   aspect-ratio: 1;
   translate: -50% -50%;
   background:
-    linear-gradient(90deg, #fff6d800 20%, #fffaea 50%, #fff6d800 80%) center / 100% 3px no-repeat,
-    linear-gradient(0deg, #fff6d800 20%, #fffaea 50%, #fff6d800 80%) center / 3px 100% no-repeat,
+    linear-gradient(90deg, #fff6d800 20%, #fffaea 50%, #fff6d800 80%) center / 100% 9% no-repeat,
+    linear-gradient(0deg, #fff6d800 20%, #fffaea 50%, #fff6d800 80%) center / 9% 100% no-repeat,
     radial-gradient(circle, #fffdf2 0 9%, #ffe2a8dd 18%, #ffe2a800 40%);
   opacity: 0;
   animation: xmas-star-glint 1.8s ease-in-out both;

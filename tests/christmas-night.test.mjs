@@ -622,6 +622,48 @@ test('the moon glows as the sleigh crosses it, then stars twinkle in turn, and a
   assert.equal(glow().length, 0, 'gone with the flight');
 });
 
+// The stars are placed in shares of the sleigh's box from the moon. In a narrow window the moon
+// stands near the edge and the sleigh keeps its size, so the spread draws in to stay in view; a
+// wide yard keeps it as it is.
+async function starsAt(ctx, yardWidth, moonX) {
+  const parts = await sleighYard(ctx),
+    { document, nodes } = parts,
+    box = { left: moonX, top: 86, width: 124, height: 64, right: moonX + 124, bottom: 150 },
+    none = { left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 };
+  nodes.get('yard').getBoundingClientRect = () => ({
+    ...none,
+    width: yardWidth,
+    height: 900,
+    right: yardWidth,
+    bottom: 900,
+  });
+  const make = document.createElement;
+  document.createElement = tag => {
+    const el = make(tag);
+    el.getBoundingClientRect = () => ({ ...(el.classList.contains('xmas-glow') ? box : none) });
+    return el;
+  };
+  ctx.mock.timers.tick(1000);
+  ctx.mock.timers.tick(1200);
+  const [glow] = nodes.get('yard').children.filter(c => c.classList?.contains('xmas-glow') && !c.removed);
+  return glow.children
+    .filter(c => c.classList.contains('xmas-star-glint'))
+    .map(c => moonX + (parseFloat(c.style.left) / 100) * box.width);
+}
+test('the stars after the sleigh stay inside a narrow yard', async ctx => {
+  const xs = await starsAt(ctx, 500, 196);
+  assert.ok(xs.length >= 8);
+  assert.ok(
+    xs.every(x => x >= 0.14 * 124 && x <= 500 - 0.14 * 124),
+    xs.map(Math.round).join(),
+  );
+});
+test('a wide yard keeps the whole spread of the stars', async ctx => {
+  const xs = await starsAt(ctx, 1400, 560);
+  assert.ok(Math.min(...xs) <= 560 - 2.5 * 124, xs.map(Math.round).join());
+  assert.ok(Math.max(...xs) >= 560 + 1.4 * 124, xs.map(Math.round).join());
+});
+
 test('a restart the same night after the sleigh brings no second one', async ctx => {
   const { sleigh, moon } = await sleighYard(ctx, {
     before: ({ storage }) => storage.setItem('xmas-sleigh', '2026-12-24'),

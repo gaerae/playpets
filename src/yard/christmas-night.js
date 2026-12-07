@@ -453,17 +453,34 @@ function lightSky() {
   glow = span('xmas-glow');
   glow.setAttribute('aria-hidden', 'true');
   glow.append(span('xmas-moonglow'));
-  TWINKLES.forEach(([x, y], i) => {
-    const star = span('xmas-star-glint');
-    star.style.left = percent(x);
-    star.style.top = percent(y);
-    star.style.animationDelay = `${FLY_MS + i * TWINKLE_STEP}ms`;
-    glow.append(star);
-  });
   // Behind the sleigh, so the glow lights the sky round it and not the sleigh itself.
   const sleigh = $('xmas-sleigh');
   if (sleigh?.parentNode) sleigh.before(glow);
   else $('yard')?.append(glow);
+  const [left, right] = starRoom(glow);
+  TWINKLES.forEach(([x, y], i) => {
+    const star = span('xmas-star-glint');
+    star.style.left = percent(x * (x < 0 ? left : right));
+    star.style.top = percent(y);
+    star.style.animationDelay = `${FLY_MS + i * TWINKLE_STEP}ms`;
+    glow.append(star);
+  });
+}
+// How far the stars may spread to the left and to the right of the moon, as a share of TWINKLES's
+// reach: all of it in a wide yard, less where a narrow window brings the moon near an edge, so none
+// lands out of view. A star's own half (scenery.css, 27% of the box) stays inside too. Measured once:
+// the stars are gone within seconds, and a share of the box follows a resize meanwhile.
+const STAR_HALF = 0.14;
+function starRoom(box) {
+  const at = box.getBoundingClientRect?.(),
+    yard = $('yard')?.getBoundingClientRect?.();
+  if (!at?.width || !yard?.width) return [1, 1];
+  // Down to a hundredth, so a place rounded for its style (percent) does not cross the edge.
+  const share = (room, side) => {
+    const reach = Math.max(...TWINKLES.map(([x]) => side * x));
+    return Math.min(1, Math.floor((Math.max(0, room / at.width - STAR_HALF) / reach) * 100) / 100);
+  };
+  return [share(at.left - yard.left, -1), share(yard.right - at.left, 1)];
 }
 
 // The tree goes back to small at once (its classes' transitions make it a crossfade).

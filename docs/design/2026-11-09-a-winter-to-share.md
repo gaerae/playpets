@@ -172,3 +172,4 @@ Follow-up (2026-11-10): the letter has its own chip (`#letter-chip`) beside the 
 - The sleigh is no longer a dark silhouette: it flies in its own colours with a warm drop-shadow rim (scenery.css `.xmas-sleigh svg`); the `sleigh-silhouette` filter is gone.
 - Its trail is longer and brighter, and gold dust falls from it a little further.
 - While it flies, a halo behind it brightens round the moon (`.xmas-moonglow`), and once it has passed nine stars along its way twinkle one after another (`.xmas-star-glint`, christmas-night.js `TWINKLES`); all of it goes with the flight, and reduced motion shows none of it.
+- The stars are sized as a share of the sleigh's box, so they shrink with it in a small window; where a narrow window brings the moon near an edge, their spread draws in toward it (`starRoom`) so all of them stay in view.

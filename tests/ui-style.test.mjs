@@ -1395,6 +1395,14 @@ test('the sleigh flies in its own colours with a warm glow', async () => {
   assert.doesNotMatch(page, /sleigh-silhouette/);
 });
 
+// Every part of the sleigh's flight grows and shrinks with the sleigh (its box is min(8%, 64px) of
+// the yard): a star sized in pixels stood twice the sleigh's height in a 300x210 window.
+test('the stars after the sleigh are sized as a share of its box', async () => {
+  const css = await styles();
+  const width = css.match(/\.xmas-star-glint\{[^}]*?width:([^;]+);/)?.[1] || '';
+  assert.match(width, /^\d+(?:\.\d+)?%$/, `width:${width}`);
+});
+
 // Keyboard focus looks one way everywhere: one ring, 3px in the focus colour. Only on dark paint
 // (the water under a bobber, the Christmas tree at night) is it the same ring in candlelight, which
 // reads there. A ring may sit closer or farther (outline-offset), or be a glow on a drawing.
