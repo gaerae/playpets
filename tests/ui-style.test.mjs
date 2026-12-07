@@ -1126,6 +1126,14 @@ test('a lit gift keeps its colours in the evening and at night, and still shows 
     );
 });
 
+// Santa, a season's other gifts and a find out of the album keep their own colours in every light,
+// as friends do: the light is unset on the gift, so its drawing falls back to none (and to the focus
+// ring alone while it has the keyboard focus).
+test("a season's gift and a find out of the album keep their own colours in every light", async () => {
+  const css = await styles();
+  assert.match(css, /(^|\})\.decor\[data-colours="own"\]\{--prop-light:initial;\}/);
+});
+
 test('indoor planters take the light their flowers take', async () => {
   const css = await styles();
   assert.match(css, /\.yard\[data-soil="false"\] \.plant::after\{[^}]*filter:var\(--prop-light,none\);/);
@@ -1160,8 +1168,17 @@ test('at night the drawings in the yard darken toward the blue of the night, all
   const matrix = page.match(/<filter id="night-tint"[^>]*>\s*<feColorMatrix type="matrix" values="([^"]+)"/);
   assert.ok(matrix, 'the tint is in the page');
   const inside = page.match(/<filter id="night-tint-drawing"[^>]*>\s*<feColorMatrix type="matrix" values="([^"]+)"/);
-  assert.equal(inside?.[1], matrix[1], 'a drawing inside its box takes the same tint');
   const m = matrix[1].trim().split(/\s+/).map(Number);
+  // A flower or a tree (the drawings inside their boxes) keeps more of its own colour: 60% of it,
+  // the rest the tint, so it is brighter than a bench yet still in the night.
+  const identity = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+  inside[1]
+    .trim()
+    .split(/\s+/)
+    .map(Number)
+    .forEach((v, i) =>
+      assert.ok(Math.abs(v - (0.6 * identity[i] + 0.4 * m[i])) < 0.002, `#night-tint-drawing[${i}]: ${v}`),
+    );
   const gain = row => m.slice(row * 5, row * 5 + 3).reduce((a, b) => a + b, 0);
   assert.ok(gain(2) > gain(1) && gain(1) > gain(0), 'blue kept most, red least');
   assert.ok(gain(0) < 0.8 && gain(2) < 0.9, 'darker than day');

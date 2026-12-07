@@ -113,3 +113,36 @@ test("a lit gift's halo is round its light", async () => {
   assert.match(effectLayers(['glow']), /class="fx-glow" aria-hidden/);
   assert.match(effectLayers(['glow'], [0.74, 0.38]), /class="fx-pool" aria-hidden/);
 });
+
+// A season's gift (Santa, the reindeer, the kite) and a find out of the album keep their own colours
+// at every time of day, as friends do (garden.css .decor[data-colours="own"]); everyday furniture
+// takes the scene's light, so it sits in the ground it stands on.
+test("a season's gift and a find out of the album keep their own colours; furniture takes the light", t => {
+  const before = data;
+  t.after(() => setData(before));
+  const { nodes } = installDom(t, { ids: ['yard', 'garden-layer'] });
+  nodes.get('yard').getBoundingClientRect = () => ({ width: 1180, height: 780 });
+  const kinds = [
+    ['santa'],
+    ['kite'],
+    ['fish_out', ['goldfish']],
+    ['treasure_out', ['sea_glass']],
+    ['bench'],
+    ['lantern'],
+  ];
+  setData({
+    ...before,
+    garden: { decor: kinds.map(([kind, holds], i) => ({ id: `own-${i}`, kind, holds, x: 0.1 + i * 0.15, y: 0.5 })) },
+  });
+  measureYard();
+  renderDecor();
+  const colours = Object.fromEntries(nodes.get('garden-layer').children.map(b => [b.dataset.kind, b.dataset.colours]));
+  assert.deepEqual(colours, {
+    santa: 'own',
+    kite: 'own',
+    fish_out: 'own',
+    treasure_out: 'own',
+    bench: undefined,
+    lantern: undefined,
+  });
+});
