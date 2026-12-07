@@ -129,6 +129,7 @@ Official upstream references for the remaining work:
 - `pnpm audit` leaves out this one advisory (`auditConfig.ignoreGhsas` in
   `pnpm-workspace.yaml`). No package or severity is ignored as a whole.
 - Checked again on 2026-11-23: still no fixed version; 4.0.7 is the latest.
+- Checked again on 2026-12-07: still no fixed version; 4.0.7 is the latest.
 - Remove the exception in the change that takes a fixed picomatch, or as soon as
   Vite or VitePress stop pulling in an affected version.
 
@@ -144,7 +145,10 @@ Official upstream references for the remaining work:
 | `proc-macro-error` 1 | [RUSTSEC-2024-0370](https://rustsec.org/advisories/RUSTSEC-2024-0370.html) | The GTK 0.18 family | With the GLib update above |
 
 - A yanked crate is not left in the lockfile: `async-executor` 1.14.0 was
-  updated to 1.14.1 on 2026-11-23.
+  updated to 1.14.1 on 2026-11-23, and `pin-project-lite` 0.2.17 to 0.2.19 on
+  2026-12-07.
+- Checked again on 2026-12-07: the GLib 0.18 family, zbus 5 and `chrono` are
+  where the table says, with no version the app can take.
 
 ## Automated security checks
 
