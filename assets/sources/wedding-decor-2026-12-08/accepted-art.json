@@ -94,11 +94,91 @@
       "scale": 0.5746,
       "at": [720, 68],
       "notes": "The second of three tries. The first (a bare string of small unlit bulbs on thin posts, prompt: two slim warm brushed-gold shepherd's-hook garden posts standing apart on small round feet, both on the same baseline, with ONE string of small round warm-white fairy-light bulbs swagged between their hooks in a single soft drooping curve and trailing a little way down each post, with a few sage leaves and a tiny ivory satin bow where the string meets each hook. The bulbs are warm and bright, but their light stays inside each bulb, never spilling outside the silhouette. About 1050 px wide and 640 px tall.) read as two thin lines at yard size; this prompt twines a garland of leaves and roses on the string and asks for large lit bulbs. Of the two made from it, this one has the fuller swag and sturdier posts. Neither other try is kept."
+    },
+    {
+      "name": "lace_chairs",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1024x1024 square image. Style: softly sculpted painted miniature, smooth matte surfaces, soft painterly shading, key light from the upper left, crisp clean silhouette that reads at small size, front three-quarter view from slightly above. Palette: ivory lace, blush pink peonies with white roses and a little sage greenery, and pale gold, exactly like the lace wedding cake in the SECOND reference image. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. REDRAW the object in the FIRST reference image, keeping its design, pose, viewing angle, proportions and silhouette, its legs, feet and base exactly as they are: the pair of small ivory painted wooden chairs side by side, seen from behind, one a little behind the other, each with an ivory lace and tulle sash, a blush peony and white rose posy and a pale gold satin ribbon on its back. Twine a few tiny warm fairy-light bulbs through each chair's posy. Every leg clearly visible and complete down to its foot, both chairs standing on the same flat ground. About 640 px wide and 620 px tall. Every light source is small, warm and softly lit from inside, drawn clearly as a real bulb, tea light or candle flame, but its light stays inside the object: no glow halo, no bloom and no light spilling outside the silhouette. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "the chairs concept the owner chose, cropped to its drawing on transparent ground (not kept), sha256 6de54e5681f38f930748d265e0505b2783dd5eb1676a33053d5a56c126656be9",
+        "the lace wedding cake cropped from assets/art/collection-extension/keepsakes-wedding-5.png on transparent ground (not kept), sha256 ad06cd661d9bfd81197c8dbbfab2fce2df468345c49084857e55aca8de3d4877"
+      ],
+      "file": "lace_chairs.png",
+      "sha256": "ee02e44c985e220353096bb260b6efa0c43e9933197914c5092d58ae522ef6c2",
+      "size": [1254, 1254],
+      "runtimeAtlas": "collection-extension/wedding-decor-2.png",
+      "acceptedIds": ["lace_chairs"],
+      "scale": 0.3755,
+      "at": [80, 570],
+      "notes": "The first try, accepted. Redrawn for production from a concept made the same day with the lace cake as its only reference (prompt: PAIR OF LACE CHAIRS: two small ivory painted wooden chairs side by side, each with an ivory lace and tulle chair sash and a blush peony on the back, one slightly behind the other. About 640 px wide and 560 px tall.) on the candidates sheet the owner chose from; the concept is not kept."
+    },
+    {
+      "name": "garden_lanterns",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1024x1024 square image. Style: softly sculpted painted miniature, smooth matte surfaces, soft painterly shading, key light from the upper left, crisp clean silhouette that reads at small size, front three-quarter view from slightly above. Palette: ivory lace, blush pink peonies with white roses and a little sage greenery, and pale gold, exactly like the lace wedding cake in the SECOND reference image. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. REDRAW the object in the FIRST reference image, keeping its design, pose, viewing angle, proportions and silhouette, its legs, feet and base exactly as they are: the two pale gold lace-trimmed garden lanterns of different heights standing side by side, each with an ivory satin bow on its top ring and a lit ivory pillar candle inside its glass, with a cluster of blush peonies, white roses and sage at their feet. Both lanterns' bases sit flat on the same ground. About 520 px wide and 640 px tall. Every light source is small, warm and softly lit from inside, drawn clearly as a real bulb, tea light or candle flame, but its light stays inside the object: no glow halo, no bloom and no light spilling outside the silhouette. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "the lanterns concept the owner chose, cropped to its drawing on transparent ground (not kept), sha256 2173299d361b91997e78ef3e44b843659b395461d1b70f034d47d64cffebe850",
+        "the lace wedding cake cropped from assets/art/collection-extension/keepsakes-wedding-5.png on transparent ground (not kept), sha256 ad06cd661d9bfd81197c8dbbfab2fce2df468345c49084857e55aca8de3d4877"
+      ],
+      "file": "garden_lanterns.png",
+      "sha256": "a967599300dedb01ca1998bfbea58e07ba397201bccbfdbb124c5f577c701a1b",
+      "size": [1130, 1392],
+      "runtimeAtlas": "collection-extension/wedding-decor-2.png",
+      "acceptedIds": ["garden_lanterns"],
+      "scale": 0.2875,
+      "at": [1280, 171],
+      "notes": "The first try, accepted. Redrawn for production from a concept made the same day with the lace cake as its only reference (prompt: LANTERN PAIR: two pale gold metal garden lanterns of different heights side by side on the ground, glass panels with a lit ivory pillar candle inside each, a small cluster of blush peonies, white roses and sage at their feet. About 520 px wide and 600 px tall.) on the candidates sheet the owner chose from; the concept is not kept."
+    },
+    {
+      "name": "peony_wall",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1024x1024 square image. Style: softly sculpted painted miniature, smooth matte surfaces, soft painterly shading, key light from the upper left, crisp clean silhouette that reads at small size, front three-quarter view from slightly above. Palette: ivory lace, blush pink peonies with white roses and a little sage greenery, and pale gold, exactly like the lace wedding cake in the SECOND reference image. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. REDRAW the object in the FIRST reference image, keeping its design, pose, viewing angle, proportions and silhouette, its legs, feet and base exactly as they are: the freestanding rectangular flower wall on its slim pale gold frame with two small arched feet, covered edge to edge in blush peonies and white roses with a little sage, with a swag of sheer ivory tulle across the top holding a strand of tiny warm fairy-light bulbs, and flower clusters at the two top corners. Both feet complete and standing on the same ground. About 620 px wide and 720 px tall. Every light source is small, warm and softly lit from inside, drawn clearly as a real bulb, tea light or candle flame, but its light stays inside the object: no glow halo, no bloom and no light spilling outside the silhouette. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "the backdrop concept the owner chose, cropped to its drawing on transparent ground (not kept), sha256 908b4827d56d6970678048a013c4eb2e8429278bb9492a7fb9a5c5bf71c8df22",
+        "the lace wedding cake cropped from assets/art/collection-extension/keepsakes-wedding-5.png on transparent ground (not kept), sha256 ad06cd661d9bfd81197c8dbbfab2fce2df468345c49084857e55aca8de3d4877"
+      ],
+      "file": "peony_wall.png",
+      "sha256": "33606ef0b77965d26774eb5ee52130e8fba375a6fecfee9357ff8972e0c3e6a4",
+      "size": [1254, 1254],
+      "runtimeAtlas": "collection-extension/wedding-decor-2.png",
+      "acceptedIds": ["peony_wall"],
+      "scale": 0.4621,
+      "at": [560, 18],
+      "notes": "The first try, accepted. Redrawn for production from a concept made the same day with the lace cake as its only reference (prompt: PEONY FLOWER WALL: a freestanding rectangular flower wall backdrop on a slim pale gold frame with two small feet, covered edge to edge in blush peonies, white roses and a few sage leaves, with a short swag of sheer ivory tulle across the top and a few tiny warm fairy lights. About 620 px wide and 680 px tall.) on the candidates sheet the owner chose from; the concept is not kept."
+    },
+    {
+      "name": "dessert_table",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1024x1536 portrait image. Style: softly sculpted painted miniature, smooth matte surfaces, soft painterly shading, key light from the upper left, crisp clean silhouette that reads at small size, front three-quarter view from slightly above. Palette: ivory lace, blush pink peonies with white roses and a little sage greenery, and pale gold, exactly like the lace wedding cake in the SECOND reference image. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. Keep the three-tier pale gold dessert stand in the FIRST reference image exactly as it is, with its lace-edged plates of tiny blush and ivory cupcakes, macarons and small cakes and the blush peony and tulle bow at its top, and set it ON a small round garden side table: slender pale gold legs and an ivory lace tablecloth falling in soft folds to just above the feet. The stand sits firmly on the middle of the table top. On the tablecloth beside the stand, two small lit tea lights in clear glass holders and a small posy of blush peonies. The table's legs complete down to their feet, standing on flat ground. About 460 px wide and 900 px tall. Every light source is small, warm and softly lit from inside, drawn clearly as a real bulb, tea light or candle flame, but its light stays inside the object: no glow halo, no bloom and no light spilling outside the silhouette. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "the desserts concept the owner chose, cropped to its drawing on transparent ground (not kept), sha256 ee7c062d824a2a2ae2c8f63c2d3fe65da45aec8f2355dce1d1b26926dcac133d",
+        "the lace wedding cake cropped from assets/art/collection-extension/keepsakes-wedding-5.png on transparent ground (not kept), sha256 ad06cd661d9bfd81197c8dbbfab2fce2df468345c49084857e55aca8de3d4877"
+      ],
+      "file": "dessert_table.png",
+      "sha256": "319381a6324acdc25138617332f69570c7c8de09589113fde99dde8b687a921b",
+      "size": [1024, 1536],
+      "runtimeAtlas": "collection-extension/wedding-decor-2.png",
+      "acceptedIds": ["dessert_table"],
+      "scale": 0.3278,
+      "at": [992, 18],
+      "notes": "The first try, accepted. Redrawn for production from a concept made the same day with the lace cake as its only reference (prompt: TIERED DESSERT STAND: a three-tier pale gold dessert stand with round ivory lace-edged plates holding tiny blush and ivory cupcakes, macarons and small cakes, with a small blush peony on the top. About 420 px wide and 640 px tall.) on the candidates sheet the owner chose from; the concept is not kept."
+    },
+    {
+      "name": "garden_pergola",
+      "prompt": "Use case: stylized-concept. Production transparent game sprite for a cozy desktop pet game's garden decorations, exactly ONE object centred in a 1024x1024 square image. Style: softly sculpted painted miniature, smooth matte surfaces, soft painterly shading, key light from the upper left, crisp clean silhouette that reads at small size, front three-quarter view from slightly above. Palette: ivory lace, blush pink peonies with white roses and a little sage greenery, and pale gold, exactly like the lace wedding cake in the SECOND reference image. Elegant, romantic, refined garden-wedding styling that women in their twenties and thirties would love; never childish, never cartoonish, never glossy, never oversaturated. REDRAW the object in the FIRST reference image, keeping its design, pose, viewing angle, proportions and silhouette, its legs, feet and base exactly as they are: the small open garden pergola of four slim ivory painted wooden posts with square bases and a light flat lattice top, sheer ivory chiffon with lace edges draped over the front beam and gathered down the two front posts, clusters of blush peonies, white roses and sage at the two front top corners, and a strand of small warm fairy-light bulbs along the front beam, each bulb lit warm gold. Add a low flat ivory painted wooden floor under it, only one step high, joining the bases of the four posts, with a few blush petals on it. The space between the floor and the lattice top is open and empty, fully transparent through it. About 640 px wide and 760 px tall. Every light source is small, warm and softly lit from inside, drawn clearly as a real bulb, tea light or candle flame, but its light stays inside the object: no glow halo, no bloom and no light spilling outside the silhouette. The whole object complete and unclipped, centred, with at least 120 px of empty transparent space on every side. ACTUAL fully transparent RGBA background everywhere outside the object: no floor, no grass patch, no cast shadow, no haze, no soft halo, no glow, no bloom, no sparkles, no text, letters, labels, signs or gridlines, no people, no animals, no logos.",
+      "references": [
+        "the pergola concept the owner chose, cropped to its drawing on transparent ground (not kept), sha256 a9d13eca66642357f2a178578c7fe11dc5b051c2c43ea8bc6fd8900c7e24373a",
+        "the lace wedding cake cropped from assets/art/collection-extension/keepsakes-wedding-5.png on transparent ground (not kept), sha256 ad06cd661d9bfd81197c8dbbfab2fce2df468345c49084857e55aca8de3d4877"
+      ],
+      "file": "garden_pergola.png",
+      "sha256": "bf168020516f7302a0e93e546a9ba02d6f639c0863165bcce1df2c440fd07a5d",
+      "size": [1149, 1368],
+      "runtimeAtlas": "collection-extension/wedding-decor-2.png",
+      "acceptedIds": ["garden_pergola"],
+      "scale": 0.434,
+      "at": [62, 18],
+      "notes": "The first try, accepted. Redrawn for production from a concept made the same day with the lace cake as its only reference (prompt: GARDEN PERGOLA: a small open garden wedding pergola of four slim ivory painted wooden posts and a light flat lattice top, sheer ivory chiffon draped loosely over the top and gathered softly down the two front posts, clusters of blush peonies, white roses and trailing sage at the two front top corners and a strand of tiny warm fairy-light bulbs along the front beam. The space under it is open and empty, fully transparent through it, wide enough for two people to stand in. About 620 px wide and 720 px tall.) on the candidates sheet the owner chose from; the concept is not kept."
     }
   ],
   "processing": [
     "Each source: alpha 1 or 2 anywhere, and alpha below 25 more than 6 px from the drawing (alpha 128 or more), set to 0,0,0,0 (the 2026-11-21 winter-decor rule); alpha 245 and over set to 255, since the generator tops out at 253 or 254.",
-    "Cropped to its drawing (alpha above 24), scaled by `scale` (Lanczos) and placed with its top left at `at` in a 1536 x 1024 sheet, two rows of three, each standing on its cell's baseline; alpha 245 and over set to 255 again after the resample.",
+    "Cropped to its drawing (alpha above 24), scaled by `scale` (Lanczos) and placed with its top left at `at` in its 1536 x 1024 sheet (`runtimeAtlas`: two rows of three in wedding-decor, four and one in wedding-decor-2), each standing on its cell's baseline; alpha 245 and over set to 255 again after the resample.",
     "pnpm run art:pack optimised the sheet losslessly and made the shipped WebP.",
     "Crops follow measured silhouettes (alpha above 24) with a 14-pixel margin; reproduce the wrappers with node scripts/pack-collection.mjs."
   ],
@@ -110,6 +190,13 @@
       "ribbon_bench": [24, 600, 535, 1000],
       "candle_table": [598, 670, 822, 1000],
       "petal_aisle": [880, 717, 1516, 1000]
+    },
+    "wedding-decor-2": {
+      "garden_pergola": [62, 18, 478, 488],
+      "peony_wall": [560, 18, 939, 488],
+      "dessert_table": [992, 18, 1228, 488],
+      "garden_lanterns": [1280, 171, 1516, 488],
+      "lace_chairs": [80, 570, 460, 1000]
     }
   }
 }

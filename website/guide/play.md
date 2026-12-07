@@ -188,7 +188,7 @@ Friends use what they get. They sit on the bench, the swing and the stump, gathe
 - The yard holds 12 gifts. When it's full, new ones wait in the album, one of each kind. Once there's room, **Set out** on the gift's own card in the Gifts book sets it out.
 - Putting one away keeps its album entry and makes room for the gifts still to come. A memento keeps its friend and its heart, shown on its card too.
 - Any gift that came before can come back out: **Set out** on its card in the album's Gifts book, once there's room, and **Put back** takes it in again. The snowman is the exception: you build it again.
-- The album has 49 gifts, nineteen of them only on their events' dates. The snowman is one of the 49, but you build it ([Snowman](#snowman)). A memento is one of the 49 too, so it adds no new entry.
+- The album has 54 gifts, nineteen of them only on their events' dates. The snowman is one of the 54, but you build it ([Snowman](#snowman)). A memento is one of the 54 too, so it adds no new entry.
 
 ## Fishing and bugs <Since v="0.1.0" />
 
@@ -486,12 +486,12 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 
 ## Collecting at your own pace
 
-The album has 244 entries across aquatic life, bugs, flowers, gifts, trees, footprints, spring shoots and little finds. Look for Korean aucha perch and mitten crabs, a rare sturgeon on cold nights, mantises in the grass, and katydids and crickets on autumn nights. Grow dandelions, peonies, red spider lilies and poinsettias, plant a lilac or a persimmon tree, dig up a pinecone, a heart locket or, now and then, a four-leaf clover, and make room for a water wheel, a hammock or a crock stand from a friend. Set out on the desktop, a find answers a click: a butterfly flaps its wings, a locket sways and a perfume bottle gives a little spray.
+The album has 249 entries across aquatic life, bugs, flowers, gifts, trees, footprints, spring shoots and little finds. Look for Korean aucha perch and mitten crabs, a rare sturgeon on cold nights, mantises in the grass, and katydids and crickets on autumn nights. Grow dandelions, peonies, red spider lilies and poinsettias, plant a lilac or a persimmon tree, dig up a pinecone, a heart locket or, now and then, a four-leaf clover, and make room for a water wheel, a hammock or a crock stand from a friend. Set out on the desktop, a find answers a click: a butterfly flaps its wings, a locket sways and a perfume bottle gives a little spray.
 
 ### How long it takes
 
 - The full album isn't a one-day or one-week goal, and there's no set finish date.
-- The 29 ordinary gifts arrive on different days.
+- The 34 ordinary gifts arrive on different days.
 - The nineteen event gifts come only on their events' dates, spread across the calendar, so depending on when you start, collecting them all can take months. Picking a season calls up an event's scene, not its gifts.
 - Flowers bloom four hours after planting and trees mature after twelve, counting time with the app closed.
 

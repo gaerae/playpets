@@ -104,7 +104,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
    |---|---|
    | `art` | `decor/<id>.svg` |
    | `flat` | True if it lies on the ground under plants and friends, like the pond |
-   | `stand` | `"on"` if friends stand on it, like the bench. Without it, friends stand beside it |
+   | `stand` | `"on"` if friends stand on it, like the bench or the pergola's low floor. Without it, friends stand beside it |
    | `effects` | See below |
    | `size` | `[width, height]` in catalogue units, in the drawing's shape. Usually its SVG view box; furniture may need a different footprint. The desktop draws the gift at this size too (`gift_size` in `pets/content.rs`) |
    | `event` | An event's id. The gift comes only during that event. Several gifts of one event come in catalogue order, one each time a gift is due |

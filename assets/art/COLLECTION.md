@@ -448,6 +448,16 @@ Distinct12 objects only. No neighboring items overlap. All silhouettes clean and
   sources (git history keeps them) and the redraws are `<id>-lit.png`.
 - All six glow from evening on and switch with a click; each one's halo is a
   share of its own width (`light`), with its pool narrowed in proportion.
+- `collection-extension/wedding-decor-2` holds five more for a garden
+  ceremony, in reading order: a pergola (ivory posts, a lattice top, chiffon,
+  a strand of bulbs and a low floor friends stand on), a peony flower wall, a
+  dessert table (the three-tier sweets stand on a lace-clothed round table
+  with two tea lights), a pair of lanterns and, below, a pair of lace chairs.
+- They are the five the owner chose from a sheet of concepts. Each was drawn
+  again for production with its concept and the cake as references, keeping
+  the concept's design; the dessert table sets the concept's stand on a
+  table so it does not stand on the grass. The concepts are not kept.
+- Each holds small lights and glows and switches like the first six.
 - Alpha 1 or 2, and alpha below 25 more than 6 px from the drawing, is cleared;
   alpha 245 and over is made whole. Crops follow measured silhouettes with a
   14-pixel margin; reproduce the wrappers with `node scripts/pack-collection.mjs`.

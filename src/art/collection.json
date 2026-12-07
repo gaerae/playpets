@@ -1811,5 +1811,50 @@
     "crop": [706, 54, 803, 448],
     "size": [188.2, 105],
     "art": "decor/fairy_lights.svg"
+  },
+  {
+    "id": "lace_chairs",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor-2.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [66, 556, 408, 458],
+    "size": [77.1, 86.5],
+    "art": "decor/lace_chairs.svg"
+  },
+  {
+    "id": "garden_lanterns",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor-2.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [1266, 157, 264, 345],
+    "size": [54.3, 71],
+    "art": "decor/garden_lanterns.svg"
+  },
+  {
+    "id": "peony_wall",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor-2.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [546, 4, 407, 498],
+    "size": [125, 153],
+    "art": "decor/peony_wall.svg"
+  },
+  {
+    "id": "dessert_table",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor-2.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [978, 4, 264, 498],
+    "size": [54.1, 102],
+    "art": "decor/dessert_table.svg"
+  },
+  {
+    "id": "garden_pergola",
+    "kind": "gifts",
+    "atlas": "collection-extension/wedding-decor-2.webp",
+    "atlasSize": [1536, 1024],
+    "crop": [48, 4, 444, 498],
+    "size": [163.2, 183],
+    "art": "decor/garden_pergola.svg"
   }
 ]
