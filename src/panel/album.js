@@ -10,7 +10,7 @@ import { systemSouth } from '../core/season.js';
 import { $, call, data, name, recall, remember } from '../core/state.js';
 import { closeWhenSmall, needsRoom } from '../core/window-size.js';
 import { previewSvg, sharpen } from '../yard/art.js';
-import { albumSeen, bookSeen, newBooks, rareKind, showCard, stampOf } from '../yard/card.js';
+import { albumSeen, bookSeen, newBooks, rareKind, showCard } from '../yard/card.js';
 import {
   BUGS,
   bugChances,
@@ -572,6 +572,24 @@ function moveAmongCards(e) {
   e.preventDefault();
   picks[Math.min(Math.max(next, 0), picks.length - 1)].focus();
 }
+// The counts a find earns a stamp at, in every book whose finds come again and again, at the pace
+// they come: a catch or a keepsake can come many times a day; a flower blooms in hours, a tree grows
+// in a day and shoots come only in spring. A gift comes once, prints lead to a face and a secret
+// keeps its day, so those books have none. A stamp shows on the find's page only;
+// the find card stays short.
+const STAMPS = {
+  fish: [10, 50],
+  bug: [10, 50],
+  treasure: [10, 50],
+  flower: [5, 20],
+  tree: [5, 20],
+  shoot: [5, 20],
+};
+/** The stamp a find of book `bookId` has earned by its `entry`'s count (the highest of STAMPS
+ * reached), or null. */
+export function stampOf(bookId, entry) {
+  return (STAMPS[bookId] || []).findLast(at => (entry?.count ?? 0) >= at) ?? null;
+}
 // The book's left page: the chosen kind's drawing, large, its name and its record, or where to look
 // for one not found yet.
 function leftPage(b, kind, entry, index) {
@@ -688,10 +706,11 @@ export function openAlbum(open = null, kind = null) {
   open ??= newBooks().findLast(isBook);
   if (open && isBook(open)) book = open;
   // From a find's card, on that find.
-  if (kind && book === open) chosen[book] = kind;
+  const at = kind && book === open ? kind : null;
+  if (at) chosen[book] = at;
   $('album-dialog').showModal();
   renderAlbum();
-  toFirstNow(kind && book === open ? kind : null);
+  toFirstNow(at);
   // At the book's tab, so a keyboard starts among the books rather than at Close.
   [...document.querySelectorAll('.album-tabs [data-book]')].find(tab => tab.dataset.book === book)?.focus();
   albumSeen();

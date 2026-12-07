@@ -10,6 +10,7 @@
 // backend keeps both, so the next
 // state pushed (views.js syncViews) does not put the friend back. A friend in the hand, busy where
 // it stands (fishing, digging), or in a game (whose own rules place it) is left alone.
+import { replay } from '../core/dom.js';
 import { reduced } from '../core/sprites.js';
 import { game, views } from '../core/state.js';
 import { spotNow } from './duty.js';
@@ -52,10 +53,8 @@ function standAt(v, at) {
   v.x = at.x;
   v.y = at.y;
   place(v);
-  if (reduced.matches) return;
-  v.button.classList.remove('resettled');
-  void v.button.offsetWidth;
-  v.button.classList.add('resettled');
+  // The fade (friends.css .resettled) runs once and leaves the button as it was.
+  if (!reduced.matches) replay(v.button, 'resettled', 320);
 }
 
 /** Brings every friend in line with the picture as it is framed now. */

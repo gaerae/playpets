@@ -715,10 +715,30 @@ impl Garden {
     /// What the next everyday gift is: each kind once, in order; none once every kind has come,
     /// when a packet comes instead (packet).
     pub fn next_gift(&self) -> Option<&'static str> {
-        catalog()
-            .gifts()
-            .into_iter()
-            .find(|k| !self.received.iter().any(|r| r == k))
+        catalog().gifts().into_iter().find(|k| !self.has_received(k))
+    }
+
+    /// Whether `kind` has come once already: an everyday or event gift comes once.
+    fn has_received(&self, kind: &str) -> bool {
+        self.received.iter().any(|r| r == kind)
+    }
+
+    /// The gift that comes next: an event's own (event_gift), else the next everyday one.
+    fn due_kind(&self, event: Option<&str>, day: &str) -> Result<&'static str, String> {
+        self.event_gift(event, day)
+            .or_else(|| self.next_gift())
+            .ok_or_else(|| i18n::t("error.bad_request"))
+    }
+
+    /// Whether `day` is fewer than `every` days after the last gift or packet, or before it (a
+    /// clock set back).
+    fn too_soon(&self, day: &str, every: i64) -> bool {
+        !self.gift_day.is_empty() && super::days_between(&self.gift_day, day).is_none_or(|d| d < every)
+    }
+
+    /// Whether a friend reaching `level` brings its memento now (MEMENTO_LEVEL, once).
+    pub fn owes_memento(&self, from: &str, level: u32) -> bool {
+        level >= MEMENTO_LEVEL && !self.has_memento(from)
     }
 
     /// Whether a friend brings a packet instead of a gift: every everyday kind has come and the
@@ -728,12 +748,14 @@ impl Garden {
     }
 
     /// Seeds or a sapling, turned by `now`'s second (an even one seeds); the other when the one
-    /// turned to has no room, none when neither has.
+    /// turned to has no room, none when neither has. The sapling is one of the kinds with room,
+    /// picked by the second's half, so the parity that chose a sapling does not choose its tree too.
     fn pack(&mut self, now: u64) -> Result<Packet, String> {
         let turn = turn_of(now);
         let sapling = catalog()
-            .tree(turn as u64, None, "woodland")
-            .filter(|k| self.saplings.get(*k).copied().unwrap_or(0) < SAPLING_MAX)
+            .tree_with_room(turn as u64 / 2, |k| {
+                self.saplings.get(k).copied().unwrap_or(0) < SAPLING_MAX
+            })
             .map(String::from);
         let seeds = PACKET_SEEDS.min(SEED_MAX.saturating_sub(self.seeds));
         let packet = match (turn.is_multiple_of(2), seeds > 0, sapling) {
@@ -762,7 +784,7 @@ impl Garden {
         if !is_day(day) || self.next_gift().is_some() {
             return Err(i18n::t("error.bad_request"));
         }
-        if !self.gift_day.is_empty() && super::days_between(&self.gift_day, day).is_none_or(|d| d < PACKET_EVERY_DAYS) {
+        if self.too_soon(day, PACKET_EVERY_DAYS) {
             return Err(i18n::t("error.gift_today"));
         }
         let packet = self.pack(now)?;
@@ -774,7 +796,7 @@ impl Garden {
     /// A friend that reached `level` brings a packet for it, once a level, as `thanks` does once
     /// every everyday kind has come; the memento still comes as itself (thanks).
     pub fn thanks_packet(&mut self, from: &str, level: u32, now: u64) -> Result<Packet, String> {
-        let memento = level >= MEMENTO_LEVEL && !self.has_memento(from);
+        let memento = self.owes_memento(from, level);
         if !THANKS_LEVELS.contains(&level)
             || self.thanked.get(from).is_some_and(|&had| had >= level)
             || memento
@@ -800,7 +822,7 @@ impl Garden {
     fn event_gift(&self, event: Option<&str>, day: &str) -> Option<&'static str> {
         super::content::event_gifts(event?, day)
             .into_iter()
-            .find(|g| !self.received.iter().any(|r| r == g))
+            .find(|g| !self.has_received(g))
     }
 
     /// A friend (`from`) brings an everyday gift and sets it down at (x, y): one every
@@ -826,7 +848,7 @@ impl Garden {
             GIFT_EVERY_DAYS
         };
         // Too soon after the last, or the page's clock went back to a day before it.
-        if !self.gift_day.is_empty() && super::days_between(&self.gift_day, day).is_none_or(|d| d < every) {
+        if self.too_soon(day, every) {
             return Err(i18n::t("error.gift_today"));
         }
         let kind = own
@@ -858,13 +880,11 @@ impl Garden {
         if !THANKS_LEVELS.contains(&level) || self.thanked.get(from).is_some_and(|&had| had >= level) {
             return Err(i18n::t("error.bad_request"));
         }
-        let memento = level >= MEMENTO_LEVEL && !self.has_memento(from);
+        let memento = self.owes_memento(from, level);
         let kind = if memento {
             memento_kind(from)
         } else {
-            self.event_gift(event, day)
-                .or_else(|| self.next_gift())
-                .ok_or_else(|| i18n::t("error.bad_request"))?
+            self.due_kind(event, day)?
         };
         let given = self.give(kind, from, memento, x, y, now)?;
         self.thanked.insert(from.into(), level);
@@ -886,10 +906,7 @@ impl Garden {
         let Some((x, y)) = decor_place(x, y) else {
             return Err(i18n::t("error.bad_request"));
         };
-        let kind = self
-            .event_gift(event, day)
-            .or_else(|| self.next_gift())
-            .ok_or_else(|| i18n::t("error.bad_request"))?;
+        let kind = self.due_kind(event, day)?;
         self.give(kind, from, false, x, y, now)
     }
 
@@ -904,7 +921,7 @@ impl Garden {
             .map(|e| super::content::sack_gifts(e, day))
             .unwrap_or_default()
             .into_iter()
-            .filter(|k| !self.received.iter().any(|r| r == k))
+            .filter(|k| !self.has_received(k))
             .collect();
         let sack: Vec<Decor> = kinds
             .into_iter()
@@ -2013,6 +2030,30 @@ mod tests {
         }
         assert!(g.packet("2026-12-29", 1000).is_err());
         assert_eq!(g.gift_day, "2026-12-22");
+    }
+
+    #[test]
+    fn a_sapling_packet_can_bring_every_tree_and_a_full_kind_gives_way_to_one_with_room() {
+        let trees: std::collections::BTreeSet<String> = (0..10_000)
+            .filter_map(|c| catalog().tree(c, None, "woodland").map(String::from))
+            .collect();
+        // Odd seconds bring a sapling: over many of them, every tree comes.
+        let mut came = std::collections::BTreeSet::new();
+        for second in 0..200u64 {
+            let mut g = Garden::default();
+            let packet = g.pack(second * 2000 + 1000).unwrap();
+            came.insert(packet.kind.unwrap());
+        }
+        assert_eq!(came, trees, "every tree, not half of them");
+        // The tree a second lands on is full: another one with room comes, not nothing.
+        let mut g = Garden {
+            seeds: SEED_MAX,
+            ..Garden::default()
+        };
+        let landed = g.clone().pack(1000).unwrap().kind.unwrap();
+        g.saplings.insert(landed.clone(), SAPLING_MAX);
+        let other = g.pack(1000).unwrap().kind.unwrap();
+        assert_ne!(other, landed);
     }
 
     #[test]

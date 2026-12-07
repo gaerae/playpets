@@ -106,8 +106,7 @@ pub(super) fn thanks_brought(
     if d.bonds.level_of(from) < level || !d.bonds.together_on(from, day) {
         return Err(i18n::t("error.bad_request"));
     }
-    let memento = level >= crate::pets::garden::MEMENTO_LEVEL && !d.garden.has_memento(from);
-    if !memento && d.garden.brings_packet(event, day) {
+    if !d.garden.owes_memento(from, level) && d.garden.brings_packet(event, day) {
         let packet = d.garden.thanks_packet(from, level, now)?;
         let desktop = told_out(d, from, out);
         let mut answer = json!(packet);

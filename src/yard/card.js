@@ -20,24 +20,6 @@ function syncNew() {
  * with an event, a treasure seldom dug up. */
 export const rareKind = (book, kind) =>
   book === 'treasure' ? kind?.rarity === 'uncommon' : kind?.rarity === 'rare' || !!kind?.event;
-// The counts a find earns a stamp at, in every book whose finds come again and again, at the pace
-// they come: a catch or a keepsake can come many times a day; a flower blooms in hours, a tree grows
-// in a day and shoots come only in spring. A gift comes once, prints lead to a face and a secret
-// keeps its day, so those books have none. A stamp shows on the find's album page only; the find
-// card stays short.
-const STAMPS = {
-  fish: [10, 50],
-  bug: [10, 50],
-  treasure: [10, 50],
-  flower: [5, 20],
-  tree: [5, 20],
-  shoot: [5, 20],
-};
-/** The stamp a find of book `bookId` has earned by its `entry`'s count (the highest of STAMPS
- * reached), or null. */
-export function stampOf(bookId, entry) {
-  return (STAMPS[bookId] || []).findLast(at => (entry?.count ?? 0) >= at) ?? null;
-}
 /** The album was opened: Album and Play lose their dot (each book keeps its own, newBooks). */
 export function albumSeen() {
   remember('album-new', '');
@@ -78,8 +60,9 @@ function dismiss() {
  * own bubble. `shown()` is called once when the card goes on show, and never for one that gave way
  * in the queue; it runs at once, perhaps inside a click or a timer, so it must not throw. `marks`
  * says a find is `rare` (rareKind) or a `record` (the biggest of its kind yet), and `keep` that the
- * detail is what the card is about, so a large window keeps it in view. `kind` names the find, so
- * its card's album link opens on it. */
+ * detail is what the card is about, so a large window keeps it in view. `added` says new things went
+ * into `book` without a single find to show. `kind` names the find, so its card's album link opens
+ * on it. */
 export function showCard(svg, name, detail, first, book = null, shown = null, marks = {}) {
   // `heard` is set once the card has been on show (reveal).
   const next = { svg, name, detail, first, book, shown, heard: false, marks };
@@ -170,7 +153,7 @@ function draw(args) {
     detail,
     first,
     book,
-    marks: { rare = false, record = false, keep = false, done = false, kind = null },
+    marks: { rare = false, record = false, keep = false, done = false, added = false, kind = null },
   } = args;
   const card = $('catch-card');
   // A new find wears the short New as a paper tag beside its name, its sentence read aloud only;
@@ -202,9 +185,10 @@ function draw(args) {
   }
   if (rare) card.querySelector('.catch-rare').textContent = t('catch.rare');
   if (record) card.querySelector('.catch-record').textContent = t('catch.record');
-  // Only something new in the album leads there: a find met before is news enough on the card, and
-  // Album's dot keeps the rest.
-  if (book && (first === true || done)) {
+  // Only something new in the album leads there: a new find, a book just filled, or new things just
+  // `added` to it (Santa's sack). A find met before is news enough on the card; Album's dot keeps the
+  // rest.
+  if (book && (first === true || done || added)) {
     const link = document.createElement('button');
     link.type = 'button';
     link.className = 'catch-album';

@@ -456,7 +456,7 @@ function run(scene, from, to, step = 500) {
 }
 
 test("a gathering's band adds a few petals near the tree, through the rest between spells", t => {
-  const { scene, draws } = yard(t, false);
+  const { scene, draws, size } = yard(t, false);
   scene.set('day', 'clear', 'spring', 'blossom');
   const base = petalsAt(scene, draws, 16);
   assert.ok(base > 0);
@@ -465,6 +465,7 @@ test("a gathering's band adds a few petals near the tree, through the rest betwe
   assert.ok(banded >= 3 && banded <= 6, `${banded} banded petals`);
   // A resize (the panel opening) draws the scene again; the band is still there.
   const before = draws.rotations;
+  size.width = 1001;
   scene.resize();
   assert.equal(draws.rotations - before, base + banded, 'a resize keeps the band');
   // The spell ends and its petals land; by 60 s only the band falls, and the canvas still paints.
@@ -571,4 +572,20 @@ test('petals cannot be caught with reduced motion', t => {
   scene.set('day', 'clear', 'spring', 'blossom');
   assert.equal(scene.catchPetal(500, 0.5 * groundFor(0.5, 600)), null);
   assert.equal(scene.nearPetal(500, 0.5 * groundFor(0.5, 600)), false);
+});
+
+// refit() also runs on a change of place or of the land's side, where the yard keeps its size:
+// the sky is not drawn again then, only for a new size or a screen of another density.
+test('a refit at the same size and density paints nothing again', t => {
+  const { scene, draws, size } = yard(t, true);
+  const painted = draws.paints;
+  scene.resize();
+  assert.equal(draws.paints, painted, 'the same frame');
+  globalThis.window.devicePixelRatio = 2;
+  scene.resize();
+  assert.ok(draws.paints > painted, 'another density');
+  const again = draws.paints;
+  size.width = 900;
+  scene.resize();
+  assert.ok(draws.paints > again, 'another size');
 });

@@ -39,6 +39,17 @@ test('a new find offers one press to its own page and marks Play until the album
   card.hidden = true;
   showCard('<svg></svg>', 'Bugs', 'Every one found', false, 'bug', null, { done: true, keep: true });
   assert.equal(links(), before + 1, 'a book just filled still leads to it');
+  card.hidden = true;
+  opened.length = 0;
+  const old = new Set(card.children);
+  // Santa's sack: no single find, but new gifts just went into the book, so the card leads there.
+  showCard('<svg></svg>', "Santa's sack", '3 gifts came', false, 'gift', null, { added: true, kind: 'santa' });
+  assert.equal(links(), before + 2, 'gifts just added lead to their book');
+  await card.children
+    .find(child => child.className === 'catch-album' && !old.has(child))
+    .onclick({ stopPropagation() {} });
+  assert.deepEqual(opened, [['gift', 'santa']], 'open at the first of them');
+  assert.equal(card.classList.contains('first'), false, 'without the New tag of a single find');
 });
 
 test('each find marks its own book, the latest last, until that book is opened', async t => {

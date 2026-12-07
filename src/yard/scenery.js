@@ -377,9 +377,13 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
     spawnLife(false);
     dirty = true;
   }
+  // The screen's density the canvases were last fitted to, drawn at no more than twice.
+  const density = () => Math.min(2, window.devicePixelRatio || 1);
+  let fitted = 0;
   // Both canvases at the yard's size and the screen's density.
   function fit() {
-    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const ratio = density();
+    fitted = ratio;
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -392,6 +396,8 @@ export function createScenery(canvas, reduced, artOptions, ambientOptions, starC
   function resize() {
     const r = canvas.getBoundingClientRect();
     if (resting || !r.width || !r.height) return;
+    // A new place or the land drawn the other way refits the yard at the same size: the sky stays.
+    if (measured && r.width === w && r.height === h && density() === fitted) return;
     const [fromW, fromH] = [w, h];
     w = r.width;
     h = r.height;

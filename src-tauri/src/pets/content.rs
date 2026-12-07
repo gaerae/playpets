@@ -332,6 +332,16 @@ impl Catalog {
             choice,
         )
     }
+    /// A tree by weight among those `room` lets in: a packet's sapling, of a kind with room left.
+    pub fn tree_with_room(&self, choice: u64, room: impl Fn(&str) -> bool) -> Option<&str> {
+        weighted_id(
+            self.trees
+                .iter()
+                .filter(|kind| room(&kind.id))
+                .map(|kind| (kind.id.as_str(), u64::from(kind.weight))),
+            choice,
+        )
+    }
     pub fn is_tree(&self, id: &str) -> bool {
         self.trees.iter().any(|kind| kind.id == id)
     }

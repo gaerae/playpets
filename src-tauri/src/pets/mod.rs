@@ -66,7 +66,7 @@ pub fn has_come(day: &str, now_ms: u64) -> bool {
 }
 
 /// A day saved from a clock that was set ahead (or not a date at all) would hold back every day
-/// until it comes: the bonds' days, the last gift's, ornament's and snowman's day, and a wish,
+/// until it comes: the bonds' days, the last gift's and ornament's day, and a wish,
 /// after `latest` are forgotten at start.
 pub fn forget_days_after(bonds: &mut bond::Bonds, garden: &mut garden::Garden, latest: &str) {
     for b in bonds.0.values_mut() {

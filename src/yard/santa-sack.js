@@ -44,17 +44,16 @@ function showSack(sack) {
   const sleigh = giftKind('xmas_tree')?.night?.sleigh;
   cue('gift');
   markNew('gift');
-  // How many came, and that they wait in the album, is the news: it stays in view.
+  // How many came, and that they wait in the album, is the news: it stays in view, and the card
+  // leads to the Gifts book, open at the first of them.
   showCard(
     sleigh ? artSvg(sleigh) : '',
     t('decor.sack_title'),
     t('decor.sack', { count: sack.length }),
     false,
+    'gift',
     null,
-    null,
-    {
-      keep: true,
-    },
+    { keep: true, added: true, kind: sack[0]?.kind },
   );
 }
 

@@ -30,7 +30,7 @@
 // a page variable alone would play them again then. Losing them only means seeing them once more.
 
 import { span } from '../core/dom.js';
-import { between, percent } from '../core/math.js';
+import { between, percent, pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
 import { $, call, data, forget, recall, remember, views } from '../core/state.js';
 import { artSvg } from './art.js';
@@ -101,6 +101,8 @@ let sleighWait = null,
   sleighTimers = [],
   crossing = false,
   appeared = false,
+  // A pressed call made after the night's own flight was seen (callSleigh).
+  spent = false,
   lookers = [],
   motes = [],
   dust = null,
@@ -273,8 +275,10 @@ function stopSleigh() {
   sleighTimers = [];
   if (!crossing) return;
   crossing = false;
-  // Stopped before the sleigh showed itself: nobody saw it, so the night is not used up.
-  if (!appeared) forget(SLEIGH_KEY);
+  // Stopped before the sleigh showed itself: nobody saw it, so the night is not used up, unless
+  // its own flight was seen before this call.
+  if (!appeared && !spent) forget(SLEIGH_KEY);
+  spent = false;
   for (const button of lookers) button.classList.remove('look-up');
   for (const mote of motes) mote.remove();
   dust?.remove();
@@ -356,8 +360,9 @@ function crossMoon(guests) {
 // The friends out wave after the sleigh, one of them says so, and Santa (the last guest) waves back.
 function waveAfter(guests) {
   const free = [...views.values()].filter(isFree);
-  for (const v of free) pose(v, 'wave', WAVE_MS);
-  const teller = free[Math.floor(Math.random() * free.length)];
+  // One of them says so as it waves (cheer poses it); the rest only wave.
+  const teller = pick(free);
+  for (const v of free) if (v !== teller) pose(v, 'wave', WAVE_MS);
   if (teller) cheer(teller, 'decor.sleigh_seen', { as: 'wave', ms: WAVE_MS, mark: null });
   waver = guests.at(-1);
   waver.classList.add('waving');
@@ -372,11 +377,15 @@ function waveAfter(guests) {
 export function callSleigh() {
   const now = new Date(),
     guests = sleighGuests(now);
-  if (!guests || grand.classList.contains('xmas-rise') || document.hidden || !seen()) return false;
-  if (crossing) return true;
+  if (!guests || document.hidden || !seen()) return false;
+  // Flying, or on its way once the tree has grown: the press is taken and starts nothing more.
+  if (crossing || grand.classList.contains('xmas-rise')) return true;
   clearTimeout(sleighWait);
   sleighWait = null;
-  remember(SLEIGH_KEY, nightOf(now));
+  const tonight = nightOf(now);
+  // The night's own flight already seen: a call stopped early leaves it used up.
+  spent = recall(SLEIGH_KEY) === tonight;
+  remember(SLEIGH_KEY, tonight);
   crossMoon(guests);
   return true;
 }
@@ -389,6 +398,7 @@ function sleighCheck(now) {
     const at = new Date(),
       guests = sleighGuests(at);
     if (!guests || document.hidden || !seen()) return;
+    spent = false;
     remember(SLEIGH_KEY, nightOf(at));
     crossMoon(guests);
   }, SLEIGH_AFTER);

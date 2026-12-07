@@ -39,7 +39,7 @@ import {
 } from './field.js';
 import { decorName, drawHeld, findOutEffects, findOutKind, visitLines } from './find-out.js';
 import { grandBox } from './grand-tree.js';
-import { FIRST_GIFT, GIFT_WAIT, giftDue, giftWait, localDay } from './growth.js';
+import { FIRST_GIFT, GIFT_WAIT, giftDue, giftWait, localDay, packetLine } from './growth.js';
 import { giftLayers, poke, quietLook, showLamp } from './poke.js';
 import { answer } from './press-answer.js';
 import {
@@ -594,15 +594,13 @@ export function showBrought(v, d, { say, detail }, seen) {
       kind: d.kind,
     });
 }
-// What a friend says of a packet it brought, by what is in it.
-const PACKET_LINES = { seeds: 'decor.packet_seeds', sapling: 'decor.packet_sapling' };
 // The seed packet's picture: the seed tool's own.
 const SEEDS_SVG =
   '<svg viewBox="0 0 60 50" aria-hidden="true"><image href="art/ui/seeds.webp" x="5" y="0" width="50" height="50"/></svg>';
 /** A packet a friend brought once every everyday gift came (garden.rs packet): the friend says so
  * and the card shows the seeds or the sapling, which wait in their pocket. */
 function showPacket(v, d, detail) {
-  cheer(v, PACKET_LINES[d.packet] || PACKET_LINES.seeds, { mark: '', say: 3500 });
+  cheer(v, packetLine(d.packet), { mark: '', say: 3500 });
   cue('gift');
   effect(v, 'spark');
   const tree = d.kind ? treeKind(d.kind) : null,

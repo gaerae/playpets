@@ -135,7 +135,7 @@
             <div id="yard" class="yard" tabindex="-1" data-i18n-aria-label="yard.aria">
               <!-- the yard's drawings (src/art/), loaded as symbols at start by src/yard/art.js -->
               <svg id="art" class="scene-defs" width="0" height="0" aria-hidden="true"><defs>
-                <!-- Night (garden.css): a drawing loses half its colour, then its daylight toward the night's blue, red the most; white turns the pale grey-blue of moonlit snow. -->
+                <!-- Night (garden.css): a drawing keeps about two thirds of its own colour (a red gift stays red) and takes the night's blue for the rest, red dimmed the most; white turns the pale grey-blue of moonlit snow. -->
                 <filter id="night-tint" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.6 0.1 0.01 0 0 0.04 0.74 0.013 0 0 0.042 0.141 0.662 0 0 0 0 0 1 0"/></filter>
                 <!-- Morning, evening and rain (garden.css --prop-light): the picture's own filter and tint (yard/environment.js environmentLook) as one matrix each, so a gift, a flower or a tree takes the light of the ground it stands on. -->
                 <filter id="morning-light" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.728 0.056 0.006 0 0.169 0.017 0.767 0.006 0 0.142 0.017 0.056 0.717 0 0.109 0 0 0 1 0"/></filter>

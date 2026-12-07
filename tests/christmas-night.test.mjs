@@ -773,6 +773,40 @@ test('a press on Santa while the sleigh flies takes the press and starts nothing
   assert.ok(!moon(), 'one flight, not two');
 });
 
+// The tree still growing: the sleigh is on its way a beat after, so the press is taken (a gift's
+// press would bounce Santa) and starts nothing more.
+test('a press on Santa while the tree grows takes the press, and the one sleigh follows', async ctx => {
+  const { moon, sleigh, tree } = await sleighYard(ctx, { before: ({ storage }) => storage.removeItem('xmas-night') }),
+    { timers } = ctx.mock;
+  assert.ok(has(tree(), 'xmas-rise'));
+  assert.equal(callSleigh(), true);
+  assert.ok(!moon(), 'nothing starts during the change');
+  timers.tick(2600);
+  timers.tick(1000);
+  timers.tick(1200);
+  assert.ok(has(sleigh, 'flying'));
+  timers.tick(6000);
+  timers.tick(4800);
+  assert.ok(!moon(), 'one flight');
+});
+
+// A called sleigh stopped before it showed gives back only what the call took: the night's own
+// flight had already been seen, so it does not come again by itself.
+test('a called sleigh stopped before it shows leaves the night used up', async ctx => {
+  const { moon, document, storage } = await sleighYard(ctx),
+    { timers } = ctx.mock;
+  for (const step of [1000, 1200, 6000, 4800]) timers.tick(step);
+  assert.equal(callSleigh(), true);
+  assert.ok(moon());
+  document.hidden = true;
+  christmasNightCheck();
+  assert.equal(storage.getItem('xmas-sleigh'), '2026-12-24');
+  document.hidden = false;
+  document.dispatch('visibilitychange');
+  timers.tick(120_000);
+  assert.ok(!moon(), 'no flight by itself');
+});
+
 // After it passes, the friends out wave at it, one of them says so, and Santa waves back.
 test('when the sleigh has passed, friends wave, one says so, and Santa waves', async ctx => {
   let v;

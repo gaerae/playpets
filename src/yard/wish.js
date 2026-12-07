@@ -313,9 +313,10 @@ function offer(now) {
 // told in turn (core/seen.js inTurn), each waiting while the yard is not seen.
 function thank(answer, received, before = 0) {
   // Told on the desktop, where its friend is (overlay.js wished); the yard is not seen. A first gift
-  // of its kind waits in the album marked new, as any gift brought out there (decor.js bring).
+  // of its kind waits in the album marked new, as any gift brought out there (decor.js bring); a
+  // packet goes to a pocket and marks nothing.
   if (answer.desktop) {
-    if (answer.gift && !received.has(answer.gift.kind)) markNew('gift');
+    if (answer.gift && !answer.gift.packet && !received.has(answer.gift.kind)) markNew('gift');
     return [];
   }
   let v = null;

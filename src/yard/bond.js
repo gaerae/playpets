@@ -8,6 +8,7 @@
 
 import { joinList, t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
+import { percent } from '../core/math.js';
 import { $, call, data, name, views } from '../core/state.js';
 import { cadence } from '../core/ticker.js';
 import { showCard } from './card.js';
@@ -74,8 +75,8 @@ export function showCloser(id, before, after) {
   pop.append(bar);
   pop.style.left = `${v.px + sizeOf(v.pet) / 2}px`;
   pop.style.top = `${Math.max(4, v.py - 30)}px`;
-  pop.style.setProperty('--closer-from', `${(from.share * 100).toFixed(1).replace(/\.0$/, '')}%`);
-  pop.style.setProperty('--closer-to', `${(to.share * 100).toFixed(1)}%`);
+  pop.style.setProperty('--closer-from', percent(from.share));
+  pop.style.setProperty('--closer-to', percent(to.share));
   $('yard').append(pop);
   setTimeout(() => pop.remove(), CLOSER_MS);
 }

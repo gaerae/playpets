@@ -247,6 +247,8 @@ test('a wish told on the desktop is told there once, not again in the yard', () 
   assert.match(thank, /if \(!v\.drag && !v\.target\) pose\(v, 'jump', 1300\);/);
   // Told on the desktop, a first gift of its kind still waits in the album marked new.
   assert.match(thank, /if \(answer\.desktop\) \{[^}]*markNew\('gift'\)/);
+  // A packet goes to a pocket, not to the album: it marks no book (decor.js brought, `!d.packet`).
+  assert.match(thank, /if \(answer\.desktop\) \{[^}]*!answer\.gift\.packet[^}]*markNew\('gift'\)/);
   const overlay = source('overlay/overlay.js');
   assert.match(overlay, /event\.type === 'wished'\) wished\(v, event\)/, 'the desktop hears it');
   const told = overlay.slice(
