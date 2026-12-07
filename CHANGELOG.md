@@ -20,6 +20,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Changed
 
+- Rare keepsakes turn up a little more often when digging, so the bigger keepsakes book takes about as long to fill as before.
 - Keepsakes set out from the album come out about a third bigger, so a toy robot or a ring box stands about as tall as a young flower beside a friend instead of looking lost at its feet. Smaller keepsakes are still smaller than big ones.
 - On Christmas night the sleigh crosses the moon right after the tree grows, instead of 20 to 60 seconds later. Click Santa to call it again whenever you like. It is bigger, flies in front of the clouds with a little rise and dip, and the friends wave as it goes by while one of them says so. It flies in its own colours with a warm glow instead of a dark shape, trails longer sparkling gold dust, lights the moon's halo as it crosses, and leaves stars twinkling one after another behind it.
 - At night, gifts, flowers, trees and the other things set out in the yard keep more of their own colour: a red gift stays red and a bench brown, instead of going dark grey-blue beside the friends.

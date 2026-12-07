@@ -19,7 +19,7 @@ pub const TREE_MATURE_MS: u64 = 12 * 60 * 60 * 1000;
 pub const DIG_COOLDOWN_MS: u64 = 8000;
 pub const DIG_TTL_MS: u64 = 24 * 60 * 60 * 1000;
 pub const DIG_HISTORY: usize = 4096;
-pub const DIG_ODDS: [u8; 5] = [30, 25, 20, 22, 3];
+pub const DIG_ODDS: [u8; 5] = [30, 25, 20, 21, 4];
 
 #[derive(Deserialize, Clone)]
 pub struct GroundProfile {
@@ -763,12 +763,12 @@ mod tests {
     }
 
     #[test]
-    fn environmental_rarity_boundary_begins_at_97() {
+    fn environmental_rarity_boundary_begins_at_96() {
         for (roll, rarity) in [
             (75, "common"),
             (94, "common"),
             (95, "common"),
-            (96, "common"),
+            (96, "uncommon"),
             (97, "uncommon"),
             (99, "uncommon"),
         ] {

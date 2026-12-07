@@ -410,7 +410,7 @@ Affinity:
 - Write readable habitat clues in the existing four-language strings instead of repeating prose for each species.
 - The page and site share `src/yard/discovery-rewards.js`.
 - The backend allows one uncommon reward per rolling 24 hours, across all friends and places, based on saved dig history.
-- During that window, the 3% uncommon share becomes common keepsakes.
+- During that window, the 4% uncommon share becomes common keepsakes.
 - See the [environmental discovery contract](../design/2026-10-19-environmental-discovery.md).
 
 Places and ground:

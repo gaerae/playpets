@@ -3859,9 +3859,9 @@
       "weight": 1,
       "seasons": ["spring", "summer", "autumn", "winter"],
       "affinity": {
-        "seasons": ["spring"],
-        "weather": ["clear"],
-        "places": ["lakeside"]
+        "seasons": ["winter"],
+        "weather": ["snow"],
+        "places": ["woodland"]
       },
       "poke": { "motion": "rock" }
     }

@@ -17,7 +17,7 @@ test('each preferred environmental axis doubles weight without excluding other c
 });
 
 test('context probabilities preserve category totals, positivity and rarity totals in every combination', () => {
-  assert.deepEqual(LIMITS.digOdds, { empty: 30, seed: 25, sapling: 20, common: 22, uncommon: 3 });
+  assert.deepEqual(LIMITS.digOdds, { empty: 30, seed: 25, sapling: 20, common: 21, uncommon: 4 });
   for (const season of ['spring', 'summer', 'autumn', 'winter']) {
     for (const weather of ['clear', 'rain', 'snow']) {
       for (const place of ['woodland', 'courtyard', 'lakeside', 'custom-scene']) {
@@ -25,8 +25,8 @@ test('context probabilities preserve category totals, positivity and rarity tota
           const rows = discoveryFindChances(catalog, LIMITS.digOdds, { season, weather, place, rareReady });
           const total = predicate => rows.filter(predicate).reduce((sum, item) => sum + item.chance, 0);
           assert.ok(Math.abs(total(item => !item.rarity) - 0.2) < 1e-12);
-          assert.ok(Math.abs(total(item => item.rarity === 'common') - (rareReady ? 0.22 : 0.25)) < 1e-12);
-          assert.ok(Math.abs(total(item => item.rarity === 'uncommon') - (rareReady ? 0.03 : 0)) < 1e-12);
+          assert.ok(Math.abs(total(item => item.rarity === 'common') - (rareReady ? 0.21 : 0.25)) < 1e-12);
+          assert.ok(Math.abs(total(item => item.rarity === 'uncommon') - (rareReady ? 0.04 : 0)) < 1e-12);
           assert.ok(rows.every(item => item.chance > 0 || (!rareReady && item.rarity === 'uncommon')));
           assert.ok(Math.abs(total(() => true) - 0.45) < 1e-12);
         }

@@ -10,7 +10,7 @@ export const LIMITS = {
   digCooldownMs: 8000,
   digTtlMs: 86400000,
   digHistory: 4096,
-  digOdds: { empty: 30, seed: 25, sapling: 20, common: 22, uncommon: 3 },
+  digOdds: { empty: 30, seed: 25, sapling: 20, common: 21, uncommon: 4 },
   pets: 12,
   persona: 400,
   seeds: 20,
