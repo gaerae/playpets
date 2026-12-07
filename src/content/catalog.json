@@ -1868,6 +1868,7 @@
     {
       "id": "damselfly",
       "length": 4,
+      "yard": 0.72,
       "kind": "dragonfly",
       "seasons": ["spring", "summer"],
       "periods": ["morning", "day"],

@@ -65,6 +65,7 @@ Every album book is a list in `src/content/catalog.json`; its kinds are named by
    | `rain` | bug | `true` for a ground kind (`beetle` or `cricket`) that also comes out in rain, mornings and middays outside winter; in rain only these come (`wildlifeGroup` in `catalog.js`) |
    | `kind` | bug | `butterfly`, `dragonfly`, `firefly`, `beetle` or `cricket` |
    | `length` | bug | Its length in cm as drawn (a butterfly's or a dragonfly's wingspan); it sizes the bug out of the album ([finds out](#let-an-album-book-s-finds-come-out)) and in the yard: the square root of its share of the longest of its kind, never under 0.55 (`yardSize` in `catalog.js`), times its kind's span (`BUG_SPAN` in `ambient-art.js`) on its longest side |
+   | `yard` (optional) | bug | Its yard size when its shape needs more than its length gives: the slender damselfly is 0.72, so its thin line still shows, still shorter than a dragonfly |
    | `look` | both | The colours the drawer paints it with; each drawer's fields are in `creatures.js`. `tests/look-alikes.test.mjs` fails when two bugs of one kind and about one size share every colour and marking |
    | `look.size` | firefly, butterfly | A firefly's size in the yard (1 when absent); a butterfly's narrower wings in its plain drawing before the art loads. Other bugs are sized by `length` |
    | `look.blink` | firefly | Its flash in the yard: ms between flashes (2100 when absent, 0 for a steady light). `tests/look-alikes.test.mjs` keeps every two fireflies apart by rhythm or size |

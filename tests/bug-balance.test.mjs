@@ -154,8 +154,10 @@ test('each bug flies at a size by its length among its kind, the longest at full
     assert.equal(sizes.at(-1), 1, `the longest ${kind} is the full size`);
   }
   const of = id => catalog.yardSize(catalog.BUGS.find(b => b.id === id));
-  assert.ok(of('damselfly') < 0.7 * of('emperor_dragonfly'));
-  assert.ok(of('damselfly') < of('dragonfly'));
+  // The slender damselfly is drawn a little larger than its length gives (its own `yard`), so its
+  // thin line still shows on a flower; it stays shorter than a dragonfly (feedback, 2026-12-07).
+  assert.equal(of('damselfly'), 0.72);
+  assert.ok(of('damselfly') < of('red_dragonfly') && of('damselfly') < of('dragonfly'));
   // A firefly is its light, sized by its own look.
   assert.equal(of('late_firefly'), 1.3);
   assert.equal(of('firefly'), 1);

@@ -129,9 +129,11 @@ export function albumArt(catalog) {
 // The longest of each kind, by real length (catalog.json `length`), for yardSize.
 const longest = kind => Math.max(...BUGS.filter(b => b.kind === kind).map(b => b.length || 0));
 /** A bug's size in the yard against the longest of its kind (1), eased by a square root so a small
- * one still shows, and never under 0.55; the album, not the yard, tells its real size. A firefly is
- * its light, sized by its own look (look.size). */
+ * one still shows, and never under 0.55; the album, not the yard, tells its real size. A bug whose
+ * shape needs more than its length gives names its own (`yard`: the slender damselfly). A firefly
+ * is its light, sized by its own look (look.size). */
 export function yardSize(bug) {
+  if (bug.yard) return bug.yard;
   if (bug.kind === 'firefly') return bug.look?.size ?? 1;
   const most = longest(bug.kind);
   return most > 0 && bug.length > 0 ? Math.max(0.55, Math.min(1, Math.sqrt(bug.length / most))) : 1;

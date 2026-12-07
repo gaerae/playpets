@@ -63,7 +63,7 @@ test('the Heike firefly flickers quickly, the late firefly holds a steady light'
 
 test('a damselfly flies smaller than the blue dragonfly it shares the pond with', () => {
   const size = id => yardSize(BUGS.find(bug => bug.id === id));
-  assert.ok(size('damselfly') <= size('dragonfly') * 0.8, 'a damselfly is small and slender');
+  assert.ok(size('damselfly') <= size('dragonfly') * 0.9, 'a damselfly is small and slender');
   assert.ok(size('blue_butterfly') < size('cabbage_white'), 'and so is the little blue butterfly');
 });
 
