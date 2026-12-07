@@ -17,6 +17,7 @@ import { renderDecorating } from './yard/decorating.js';
 import { syncDiscovery } from './yard/discovery.js';
 import { renderFruit } from './yard/fallen-fruit.js';
 import { renderGarden } from './yard/garden.js';
+import { seeToHelpers } from './yard/helpers.js';
 import { hint } from './yard/hint.js';
 import { renderLeafPiles } from './yard/leaf-piles.js';
 import { renderTrees } from './yard/planted-trees.js';
@@ -63,6 +64,8 @@ export function render() {
   endGameIfSomeoneLeft();
   syncGameUi();
   syncViews();
+  // A friend that left takes its helpers' work with it.
+  seeToHelpers();
   // A plant's stage by the clock is drawn by the garden's own minute (garden.js), a tree's by the
   // app's; another place or size draws them at once (app.js).
   const garden = JSON.stringify(data.garden ?? null);

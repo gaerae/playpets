@@ -40,7 +40,7 @@ flowchart LR
 |---|---|---|
 | CLI mode | `src-tauri/src/agent/cli.rs`, `agent/run.rs` for `run` | With a command argument (`hook`, `mcp`, `status`, `say`, `react`, `pets`, `run`), the app executable runs in this mode with no window. Node.js is not needed |
 | Hook translation | `agent::hooks::hook_event` | Turns each agent's hook payload into a state and a code. Prompts and tool inputs are not sent |
-| MCP server | `agent::cli::mcp_reply` | An MCP server that takes JSON-RPC one line at a time over standard input and output. Four tools |
+| MCP server | `agent::cli::mcp_reply` | An MCP server that takes JSON-RPC one line at a time over standard input and output. Four tools; it answers both the stateless protocol and the older handshake |
 | Bridge | `src-tauri/src/agent/bridge.rs` | The HTTP server inside the app. A random port on `127.0.0.1`, a token check on every request, browser requests refused |
 | Event handling | `src-tauri/src/agent/mod.rs` | Turns codes into sentences in the current language, remembers them as recent activity, and shows them as the friend's status |
 | Settings snippets | `connection_snippet` in `agent/snippets.rs` (the agent list is in `agent/kinds.rs`) | The snippet to paste into each agent's settings file, built by "Copy settings" in the Settings tab ([details](#settings-snippets)) |
@@ -57,7 +57,7 @@ flowchart LR
    - CLI mode turns it into a state and a code and sends it with `POST /events`.
    - A hook never blocks the agent's work: it is quiet, gives up on a slow app within a few seconds, and exits with code 0 even when it fails.
 3. **MCP:**
-   - The agent starts `playpets mcp` as an MCP server and sends `initialize`, `tools/list` and `tools/call`.
+   - The agent starts `playpets mcp` as an MCP server and sends `server/discover` (2026-07-28) or `initialize` (earlier versions), then `tools/list` and `tools/call`.
    - Tool calls go through the same bridge path.
 4. **Commands:**
    - A person or script can run commands directly: `playpets say "Tests passed"`.
@@ -70,6 +70,7 @@ flowchart LR
 6. **In the yard:**
    - The friend acts on the state (`src/yard/duty.js`): working or failed, it stays where it stands; waiting, it comes to the front of the yard; done, it rests a moment.
    - In a place with stations (the garden workshop), it works and fails at a desk, waits at the approval spot and rests in the rest corner ([agent workspaces](design/2026-11-11-agent-workspaces.md)).
+   - For each subagent at work, a free friend with no agent of its own comes to work beside it, and strolls back when the subagent ends (`src/yard/helpers.js`, [subagents](#subagents)).
 
 ## Import links
 - A gallery adds a `playpets://import?url=<pet page address>` link.
@@ -108,18 +109,22 @@ flowchart LR
   - Its `Notification` says by `notification_type` what it tells. Only `permission_prompt`, `elicitation_dialog`, `elicitation_url_dialog` and `agent_needs_input` wait on the person; one with no type comes from an older version that only notified to ask.
   - `idle_prompt` follows every turn about a minute later. A turn stopped with Esc fires no Stop, so `hook claude` settles the friend with it only while the friend is still working, as `hook grok` does.
   - `StopFailure` replaces `Stop` when a turn ends on an API error. Settings copied before 1.4.0 do not have it.
+  - `SubagentStart` and `SubagentStop` carry `agent_id` and `agent_type`; Claude Code's own helpers (compaction, titles) have an empty `agent_type` and are not sent. Settings copied with 1.10.2 or earlier do not have them.
 - Grok Build:
-  - It sends Claude's `hook_event_name` and `tool_name`; its other keys are camelCase.
+  - Its Agents Window (formerly the Cursor IDE) reads `~/.cursor/hooks.json`; its Terminal UI reads `~/.grok/hooks/`.
+  - The Terminal UI sends Claude's `hook_event_name` and `tool_name` in some versions and camelCase `hookEventName` and `toolName` in others; `hook grok` reads both. Its other keys are camelCase.
   - Its `UserPromptSubmit`, `StopFailure`, `StopCancelled` and `SessionEnd` from a subagent (`subagentType` set) are not sent.
   - It also runs the hooks in `~/.claude/settings.json` and `~/.cursor/hooks.json`. A `hook claude` or `hook cursor` it runs (`GROK_SESSION_ID` set) sends nothing, so its work shows only on the Grok Build friend. Other agents' hooks still report with the variable set.
   - Some turns end without a Stop (cancel-and-send, rewind, a finished `!` command). `idle_prompt` follows every turn, so `hook grok` reads `GET /pets` first and settles the friend only while it is still working.
 - Qoder:
-  - It names its events and payload fields as Claude Code does, so `hook qoder` reads them as `hook claude` does, `idle_prompt` included.
+  - It names its events and payload fields as Claude Code does, so `hook qoder` reads them as `hook claude` does, `idle_prompt` and the subagent events included.
+  - Its `StopFailure` names the error in `error_type`, where Claude Code uses `error`.
   - The Qoder IDE reads hook changes only after a restart; Qoder CLI reads them at once.
 - Kimi Code:
   - It waits on the person through `PermissionRequest`. Its `Notification` only tells of background tasks and is not sent.
   - A turn stopped with Esc fires `Interrupt` instead of `Stop`.
   - It writes every payload key snake_case (`tool_name`). Its `error_type` is the error's class name, so `StopFailure` is always `@error`.
+  - Its `SubagentStart` and `SubagentStop` name the subagent (`agent_name`) but give no run id.
   - On Windows it runs a hook through `cmd.exe`; its folder is `.kimi-code` under the home folder, as on macOS and Linux.
 - The app turns codes into the current language.
 - `by` names who reported: `<agent>:<session id>` from a hook, or `<agent>` alone when the payload names no session (Codex); cut at 80 characters; empty from older hooks and other commands.
@@ -131,6 +136,7 @@ flowchart LR
 | Claude, Qoder, Grok, Kimi `UserPromptSubmit`, Gemini `BeforeAgent`, Cursor `afterAgentThought` | working | `@thinking` |
 | Claude, Qoder, Grok, Kimi `PreToolUse`, Gemini `BeforeTool`, Cursor `postToolUse` | working | `@tool <tool name>`, or `@tool_any` when there is no name |
 | Cursor `afterFileEdit`, `afterShellExecution`, `subagentStart` | working | `@editing`, `@command`, `@subtask` |
+| Claude, Qoder, Grok, Kimi `SubagentStart` | working | `@subtask` |
 | Claude, Qoder `Notification` of a type that asks (or no type), Gemini `Notification`, Grok `Notification` of type `permission_prompt` | waiting | The agent's notification sentence, or `@confirm` when there is none |
 | Kimi `PermissionRequest` | waiting | `@confirm` |
 | Claude, Qoder, Kimi `Stop`, Grok `Stop` with reason `end_turn`, Gemini `AfterAgent`, Cursor `stop` | done | `@done` |
@@ -154,6 +160,7 @@ flowchart LR
 | `POST /events` | `{pet or petId, state, message, by?}` | `{ok, petId}` |
 | `POST /say` | `{pet, message}` | `{ok, petId}` |
 | `POST /react` | `{pet, action}` | `{ok, petId}` |
+| `POST /helpers` | `{pet or petId, started, id?, by?}` | `{ok, petId}` |
 
 | Error | Meaning |
 |---|---|
@@ -163,8 +170,28 @@ flowchart LR
 | `404` | Unknown path or friend |
 | `413` | Over 8 KB |
 
+**Subagents**
+- `hook <kind>` sends `POST /helpers` for each subagent start and end, before the status it sends for the same event.
+
+| Agent | Start, end | Run id |
+|---|---|---|
+| Claude Code, Qoder | `SubagentStart`, `SubagentStop` with a non-empty `agent_type` | `agent_id` |
+| Grok Build Terminal UI | `SubagentStart`, `SubagentStop` | `agentId`, `subagentId` or `agent_id` |
+| Grok Build Agents Window (Cursor) | `subagentStart`, `subagentStop` | `subagent_id` (the end gives none) |
+| Kimi Code | `SubagentStart`, `SubagentStop` | None |
+| Codex, Gemini CLI | Not sent: Codex's `notify` has no subagent event and Gemini CLI marks none | |
+
+- The app counts the runs of each friend (`AppData.helpers`, `agent::tally`):
+  - A start with a run id already counted is not counted twice; an end takes that run, or without an id the oldest run of the same `by`.
+  - At most 4 runs per friend; a run is forgotten after 30 minutes.
+  - When the same `by` reports idle (its session ended or was stopped), its runs end with it.
+- The page gets `{type: "helpers", petId, count}` and `state.helpers` (friend id → count).
+- In the yard, a friend that is free, idle and has no agent of its own comes for each run, nearest first, and stands a body to the side of the busy friend, right then left. It works there without changing its own saved place, and goes back when the count drops. The desktop shows nothing for it.
+
 **MCP tools**
-- Protocol version `2024-11-05`.
+- Protocol versions `2026-07-28` (stateless: `server/discover`, `resultType` on every result, serverInfo in `_meta`) and `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05` (`initialize` answers the client's version when it is one of these, else `2025-11-25`).
+- A request whose `_meta["io.modelcontextprotocol/protocolVersion"]` is not one of these gets error `-32022` with the supported list.
+- Each tool has a `title` and annotations: `list_pets` is read-only; none is destructive or reaches outside the computer.
 
 | Tool | Input | What it does |
 |---|---|---|
@@ -249,3 +276,4 @@ MSIX install on Windows:
 - 2026-10-28 `hook claude` waits only on notices that ask, settles on `idle_prompt` and reports `StopFailure`; the MSIX package declares `playpets://`
 - 2026-10-30 Connect and Disconnect write and remove PlayPets' entries in each agent's own settings file
 - 2026-10-30 Qoder reports through `hook qoder` and Kimi Code through `hook kimi`
+- 2026-12-07 Subagents bring free friends to help (`POST /helpers`); the MCP server answers the 2026-07-28 stateless protocol; Grok's camelCase event names and Qoder's `error_type` are read

@@ -90,6 +90,14 @@ A friend also shows its agent's state in what it does.
 - With more working friends than seats, the others work beside a table.
 - In a short, wide window that leaves the tables out, a friend works where it stands.
 
+### Friends come to help {#friends-come-to-help}
+
+When the agent hands part of its work to subagents, friends come to help. For each subagent at work, a friend with no agent of its own and nothing else to do walks over and works beside the busy friend. When that subagent is done, the helper is pleased for a moment and strolls back to its own place.
+
+This works with Claude Code, Qoder, Grok Build, Cursor and Kimi Code. If you connected the agent before this arrived, press **Connect again** on its row in **Friends & settings → Settings → Coding tools**, or copy and paste the settings again. Codex CLI and Gemini CLI don't say when a subagent starts, so no one comes for them.
+
+Nobody comes when every friend is busy or has an agent of its own, and the desktop shows only the busy friend.
+
 ## A friend for each agent <Since v="0.1.0" /> {#a-friend-for-each-agent}
 
 Give each friend a different agent and the yard becomes a status board of who's doing what.
