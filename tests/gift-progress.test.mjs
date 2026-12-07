@@ -25,8 +25,9 @@ globalThis.playPets = {
       data: { id: `gift-${calls.length}`, kind: 'bench', x: 0.5, y: 0.5, from, boxed: false, ...answer },
     };
   },
-  thanksGift: async (from, level, _x, _y, _day, away) => {
+  thanksGift: async (from, level, _x, _y, _day, away, event) => {
     calls.push(['thanks', from, level]);
+    events.push(event);
     aways.push(away);
     if (refuseThanks) return { ok: false, error: 'fixture refusal' };
     state.data.garden.thanked = { ...state.data.garden.thanked, [from]: level };
@@ -121,6 +122,9 @@ test('an everyday gift may come every other day, counted in calendar days', () =
 
 test('time alone brings no gift; a friend the person did something with today brings it', async t => {
   const clock = fixture(t);
+  // The fixture's day is in the New Year days: their own gifts came already, so the everyday pace.
+  const { eventGifts } = await import('../src/yard/catalog.js');
+  state.data.garden.received = ['bench', ...eventGifts('newyear')];
   const decor = await fresh();
   decor.giftTick();
   clock.advance(20 * MIN);
@@ -254,26 +258,59 @@ async function fullYard(t) {
   return clock;
 }
 
-test('a full yard sends the gift to wait in the album; with every kind out or waiting none is asked for', async t => {
+// Every everyday kind came: a friend brings seeds or a sapling instead, one a week after the last
+// gift, whether the yard is full or not (garden.rs packet); a thanks gift for a level is one too.
+test('once every everyday kind came, a packet comes a week after the last gift, full yard or not', async t => {
   const clock = await fullYard(t);
-  // The friend's memento waits in the album already, so its thanks gift would be an everyday one.
+  const { GIFTS, eventGifts } = await import('../src/yard/catalog.js');
+  state.data.garden.received = [...GIFTS.filter(g => !g.event && !g.built).map(g => g.id), ...eventGifts('newyear')];
   state.data.garden.boxed.push({ id: 'm', kind: 'swing', x: 0.5, y: 0.5, from: pet.id, memento: true });
   clock.together();
   const decor = await fresh();
   decor.giftTick();
   clock.advance(20 * MIN);
   decor.giftTick();
-  // A friend at level 4 would bring a thanks gift by the second tick (the first sets its moment).
-  decor.thanksTick(1e12);
-  decor.thanksTick(2e12);
   await flush();
-  assert.equal(calls.length, 0);
-  state.data.garden.boxed = state.data.garden.boxed.slice(1);
+  assert.equal(gifts().length, 0, 'two days after the last is too soon');
+  state.data.garden.giftDay = '2025-12-29';
+  state.data.garden.giftWait = null;
   decor.giftTick();
   clock.advance(20 * MIN);
   decor.giftTick();
   await flush();
-  assert.equal(gifts().length, 1, 'a kind not out or waiting can come');
+  assert.equal(gifts().length, 1, 'a week after it');
+  // The memento waits already: the level's thanks gift is a packet, asked for as any other.
+  decor.thanksTick(1e12);
+  decor.thanksTick(2e12);
+  await flush();
+  assert.deepEqual(
+    calls.filter(c => c[0] === 'thanks'),
+    [['thanks', pet.id, 4]],
+  );
+});
+
+// An event with gifts of its own left brings one each day the person plays, not every other day.
+test("an event's own gift comes the day after the last; with all of them in, the everyday pace again", async t => {
+  const clock = fixture(t);
+  state.data.garden.giftDay = '2026-01-04';
+  clock.together();
+  const decor = await fresh();
+  decor.giftTick();
+  clock.advance(20 * MIN);
+  decor.giftTick();
+  await flush();
+  assert.deepEqual(gifts(), [['gift', clock.today, pet.id]]);
+  assert.deepEqual(events, ['newyear']);
+  const { eventGifts } = await import('../src/yard/catalog.js');
+  state.data.garden.received = ['bench', ...eventGifts('newyear')];
+  state.data.garden.giftDay = '2026-01-04';
+  state.data.garden.giftWait = null;
+  calls.length = 0;
+  decor.giftTick();
+  clock.advance(20 * MIN);
+  decor.giftTick();
+  await flush();
+  assert.equal(gifts().length, 0, 'an everyday gift waits its two days');
 });
 
 // What a full yard still takes, as the backend does: an event's own gift not yet received, and a
@@ -296,6 +333,7 @@ test("with every kind out or waiting, an event's new gift and a friend's memento
     calls.filter(c => c[0] === 'thanks'),
     [['thanks', pet.id, 4]],
   );
+  assert.equal(events.at(-1), 'newyear', 'the thanks gift hears the event too');
 });
 
 test('finds set out from the album leave the gifts their room', async t => {
@@ -392,6 +430,8 @@ test('the card says where a gift went: set out, or in the box, a memento as such
   assert.equal(broughtCard({ boxed: true }, 'decor.brought'), 'decor.brought_boxed');
   assert.equal(broughtCard({ memento: true }, 'decor.brought_thanks'), 'decor.brought_memento');
   assert.equal(broughtCard({ memento: true, boxed: true }, 'decor.brought_thanks'), 'decor.brought_memento_boxed');
+  assert.equal(broughtCard({ packet: 'seeds', count: 3 }, 'decor.brought'), 'decor.brought_packet_seeds');
+  assert.equal(broughtCard({ packet: 'sapling', kind: 'oak' }, 'decor.brought_thanks'), 'decor.brought_packet_sapling');
 });
 
 test('no thanks gift is asked for while another gift is on its way', async t => {
@@ -519,4 +559,32 @@ test('while the yard is not seen, a thanks gift comes through a friend out on th
   );
   assert.equal(aways.at(-1), true, 'the backend hears the yard is not seen');
   assert.equal(v.bubble.textContent, '');
+});
+
+// A packet that a friend out on the desktop brings is said there (overlay.js); it goes to a pocket,
+// so the album's Gifts book has nothing new in it.
+test('a packet brought on the desktop marks no book new', async t => {
+  const clock = fixture(t);
+  const { GIFTS, eventGifts } = await import('../src/yard/catalog.js');
+  state.data.garden.received = [...GIFTS.filter(g => !g.event && !g.built).map(g => g.id), ...eventGifts('newyear')];
+  state.data.garden.giftDay = '2025-12-29';
+  state.data.pets = [{ ...pet, onDesktop: true }];
+  clock.together();
+  installStorage(t);
+  answer = { desktop: true, packet: 'seeds', count: 3, kind: undefined };
+  const decor = await fresh();
+  let frame = 0;
+  const away = async (frames = 1) => {
+    for (let i = 0; i < frames; i++) {
+      frame += 1000;
+      decor.awayGiftTick(frame);
+      await flush();
+    }
+  };
+  await away(30);
+  clock.advance(20 * MIN);
+  await away(30);
+  assert.equal(gifts().length, 1);
+  const { newBooks } = await import('../src/yard/card.js');
+  assert.deepEqual(newBooks(), []);
 });

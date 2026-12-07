@@ -46,11 +46,14 @@ export function momentTrees(trees, scene, now, limits) {
   });
 }
 
-/** A grown tree's crown, as shares of the tree as planted-trees.js treeBox draws it: no kind says
- * its own, and these fit the trees' art well enough. Its leaves end `low` of its height above its foot
- * and it is `wide` of its width; a friend visiting it stands `edge` of the crown's width from the
- * middle, under its edge, and at least `clear` of its own width, clear of the trunk. */
+/** A grown tree's crown, as shares of the tree as planted-trees.js treeBox draws it. Its leaves end
+ * `low` of its height above its foot and it is `wide` of its width; a friend visiting it stands `edge`
+ * of the crown's width from the middle, under its edge, and at least `clear` of its own width, clear
+ * of the trunk. These fit most trees' art; a kind that differs says so (crownOf). */
 export const CROWN = Object.freeze({ low: 0.25, wide: 0.8, edge: 0.4, clear: 0.8 });
+/** The crown of a `kind` of tree: the shared one, with what its catalog entry's `crown` sets (an oak's
+ * leaves come lower, measured on its grown drawing). */
+export const crownOf = kind => ({ ...CROWN, ...treeKind(kind)?.crown });
 
 // ---- harvest: fruit at the foot ----
 
@@ -109,8 +112,9 @@ export function fruitSpot(rng, ground, tree, near, width = 0) {
 }
 
 /** How far fruit lying with its bottom at `y` falls, in yard pixels: from the lower edge of the crown
- * of a tree `height` px tall standing at `footY`, in whole pixels, never upward. */
-export const fruitFall = (y, footY, height) => Math.max(0, Math.round(y - (footY - height * CROWN.low)));
+ * of a tree `height` px tall standing at `footY` (its leaves ending `low` of it up), in whole pixels,
+ * never upward. */
+export const fruitFall = (y, footY, height, low = CROWN.low) => Math.max(0, Math.round(y - (footY - height * low)));
 
 /** The fallen fruit of one place, the one drawn while it is shown. */
 export const fruitHere = (out, world) => out.filter(f => f.world === world);

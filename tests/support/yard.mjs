@@ -46,13 +46,13 @@ async function loadSizes(ctx, document, paths) {
 
 /**
  * Draws a yard at `now` (ms) with `scene` values set, the drawings at `art` loaded, and `garden`
- * (merged over an empty one) and `pets` in the state. `drawn` is given to setupDecor; `setup` runs
+ * (merged over an empty one) and `pets` in the state. `drawn` and `press` are given to setupDecor; `setup` runs
  * after it, and `before({ document, storage, nodes })` just before the yard is drawn. Returns the
  * nodes by id, the document, the storage, and `shown()`: the gifts' buttons still in the yard.
  */
 export async function drawYard(
   ctx,
-  { now, scene: values = {}, art = [], garden = {}, pets = [], assets = [], drawn, setup, before } = {},
+  { now, scene: values = {}, art = [], garden = {}, pets = [], assets = [], drawn, press, setup, before } = {},
 ) {
   ctx.mock.timers.enable({ apis: ['setTimeout', 'Date'], now });
   const was = Object.fromEntries(Object.keys(values).map(key => [key, scene[key]]));
@@ -72,7 +72,7 @@ export async function drawYard(
   await loadSizes(ctx, document, art);
   nodes.get('yard').getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 560 });
   const storage = installStorage(ctx);
-  if (drawn) setupDecor({ drawn });
+  if (drawn) setupDecor({ drawn, press });
   setup?.();
   // What an earlier test drew goes first.
   setData(empty());

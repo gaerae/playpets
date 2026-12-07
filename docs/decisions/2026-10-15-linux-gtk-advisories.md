@@ -38,3 +38,8 @@ If an affected iterator is introduced, stop the Linux release and either take a
 compatible upstream fix or review a narrowly scoped backport with its own tests,
 source attribution and removal plan. Document current reachability evidence and
 native Linux results in the release review, not in this lasting decision.
+
+## Follow-up (2026-12-07)
+
+- Tauri 2.13.0 (Tao 0.38, Wry 0.58) moves the Linux graph to `glib` 0.22 and `gtk` 0.19. `cargo audit` no longer reports RUSTSEC-2024-0429 or RUSTSEC-2024-0370, so the removal condition is met without a fork or an ignore.
+- The Linux build and real-app e2e run in CI on the pull request that takes it ([SECURITY.md](../../SECURITY.md#dependency-advisories)).

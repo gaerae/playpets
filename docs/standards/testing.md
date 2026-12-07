@@ -12,7 +12,7 @@
   3. Change the code.
 - `pnpm test` (Rust unit tests and the page's Node tests) and `pnpm run lint` (rustfmt, clippy with warnings as errors, Oxlint, Oxfmt, Biome for CSS) pass. CI runs the same commands.
 - A changed flow people see (buttons, windows, saving, agent integration): `pnpm run test:e2e` passes.
-- A new flow: add a check line to the scenario and the expected list in `tests/e2e.mjs`.
+- A new flow: add a check line to `tests/e2e/scenario.js` and what it must be to `tests/e2e/expected.mjs`; `tests/e2e-checks.test.mjs` fails until both are there.
 - Pure rules (calculation, conversion, parsing) are split into functions that run without the page or the app.
 - Unit tests check them (`src/core/`, `src/yard/`, `scripts/*-lib.mjs`, `mod tests` in each Rust module).
 - In the yard these include:
@@ -36,7 +36,7 @@ What goes where.
 | Seasonal event dates, shared with the backend's `content.rs` test so the page and the backend agree | `tests/fixtures/event-dates.json` | `pnpm test` |
 | The page's limits and the backend's values kept equal (it reads the Rust source) | `tests/limits.test.mjs` | `pnpm test` |
 | Rules for generating release and distribution files | `tests/release.test.mjs`, `tests/distribute.test.mjs` | `pnpm test` |
-| The real app end to end | `tests/e2e.mjs`, test pet in `tests/support/fixture-pet.mjs` | `pnpm run test:e2e` |
+| The real app end to end | `tests/e2e.mjs` (the runner), `tests/e2e/scenario.js` (in the app), `tests/e2e/expected.mjs`, test pet in `tests/support/fixture-pet.mjs` | `pnpm run test:e2e` |
 | Real responses from community sites | Rust `live_import` (skipped by default) | `pnpm run test:live-import` |
 
 ### How E2E runs
@@ -48,6 +48,7 @@ What goes where.
 - Results come out as `[e2e] name=value` lines.
 - The harness compares them with the expected list and prints `✓`/`✖`.
 - The last line before `DONE` is `lateWaits=[...]`: every wait that ran out of time, with its condition. Read it first when a check fails.
+- Just before them, `calls=` names every bridge call made with `must()` that failed, so a failed step fails the run even where no later check reads it.
 - A scenario waits for a condition, not for a fixed time, and doesn't assume a wait worked: `until` returns quietly when it runs out.
 - The yard is alive during a scenario. Creatures and friends move, so a click on the field looks for a clear spot first.
 

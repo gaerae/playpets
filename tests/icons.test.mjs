@@ -91,8 +91,9 @@ test('icns keeps the Apple icon-grid transparent margin on every side', async ()
 test('the tray retains the same colored Clover face on every platform', async () => {
   const tray = await readFile('src-tauri/src/tray.rs', 'utf8');
   assert.match(tray, /include_bytes!\("\.\.\/icons\/tray\.png"\)/);
-  assert.match(tray, /icon_as_template\(false\)/);
-  assert.doesNotMatch(tray, /tray-template|template_pixels|set_icon_as_template\(true\)/);
+  // Drawn as it is (TrayIconBuilder::icon); a template would be recoloured to the menu bar's ink.
+  assert.match(tray, /\.icon\(icon\(/);
+  assert.doesNotMatch(tray, /tray-template|template_pixels|icon_as_template|icon_templated|set_icon_as_template/);
   const { width, height, pixels } = decodePng(await readFile('src-tauri/icons/tray.png'));
   assert.equal(width, 32);
   assert.equal(height, 32);

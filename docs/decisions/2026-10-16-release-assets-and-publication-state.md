@@ -35,3 +35,7 @@ The GitHub release is the source of truth for whether files are public. Reading
 that state in the browser removes a timing gap between publishing the release
 and rebuilding the site. The static page never emits an unpublished download
 URL, and an API failure does not invent one.
+
+## Follow-up (2026-12-07)
+
+- The Linux GTK advisories this decision repeated at each release are gone with Tauri 2.13.0 ([Linux release review](./2026-10-16-linux-release-readiness.md)).

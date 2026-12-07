@@ -278,3 +278,34 @@ test('living-yard preparation decodes each distinct bug atlas once across scenes
   for (const art of [first, second])
     assert.equal(art.bug(context(), { species: 'loader_cricket', kind: 'cricket', x: 0, y: 0, heading: 0 }, 1), true);
 });
+
+// A bug is drawn to the length of its longest side, its kind's span times its yard size: the
+// damselfly's crop is four times as tall as wide, and drawn by its width it stood 71 px tall over a
+// 21 px dragonfly (feedback, 2026-12-07).
+test('a bug is drawn by its longest side, so the slender damselfly is shorter than a dragonfly', async () => {
+  const entries = JSON.parse(readFileSync(new URL('../src/art/collection.json', import.meta.url)));
+  const art = factory(() => {}, {
+    loadBugs: async () => ({ image: { width: 1254 }, entries }),
+    loadBirds: async () => null,
+    makeCanvas: () => null,
+  });
+  art.use(true, false);
+  await Promise.resolve();
+  await Promise.resolve();
+  const drawn = (species, kind, size) => {
+    const ctx = context();
+    assert.equal(art.bug(ctx, { species, kind, size, x: 0, y: 0, heading: 0, phase: 0 }, 1), true);
+    const [w, h] = ctx.calls[0].slice(7, 9);
+    return Math.max(w, h);
+  };
+  const { BUG_SPAN } = module;
+  assert.equal(drawn('emperor_dragonfly', 'dragonfly', 1).toFixed(3), BUG_SPAN.dragonfly.toFixed(3));
+  assert.equal(
+    drawn('damselfly', 'dragonfly', 1).toFixed(3),
+    BUG_SPAN.dragonfly.toFixed(3),
+    'its length, not its width',
+  );
+  assert.ok(drawn('damselfly', 'dragonfly', 0.63) < drawn('dragonfly', 'dragonfly', 0.84));
+  assert.ok(drawn('longheaded_grasshopper', 'cricket', 1) <= BUG_SPAN.cricket + 1e-9);
+  assert.ok(drawn('garden_snail', 'beetle', 0.61) < drawn('mantis', 'beetle', 1));
+});

@@ -16,10 +16,12 @@
 // the gifts are drawn, at the scene's minute repaint, and when the window is seen again. The
 // desktop's tree follows: the backend is told whether the tree stands grand, seen or not.
 //
-// With the baby reindeer and Santa out on a night (the moon stands only from 20:00), a while after
+// With the baby reindeer and Santa out on a night (the moon stands only from 20:00), a beat after
 // the tree stands grand they look up, the moon brightens through the snow, a sleigh crosses it
 // right to left trailing a ribbon of gold that lets dust fall along its way, and gold drifts down
-// from the star; once each time the tree grows, then calm.
+// from the star; then the friends out wave after it, one says so, and Santa waves back. It comes
+// by itself once each time the tree grows, and a press on Santa calls it again whenever wanted
+// (callSleigh); the tree's own press opens its decorating view, so Santa is the one to press.
 // With reduced motion it is a still sleigh over the moon for a moment. Its few timers end it, as
 // the change's does.
 //
@@ -28,18 +30,21 @@
 // a page variable alone would play them again then. Losing them only means seeing them once more.
 
 import { span } from '../core/dom.js';
-import { between, percent } from '../core/math.js';
+import { between, percent, pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
 import { $, call, data, forget, recall, remember, views } from '../core/state.js';
 import { artSvg } from './art.js';
-import { decorShown, yardSeason } from './decor-shown.js';
+import { christmasNight, decorShown, yardSeason } from './decor-shown.js';
 import { renderDecor, shownDecor } from './decor.js';
 import { petHeight, sizeOf } from './field.js';
 import { GLINTS, grandLayers, RISE_MS, treeSizes as sizes } from './grand-tree.js';
 import { localDay } from './growth.js';
 import { isFree } from './trips.js';
-import { gaze, pose } from './views.js';
+import { cheer, gaze, pose } from './views.js';
 import { scene } from './world.js';
+
+// Christmas night itself is the yard's to say (decor-shown.js), as the ground asks it too.
+export { christmasNight };
 
 // How long a nearby friend looks up (the change itself takes RISE_MS).
 const GAZE_MS = 2400;
@@ -55,14 +60,16 @@ const GLINT_MS = 800,
   RUN_STEP = 350,
   RUN_MS = (GLINTS - 1) * RUN_STEP + GLINT_MS,
   GLINT_GAP = [10_000, 16_000];
-// The sleigh: a wait after it can fly, so it comes as a surprise; the guests look up in turn; it
-// flies (scenery.css .xmas-sleigh.flying), then the motes fall (garden.css .xmas-mote) and the moon
-// dims again. A still sleigh stands for STILL_MS with reduced motion.
-const SLEIGH_AFTER = [20_000, 60_000],
+// The sleigh: a beat after it can fly (the tree has just stood grand); the guests look up in turn;
+// it flies (scenery.css .xmas-sleigh.flying), the friends wave after it and Santa waves back
+// (garden.css .waving), then the motes fall (garden.css .xmas-mote) and the moon dims again. A
+// still sleigh stands for STILL_MS with reduced motion.
+const SLEIGH_AFTER = 1000,
   GUEST_STEP = 400,
   LOOK_UP_MS = 900,
   FLY_AT = 1200,
-  FLY_MS = 4200,
+  FLY_MS = 6000,
+  WAVE_MS = 1600,
   MOTES = [24, 36],
   STILL_MS = 3000;
 // Webview storage: the night (nightOf) the sleigh last flew.
@@ -94,9 +101,13 @@ let sleighWait = null,
   sleighTimers = [],
   crossing = false,
   appeared = false,
+  // A pressed call made after the night's own flight was seen (callSleigh).
+  spent = false,
   lookers = [],
   motes = [],
-  dust = null;
+  dust = null,
+  glow = null,
+  waver = null;
 // The warm light that blooms round the tree while it grows (garden.css .xmas-bloom).
 let bloom = null;
 // The lit tree's own light in the yard (garden.css): its bulbs in three warm groups that twinkle in
@@ -109,24 +120,14 @@ const LIGHTS = ['#ffd27a', '#ffb08f', '#fff0c8'],
 // fall along the way, each where the sleigh was when it let go.
 const FLIGHT = [
     [0, 1.7, -0.3],
+    [0.25, 0.6, -0.54],
     [0.5, -0.5, -0.62],
+    [0.75, -1.6, -0.64],
     [1, -2.7, -0.78],
   ],
   DUST_FROM = [0.82, 0.55],
   DUST = 18;
 
-/** Whether `scene` (world.js) and the yard's `decor` make Christmas night at `date`: a place with
- * seasons showing winter, evening or night, snow, and the tree out. */
-export function christmasNight(scene, decor, date) {
-  const season = yardSeason(scene);
-  return (
-    season === 'winter' &&
-    (scene.period === 'evening' || scene.period === 'night') &&
-    scene.weather === 'snow' &&
-    decor.some(d => d.kind === 'xmas_tree') &&
-    decorShown('xmas_tree', date, season)
-  );
-}
 /** Whether the sleigh can fly: Christmas night, with the moon up, and every one of `guests` (gift
  * kinds) in the yard's `decor` and shown at `date`. */
 export function sleighReady(scene, decor, date, guests) {
@@ -275,15 +276,21 @@ function stopSleigh() {
   sleighTimers = [];
   if (!crossing) return;
   crossing = false;
-  // Stopped before the sleigh showed itself: nobody saw it, so the night is not used up.
-  if (!appeared) forget(SLEIGH_KEY);
+  // Stopped before the sleigh showed itself: nobody saw it, so the night is not used up, unless
+  // its own flight was seen before this call.
+  if (!appeared && !spent) forget(SLEIGH_KEY);
+  spent = false;
   for (const button of lookers) button.classList.remove('look-up');
   for (const mote of motes) mote.remove();
   dust?.remove();
+  glow?.remove();
   lookers = [];
   motes = [];
   dust = null;
+  glow = null;
   $('yard')?.classList.remove('xmas-moon');
+  waver?.classList.remove('waving');
+  waver = null;
   const sleigh = $('xmas-sleigh');
   if (sleigh) {
     sleigh.classList.remove('flying', 'still');
@@ -344,29 +351,61 @@ function crossMoon(guests) {
   later(FLY_AT, () => {
     show('flying');
     dropDust();
+    lightSky();
   });
   later(FLY_AT + FLY_MS, () => {
     sleigh.classList.remove('flying');
     sleigh.hidden = true;
     dropMotes();
+    waveAfter(guests);
   });
   later(FLY_AT + FLY_MS + MOTES_MS, stopSleigh);
+}
+// The friends out wave after the sleigh, one of them says so, and Santa (the last guest) waves back.
+function waveAfter(guests) {
+  const free = [...views.values()].filter(isFree);
+  // One of them says so as it waves (cheer poses it); the rest only wave.
+  const teller = pick(free);
+  for (const v of free) if (v !== teller) pose(v, 'wave', WAVE_MS);
+  if (teller) cheer(teller, 'decor.sleigh_seen', { as: 'wave', ms: WAVE_MS, mark: null });
+  waver = guests.at(-1);
+  waver.classList.add('waving');
+  later(WAVE_MS, () => {
+    waver?.classList.remove('waving');
+    waver = null;
+  });
+}
+/** A press on Santa: on Christmas night with the guests out, the sleigh crosses the moon now, as
+ * often as wanted, and the press is taken (true); one still flying takes it and starts nothing
+ * more. Any other time Santa is pressed as any gift (false). */
+export function callSleigh() {
+  const now = new Date(),
+    guests = sleighGuests(now);
+  if (!guests || document.hidden || !seen()) return false;
+  // Flying, or on its way once the tree has grown: the press is taken and starts nothing more.
+  if (crossing || grand.classList.contains('xmas-rise')) return true;
+  clearTimeout(sleighWait);
+  sleighWait = null;
+  const tonight = nightOf(now);
+  // The night's own flight already seen: a call stopped early leaves it used up.
+  spent = recall(SLEIGH_KEY) === tonight;
+  remember(SLEIGH_KEY, tonight);
+  crossMoon(guests);
+  return true;
 }
 // Waits for the sleigh when it can fly tonight and has not; ends it the moment it cannot.
 function sleighCheck(now) {
   if (!sleighGuests(now)) return stopSleigh();
   if (grand.classList.contains('xmas-rise') || sleighWait || crossing || recall(SLEIGH_KEY) === nightOf(now)) return;
-  sleighWait = setTimeout(
-    () => {
-      sleighWait = null;
-      const at = new Date(),
-        guests = sleighGuests(at);
-      if (!guests || document.hidden || !seen()) return;
-      remember(SLEIGH_KEY, nightOf(at));
-      crossMoon(guests);
-    },
-    between(Math.random, SLEIGH_AFTER),
-  );
+  sleighWait = setTimeout(() => {
+    sleighWait = null;
+    const at = new Date(),
+      guests = sleighGuests(at);
+    if (!guests || document.hidden || !seen()) return;
+    spent = false;
+    remember(SLEIGH_KEY, nightOf(at));
+    crossMoon(guests);
+  }, SLEIGH_AFTER);
 }
 
 // Where the sleigh is at a share `t` of its flight, in shares of its size (FLIGHT).
@@ -392,6 +431,56 @@ function dropDust() {
     dust.append(mote);
   }
   $('yard')?.append(dust);
+}
+
+// Stars along its way that twinkle in turn once it has passed, in shares of the sleigh's size from
+// the moon's centre (scenery.css .xmas-glow), and the wait between one and the next.
+const TWINKLES = [
+    [-0.9, -0.6],
+    [-1.8, 0.5],
+    [0.7, -0.8],
+    [-2.6, -0.4],
+    [1.5, 0.5],
+    [-0.4, 1.1],
+    [-1.4, -1.0],
+    [0.4, 0.9],
+    [-2.2, 1.0],
+  ],
+  TWINKLE_STEP = 320;
+// The moon's halo brightens as the sleigh crosses it, and after it the stars twinkle in turn
+// (scenery.css .xmas-moonglow, .xmas-star-glint); it goes with the flight (stopSleigh).
+function lightSky() {
+  glow = span('xmas-glow');
+  glow.setAttribute('aria-hidden', 'true');
+  glow.append(span('xmas-moonglow'));
+  // Behind the sleigh, so the glow lights the sky round it and not the sleigh itself.
+  const sleigh = $('xmas-sleigh');
+  if (sleigh?.parentNode) sleigh.before(glow);
+  else $('yard')?.append(glow);
+  const [left, right] = starRoom(glow);
+  TWINKLES.forEach(([x, y], i) => {
+    const star = span('xmas-star-glint');
+    star.style.left = percent(x * (x < 0 ? left : right));
+    star.style.top = percent(y);
+    star.style.animationDelay = `${FLY_MS + i * TWINKLE_STEP}ms`;
+    glow.append(star);
+  });
+}
+// How far the stars may spread to the left and to the right of the moon, as a share of TWINKLES's
+// reach: all of it in a wide yard, less where a narrow window brings the moon near an edge, so none
+// lands out of view. A star's own half (scenery.css, 27% of the box) stays inside too. Measured once:
+// the stars are gone within seconds, and a share of the box follows a resize meanwhile.
+const STAR_HALF = 0.14;
+function starRoom(box) {
+  const at = box.getBoundingClientRect?.(),
+    yard = $('yard')?.getBoundingClientRect?.();
+  if (!at?.width || !yard?.width) return [1, 1];
+  // Down to a hundredth, so a place rounded for its style (percent) does not cross the edge.
+  const share = (room, side) => {
+    const reach = Math.max(...TWINKLES.map(([x]) => side * x));
+    return Math.min(1, Math.floor((Math.max(0, room / at.width - STAR_HALF) / reach) * 100) / 100);
+  };
+  return [share(at.left - yard.left, -1), share(yard.right - at.left, 1)];
 }
 
 // The tree goes back to small at once (its classes' transitions make it a crossfade).

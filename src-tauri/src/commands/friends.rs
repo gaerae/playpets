@@ -65,6 +65,21 @@ pub(super) fn everyday_gift(
     if !d.bonds.together_on(from, day) {
         return Err(i18n::t("error.bad_request"));
     }
+    // The garden changes before befriend below, which cannot refuse once together_on has passed: the
+    // day is one befriend already checked for this friend, and a gift is a reason it knows.
+    if d.garden.brings_packet(event, day) {
+        let packet = d.garden.packet(day, now)?;
+        let (_, level, up) = d.bonds.befriend(from, "gift", day, now)?;
+        let desktop = told_out(d, from, out);
+        let mut answer = json!(packet);
+        answer["desktop"] = json!(desktop);
+        answer["up"] = json!(up);
+        answer["level"] = json!(level);
+        return Ok((
+            answer,
+            desktop.then(|| packet_told(&packet, from, false, up.then_some(level))),
+        ));
+    }
     let given = d.garden.gift(x, y, day, now, event, from)?;
     let (_, level, up) = d.bonds.befriend(from, "gift", day, now)?;
     let desktop = brought_out(d, &given, from, out);
@@ -78,12 +93,14 @@ pub(super) fn everyday_gift(
 /// A thanks gift from `from` for reaching `level` (garden.rs thanks), set down at `at` in the yard
 /// or out on the desktop as an everyday gift is (brought_out): the gift for the page, with whether
 /// it went to the desktop, and what the desktop is told.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn thanks_brought(
     d: &mut AppData,
     from: &str,
     level: u32,
     (x, y): (f64, f64),
     day: &str,
+    event: Option<&str>,
     now: u64,
     out: Out,
 ) -> Result<(Value, Option<Value>), String> {
@@ -91,18 +108,45 @@ pub(super) fn thanks_brought(
     if d.bonds.level_of(from) < level || !d.bonds.together_on(from, day) {
         return Err(i18n::t("error.bad_request"));
     }
-    let given = d.garden.thanks(from, level, x, y, now)?;
+    if !d.garden.owes_memento(from, level) && d.garden.brings_packet(event, day) {
+        let packet = d.garden.thanks_packet(from, level, now)?;
+        let desktop = told_out(d, from, out);
+        let mut answer = json!(packet);
+        answer["desktop"] = json!(desktop);
+        return Ok((answer, desktop.then(|| packet_told(&packet, from, true, None))));
+    }
+    let given = d.garden.thanks(from, level, x, y, now, event, day)?;
     let desktop = brought_out(d, &given, from, out);
     let mut answer = json!(given);
     answer["desktop"] = json!(desktop);
     Ok((answer, desktop.then(|| told(&given, from, true, None))))
 }
 
+/// Whether the desktop tells of what `from` brought: while the yard is not seen and the friend is
+/// out on the desktop.
+fn told_out(d: &AppData, from: &str, out: Out) -> bool {
+    !out.seen && d.pets.iter().any(|p| p.id == from && p.on_desktop)
+}
+
+/// What the desktop is told of a packet a friend out there brought (overlay.js): as a gift that
+/// waits in the album, nothing comes out, and `packet` says what it was.
+fn packet_told(packet: &crate::pets::garden::Packet, from: &str, thanks: bool, level: Option<u32>) -> Value {
+    json!({
+        "type": "brought",
+        "petId": from,
+        "decorId": null,
+        "memento": false,
+        "thanks": thanks,
+        "level": level,
+        "packet": packet.packet,
+    })
+}
+
 /// Whether the desktop tells of the gift `given` that `from` brought: while the yard is not seen and
 /// the friend is out on the desktop. It comes out there too, beside the friend, unless the yard was
 /// full and it waits in the album; in the yard it stays as well, as everything out does.
 fn brought_out(d: &mut AppData, given: &crate::pets::garden::Given, from: &str, out: Out) -> bool {
-    if out.seen || !d.pets.iter().any(|p| p.id == from && p.on_desktop) {
+    if !told_out(d, from, out) {
         return false;
     }
     let AppData { pets, garden, .. } = d;
@@ -162,21 +206,28 @@ pub(super) fn take_down_ornament(c: &Ctx) -> Result<Value, String> {
     })
 }
 
-/// (x, y, local day): a snowman built there, once a day (garden.rs build_snowman).
-pub(super) fn build_snowman(c: &Ctx) -> Result<Value, String> {
-    let (x, y, day) = (c.float(0), c.float(1), c.text(2));
+/// (local day, event): Santa's sack, asked when the yard opens on a day of the event's sack
+/// (garden.rs sack); the gifts it put in the album, none on any other day.
+pub(super) fn santa_sack(c: &Ctx) -> Result<Value, String> {
+    let day = c.text(0);
     let now = now_ms();
-    // A day that has not come anywhere yet is a clock set ahead (pets::has_come).
     if !crate::pets::has_come(day, now) {
         return Err(i18n::t("error.bad_request"));
     }
-    commit(c.app, &c.state, |d| {
-        crate::pets::forget_days_after(&mut d.bonds, &mut d.garden, &crate::pets::latest_day(now));
-        d.garden.build_snowman(x, y, day, now).map(|s| json!(s))
-    })
+    commit(c.app, &c.state, |d| sack_brought(d, day, c.arg(1).as_str(), now))
+}
+fn sack_brought(d: &mut AppData, day: &str, event: Option<&str>, now: u64) -> Result<Value, String> {
+    d.garden.sack(event, day, now).map(|sack| json!(sack))
 }
 
-/// (friend, level, x, y, local day, away): a friend that grew closer brings a gift for the level it
+/// (x, y): a snowman built there (garden.rs build_snowman).
+pub(super) fn build_snowman(c: &Ctx) -> Result<Value, String> {
+    let (x, y) = (c.float(0), c.float(1));
+    let now = now_ms();
+    commit(c.app, &c.state, |d| d.garden.build_snowman(x, y, now).map(|s| json!(s)))
+}
+
+/// (friend, level, x, y, local day, away, event): a friend that grew closer brings a gift for the level it
 /// reached, on a day the person did something with it, as an everyday gift comes.
 pub(super) fn thanks_gift(c: &Ctx) -> Result<Value, String> {
     let (from, x, y, day) = (c.text(0), c.float(2), c.float(3), c.text(4));
@@ -192,7 +243,7 @@ pub(super) fn thanks_gift(c: &Ctx) -> Result<Value, String> {
         spot: &spot,
     };
     commit(c.app, &c.state, |d| {
-        let (answer, told) = thanks_brought(d, from, level, (x, y), day, now, out)?;
+        let (answer, told) = thanks_brought(d, from, level, (x, y), day, c.arg(6).as_str(), now, out)?;
         if let Some(told) = told {
             push_event(c.app, &told);
         }
@@ -309,7 +360,7 @@ pub(super) fn hide_wish(c: &Ctx) -> Result<Value, String> {
     commit(c.app, &c.state, |d| d.garden.hide_wish(day).map(|friend| json!(friend)))
 }
 
-/// (local day, x, y, away): the day's wish came true, once the album holds one more of its kind than when
+/// (local day, x, y, away, event): the day's wish came true, once the album holds one more of its kind than when
 /// it was made. Its friend grows closer, and now and then sets a gift down at (x, y). Returns
 /// {friend, points, level, up, gift}, the gift null when none came.
 pub(super) fn grant_wish(c: &Ctx) -> Result<Value, String> {
@@ -328,7 +379,7 @@ pub(super) fn grant_wish(c: &Ctx) -> Result<Value, String> {
         spot: &spot,
     };
     commit(c.app, &c.state, |d| {
-        let (answer, told) = wish_granted(d, day, (x, y), now, roll, out)?;
+        let (answer, told) = wish_granted(d, day, c.arg(4).as_str(), (x, y), now, roll, out)?;
         // Before the change is shown: the desktop hears of it before the gift arrives.
         if let Some(told) = told {
             push_event(c.app, &told);
@@ -342,6 +393,7 @@ pub(super) fn grant_wish(c: &Ctx) -> Result<Value, String> {
 fn wish_granted(
     d: &mut AppData,
     day: &str,
+    event: Option<&str>,
     (x, y): (f64, f64),
     now: u64,
     roll: u8,
@@ -353,26 +405,38 @@ fn wish_granted(
     let friend = garden.grant_wish(album, day)?;
     // The day is a date that has come (checked above), so the bond takes it.
     let (points, level, up) = bonds.befriend(&friend, "wish", day, now)?;
-    // A full yard with every kind out or waiting brings none, and the wish still came true.
-    let gift = (roll < crate::pets::wish::GIFT_ODDS)
-        .then(|| garden.wish_gift(&friend, x, y, now).ok())
+    // A full yard with every kind out or waiting brings none, and the wish still came true. Once
+    // every everyday kind came, the gift is a packet.
+    let brings = roll < crate::pets::wish::GIFT_ODDS;
+    let packet_due = garden.brings_packet(event, day);
+    let packet = (brings && packet_due).then(|| garden.wish_packet(now).ok()).flatten();
+    let gift = (brings && !packet_due)
+        .then(|| garden.wish_gift(&friend, x, y, now, event, day).ok())
         .flatten();
     // Told on the desktop while the yard is not seen and the friend is out there, gift or not.
-    let desktop = !out.seen && d.pets.iter().any(|p| p.id == friend && p.on_desktop);
+    let desktop = told_out(d, &friend, out);
     if let Some(given) = gift.as_ref().filter(|_| desktop) {
         brought_out(d, given, &friend, out);
     }
     let told = desktop.then(|| {
-        json!({
+        let mut told = json!({
             "type": "wished",
             "petId": friend,
             "decorId": gift.as_ref().filter(|g| !g.boxed).map(|g| &g.decor.id),
-            "gift": gift.is_some(),
+            "gift": gift.is_some() || packet.is_some(),
             "level": up.then_some(level),
-        })
+        });
+        if let Some(packet) = &packet {
+            told["packet"] = json!(packet.packet);
+        }
+        told
     });
+    let brought = match &packet {
+        Some(packet) => json!(packet),
+        None => json!(gift),
+    };
     let answer =
-        json!({"friend": friend, "points": points, "level": level, "up": up, "gift": gift, "desktop": desktop});
+        json!({"friend": friend, "points": points, "level": level, "up": up, "gift": brought, "desktop": desktop});
     Ok((answer, told))
 }
 
@@ -636,12 +700,13 @@ mod tests {
             (Some("pip"), Some(false))
         );
         assert!(
-            wish_granted(&mut d, day, (0.5, 0.7), 1, 0, SEEN).is_err(),
+            wish_granted(&mut d, day, None, (0.5, 0.7), 1, 0, SEEN).is_err(),
             "nothing caught since the wish"
         );
         d.album.catch("fish", "carp", 20.0, 1).unwrap();
         // A roll at or over the odds brings no gift.
-        let (granted, told) = wish_granted(&mut d, day, (0.5, 0.7), 1, crate::pets::wish::GIFT_ODDS, SEEN).unwrap();
+        let (granted, told) =
+            wish_granted(&mut d, day, None, (0.5, 0.7), 1, crate::pets::wish::GIFT_ODDS, SEEN).unwrap();
         assert!(told.is_none(), "the yard seen tells it");
         assert_eq!(
             (
@@ -657,7 +722,7 @@ mod tests {
         );
         d.album.catch("fish", "carp", 21.0, 2).unwrap();
         assert!(
-            wish_granted(&mut d, day, (0.5, 0.7), 2, 0, SEEN).is_err(),
+            wish_granted(&mut d, day, None, (0.5, 0.7), 2, 0, SEEN).is_err(),
             "granted once"
         );
         assert_eq!(d.bonds.get("pip").map(|b| b.points), Some(4), "and grows the bond once");
@@ -665,7 +730,7 @@ mod tests {
         let next = "2026-11-30";
         wish_made(&mut d, "miso", "bug", "firefly", next).unwrap();
         d.album.catch("bug", "firefly", 0.0, 3).unwrap();
-        let (gifted, _) = wish_granted(&mut d, next, (0.4, 0.7), 3, 0, SEEN).unwrap();
+        let (gifted, _) = wish_granted(&mut d, next, None, (0.4, 0.7), 3, 0, SEEN).unwrap();
         assert_eq!(gifted["gift"]["from"].as_str(), Some("miso"));
         assert!(d.garden.decor.iter().any(|g| g.from.as_deref() == Some("miso")));
         assert_eq!(d.garden.gift_day, "", "the everyday gift keeps its own day");
@@ -692,7 +757,7 @@ mod tests {
         wish_made(&mut d, "pip", "fish", "carp", day).unwrap();
         d.album.catch("fish", "carp", 20.0, 1).unwrap();
         d.bonds.0.entry("pip".into()).or_default().points = 58;
-        let (answer, told) = wish_granted(&mut d, day, (0.5, 0.7), NOW, 0, away).unwrap();
+        let (answer, told) = wish_granted(&mut d, day, None, (0.5, 0.7), NOW, 0, away).unwrap();
         let told = told.expect("the desktop is told");
         let gift = answer["gift"]["id"].as_str().unwrap().to_string();
         assert_eq!(answer["desktop"].as_bool(), Some(true));
@@ -717,15 +782,110 @@ mod tests {
         let mut d = yard(json!([friend_out("pip", true)]));
         wish_made(&mut d, "pip", "fish", "carp", day).unwrap();
         d.album.catch("fish", "carp", 20.0, 1).unwrap();
-        let (_, told) = wish_granted(&mut d, day, (0.5, 0.7), NOW, u8::MAX, away).unwrap();
+        let (_, told) = wish_granted(&mut d, day, None, (0.5, 0.7), NOW, u8::MAX, away).unwrap();
         assert_eq!(told.expect("told")["gift"].as_bool(), Some(false));
 
         // A friend in the yard only: the yard tells it, even with the yard unseen.
         let mut d = yard(json!([friend_out("miso", false)]));
         wish_made(&mut d, "miso", "fish", "carp", day).unwrap();
         d.album.catch("fish", "carp", 20.0, 1).unwrap();
-        let (answer, told) = wish_granted(&mut d, day, (0.5, 0.7), NOW, 0, away).unwrap();
+        let (answer, told) = wish_granted(&mut d, day, None, (0.5, 0.7), NOW, 0, away).unwrap();
         assert_eq!((answer["desktop"].as_bool(), told), (Some(false), None));
+    }
+
+    // Once every everyday kind came, a friend brings a packet wherever a gift would come: its
+    // closeness still counts, nothing comes out on the desktop, and the desktop hears what it was.
+    #[test]
+    fn once_every_kind_came_friends_bring_packets_in_every_way_a_gift_comes() {
+        let day = "2026-11-29";
+        let spot = |_: &str, _: &crate::desktop::overlay::Item| Some((300.0, 640.0));
+        let away = Out {
+            seen: false,
+            spot: &spot,
+        };
+        let all: Vec<String> = crate::pets::content::catalog()
+            .gifts()
+            .iter()
+            .map(|k| k.to_string())
+            .collect();
+        let mut d = yard(json!([friend_out("a", true)]));
+        d.garden.received = all.clone();
+        d.bonds.befriend("a", "pat", day, 0).unwrap();
+        // NOW's second is even: seeds.
+        let (answer, told) = everyday_gift(&mut d, (0.3, 0.6), day, None, "a", NOW, away).unwrap();
+        assert_eq!(
+            (
+                answer["packet"].as_str(),
+                answer["count"].as_u64(),
+                answer["desktop"].as_bool()
+            ),
+            (Some("seeds"), Some(3), Some(true))
+        );
+        assert_eq!((d.garden.seeds, d.garden.decor.len()), (3, 0));
+        assert_eq!(
+            told,
+            Some(
+                json!({"type": "brought", "petId": "a", "decorId": null, "memento": false, "thanks": false, "level": null, "packet": "seeds"})
+            )
+        );
+        assert_eq!(d.bonds.get("a").unwrap().points, 1 + 5, "the closeness came with it");
+        assert!(
+            everyday_gift(&mut d, (0.3, 0.6), day, None, "a", NOW, away).is_err(),
+            "a week apart"
+        );
+
+        // A thanks gift for a level is a packet too, once a level.
+        d.bonds.0.get_mut("a").unwrap().points = 60;
+        let (answer, told) = thanks_brought(&mut d, "a", 2, (0.3, 0.6), day, None, NOW + 1000, away).unwrap();
+        assert_eq!(answer["packet"].as_str(), Some("sapling"));
+        assert_eq!(told.unwrap()["packet"].as_str(), Some("sapling"));
+        assert_eq!(d.garden.thanked.get("a"), Some(&2));
+        assert!(thanks_brought(&mut d, "a", 2, (0.3, 0.6), day, None, NOW, away).is_err());
+
+        // A wish come true with a gift brings a packet.
+        let mut d = yard(json!([friend_out("pip", true)]));
+        d.garden.received = all;
+        wish_made(&mut d, "pip", "fish", "carp", day).unwrap();
+        d.album.catch("fish", "carp", 20.0, 1).unwrap();
+        let (answer, told) = wish_granted(&mut d, day, None, (0.5, 0.7), NOW, 0, away).unwrap();
+        assert_eq!(answer["gift"]["packet"].as_str(), Some("seeds"));
+        let told = told.unwrap();
+        assert_eq!(
+            (told["gift"].as_bool(), &told["decorId"], told["packet"].as_str()),
+            (Some(true), &Value::Null, Some("seeds"))
+        );
+        assert!(d.garden.decor.is_empty());
+
+        // During an event with its own gifts left, they still come first.
+        let mut d = yard(json!([friend_out("a", false)]));
+        d.garden.received = crate::pets::content::catalog()
+            .gifts()
+            .iter()
+            .map(|k| k.to_string())
+            .collect();
+        d.bonds.befriend("a", "pat", "2026-12-01", 0).unwrap();
+        let (answer, _) = everyday_gift(&mut d, (0.3, 0.6), "2026-12-01", Some("lights"), "a", NOW, SEEN).unwrap();
+        assert_eq!(answer["kind"].as_str(), Some("xmas_tree"));
+    }
+
+    // Santa's sack, asked once the yard opens in the ten days before Christmas: every Christmas
+    // gift not yet received waits in the album, and the answer lists them.
+    #[test]
+    fn santas_sack_puts_the_christmas_gifts_left_in_the_album_on_its_days_only() {
+        let mut d = yard(json!([friend_out("a", false)]));
+        assert_eq!(
+            sack_brought(&mut d, "2026-12-14", Some("lights"), NOW).unwrap(),
+            json!([])
+        );
+        let sack = sack_brought(&mut d, "2026-12-20", Some("lights"), NOW).unwrap();
+        let lights = crate::pets::content::catalog().event_gifts("lights");
+        assert_eq!(sack.as_array().unwrap().len(), lights.len());
+        assert_eq!(sack[0]["kind"].as_str(), Some(lights[0]));
+        assert_eq!(d.garden.boxed.len(), lights.len());
+        assert_eq!(
+            sack_brought(&mut d, "2026-12-21", Some("lights"), NOW).unwrap(),
+            json!([])
+        );
     }
 
     #[test]
@@ -883,7 +1043,7 @@ mod tests {
         let mut d = yard(json!([friend_out("a", true)]));
         d.bonds.befriend("a", "pat", day, 0).unwrap();
         d.bonds.0.get_mut("a").unwrap().points = 60;
-        let thanks = |d: &mut AppData, level| thanks_brought(d, "a", level, (0.3, 0.6), day, NOW, away);
+        let thanks = |d: &mut AppData, level| thanks_brought(d, "a", level, (0.3, 0.6), day, None, NOW, away);
         let (answer, told) = thanks(&mut d, 2).unwrap();
         let gift = &d.garden.decor[0];
         assert!(answer["desktop"].as_bool().unwrap() && gift.on_desktop);

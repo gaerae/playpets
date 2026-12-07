@@ -400,6 +400,7 @@ static COMMANDS: &[Command] = &[
     }),
     main("receiveGift", receive_gift),
     main("thanksGift", thanks_gift),
+    main("santaSack", santa_sack),
     // (id, x, y): a gift out of the box, set down in the yard.
     main("setOut", |c| {
         let (x, y) = (c.float(1), c.float(2));
@@ -623,8 +624,7 @@ static COMMANDS: &[Command] = &[
     main("hangOrnament", hang_ornament),
     // (book, id, local day): an ornament taken down, its hook free for another.
     main("takeDownOrnament", take_down_ornament),
-    // (x, y, local day): friends and the person built a snowman there; it replaces the one in the
-    // yard, once a day.
+    // (x, y): friends and the person built a snowman there; it replaces the one in the yard.
     main("buildSnowman", build_snowman),
     // (id, parts): what a snowman wears.
     main("dressDecor", |c| {
@@ -731,7 +731,6 @@ static COMMANDS: &[Command] = &[
             d.garden.ornaments.clear();
             d.garden.ornament_day = Default::default();
             d.garden.ornament_year = 0;
-            d.garden.snowman_day.clear();
             Ok(Value::Null)
         })
     }),

@@ -7,7 +7,7 @@ import './support/content.mjs';
 import { reduced } from '../src/core/sprites.js';
 import { setAiming, setData, setGame, setSelected, views } from '../src/core/state.js';
 import { depthScaleAt, feetAt, measureYard, sizeOf, topAt, underDock } from '../src/yard/field.js';
-import { setupWalkHere, walkHere } from '../src/yard/walk-here.js';
+import { liftWalkMark, setupWalkHere, walkHere } from '../src/yard/walk-here.js';
 import { element, installDom } from './support/dom.mjs';
 import { flatField } from './support/flat-field.mjs';
 
@@ -169,6 +169,19 @@ test('the mark shows the spot until the friend gets there', t => {
   assert.ok(mark && !mark.hidden, 'shown');
   v.trip.arrive(v, 0);
   assert.ok(mark.classList.contains('gone'), 'it fades once the friend is there');
+});
+
+test('a yard framed anew lifts the mark: it was set in the old size, and the friend walks on', t => {
+  const document = yard(t);
+  const v = friend('daisy', 380);
+  walkHere(420, 420);
+  const mark = document.getElementById('walk-mark');
+  liftWalkMark();
+  assert.ok(mark.classList.contains('gone'));
+  assert.ok(v.target, 'still on its way');
+  mark.classList.remove('gone');
+  v.trip.arrive(v, 0);
+  assert.equal(mark.classList.contains('gone'), false, 'a lifted mark is not the friend’s to lift again');
 });
 
 // Feedback: in a small window the friends are small but the mark was not. It is sized as the friend

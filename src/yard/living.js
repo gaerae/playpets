@@ -7,6 +7,7 @@
 import { seeded } from '../core/math.js';
 import { $ } from '../core/state.js';
 import { environmentFrame, environmentLake, weatherPanes } from './environment.js';
+import { lakeNow } from './field.js';
 import { scene } from './world.js';
 import { worldAllows, worldFor } from './worlds.js';
 
@@ -15,12 +16,14 @@ const GLINTS = 8,
 
 /** What moves in `world` for a yard `width` by `height`: glints on its water and dust in its
  * window light (yard pixels, each with a delay in seconds), and which kinds of motion it has
- * (`kinds`, the clouds the sky already moves among them). The same yard always gets the same. */
-export function livingPlan(world, width, height) {
+ * (`kinds`, the clouds the sky already moves among them). The same yard always gets the same.
+ * `water` is the lake as drawn (field.js lakeNow: the picture's, or the painted land's); the
+ * picture's by default. */
+export function livingPlan(world, width, height, water = null) {
   const place = { world },
     outdoors = worldAllows(world, 'ambient'),
     sky = worldAllows(world, 'sky'),
-    lake = outdoors ? environmentLake(width, height, place) : null,
+    lake = outdoors ? (water ?? environmentLake(width, height, place)) : null,
     rng = seeded(world.length * 131 + Math.round(width) * 7 + Math.round(height));
   const glints = [];
   if (lake)
@@ -78,16 +81,17 @@ const dot = (className, { x, y, delay }) => {
   node.style.animationDelay = `${-delay}s`;
   return node;
 };
-/** Places the living layers for the place and yard size shown now; a repaint of the same place at
- * the same size leaves them as they are. Called by app.js on the yard's repaints and resizes. */
+/** Places the living layers for the place, the land and the yard size shown now; a repaint of the
+ * same leaves them as they are. Called by app.js on the yard's repaints and its refit. */
 export function renderLiving() {
-  const layer = $('living-layer'),
-    box = $('yard')?.getBoundingClientRect?.();
+  const yard = $('yard'),
+    layer = $('living-layer'),
+    box = yard?.getBoundingClientRect?.();
   if (!layer || !box?.width) return;
-  const key = `${scene.world} ${Math.round(box.width)} ${Math.round(box.height)}`;
+  const key = `${scene.world} ${yard.dataset?.environment} ${Math.round(box.width)} ${Math.round(box.height)}`;
   if (key === placed) return;
   placed = key;
-  const plan = livingPlan(scene.world, box.width, box.height);
+  const plan = livingPlan(scene.world, box.width, box.height, worldAllows(scene.world, 'ambient') ? lakeNow() : null);
   const shadows = [];
   if (plan.kinds.shadows) {
     const lanes = document.createElement('div');

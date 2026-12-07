@@ -72,16 +72,16 @@ test('row filters are reversed from the bytes already decoded', () => {
 test('optimization scope excludes generation sources and unrelated files', () => {
   for (const path of [
     'assets/art/sky/cloud.png',
-    'assets/pets/aria/spritesheet.png',
-    'assets/creator-kit/aria/face-detail.png',
+    'assets/pets/daisy/spritesheet.png',
+    'assets/creator-kit/daisy/face-detail.png',
     'website/public/og-ko.png',
   ])
     assert.equal(eligiblePng(path), true, path);
   for (const path of [
-    'assets/pets/tabby/source-rows/00-idle.png',
-    'assets/pets/tabby/identity-reference.png',
+    'assets/pets/daisy/source-rows/00-idle.png',
+    'assets/pets/daisy/identity-reference.png',
     'assets/pets/generated-originals/x.png',
-    'website/public/pets/aria/spritesheet.png',
+    'website/public/pets/daisy/spritesheet.png',
     '../assets/art/x.png',
     'assets/art/sky/cloud.png.optimize-4242.png',
     'assets/sources/environments/studio-cozy-day.png',

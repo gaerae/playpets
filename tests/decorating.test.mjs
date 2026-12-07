@@ -33,8 +33,16 @@ const { giftKind } = await import('../src/yard/catalog.js');
 const { christmasNightCheck, setupChristmasNight } = await import('../src/yard/christmas-night.js');
 const { percent } = await import('../src/core/math.js');
 const { refreshShownDecor, setupDecor } = await import('../src/yard/decor.js');
-const { ARC_MS, CHEER_AT, GLINT_STEP, SETTLE_MS, openDecorating, renderDecorating, setupDecorating } =
-  await import('../src/yard/decorating.js');
+const {
+  ARC_MS,
+  CHEER_AT,
+  GLINT_STEP,
+  SETTLE_MS,
+  openDecorating,
+  placeOrnamentCard,
+  renderDecorating,
+  setupDecorating,
+} = await import('../src/yard/decorating.js');
 const { fieldToYard, petHeight } = await import('../src/yard/field.js');
 const { drawTreeOrnaments, hangable, ornamentLook } = await import('../src/yard/ornaments.js');
 const { drawYard } = await import('./support/yard.mjs');
@@ -449,6 +457,29 @@ test('the card shows a bauble’s art, name and book on hover after a moment, on
   await v.dialog.dispatch('keydown', { key: 'Escape' });
   assert.equal(card.hidden, true);
   assert.ok(v.dialog.open);
+});
+
+// The card is placed in pixels by its bauble; the window changing size moved the tree and left the
+// card where the bauble had been.
+test('the card follows its bauble when the window changes size, and a hidden one stays hidden', async ctx => {
+  const v = await decorating(ctx, { garden: hung({}, camellia(4)) });
+  openDecorating();
+  const card = v.$('ornament-card'),
+    [node] = v.baubles(),
+    stage = globalThis.document.getElementById('decorating-stage');
+  stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: 600, height: 500 });
+  node.getBoundingClientRect = () => ({ left: 200, top: 300, width: 20, height: 20 });
+  await node.dispatch('focus');
+  assert.equal(card.hidden, false);
+  const was = [card.style.left, card.style.top];
+  node.getBoundingClientRect = () => ({ left: 120, top: 220, width: 16, height: 16 });
+  placeOrnamentCard();
+  assert.notDeepEqual([card.style.left, card.style.top], was, 'placed by the bauble again');
+  await node.dispatch('blur', { relatedTarget: null });
+  ctx.mock.timers.tick(0);
+  assert.equal(card.hidden, true);
+  placeOrnamentCard();
+  assert.equal(card.hidden, true);
 });
 
 test('the keyboard reaches each card’s Take down and goes on to the next bauble', async ctx => {

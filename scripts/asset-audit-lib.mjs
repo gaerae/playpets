@@ -127,9 +127,7 @@ export async function inventoryAssets(root = '.') {
         }
       }
       const source =
-        /^(assets\/(concepts|creator-kit)\/)|\/(source-rows|sources|reference)\/|-(source|reference)\./.test(
-          relative,
-        ) || relative === 'assets/mascot.svg';
+        /^(assets\/(concepts|creator-kit)\/)|\/(source-rows|sources|reference)\/|-(source|reference)\./.test(relative);
       return {
         path: relative,
         role: source

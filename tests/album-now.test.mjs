@@ -129,3 +129,25 @@ test('a book opens scrolled to its first kind available now, the focus on its ta
     .onclick();
   assert.equal(grid.scrollTop, 0, 'nothing available now: the top of the book');
 });
+
+// From a find's card: the book opens on that find, its picture on the left page and its card
+// scrolled into view, not at the first one available now.
+test('a book opened from a find shows that find and scrolls to it', ctx => {
+  const kind = FISH[3].id;
+  const dom = album(ctx, { found: { fish: { [kind]: { count: 1, best: 10, first: 1 } } } });
+  const grid = dom.document.getElementById('album-grid');
+  const make = dom.document.createElement.bind(dom.document);
+  dom.document.createElement = tag => {
+    const node = make(tag);
+    node.getBoundingClientRect = () => {
+      const row = grid.children.indexOf(node);
+      return { top: 100 + 120 * row - grid.scrollTop, bottom: 220 + 120 * row - grid.scrollTop };
+    };
+    return node;
+  };
+  grid.getBoundingClientRect = () => ({ top: 100, bottom: 500 });
+  grid.scrollTop = 0;
+  openAlbum('fish', kind);
+  assert.equal(dom.document.getElementById('album-detail').dataset.kind, kind, 'its own page');
+  assert.equal(grid.scrollTop, 120 * 3 - 8, 'its card a little below the top');
+});

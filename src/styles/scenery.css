@@ -250,12 +250,10 @@
 .weather-snow .sky-body {
   opacity: 0.16;
 }
-/* Christmas night's sleigh (yard/christmas-night.js): a silhouette crossing the moon right to left,
-   in front of it and behind the clouds and the land. Its drawing faces right, so it is mirrored. It
-   is the night sky's darkest blue (#sleigh-silhouette in index.html), not black, with only a thin
-   warm rim where the moon lights it from behind, so off the disc it melts into the sky and on it
-   reads as a shape against the light rather than a sticker. The moon brightens through the snow
-   while it crosses, so the shape reads, and shows a little through it. */
+/* Christmas night's sleigh (yard/christmas-night.js): Santa and the reindeer crossing the moon
+   right to left, in their own colours, in front of the moon and behind the land. Its drawing faces
+   right, so it is mirrored. A thin warm rim and a softer glow light it, so it reads clearly against
+   the night sky; nothing about it is dark. The moon brightens through the snow while it crosses. */
 .yard.xmas-moon .sky-body {
   opacity: 0.7;
 }
@@ -263,7 +261,7 @@
   position: absolute;
   left: var(--orb-x, 68%);
   top: var(--orb-y, 14%);
-  height: min(5%, 34px);
+  height: min(8%, 64px);
   aspect-ratio: 110 / 57;
   z-index: -2;
   pointer-events: none;
@@ -274,10 +272,10 @@
   width: 100%;
   height: 100%;
   scale: -1 1;
-  filter: url(#sleigh-silhouette) drop-shadow(0 0 0.6px #ffe0a0b3);
+  filter: drop-shadow(0 0 1.5px #fff1c8) drop-shadow(0 0 7px #ffd98acc);
 }
 .xmas-sleigh.flying {
-  animation: xmas-sleigh-fly 4.2s linear both;
+  animation: xmas-sleigh-fly 6s linear both;
 }
 /* The gold dust it trails as it flies, behind it on the right: specks of light on a soft warm tail
    that thins out away from it and glitters as it goes. It moves with the sleigh, so nothing is left
@@ -286,8 +284,8 @@
   position: absolute;
   left: 72%;
   top: 18%;
-  width: 380%;
-  height: 72%;
+  width: 520%;
+  height: 80%;
   pointer-events: none;
   border-radius: 50%;
   background:
@@ -315,19 +313,21 @@
   opacity: 0;
 }
 .xmas-sleigh.flying .xmas-trail {
-  animation: xmas-trail 4.2s linear both;
+  animation: xmas-trail 6s linear both;
 }
 .xmas-sleigh.still .xmas-trail {
   display: none;
 }
 /* and the dust that falls from it along its way (christmas-night.js dropDust): each mote waits until
-   the sleigh passes its place, flares, lingers a moment and falls, fading. Its box is the sleigh's
-   at the start of its flight, so the motes are placed in shares of the sleigh's size. */
-.xmas-dust {
+   the sleigh passes its place, flares, lingers a moment and drifts down, fading. Its box is the
+   sleigh's at the start of its flight, so the motes are placed in shares of the sleigh's size; the
+   glow round the moon and the stars after it (lightSky) share the same box. */
+.xmas-dust,
+.xmas-glow {
   position: absolute;
   left: var(--orb-x, 68%);
   top: var(--orb-y, 14%);
-  height: min(5%, 34px);
+  height: min(8%, 64px);
   aspect-ratio: 110 / 57;
   z-index: -2;
   pointer-events: none;
@@ -341,15 +341,15 @@
   background: radial-gradient(circle, #fffdf2 0 35%, #ffe2a8 60%, #ffd27a00 75%);
   box-shadow: 0 0 5px 1px #ffd98a99;
   opacity: 0;
-  animation: xmas-dust 2.6s ease-out both;
+  animation: xmas-dust 3.4s ease-out both;
 }
 .xmas-dust > .d1 {
   width: 4px;
-  animation-duration: 3.2s;
+  animation-duration: 4.2s;
 }
 .xmas-dust > .d2 {
   width: 2px;
-  animation-duration: 2.2s;
+  animation-duration: 3s;
 }
 @keyframes xmas-dust {
   0% {
@@ -365,7 +365,65 @@
     opacity: 0.85;
   }
   100% {
-    transform: translateY(28px) scale(0.6);
+    transform: translateY(56px) scale(0.6);
+    opacity: 0;
+  }
+}
+/* The moon's halo brightens as the sleigh crosses its face (the flight's middle), then fades. The
+   moon's centre is the box's top left corner. */
+.xmas-moonglow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 170%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc80 0 22%, #ffe7b040 42%, #ffe7b000 70%);
+  opacity: 0;
+  animation: xmas-moonglow 6s ease-in-out both;
+}
+@keyframes xmas-moonglow {
+  0%,
+  30% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+/* and, once it has passed, stars along its way twinkle one after another, each a small four-point
+   glint that swells and fades, sized with the sleigh's box so it stays small in a small window. */
+.xmas-star-glint {
+  position: absolute;
+  width: 27%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    linear-gradient(90deg, #fff6d800 20%, #fffaea 50%, #fff6d800 80%) center / 100% 9% no-repeat,
+    linear-gradient(0deg, #fff6d800 20%, #fffaea 50%, #fff6d800 80%) center / 9% 100% no-repeat,
+    radial-gradient(circle, #fffdf2 0 9%, #ffe2a8dd 18%, #ffe2a800 40%);
+  opacity: 0;
+  animation: xmas-star-glint 1.8s ease-in-out both;
+}
+@keyframes xmas-star-glint {
+  0% {
+    transform: scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.15) rotate(20deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.5) rotate(35deg);
     opacity: 0;
   }
 }
@@ -374,19 +432,19 @@
     opacity: 0;
   }
   15% {
-    opacity: 0.9;
+    opacity: 1;
   }
   35% {
-    opacity: 0.55;
+    opacity: 0.75;
   }
   55% {
-    opacity: 0.95;
+    opacity: 1;
   }
   75% {
-    opacity: 0.6;
+    opacity: 0.8;
   }
   100% {
-    opacity: 0.85;
+    opacity: 1;
   }
 }
 /* Reduced motion turns every animation off (base.css), so the still sleigh is set, not played:
@@ -395,19 +453,27 @@
   transform: translate(-40%, -82%);
   opacity: 0.9;
 }
+/* Right to left over the moon's face, rising and dipping once on the way (christmas-night.js
+   FLIGHT keeps the same points for the dust it lets fall). */
 @keyframes xmas-sleigh-fly {
   0% {
     transform: translate(170%, -30%);
     opacity: 0;
   }
   12% {
-    opacity: 0.92;
+    opacity: 1;
+  }
+  25% {
+    transform: translate(60%, -54%);
   }
   50% {
     transform: translate(-50%, -62%);
   }
+  75% {
+    transform: translate(-160%, -64%);
+  }
   88% {
-    opacity: 0.92;
+    opacity: 1;
   }
   100% {
     transform: translate(-270%, -78%);

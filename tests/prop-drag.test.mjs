@@ -15,7 +15,7 @@ globalThis.playPets = {
   },
 };
 const { setAiming, setData, setGame } = await import('../src/core/state.js');
-const { renderDecor } = await import('../src/yard/decor.js');
+const { letGoOfGifts, renderDecor } = await import('../src/yard/decor.js');
 const { decorFloor, measureYard } = await import('../src/yard/field.js');
 
 function fixture(t, at = { x: 0.4, y: 0.6 }, kind = 'bench') {
@@ -57,6 +57,19 @@ test('cancelled furniture drags restore their original position without saving',
   await button.dispatch('pointermove', { clientX: 350, clientY: 380, pointerId: 7 });
   await button.dispatch('pointercancel', { pointerId: 7 });
   assert.equal(button.style.transform, original);
+  assert.equal(requests.length, 0);
+});
+
+test('a gift in the hand when the yard is framed anew goes back to its place, and its drop saves nothing', async t => {
+  const { button } = fixture(t);
+  const original = button.style.transform;
+  await button.dispatch('pointerdown', { button: 0, clientX: 300, clientY: 360, pointerId: 7 });
+  await button.dispatch('pointermove', { clientX: 350, clientY: 380, pointerId: 7 });
+  letGoOfGifts();
+  renderDecor();
+  assert.equal(button.style.transform, original);
+  assert.ok(!button.classList.contains('dragging'));
+  await button.dispatch('pointerup', { pointerId: 7 });
   assert.equal(requests.length, 0);
 });
 

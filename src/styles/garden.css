@@ -19,6 +19,8 @@
    dug soil take the morning, the evening and the rain as the picture is graded (yard/environment.js
    environmentLook, one colour matrix each in index.html), and at night lose their daylight toward
    the night's blue (#night-tint), so they sit in the blue snow and grass instead of turning grey.
+   The tint keeps nearly half of their own colour: a red gift stays red and a bench brown beside the
+   friends, who are not tinted.
    A drawing inside its box (a tree's or a flower's <use>) takes the same light bounded by that box
    (--drawing-light). Night comes last, so rain at night is night. */
 .yard.period-morning {
@@ -163,13 +165,12 @@
   cursor: inherit;
 }
 /* each flower's colours (--petal, --petal-hi, --petal-lo, --heart) come from catalog.json, set on it */
-/* Spring shoots poking up from the grass (yard/shoots.js), set down at their depth like a plant. The
-   button's own transform is its place (props.js setDown), so only the drawing inside rises.
-   Green on green grass, a shoot keeps a small soft shade under its patch of earth, no wider than
-   the patch so it never reads as a ring, and a shadow to the lower right, as the light comes from
-   the upper left (--shoot-lift); both are still. */
-.shoot {
-  --shoot-lift: drop-shadow(1px 1.6px 0.9px #222e14a6) drop-shadow(0 0 1px #fff8e08c);
+/* What a friend picks up from the ground: a spring shoot (yard/shoots.js), a fallen fruit
+   (yard/fallen-fruit.js) and a leaf pile (yard/leaf-piles.js). Each is a button set down at its depth
+   like a plant; its own transform is its place (props.js setDown), so only the drawing inside moves.
+   Each keeps a soft shade under it (::before, sized and coloured per kind), takes no second press
+   while a friend goes to it, and leaves a press to the yard with a tool in hand or in a game. */
+:is(.shoot, .fallen-fruit, .leaf-pile) {
   position: absolute;
   left: 0;
   top: 0;
@@ -179,22 +180,48 @@
   cursor: pointer;
   pointer-events: auto;
 }
-.shoot::before {
+:is(.shoot, .fallen-fruit, .leaf-pile)::before {
   content: "";
   position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: -5%;
-  height: 20%;
   z-index: -1;
-  background: radial-gradient(closest-side, #241a0c66, #241a0c2e 55%, transparent);
   pointer-events: none;
 }
-.shoot svg {
+:is(.shoot, .fallen-fruit, .leaf-pile) svg {
   display: block;
   width: 100%;
   height: 100%;
   transform-origin: 50% 100%;
+}
+:is(.shoot, .fallen-fruit, .leaf-pile).picking {
+  cursor: default;
+}
+/* A shoot being dug or a fruit being fetched fades a little. */
+:is(.shoot, .fallen-fruit).picking svg {
+  opacity: 0.7;
+  transition: opacity 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.shoot, .fallen-fruit).picking svg {
+    transition: none;
+  }
+}
+.yard:is(.aiming, .playing) :is(.shoot, .fallen-fruit, .leaf-pile) {
+  pointer-events: none;
+}
+/* Spring shoots poking up from the grass. Green on green grass, a shoot keeps a small soft shade under its patch of earth, no wider than
+   the patch so it never reads as a ring, and a shadow to the lower right, as the light comes from
+   the upper left (--shoot-lift); both are still. */
+.shoot {
+  --shoot-lift: drop-shadow(1px 1.6px 0.9px #222e14a6) drop-shadow(0 0 1px #fff8e08c);
+}
+.shoot::before {
+  left: 4%;
+  right: 4%;
+  bottom: -5%;
+  height: 20%;
+  background: radial-gradient(closest-side, #241a0c66, #241a0c2e 55%, transparent);
+}
+.shoot svg {
   filter: var(--shoot-lift) var(--prop-light,);
 }
 .shoot.sprouted svg {
@@ -210,58 +237,22 @@
     transform: none;
   }
 }
-/* While a friend goes to dig it up, a shoot fades a little and takes no second press. */
-.shoot.picking {
-  cursor: default;
-}
-.shoot.picking svg {
-  opacity: 0.7;
-  transition: opacity 0.3s;
-}
 @media (prefers-reduced-motion: reduce) {
   .shoot.sprouted svg {
     animation: none;
   }
-  .shoot.picking svg {
-    transition: none;
-  }
 }
-/* With a tool in hand or in a game, a press on a shoot is the yard's: a dig or a tree goes there. */
-.yard.aiming .shoot,
-.yard.playing .shoot {
-  pointer-events: none;
-}
-/* Fruit a grown fruit tree dropped at its foot (yard/fallen-fruit.js), set down at its depth like a
-   shoot, on a small soft shade. As it comes it falls from where the tree's leaves end (--fall,
+/* Fruit a grown fruit tree dropped at its foot. As it comes it falls from where the tree's leaves end (--fall,
    fallen-fruit.js), faster as it goes, turning upright; it lifts once a little, rocks and settles,
-   while its shade gathers under it. Only the drawing inside moves, as the button's transform is its
-   place. */
-.fallen-fruit {
-  position: absolute;
-  left: 0;
-  top: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  pointer-events: auto;
-}
+   while its shade gathers under it. */
 .fallen-fruit::before {
-  content: "";
-  position: absolute;
   left: 10%;
   right: 10%;
   bottom: -6%;
   height: 22%;
-  z-index: -1;
   background: radial-gradient(closest-side, #2a1c0c70, #2a1c0c30 55%, transparent);
-  pointer-events: none;
 }
 .fallen-fruit svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: 50% 100%;
   filter: drop-shadow(0.8px 1.2px 0.8px #2a1c0c80) var(--prop-light,);
 }
 .fallen-fruit.dropped svg {
@@ -317,14 +308,6 @@
     transform: none;
   }
 }
-/* While a friend goes to pick it up, the fruit fades a little and takes no second press. */
-.fallen-fruit.picking {
-  cursor: default;
-}
-.fallen-fruit.picking svg {
-  opacity: 0.7;
-  transition: opacity 0.3s;
-}
 /* Picked up, the fruit rises toward the friend's paws (--lift-x, --lift-y, fallen-fruit.js) in one
    easing move, and fades at the end of it as the friend takes it; its shade goes. */
 .fallen-fruit.lifting svg {
@@ -351,13 +334,6 @@
   .fallen-fruit.dropped::before {
     animation: none;
   }
-  .fallen-fruit.picking svg {
-    transition: none;
-  }
-}
-.yard.aiming .fallen-fruit,
-.yard.playing .fallen-fruit {
-  pointer-events: none;
 }
 /* A pile of fallen leaves in the falling leaves event (yard/leaf-piles.js), set down at its depth
    like a gift, on a wide soft shade. When a friend jumps in (.scatter) the pile squashes and springs
@@ -365,36 +341,15 @@
    fly up and to the side (--dx in piles' widths, --dy in piles' heights, --spin; leaf-pile-rules.js
    LEAF_BITS) and drift down, fading: 1.4 s, then the class goes. Each leaf is a fifth of the pile
    across, so a pile's width is 4.55 of its own and its height (26 of 64 units) 1.85. */
-.leaf-pile {
-  position: absolute;
-  left: 0;
-  top: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  pointer-events: auto;
-}
 .leaf-pile::before {
-  content: "";
-  position: absolute;
   left: 4%;
   right: 4%;
   bottom: -8%;
   height: 34%;
-  z-index: -1;
   background: radial-gradient(closest-side, #2a1c0c66, #2a1c0c2a 55%, transparent);
-  pointer-events: none;
 }
 .leaf-pile svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: 50% 100%;
   filter: drop-shadow(0.8px 1.2px 0.8px #2a1c0c70) var(--prop-light,);
-}
-.leaf-pile.picking {
-  cursor: default;
 }
 .leaf-bit {
   position: absolute;
@@ -453,10 +408,6 @@
   .leaf-pile.scatter .leaf-bit {
     animation: none;
   }
-}
-.yard.aiming .leaf-pile,
-.yard.playing .leaf-pile {
-  pointer-events: none;
 }
 /* Decorations friends bring (yard/decor.js): wood and iron in the yard's light, dragged to move. */
 .decor {
@@ -830,6 +781,26 @@
 }
 .xmas-mote.m2 {
   animation: xmas-mote-c 3s ease-out both;
+}
+/* When it has passed, Santa waves after it: a few quick rocks from the foot. */
+.decor.waving > svg {
+  transform-origin: 50% 100%;
+  animation: xmas-wave 1.6s ease-in-out both;
+}
+@keyframes xmas-wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15%,
+  45%,
+  75% {
+    transform: rotate(-6deg);
+  }
+  30%,
+  60% {
+    transform: rotate(5deg);
+  }
 }
 @keyframes xmas-look-up {
   0%,

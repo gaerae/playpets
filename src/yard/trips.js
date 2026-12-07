@@ -69,12 +69,12 @@ export function release(v) {
 }
 /** Keeps where a friend stopped, mid-stroll perhaps, as its place, as the stroll's end would have
  * been, so the yard drawn again (views.js syncViews) does not take it back. */
-export function stay(v) {
+export function stay(v, at = v) {
   const p = v.pet;
-  if (!p || (p.x === v.x && p.y === v.y)) return;
-  p.x = v.x;
-  p.y = v.y;
-  call('updatePet', p.id, { x: v.x, y: v.y }).catch(e => toast(spoken(e, t('error.generic')), { error: true }));
+  if (!p || (p.x === at.x && p.y === at.y)) return;
+  p.x = at.x;
+  p.y = at.y;
+  call('updatePet', p.id, { x: at.x, y: at.y }).catch(e => toast(spoken(e, t('error.generic')), { error: true }));
 }
 // Not held, not on its way, not in a game, not busy where it stands.
 const unoccupied = v => !v.drag && !v.target && !v.away && !v.doing;

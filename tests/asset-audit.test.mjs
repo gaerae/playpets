@@ -13,7 +13,7 @@ test('the audit records every shipping image and resolves all local raster refer
     assert.deepEqual(record.missingReferences, [], record.path);
   }
   for (const path of [
-    'assets/pets/tabby/spritesheet.png',
+    'assets/pets/daisy/spritesheet.png',
     'assets/art/weather/seasonal.png',
     'src/art/weather/seasonal.webp',
     'src/art/fish/specimens.webp',
@@ -83,7 +83,7 @@ test('archived references and retired drawings are not counted as active artwork
   const records = await inventoryAssets();
   const role = file => records.find(record => record.path === file)?.role;
   assert.equal(role('assets/sources/events/reference/newyear-vector.svg'), 'reference');
-  assert.equal(role('assets/pets/mochi/identity-reference.png'), 'reference');
+  assert.equal(role('assets/creator-kit/daisy/identity-reference.png'), 'reference');
   assert.equal(role('assets/sources/decor/lantern.svg'), 'reference');
   assert.equal(role('src/art/decor/sculpted/lantern.svg'), 'runtime');
 });

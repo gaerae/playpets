@@ -9,25 +9,11 @@ const dimensions = async path => {
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
 };
 
-test('official and archived companions expose complete summer and winter animation sheets', async () => {
-  for (const id of ['daisy', 'clover', 'pip', 'miso', 'aria', 'noah']) {
+test('every companion exposes complete summer and winter animation sheets', async () => {
+  for (const id of ['daisy', 'clover', 'pip', 'miso']) {
     const pet = await manifest(id);
     assert.deepEqual(Object.keys(pet.seasonalSpritesheets).sort(), ['summer', 'winter'], id);
     for (const file of Object.values(pet.seasonalSpritesheets))
       assert.deepEqual(await dimensions(`assets/pets/${id}/${file}`), [1536, 2288], `${id}/${file}`);
-  }
-});
-
-test('both adult companions expose realistic moving wardrobes and a separate face portrait', async () => {
-  for (const id of ['aria', 'noah']) {
-    const pet = await manifest(id);
-    assert.equal(pet.kind, 'person');
-    assert.match(pet.description, /fictional adult/);
-    assert.deepEqual(Object.keys(pet.realisticSpritesheets || {}).sort(), ['default', 'summer', 'winter'], id);
-    for (const file of Object.values(pet.realisticSpritesheets))
-      assert.deepEqual(await dimensions(`assets/pets/${id}/${file}`), [1536, 2288], `${id}/${file}`);
-    const [width, height] = await dimensions(`assets/pets/${id}/${pet.realisticPortraitPath}`);
-    assert.equal(width, height, id);
-    assert.ok(width >= 512 && width <= 4096, id);
   }
 });

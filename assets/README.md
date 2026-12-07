@@ -12,9 +12,6 @@
 | `creator-kit/` | Reusable reference sheets and metadata used to build public creator downloads |
 | `banner.png`, `demo.gif` | Repository-facing product media |
 
-- Retired originals: `mascot.svg` and the creator kits in `creator-kit/` for Aria and Noah
-  (with their realistic variants), Tabby, Smoky and Mochi are kept as source; nothing builds them.
-
 - Environment layers, weather, collection artwork and props: reviewed as PNG in
   `art/`, shipped as WebP in `src/art/`, near their runtime content definitions
   in `src/content/`.
@@ -28,8 +25,9 @@ Keeping sources:
   reproducible build output.
 - Everything under `src/` ships inside the app. A source image the app does
   not draw goes in `sources/`, not beside its export.
-- Pictures of a place the app no longer has are removed, not kept in
-  `sources/`; Git history keeps them.
+- Pictures of a place or a friend the app no longer has are removed, not kept
+  in `sources/`; Git history keeps them (`tests/creator-kit.test.mjs` checks
+  the friends).
 - Discarded variants, local review captures and temporary processing results go
   under ignored `scratch/`.
 - Provenance written before 2026-10-13 names local references under `release/`;

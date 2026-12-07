@@ -7,7 +7,7 @@ import { t } from '../core/i18n.js';
 import { clamp } from '../core/math.js';
 import { $, aiming, dropLine, game, toast } from '../core/state.js';
 import { spoken } from '../core/text.js';
-import { artSize } from './art.js';
+import { artHref, artSize } from './art.js';
 import { giftKind } from './catalog.js';
 import { decorFloor, depthScaleAt, field, fieldAcross, fieldToYard, propZoom, yardToDecor } from './field.js';
 import { findScale } from './find-out.js';
@@ -37,14 +37,17 @@ export function reconcile(shown, items, create, update) {
  * where its foot is (`at`, yard pixels), for how far back it stands (field.js depthScaleAt). */
 export const propScale = at => propZoom() * (at ? depthScaleAt(at.x, at.y) : 1);
 /** Sets a prop's box (w × h yard pixels) down with its foot at (x, y), in front of what is behind.
- * `foot` is the share of the box's height at which its drawing ends, when that is above its edge. */
-export function setDown(button, x, y, w, h, z, foot = 1) {
+ * `foot` is the share of the box's height at which its drawing ends, when that is above its edge.
+ * `drawn` ({ w, h, foot }) is what it draws, on the same foot, when that is larger than its box: the
+ * grand tree inside the little one's button (grand-tree.js), which covers friends by its own size. */
+export function setDown(button, x, y, w, h, z, foot = 1, drawn = null) {
   button.style.width = `${w}px`;
   button.style.height = `${h}px`;
   button.style.transform = `translate(${x - w / 2}px,${y - h * foot}px)`;
   button.style.zIndex = String(z);
   // What it draws ends at its foot: the box below it is empty.
-  thingAt(button, { x: x - w / 2, y: y - h * foot, width: w, height: h * foot, z });
+  const art = drawn ?? { w, h, foot };
+  thingAt(button, { x: x - art.w / 2, y: y - art.h * art.foot, width: art.w, height: art.h * art.foot, z });
 }
 // A tree's sway takes 7 s one way (garden.css breeze), so a start this far into it covers the swing.
 const SWAY_SPAN = 7;
@@ -63,6 +66,28 @@ export function propButton(className, kind, id) {
   button.dataset.kind = kind;
   if (id !== undefined) button.style.setProperty('--sway', swayDelay(id));
   $('garden-layer').append(button);
+  return button;
+}
+const NS = 'http://www.w3.org/2000/svg';
+/** A thing a friend is sent to pick up (a spring shoot, fallen fruit, a leaf pile): a propButton
+ * holding its picture (`art`, `size` its viewBox), labelled `title`, whose press calls `press`. With a
+ * tool in hand or in a game the press is the yard's (garden.css lets it through). */
+export function pickable(className, kind, { art, size, title, id, press }) {
+  const button = propButton(className, kind, id),
+    svg = document.createElementNS(NS, 'svg'),
+    use = document.createElementNS(NS, 'use');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('viewBox', `0 0 ${size.join(' ')}`);
+  use.setAttribute('href', artHref(art));
+  svg.append(use);
+  button.append(svg);
+  button.title = title;
+  button.setAttribute('aria-label', title);
+  button.addEventListener('click', event => {
+    if (aiming || game) return;
+    event.stopPropagation();
+    press();
+  });
   return button;
 }
 // How long Undo is offered before a taken-away thing is removed for good.
@@ -193,8 +218,11 @@ export function movable(view, { current, show, save, menu, remove, settle, allow
   const drop = async event => {
     const drag = endDrag(view, button, event);
     button.classList.remove('dragging', 'invalid');
-    // Only a press let go is followed by a click; after a cancel the next click is a press.
-    view.dragged = event.type === 'pointerup' && !!drag?.moved;
+    // Only a press let go is followed by a click; after a cancel the next click is a press. A drag
+    // the yard let go of (letGo) still ends in a drag's click, not a press.
+    const cut = view.cut;
+    view.cut = false;
+    view.dragged = event.type === 'pointerup' && (!!drag?.moved || cut);
     if (!drag?.moved) return;
     if (view.dragged && drag.at && drag.world === scene.world && !aiming && !game) await save(drag.at);
     settle();
@@ -236,6 +264,17 @@ export function movable(view, { current, show, save, menu, remove, settle, allow
       return remove();
     }
   });
+}
+/** The yard was framed anew under a drag (app.js refit): each of `views` in the hand is let go,
+ * drawn at its own place again by the ground's next drawing, and its drop keeps nothing, since the
+ * drag measured the old frame; the click that ends a moved one is still not a press (`cut`). */
+export function letGo(views) {
+  for (const view of views.values()) {
+    if (!view.drag) continue;
+    view.cut = !!view.drag.moved;
+    view.drag = null;
+    view.button.classList.remove('dragging', 'invalid');
+  }
 }
 /** Ends `view`'s drag and lets the pointer go; returns the drag that was on, or null. */
 export function endDrag(view, target, event) {

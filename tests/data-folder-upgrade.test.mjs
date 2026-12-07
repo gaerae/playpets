@@ -32,8 +32,9 @@ const LAKE = 'custom-0b6f2c1e-8d4a-4f1b-9c3e-2a7d5e6f8a90',
   ATTIC = 'custom-f1e2d3c4-b5a6-4978-8a9b-0c1d2e3f4a5b',
   KEPT = 'custom-11111111-2222-4333-8444-555555555555';
 
-// IndexedDB as the page uses it: one store, getAll and delete, each in a transaction.
-function fakeIndexedDB(rows) {
+// IndexedDB as the page uses it: one store, getAll and delete, each in a transaction. Opening a
+// database that is not there creates it unless the upgrade is aborted, as the real one does.
+function fakeIndexedDB(rows, { exists = true } = {}) {
   const store = new Map(rows.map(row => [row.id, row]));
   const db = {
     close() {},
@@ -47,18 +48,41 @@ function fakeIndexedDB(rows) {
       queueMicrotask(() => tx.oncomplete?.());
       return tx;
     },
+    createObjectStore() {},
   };
-  return {
+  const fake = {
     store,
+    exists,
     open() {
       const opening = {};
       queueMicrotask(() => {
+        if (!fake.exists) {
+          let aborted = false;
+          opening.result = db;
+          opening.transaction = { abort: () => (aborted = true) };
+          opening.onupgradeneeded?.();
+          if (aborted) {
+            opening.error = new Error('AbortError');
+            return opening.onerror?.();
+          }
+          fake.exists = true;
+        }
         opening.result = db;
         opening.onsuccess?.();
       });
       return opening;
     },
+    deleteDatabase() {
+      const deleting = {};
+      queueMicrotask(() => {
+        fake.exists = false;
+        store.clear();
+        deleting.onsuccess?.();
+      });
+      return deleting;
+    },
   };
+  return fake;
 }
 function backend({ saved = [], refuse = () => false } = {}) {
   const files = new Map(saved.map(row => [row.id, row]));
@@ -101,6 +125,7 @@ test("an older version's backgrounds move into the data folder and leave the web
   await restoreBackgrounds();
   assert.deepEqual([...files.keys()].sort(), [KEPT, LAKE].sort());
   assert.deepEqual([...old.store.keys()], [ATTIC], 'only what the data folder holds leaves the webview');
+  assert.ok(old.exists, 'the old storage stays while a copy has not moved');
   assert.deepEqual(
     worlds.map(w => w.name).sort(),
     ['Attic', 'Kept', 'Lake'],
@@ -110,6 +135,31 @@ test("an older version's backgrounds move into the data folder and leave the web
   await removeBackground(ATTIC);
   assert.equal(old.store.size, 0);
   assert.ok(!worlds.some(w => w.id === ATTIC));
+});
+
+test("once every old copy has moved, the webview's old storage is deleted", async t => {
+  keepGlobals(t, 'indexedDB');
+  freshWorlds(t);
+  const old = fakeIndexedDB([{ id: LAKE, pack: pack('Lake') }]);
+  globalThis.indexedDB = old;
+  const { files } = backend();
+  await restoreBackgrounds();
+  assert.deepEqual([...files.keys()], [LAKE]);
+  assert.equal(old.exists, false);
+});
+
+test('a start with no old storage leaves none behind', async t => {
+  keepGlobals(t, 'indexedDB');
+  freshWorlds(t);
+  const old = fakeIndexedDB([], { exists: false });
+  globalThis.indexedDB = old;
+  backend({ saved: [{ id: LAKE, pack: pack('Lake') }] });
+  await restoreBackgrounds();
+  assert.equal(old.exists, false, 'looking for the old copies does not create their storage');
+  assert.deepEqual(
+    worlds.map(w => w.id),
+    [LAKE],
+  );
 });
 
 test("with the data folder unreadable, the webview's old copies are still shown", async t => {
@@ -138,6 +188,8 @@ test('a removed background leaves the webview before the data folder, so a stop 
     files.delete(id);
     return { ok: true, data: null };
   };
+  // A copy still in the old storage, as one whose clean-up failed at this start would be.
+  old.exists = true;
   old.store.set(LAKE, { id: LAKE, pack: pack('Lake') });
   await removeBackground(LAKE);
   assert.equal(oldLeft, false);
@@ -170,6 +222,7 @@ test("another data folder sharing the webview copies the installed app's old cop
   assert.equal(storage.getItem('weather'), null, 'nor does it leave a choice it could not save there');
   await removeBackground(LAKE);
   assert.equal(old.store.size, 1, "removing it here leaves the installed app's copy");
+  assert.ok(old.exists);
   // The next start: this folder has kept backgrounds before, so the one removed stays removed.
   worlds.splice(0);
   setData({ ownsWebviewStorage: false, hasBackgroundsFolder: true, scene: { world: 'woodland' } });

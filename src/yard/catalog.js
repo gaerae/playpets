@@ -125,7 +125,19 @@ export function albumArt(catalog) {
     .map(kind => kind.art)
     .filter(Boolean);
 }
-/** A flower or a gift by its id. */
+// The longest of each kind, by real length (catalog.json `length`), for yardSize.
+const longest = kind => Math.max(...BUGS.filter(b => b.kind === kind).map(b => b.length || 0));
+/** A bug's size in the yard against the longest of its kind (1), eased by a square root so a small
+ * one still shows, and never under 0.55; the album, not the yard, tells its real size. A bug whose
+ * shape needs more than its length gives names its own (`yard`: the slender damselfly). A firefly
+ * is its light, sized by its own look (look.size). */
+export function yardSize(bug) {
+  if (bug.yard) return bug.yard;
+  if (bug.kind === 'firefly') return bug.look?.size ?? 1;
+  const most = longest(bug.kind);
+  return most > 0 && bug.length > 0 ? Math.max(0.55, Math.min(1, Math.sqrt(bug.length / most))) : 1;
+}
+/** A flower by its id. */
 export const flowerKind = id => FLOWERS.find(f => f.id === id) || null;
 /** A gift or a display (what the yard sets out) by its id. */
 export const giftKind = id => GIFTS.find(g => g.id === id) || FINDS_OUT.find(g => g.id === id) || null;

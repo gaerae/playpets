@@ -22,3 +22,9 @@ We **will not build** sending pet pictures for now. Neither way meets the condit
 ## Alternatives considered
 - **Offer it only to people with an OpenAI key**: It would be a missing feature for most users (subscription CLIs, Ollama), and even with a key the character drifts. Deferred.
 - **Letters (text)**: Not what was asked for. Removed.
+
+## Follow-up (2026-12-07)
+
+- The first reopen condition is close: the Codex CLI's built-in image tool, on a ChatGPT subscription, drew Daisy from her identity sheet in two scenes (sulking, beaming), each in about 47 seconds, with her face, beret, flower side and satchel kept.
+- Still on hold. Two pictures do not show that every picture comes out right, and nothing in the app could check one before a friend sends it; a wrong friend in a picture breaks the feeling the feature is for.
+- Look again when a picture can be checked against the friend before it is shown, or when the pet format's expression rows make composing enough.

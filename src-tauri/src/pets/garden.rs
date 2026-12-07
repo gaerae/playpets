@@ -37,6 +37,13 @@ pub const FIND_MAX: usize = 12;
 const BOX_KEEP: usize = 64;
 /// Days from one everyday gift to the next.
 pub const GIFT_EVERY_DAYS: i64 = 2;
+/// Days from one gift to the next while a seasonal event still has a gift of its own to bring, so
+/// its book fills while it is on.
+pub const EVENT_GIFT_EVERY_DAYS: i64 = 1;
+/// Days from one packet to the next once every everyday gift has come (Garden::packet).
+pub const PACKET_EVERY_DAYS: i64 = 7;
+/// Seeds in a packet of seeds, up to SEED_MAX.
+pub const PACKET_SEEDS: u32 = 3;
 /// The levels a friend brings a gift for when it reaches them; at MEMENTO_LEVEL it is a memento.
 pub const THANKS_LEVELS: std::ops::RangeInclusive<u32> = 2..=5;
 pub const MEMENTO_LEVEL: u32 = 4;
@@ -83,10 +90,6 @@ pub struct Garden {
     /// The decorating season (ornament_season) of the last hang; 0 before the first.
     #[serde(default)]
     pub ornament_year: u32,
-    /// The local day a snowman was last built; the page decides when, the backend refuses a
-    /// second the same day.
-    #[serde(default)]
-    pub snowman_day: String,
     /// The local day friends last gathered under the blossom (YYYY-MM-DD, or empty); the page
     /// decides when, so it comes once a day and a restart remembers.
     #[serde(default)]
@@ -133,6 +136,18 @@ fn ornament_season(day: &str) -> u32 {
 pub struct GiftWait {
     pub after: String,
     pub due_at: u64,
+}
+
+/// What a friend brings once every everyday gift has come (Garden::packet): seeds, or a sapling
+/// of a kind of tree, so the yard keeps growing without furniture brought twice.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Packet {
+    /// "seeds" or "sapling".
+    pub packet: &'static str,
+    /// The tree a sapling grows into.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    pub count: u32,
 }
 
 /// Where a gift went: down in the yard, or to wait in the album because the yard was full.
@@ -204,7 +219,7 @@ fn is_zero(n: &u64) -> bool {
     *n == 0
 }
 
-/// Which gift comes next is turned by the second a friend brings it (Garden::next_gift).
+/// Whether a packet is seeds or a sapling, and which tree, is turned by the second it comes (Garden::pack).
 fn turn_of(now: u64) -> usize {
     (now / 1000) as usize
 }
@@ -408,7 +423,6 @@ impl Garden {
             DECOR_FLOOR_MAX,
         );
         boxed.iter_mut().for_each(tidy);
-        let snowman_day = day_at(raw, "snowmanDay");
         let thanked = raw
             .get("thanked")
             .and_then(Value::as_object)
@@ -474,7 +488,6 @@ impl Garden {
             ornaments,
             ornament_day,
             ornament_year,
-            snowman_day,
             viewed: day_at(raw, "viewed"),
             wished: day_at(raw, "wished"),
             wish: super::wish::restore(raw.get("wish")),
@@ -699,26 +712,123 @@ impl Garden {
         Ok(Some(plant.kind.clone()))
     }
 
-    /// What the next gift is: each kind once, in order; after that one that is not in the yard or
-    /// the box (any kind, once every kind is), turned by `turn` so it is not always the same.
-    pub fn next_gift(&self, turn: usize) -> &'static str {
-        let kinds = catalog().gifts();
-        if let Some(kind) = kinds.iter().find(|k| !self.received.iter().any(|r| r == *k)) {
-            return kind;
+    /// What the next everyday gift is: each kind once, in order; none once every kind has come,
+    /// when a packet comes instead (packet).
+    pub fn next_gift(&self) -> Option<&'static str> {
+        catalog().gifts().into_iter().find(|k| !self.has_received(k))
+    }
+
+    /// Whether `kind` has come once already: an everyday or event gift comes once.
+    fn has_received(&self, kind: &str) -> bool {
+        self.received.iter().any(|r| r == kind)
+    }
+
+    /// The gift that comes next: an event's own (event_gift), else the next everyday one.
+    fn due_kind(&self, event: Option<&str>, day: &str) -> Result<&'static str, String> {
+        self.event_gift(event, day)
+            .or_else(|| self.next_gift())
+            .ok_or_else(|| i18n::t("error.bad_request"))
+    }
+
+    /// Whether `day` is fewer than `every` days after the last gift or packet, or before it (a
+    /// clock set back).
+    fn too_soon(&self, day: &str, every: i64) -> bool {
+        !self.gift_day.is_empty() && super::days_between(&self.gift_day, day).is_none_or(|d| d < every)
+    }
+
+    /// Whether a friend reaching `level` brings its memento now (MEMENTO_LEVEL, once).
+    pub fn owes_memento(&self, from: &str, level: u32) -> bool {
+        level >= MEMENTO_LEVEL && !self.has_memento(from)
+    }
+
+    /// Whether a friend brings a packet instead of a gift: every everyday kind has come and the
+    /// event on `day`, if any, has none of its own left to bring.
+    pub fn brings_packet(&self, event: Option<&str>, day: &str) -> bool {
+        self.next_gift().is_none() && self.event_gift(event, day).is_none()
+    }
+
+    /// Seeds or a sapling, turned by `now`'s second (an even one seeds); the other when the one
+    /// turned to has no room, none when neither has. The sapling is one of the kinds with room,
+    /// picked by the second's half, so the parity that chose a sapling does not choose its tree too.
+    fn pack(&mut self, now: u64) -> Result<Packet, String> {
+        let turn = turn_of(now);
+        let sapling = catalog()
+            .tree_with_room(turn as u64 / 2, |k| {
+                self.saplings.get(k).copied().unwrap_or(0) < SAPLING_MAX
+            })
+            .map(String::from);
+        let seeds = PACKET_SEEDS.min(SEED_MAX.saturating_sub(self.seeds));
+        let packet = match (turn.is_multiple_of(2), seeds > 0, sapling) {
+            (true, true, _) | (false, true, None) => Packet {
+                packet: "seeds",
+                kind: None,
+                count: seeds,
+            },
+            (_, _, Some(kind)) => Packet {
+                packet: "sapling",
+                kind: Some(kind),
+                count: 1,
+            },
+            (_, false, None) => return Err(i18n::t("error.gifts_full")),
+        };
+        match &packet.kind {
+            Some(kind) => *self.saplings.entry(kind.clone()).or_default() += 1,
+            None => self.seeds += packet.count,
         }
-        let away: Vec<&'static str> = kinds
-            .iter()
-            .copied()
-            .filter(|k| !self.decor.iter().chain(&self.boxed).any(|d| d.kind == *k))
-            .collect();
-        let from = if away.is_empty() { kinds } else { away };
-        from.get(turn % from.len().max(1)).copied().unwrap_or_default()
+        Ok(packet)
+    }
+
+    /// A friend brings a packet in place of an everyday gift (brings_packet), one every
+    /// PACKET_EVERY_DAYS, on a day the two did something together (the caller checks that).
+    pub fn packet(&mut self, day: &str, now: u64) -> Result<Packet, String> {
+        if !is_day(day) || self.next_gift().is_some() {
+            return Err(i18n::t("error.bad_request"));
+        }
+        if self.too_soon(day, PACKET_EVERY_DAYS) {
+            return Err(i18n::t("error.gift_today"));
+        }
+        let packet = self.pack(now)?;
+        self.gift_day = day.into();
+        self.gift_wait = None;
+        Ok(packet)
+    }
+
+    /// A friend that reached `level` brings a packet for it, once a level, as `thanks` does once
+    /// every everyday kind has come; the memento still comes as itself (thanks).
+    pub fn thanks_packet(&mut self, from: &str, level: u32, now: u64) -> Result<Packet, String> {
+        let memento = self.owes_memento(from, level);
+        if !THANKS_LEVELS.contains(&level)
+            || self.thanked.get(from).is_some_and(|&had| had >= level)
+            || memento
+            || self.next_gift().is_some()
+        {
+            return Err(i18n::t("error.bad_request"));
+        }
+        let packet = self.pack(now)?;
+        self.thanked.insert(from.into(), level);
+        Ok(packet)
+    }
+
+    /// A wish come true brings a packet once every everyday kind has come (wish_gift).
+    pub fn wish_packet(&mut self, now: u64) -> Result<Packet, String> {
+        if self.next_gift().is_some() {
+            return Err(i18n::t("error.bad_request"));
+        }
+        self.pack(now)
+    }
+
+    /// The first gift of a seasonal event (`event`, which the page says and the dates check on
+    /// `day`) not yet received, in order.
+    fn event_gift(&self, event: Option<&str>, day: &str) -> Option<&'static str> {
+        super::content::event_gifts(event?, day)
+            .into_iter()
+            .find(|g| !self.has_received(g))
     }
 
     /// A friend (`from`) brings an everyday gift and sets it down at (x, y): one every
     /// GIFT_EVERY_DAYS days, on a day the two did something together (the caller checks that).
-    /// `day` is the page's local date. During a seasonal event (`event`, which the page says and
-    /// the dates check), its own gifts come first, in order, one each time. `now` (ms) is when it came.
+    /// `day` is the page's local date. During a seasonal event its own gifts come first, in order,
+    /// one each time, every EVENT_GIFT_EVERY_DAYS. `now` (ms) is when it came.
     pub fn gift(
         &mut self,
         x: f64,
@@ -731,14 +841,19 @@ impl Garden {
         let (Some((x, y)), true) = (decor_place(x, y), is_day(day)) else {
             return Err(i18n::t("error.bad_request"));
         };
+        let own = self.event_gift(event, day);
+        let every = if own.is_some() {
+            EVENT_GIFT_EVERY_DAYS
+        } else {
+            GIFT_EVERY_DAYS
+        };
         // Too soon after the last, or the page's clock went back to a day before it.
-        if !self.gift_day.is_empty() && super::days_between(&self.gift_day, day).is_none_or(|d| d < GIFT_EVERY_DAYS) {
+        if self.too_soon(day, every) {
             return Err(i18n::t("error.gift_today"));
         }
-        let kind = event
-            .map(|e| super::content::event_gifts(e, day))
-            .and_then(|gifts| gifts.into_iter().find(|g| !self.received.iter().any(|r| r == g)))
-            .unwrap_or_else(|| self.next_gift(turn_of(now)));
+        let kind = own
+            .or_else(|| self.next_gift())
+            .ok_or_else(|| i18n::t("error.bad_request"))?;
         let given = self.give(kind, from, false, x, y, now)?;
         self.gift_day = day.into();
         self.gift_wait = None;
@@ -746,33 +861,85 @@ impl Garden {
     }
 
     /// A friend that reached `level` brings a gift for it, once a level: at MEMENTO_LEVEL (or the
-    /// first time after it) its memento, otherwise the next everyday one. The caller checks the
-    /// friend has reached the level. `now` (ms) is when it came.
-    pub fn thanks(&mut self, from: &str, level: u32, x: f64, y: f64, now: u64) -> Result<Given, String> {
+    /// first time after it) its memento, otherwise an event's own gift (as `gift`) or the next
+    /// everyday one. The caller checks the friend has reached the level. `now` (ms) is when it came.
+    #[allow(clippy::too_many_arguments)]
+    pub fn thanks(
+        &mut self,
+        from: &str,
+        level: u32,
+        x: f64,
+        y: f64,
+        now: u64,
+        event: Option<&str>,
+        day: &str,
+    ) -> Result<Given, String> {
         let Some((x, y)) = decor_place(x, y) else {
             return Err(i18n::t("error.bad_request"));
         };
         if !THANKS_LEVELS.contains(&level) || self.thanked.get(from).is_some_and(|&had| had >= level) {
             return Err(i18n::t("error.bad_request"));
         }
-        let memento = level >= MEMENTO_LEVEL && !self.has_memento(from);
+        let memento = self.owes_memento(from, level);
         let kind = if memento {
             memento_kind(from)
         } else {
-            self.next_gift(turn_of(now))
+            self.due_kind(event, day)?
         };
         let given = self.give(kind, from, memento, x, y, now)?;
         self.thanked.insert(from.into(), level);
         Ok(given)
     }
 
-    /// A friend whose wish came true (wish.rs) sets a gift down at (x, y): the next everyday gift,
-    /// by the same path, so with the yard full one already out or waiting is not brought twice.
-    pub fn wish_gift(&mut self, from: &str, x: f64, y: f64, now: u64) -> Result<Given, String> {
+    /// A friend whose wish came true (wish.rs) sets a gift down at (x, y): an event's own gift (as
+    /// `gift`) or the next everyday one, by the same path, so with the yard full one already out
+    /// or waiting is not brought twice.
+    pub fn wish_gift(
+        &mut self,
+        from: &str,
+        x: f64,
+        y: f64,
+        now: u64,
+        event: Option<&str>,
+        day: &str,
+    ) -> Result<Given, String> {
         let Some((x, y)) = decor_place(x, y) else {
             return Err(i18n::t("error.bad_request"));
         };
-        self.give(self.next_gift(turn_of(now)), from, false, x, y, now)
+        let kind = self.due_kind(event, day)?;
+        self.give(kind, from, false, x, y, now)
+    }
+
+    /// Santa's sack: in its days (events.json `sack`), every gift of the event not yet received
+    /// waits in the box at once, brought by nobody, so a person away on the holidays still has them
+    /// all for Christmas. Empty when there is none to bring or the day is not one of its days.
+    pub fn sack(&mut self, event: Option<&str>, day: &str, now: u64) -> Result<Vec<Decor>, String> {
+        if !is_day(day) {
+            return Err(i18n::t("error.bad_request"));
+        }
+        let kinds: Vec<&str> = event
+            .map(|e| super::content::sack_gifts(e, day))
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|k| !self.has_received(k))
+            .collect();
+        let sack: Vec<Decor> = kinds
+            .into_iter()
+            .map(|kind| Decor {
+                id: Uuid::new_v4().to_string(),
+                kind: kind.into(),
+                // Where it goes is chosen when it is set out (set_out); the middle until then.
+                x: 0.5,
+                y: 0.5,
+                came_at: now,
+                ..Decor::default()
+            })
+            .collect();
+        for decor in &sack {
+            self.received.push(decor.kind.clone());
+            self.boxed.push(decor.clone());
+        }
+        Ok(sack)
     }
 
     /// Gifts out in the yard: decorations that are not finds out of the album.
@@ -838,17 +1005,13 @@ impl Garden {
         Ok(())
     }
 
-    /// Builds a snowman at (x, y) on the page's local `day`: once a day, and it replaces the one in
+    /// Builds a snowman at (x, y), as often as friends and the person like: it replaces the one in
     /// the yard (or the box), so a full yard that has one still has room. The first one is counted
     /// as received. `now` (ms) is when it was built.
-    pub fn build_snowman(&mut self, x: f64, y: f64, day: &str, now: u64) -> Result<Decor, String> {
-        let (Some((x, y)), true) = (decor_place(x, y), is_day(day)) else {
+    pub fn build_snowman(&mut self, x: f64, y: f64, now: u64) -> Result<Decor, String> {
+        let Some((x, y)) = decor_place(x, y) else {
             return Err(i18n::t("error.bad_request"));
         };
-        // The same day, or an earlier one (a clock set back), is no new day.
-        if day <= self.snowman_day.as_str() {
-            return Err(i18n::t("error.snowman_today"));
-        }
         if !self.decor.iter().any(|d| d.kind == SNOWMAN) && self.gifts_out() >= DECOR_MAX {
             return Err(i18n::tr("error.decor_full", &[("limit", &DECOR_MAX.to_string())]));
         }
@@ -865,7 +1028,6 @@ impl Garden {
         if !self.received.iter().any(|k| k == SNOWMAN) {
             self.received.push(SNOWMAN.into());
         }
-        self.snowman_day = day.into();
         self.decor.push(snowman.clone());
         Ok(snowman)
     }
@@ -1062,41 +1224,25 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn a_snowman_is_built_once_a_day_and_counts_as_received() {
+    fn a_snowman_is_built_as_often_as_wanted_and_counts_as_received() {
         let mut g = Garden::default();
-        let s = g.build_snowman(0.7, 0.72, "2026-12-15", 5).unwrap();
+        let s = g.build_snowman(0.7, 0.72, 5).unwrap();
         assert_eq!((s.kind.as_str(), s.came_at, s.dress.len()), (SNOWMAN, 5, 0));
         assert_eq!(g.received, [SNOWMAN]);
-        assert_eq!(g.snowman_day, "2026-12-15");
+        let again = g.build_snowman(0.3, 0.72, 6).unwrap();
         assert_eq!(
-            g.build_snowman(0.3, 0.72, "2026-12-15", 6).unwrap_err(),
-            i18n::t("error.snowman_today")
+            g.decor.iter().map(|d| d.id.as_str()).collect::<Vec<_>>(),
+            [again.id.as_str()],
+            "the same day, the new one replaces the old"
         );
-        let standing = g.decor[0].id.clone();
-        assert!(g.build_snowman(0.3, 0.72, "2026-12-15", 6).is_err());
-        assert_eq!(
-            (g.decor[0].id.as_str(), g.snowman_day.as_str()),
-            (standing.as_str(), "2026-12-15")
-        );
-        assert!(g.build_snowman(0.3, 0.72, "2026-12-14", 6).is_err(), "a clock set back");
-        assert_eq!(
-            (g.decor[0].id.as_str(), g.snowman_day.as_str()),
-            (standing.as_str(), "2026-12-15")
-        );
-        assert!(g.build_snowman(0.3, 0.72, "2026-12-16", 7).is_ok());
-        assert_eq!(
-            g.decor.iter().filter(|d| d.kind == SNOWMAN).count(),
-            1,
-            "the old one melted"
-        );
-        assert!(g.build_snowman(f64::NAN, 0.5, "2026-12-17", 8).is_err());
-        assert!(g.build_snowman(0.5, 0.5, "12/17", 8).is_err());
+        assert_eq!(g.received, [SNOWMAN], "counted once");
+        assert!(g.build_snowman(f64::NAN, 0.5, 8).is_err());
     }
 
     #[test]
     fn a_new_snowman_replaces_the_old_even_in_a_full_yard() {
         let mut g = Garden::default();
-        let old = g.build_snowman(0.2, 0.7, "2026-12-15", 1).unwrap();
+        let old = g.build_snowman(0.2, 0.7, 1).unwrap();
         g.dress(&old.id, &["hat".into()]).unwrap();
         while g.decor.len() < DECOR_MAX {
             g.decor.push(Decor {
@@ -1110,7 +1256,7 @@ mod tests {
             kind: SNOWMAN.into(),
             ..Decor::default()
         });
-        let new = g.build_snowman(0.7, 0.7, "2026-12-16", 2).unwrap();
+        let new = g.build_snowman(0.7, 0.7, 2).unwrap();
         assert_eq!(g.decor.len(), DECOR_MAX);
         assert!(g.decor.iter().all(|d| d.kind != SNOWMAN || d.id == new.id) && g.boxed.is_empty());
         assert!(new.dress.is_empty(), "a new snowman starts bare");
@@ -1128,15 +1274,15 @@ mod tests {
                 .collect(),
             ..Garden::default()
         };
-        let err = g.build_snowman(0.5, 0.7, "2026-07-01", 1).unwrap_err();
+        let err = g.build_snowman(0.5, 0.7, 1).unwrap_err();
         assert_eq!(err, i18n::tr("error.decor_full", &[("limit", &DECOR_MAX.to_string())]));
-        assert!(g.snowman_day.is_empty() && g.received.is_empty(), "nothing spent");
+        assert!(g.received.is_empty(), "nothing counted");
     }
 
     #[test]
     fn a_snowman_wears_only_its_own_things_in_catalogue_order() {
         let mut g = Garden::default();
-        let s = g.build_snowman(0.5, 0.7, "2026-12-15", 1).unwrap();
+        let s = g.build_snowman(0.5, 0.7, 1).unwrap();
         g.dress(&s.id, &["hat".into(), "scarf".into(), "hat".into()]).unwrap();
         assert_eq!(g.decor[0].dress, ["scarf", "hat"]);
         g.dress(&s.id, &[]).unwrap();
@@ -1151,7 +1297,7 @@ mod tests {
     #[test]
     fn a_built_kind_is_not_taken_out_of_the_album() {
         let mut g = Garden::default();
-        let s = g.build_snowman(0.5, 0.7, "2026-12-15", 1).unwrap();
+        let s = g.build_snowman(0.5, 0.7, 1).unwrap();
         g.put_away(&s.id).unwrap();
         assert!(g.boxed.is_empty(), "a snowman put away melts");
         assert!(g.take_out(SNOWMAN, 0.5, 0.7, 2).is_err());
@@ -1169,7 +1315,7 @@ mod tests {
     }
 
     #[test]
-    fn the_snowman_and_its_day_come_back_as_saved() {
+    fn the_snowman_comes_back_as_saved_and_an_old_snowman_day_is_let_go() {
         let raw = json!({"decor": [{"id": "s", "kind": "snowman", "x": 0.5, "y": 0.7, "onDesktop": true, "dress": ["nose", "crown", "hat", "nose"]},
                                    {"id": "b", "kind": "bench", "x": 0.2, "y": 0.7, "dress": ["hat"]}],
                          "snowmanDay": "2026-12-15", "plants": [], "received": [], "giftDay": "", "seeds": 0});
@@ -1177,14 +1323,14 @@ mod tests {
         assert_eq!(g.decor[0].dress, ["nose", "hat"]);
         assert!(g.decor[0].on_desktop, "a snowman out on the desktop stays out");
         assert!(g.decor[1].dress.is_empty());
-        assert_eq!(g.snowman_day, "2026-12-15");
-        assert_eq!(serde_json::to_value(&g).unwrap()["snowmanDay"], "2026-12-15");
+        assert!(
+            serde_json::to_value(&g).unwrap().get("snowmanDay").is_none(),
+            "a snowman is no longer once a day"
+        );
         assert!(
             serde_json::to_value(&g.decor[1]).unwrap().get("dress").is_none(),
             "nothing worn, nothing written"
         );
-        let old = Garden::restore(Some(&json!({"decor": [], "plants": [], "snowmanDay": "soon"})), 0);
-        assert!(old.snowman_day.is_empty());
     }
 
     #[test]
@@ -1733,16 +1879,16 @@ mod tests {
             assert_eq!(given.decor.kind, *kind);
         }
         assert_eq!(g.boxed.len(), kinds.len() - DECOR_MAX);
-        // With every kind out or waiting, none is brought twice.
-        assert_eq!(
-            g.gift(0.5, 0.5, &gift_day(kinds.len()), 0, None, "pip").unwrap_err(),
-            i18n::t("error.gifts_full")
-        );
-        // Every kind has come: the next is one not in the yard.
+        // Every kind has come: no furniture comes twice, a packet comes instead (packet).
+        assert_eq!(g.next_gift(), None);
+        assert!(g.brings_packet(None, &gift_day(kinds.len())));
+        assert!(g.gift(0.5, 0.5, &gift_day(kinds.len()), 0, None, "pip").is_err());
         let id = g.decor[0].id.clone();
         assert_eq!(g.put_away(&id), Ok(()));
-        let next = g.next_gift(3);
-        assert!(!g.decor.iter().any(|d| d.kind == next), "{next} is not in the yard");
+        assert!(
+            g.gift(0.5, 0.5, &gift_day(kinds.len()), 0, None, "pip").is_err(),
+            "not even with room in the yard"
+        );
         // During a seasonal event its own gifts come first, in order, one each time; once all of them came, the everyday ones again.
         let mut e = Garden::default();
         let lights = catalog().event_gifts("lights");
@@ -1779,6 +1925,181 @@ mod tests {
     }
 
     #[test]
+    fn an_events_own_gift_comes_every_day_until_all_of_them_came() {
+        let lights = catalog().event_gifts("lights");
+        let mut g = Garden::default();
+        assert_eq!(
+            g.gift(0.5, 0.5, "2026-11-15", 0, Some("lights"), "miso")
+                .unwrap()
+                .decor
+                .kind,
+            lights[0]
+        );
+        assert!(
+            g.gift(0.5, 0.5, "2026-11-15", 0, Some("lights"), "miso").is_err(),
+            "once a day"
+        );
+        assert!(
+            g.gift(0.5, 0.5, "2026-11-16", 0, None, "miso").is_err(),
+            "an everyday gift still waits two days"
+        );
+        for (n, kind) in lights.iter().enumerate().skip(1) {
+            let day = format!("2026-11-{}", 15 + n);
+            assert_eq!(
+                g.gift(0.5, 0.5, &day, 0, Some("lights"), "miso").unwrap().decor.kind,
+                *kind
+            );
+        }
+        let last = 15 + lights.len() - 1;
+        let next = format!("2026-11-{}", last + 1);
+        assert!(
+            g.gift(0.5, 0.5, &next, 0, Some("lights"), "miso").is_err(),
+            "with every Christmas gift in, the everyday pace again"
+        );
+        let after = format!("2026-11-{}", last + 2);
+        assert!(g.gift(0.5, 0.5, &after, 0, Some("lights"), "miso").is_ok());
+    }
+
+    #[test]
+    fn thanks_and_wish_gifts_bring_an_events_own_gift_first_and_a_memento_stays_a_memento() {
+        let lights = catalog().event_gifts("lights");
+        let mut g = Garden::default();
+        let day = "2026-12-01";
+        assert_eq!(
+            g.thanks("pip", 2, 0.5, 0.5, 0, Some("lights"), day).unwrap().decor.kind,
+            lights[0]
+        );
+        assert_eq!(
+            g.wish_gift("pip", 0.5, 0.5, 0, Some("lights"), day).unwrap().decor.kind,
+            lights[1]
+        );
+        let memento = g.thanks("pip", 4, 0.5, 0.5, 0, Some("lights"), day).unwrap();
+        assert!(memento.decor.memento);
+        assert_eq!(memento.decor.kind, memento_kind("pip"));
+        // Out of the event's days the everyday gifts come.
+        let first = catalog().gifts()[0];
+        assert_eq!(
+            g.wish_gift("pip", 0.5, 0.5, 0, Some("lights"), "2027-06-01")
+                .unwrap()
+                .decor
+                .kind,
+            first
+        );
+        assert_eq!(
+            g.thanks("miso", 2, 0.5, 0.5, 0, None, day).unwrap().decor.kind,
+            catalog().gifts()[1]
+        );
+    }
+
+    #[test]
+    fn once_every_everyday_kind_came_a_friend_brings_seeds_or_a_sapling_once_a_week() {
+        let mut g = Garden::default();
+        assert!(!g.brings_packet(None, "2026-12-01"), "not before every kind came");
+        g.received = catalog().gifts().iter().map(|k| k.to_string()).collect();
+        assert!(g.brings_packet(None, "2026-12-01"));
+        assert!(g.brings_packet(Some("lights"), "2027-06-01"), "out of the event's days");
+        assert!(
+            !g.brings_packet(Some("lights"), "2026-12-01"),
+            "an event's own gift first"
+        );
+        // An even second brings seeds, an odd one a sapling.
+        let seeds = g.packet("2026-12-01", 0).unwrap();
+        assert_eq!(
+            (seeds.packet, seeds.kind.as_deref(), seeds.count),
+            ("seeds", None, PACKET_SEEDS)
+        );
+        assert_eq!((g.seeds, g.gift_day.as_str()), (PACKET_SEEDS, "2026-12-01"));
+        assert!(g.packet("2026-12-07", 1000).is_err(), "a week apart");
+        assert!(g.packet("2026-11-30", 1000).is_err(), "not a day before the last");
+        let sapling = g.packet("2026-12-08", 1000).unwrap();
+        let tree = sapling.kind.clone().unwrap();
+        assert_eq!((sapling.packet, sapling.count), ("sapling", 1));
+        assert!(catalog().is_tree(&tree));
+        assert_eq!(g.saplings.get(&tree), Some(&1));
+        // Seeds near their most come to the most; full seeds bring a sapling instead.
+        g.seeds = SEED_MAX - 1;
+        assert_eq!(g.packet("2026-12-15", 0).unwrap().count, 1);
+        let swapped = g.packet("2026-12-22", 0).unwrap();
+        assert_eq!(swapped.packet, "sapling");
+        // Nothing has room: nothing comes, and the day stays free.
+        let trees: Vec<String> = (0..10_000)
+            .filter_map(|c| catalog().tree(c, None, "woodland").map(String::from))
+            .collect();
+        for kind in trees {
+            g.saplings.insert(kind, SAPLING_MAX);
+        }
+        assert!(g.packet("2026-12-29", 1000).is_err());
+        assert_eq!(g.gift_day, "2026-12-22");
+    }
+
+    #[test]
+    fn a_sapling_packet_can_bring_every_tree_and_a_full_kind_gives_way_to_one_with_room() {
+        let trees: std::collections::BTreeSet<String> = (0..10_000)
+            .filter_map(|c| catalog().tree(c, None, "woodland").map(String::from))
+            .collect();
+        // Odd seconds bring a sapling: over many of them, every tree comes.
+        let mut came = std::collections::BTreeSet::new();
+        for second in 0..200u64 {
+            let mut g = Garden::default();
+            let packet = g.pack(second * 2000 + 1000).unwrap();
+            came.insert(packet.kind.unwrap());
+        }
+        assert_eq!(came, trees, "every tree, not half of them");
+        // The tree a second lands on is full: another one with room comes, not nothing.
+        let mut g = Garden {
+            seeds: SEED_MAX,
+            ..Garden::default()
+        };
+        let landed = g.clone().pack(1000).unwrap().kind.unwrap();
+        g.saplings.insert(landed.clone(), SAPLING_MAX);
+        let other = g.pack(1000).unwrap().kind.unwrap();
+        assert_ne!(other, landed);
+    }
+
+    #[test]
+    fn thanks_and_wishes_bring_a_packet_once_every_kind_came_and_a_memento_still_comes() {
+        let mut g = Garden {
+            received: catalog().gifts().iter().map(|k| k.to_string()).collect(),
+            ..Garden::default()
+        };
+        let thanks = g.thanks_packet("pip", 2, 0).unwrap();
+        assert_eq!(thanks.packet, "seeds");
+        assert_eq!(g.thanked.get("pip"), Some(&2));
+        assert!(g.thanks_packet("pip", 2, 0).is_err(), "once a level");
+        assert!(g.thanks_packet("pip", 4, 0).is_err(), "level 4 brings the memento");
+        assert!(
+            g.thanks("pip", 4, 0.5, 0.5, 0, None, "2026-12-01")
+                .unwrap()
+                .decor
+                .memento
+        );
+        assert_eq!(g.thanks_packet("pip", 5, 1000).unwrap().packet, "sapling");
+        assert_eq!(g.wish_packet(0).unwrap().packet, "seeds");
+        assert_eq!(g.gift_day, "", "neither moves the everyday gift's day");
+    }
+
+    #[test]
+    fn santas_sack_in_the_ten_days_before_christmas_boxes_every_christmas_gift_not_yet_received() {
+        let lights = catalog().event_gifts("lights");
+        let mut g = Garden::default();
+        g.gift(0.5, 0.5, "2026-12-01", 0, Some("lights"), "miso").unwrap();
+        for day in ["2026-12-14", "2026-12-26"] {
+            assert!(g.sack(Some("lights"), day, 5).unwrap().is_empty(), "{day}");
+        }
+        assert!(g.sack(None, "2026-12-20", 5).unwrap().is_empty());
+        assert!(g.sack(Some("blossom"), "2026-12-20", 5).unwrap().is_empty());
+        assert!(g.sack(Some("lights"), "20 December", 5).is_err());
+        let sack = g.sack(Some("lights"), "2026-12-15", 5).unwrap();
+        let kinds: Vec<&str> = sack.iter().map(|d| d.kind.as_str()).collect();
+        assert_eq!(kinds, lights[1..]);
+        assert!(sack.iter().all(|d| d.from.is_none() && d.came_at == 5 && !d.memento));
+        assert_eq!(g.boxed.len(), lights.len() - 1, "all of it waits in the box");
+        assert_eq!(g.decor.len(), 1);
+        assert!(lights.iter().all(|k| g.received.iter().any(|r| r == k)));
+        assert!(g.sack(Some("lights"), "2026-12-25", 6).unwrap().is_empty(), "once");
+    }
+
+    #[test]
     fn the_box_keeps_gifts_until_there_is_room_and_then_they_are_set_out() {
         let mut g = Garden::default();
         for n in 0..=DECOR_MAX {
@@ -1811,16 +2132,10 @@ mod tests {
         g.received = catalog().gifts().iter().map(|k| k.to_string()).collect();
         g.decor = (0..DECOR_MAX).map(|_| gift("bench", true)).collect();
         g.boxed = vec![gift("lantern", false), gift("pond", false)];
-        // The box is not filled with what is already in it.
-        for turn in 0..catalog().gifts().len() {
-            let next = g.next_gift(turn);
-            assert!(
-                !["bench", "lantern", "pond"].contains(&next),
-                "{next} is in the yard or the box"
-            );
-        }
+        // Every kind came before: nothing comes twice.
+        assert_eq!(g.next_gift(), None);
         // A memento or thanks gift that finds the yard full waits in the box too.
-        let thanks = g.thanks("pip", 4, 0.5, 0.5, 0).unwrap();
+        let thanks = g.thanks("pip", 4, 0.5, 0.5, 0, None, "2026-12-01").unwrap();
         assert!(thanks.boxed && thanks.decor.memento);
         // Every everyday kind out or waiting: none comes twice.
         for kind in catalog().gifts() {
@@ -1828,14 +2143,8 @@ mod tests {
                 g.boxed.push(gift(kind, false));
             }
         }
-        assert_eq!(
-            g.thanks("pip", 5, 0.5, 0.5, 0).unwrap_err(),
-            i18n::t("error.gifts_full")
-        );
-        assert_eq!(
-            g.gift(0.5, 0.5, &gift_day(0), 0, None, "pip").unwrap_err(),
-            i18n::t("error.gifts_full")
-        );
+        assert!(g.thanks("pip", 5, 0.5, 0.5, 0, None, "2026-12-01").is_err());
+        assert!(g.gift(0.5, 0.5, &gift_day(0), 0, None, "pip").is_err());
         assert_eq!(g.thanked.get("pip"), Some(&4), "a refused gift is not counted");
         // A memento put away always waits in the box, so the yard has room again.
         let id = g.decor[0].id.clone();
@@ -1850,26 +2159,37 @@ mod tests {
     fn a_friend_brings_one_gift_a_level_and_its_own_memento_at_level_four() {
         let mut g = Garden::default();
         assert!(
-            g.thanks("miso", 1, 0.5, 0.5, 0).is_err(),
+            g.thanks("miso", 1, 0.5, 0.5, 0, None, "2026-12-01").is_err(),
             "level 1 is where friends start"
         );
-        assert!(g.thanks("miso", 6, 0.5, 0.5, 0).is_err());
-        let two = g.thanks("miso", 2, 0.5, 0.5, 0).unwrap();
+        assert!(g.thanks("miso", 6, 0.5, 0.5, 0, None, "2026-12-01").is_err());
+        let two = g.thanks("miso", 2, 0.5, 0.5, 0, None, "2026-12-01").unwrap();
         assert!(!two.decor.memento);
-        assert!(g.thanks("miso", 2, 0.5, 0.5, 0).is_err(), "once a level");
-        let four = g.thanks("miso", 4, 0.5, 0.5, 0).unwrap();
+        assert!(
+            g.thanks("miso", 2, 0.5, 0.5, 0, None, "2026-12-01").is_err(),
+            "once a level"
+        );
+        let four = g.thanks("miso", 4, 0.5, 0.5, 0, None, "2026-12-01").unwrap();
         assert!(four.decor.memento);
         assert_eq!(four.decor.kind, memento_kind("miso"));
         assert!(
-            g.thanks("miso", 3, 0.5, 0.5, 0).is_err(),
+            g.thanks("miso", 3, 0.5, 0.5, 0, None, "2026-12-01").is_err(),
             "a level passed is not given again"
         );
         assert!(
-            !g.thanks("miso", 5, 0.5, 0.5, 0).unwrap().decor.memento,
+            !g.thanks("miso", 5, 0.5, 0.5, 0, None, "2026-12-01")
+                .unwrap()
+                .decor
+                .memento,
             "one memento a friend"
         );
         // A friend already past level 4 when mementos began still brings one at its next level.
-        assert!(g.thanks("pip", 5, 0.5, 0.5, 0).unwrap().decor.memento);
+        assert!(
+            g.thanks("pip", 5, 0.5, 0.5, 0, None, "2026-12-01")
+                .unwrap()
+                .decor
+                .memento
+        );
         // The same friend has the same memento on every run; friends differ between them.
         assert_eq!(memento_kind("miso"), memento_kind("miso"));
         assert_ne!(memento_kind("miso"), memento_kind("pip"));
@@ -1894,7 +2214,7 @@ mod tests {
     #[test]
     fn a_wish_come_true_may_bring_the_next_everyday_gift_and_leaves_the_day_alone() {
         let mut g = Garden::default();
-        let first = g.wish_gift("pip", 0.4, 0.7, 9).unwrap();
+        let first = g.wish_gift("pip", 0.4, 0.7, 9, None, "2026-12-01").unwrap();
         assert_eq!(
             (
                 first.decor.kind.as_str(),
@@ -1908,20 +2228,19 @@ mod tests {
         assert_eq!((first.decor.came_at, g.received.len()), (9, 1));
         assert_eq!(g.gift_day, "", "the everyday gift keeps its own day");
         assert!(
-            g.wish_gift("pip", f64::NAN, 0.7, 9).is_err(),
+            g.wish_gift("pip", f64::NAN, 0.7, 9, None, "2026-12-01").is_err(),
             "a place that is no number"
         );
-        // Every kind has come: one not out or waiting comes again.
+        // Every kind has come: none comes twice (a packet comes instead, packet).
         g.received = catalog().gifts().iter().map(|k| k.to_string()).collect();
-        let again = g.wish_gift("pip", 0.5, 0.7, 10).unwrap();
-        assert_ne!(again.decor.kind, first.decor.kind, "not one already out");
+        assert!(g.wish_gift("pip", 0.5, 0.7, 10, None, "2026-12-01").is_err());
     }
 
     #[test]
     fn a_gift_keeps_when_it_came_through_the_box_and_a_save() {
         let now = 1_793_491_200_000;
         let mut g = Garden::default();
-        let memento = g.thanks("miso", 4, 0.5, 0.5, now).unwrap().decor;
+        let memento = g.thanks("miso", 4, 0.5, 0.5, now, None, "2026-12-01").unwrap().decor;
         assert_eq!(memento.came_at, now);
         g.put_away(&memento.id).unwrap();
         assert_eq!(g.set_out(&memento.id, 0.4, 0.6).unwrap().came_at, now);

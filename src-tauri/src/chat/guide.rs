@@ -56,7 +56,7 @@ const TOPICS: &[Topic] = &[
     },
     Topic {
         id: "gifts",
-        facts: "Gifts: friends bring them on days the owner plays with them (patting, treats, chatting, fishing): at most one every 2 days for the yard, and one more each time a friend grows closer; at Very close it is that friend's memento. Gifts are decorations set out in the yard, up to 12; with the yard full, new ones wait in the album, set out from their own cards. Finds set out from the album have their own 12. A few come only during seasonal events.",
+        facts: "Gifts: friends bring them on days the owner plays with them: at most one every 2 days for the yard, one more each time a friend grows closer, and at Very close that friend's memento. Set out in the yard, up to 12; with it full, new ones wait in the album. Finds out of the album have their own 12. Seasonal events bring their own, one a day of play; on December 15 to 25 Santa's sleigh leaves any missing Christmas ones. Once every everyday gift came, about once a week a friend brings seeds or a sapling instead.",
     },
     Topic {
         id: "wish",
@@ -64,7 +64,7 @@ const TOPICS: &[Topic] = &[
     },
     Topic {
         id: "games",
-        facts: "Games: Play → Group games has Hide and seek, Parade and Tag (Tag needs two friends), one at a time; press the tile again to stop. In winter Snowman joins them (once a day), and while the cherry tree blooms Flower viewing calls the friends to look at it. Let them chat there has friends with an AI talk together. Picnic (Play → Garden) puts down a treat the friends gather around.",
+        facts: "Games: Play → Group games has Hide and seek, Parade and Tag (Tag needs two friends), one at a time; press the tile again to stop. In winter Snowman joins them (a new snowman replaces the old one), and while the cherry tree blooms Flower viewing calls the friends to look at it. Let them chat there has friends with an AI talk together. Picnic (Play → Garden) puts down a treat the friends gather around.",
     },
     Topic {
         id: "closeness",
@@ -207,6 +207,9 @@ mod tests {
         let facts = |id: &str| TOPICS.iter().find(|t| t.id == id).unwrap().facts;
         // Seasonal play: the winter snowman and blossom-time viewing sit with the group games.
         assert!(facts("games").contains("Snowman"));
+        // A snowman can be built again any time; a new one takes the old one's place.
+        assert!(!facts("games").contains("once a day"));
+        assert!(facts("games").contains("replaces the old one"));
         assert!(facts("games").contains("Flower viewing"));
         // Rain brings its own bugs (catalog.json `rain`).
         assert!(facts("bugs").contains("garden snails"));
@@ -309,6 +312,7 @@ mod tests {
         assert!(facts("garden").contains(&format!("after {} hours", hours(TREE_MATURE_MS))));
         assert!(facts("gifts").contains(&format!("one every {} days", garden::GIFT_EVERY_DAYS)));
         assert!(facts("gifts").contains(&format!("up to {}", garden::DECOR_MAX)));
+        assert!(facts("gifts").contains("about once a week") && garden::PACKET_EVERY_DAYS == 7);
         assert!(facts("invite").contains(&format!("Up to {} friends", model::LIMIT)));
     }
 

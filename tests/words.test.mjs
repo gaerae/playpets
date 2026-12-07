@@ -17,6 +17,9 @@ test('names ending in a digit or a Latin letter are read aloud', () => {
   assert.equal(withParticle('white', '을/를'), 'white를');
   assert.equal(withParticle('Frieren', '을/를'), 'Frieren을');
   assert.equal(withParticle('Claude Code · sonnet', '을/를'), 'Claude Code · sonnet을');
+  // A final r is not sounded in Korean: Clover is 클로버, Tiger 타이거.
+  assert.equal(withParticle('Clover', '이/가'), 'Clover가');
+  assert.equal(withParticle('Tiger', '을/를'), 'Tiger를');
 });
 
 test('the particle follows the last letter, past punctuation, brackets and emoji, and kana are read', () => {

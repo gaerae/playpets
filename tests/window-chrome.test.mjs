@@ -32,6 +32,16 @@ test('the window buttons come with the pointer at the top and with the keyboard'
   assert.match(shell, /\.fullscreen \.window-buttons/);
 });
 
+// The window's own buttons are a small bar, not the size of the yard's controls: 26px buttons
+// with 14px line icons in a thin frame, so a small window keeps its yard. A touch screen still gets 44px (base.css).
+test('the window buttons are small', async () => {
+  const shell = (await readFile('src/styles/shell.css', 'utf8')).replace(/\s+/g, ' ');
+  assert.match(shell, /\.window-buttons \.icon-button \{ width: 26px; height: 26px;/);
+  assert.match(shell, /\.window-buttons svg \{ width: 14px; height: 14px; \}/);
+  // Its frame is the paper's wood, thinner than a card's (base.css --garden-message-border).
+  assert.match(shell, /\.window-buttons \{[^}]*border-width: 2px;/);
+});
+
 test('the top of the yard counts as near only while the pointer is there', () => {
   assert.equal(nearTop(0), true);
   assert.equal(nearTop(55), true);

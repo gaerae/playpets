@@ -251,3 +251,25 @@ test('a flower blooming as a patch takes the ground of its patch', () => {
   const [sprout] = base({ garden: { plants: [{ ...bloomed, planted: now }] }, now }).obstacles;
   assert.equal(sprout.rx, one.rx, 'a sprout takes one flower’s ground');
 });
+
+// On Christmas night the little tree stands grand (christmas-night.js): friends walk round the grand
+// tree and stand behind it by its own size, not inside it by the little one's.
+test('the grand tree takes its own ground on Christmas night', async () => {
+  const { treeSizes } = await import('../src/yard/grand-tree.js');
+  const { small, big } = treeSizes(),
+    tree = { garden: { decor: [{ kind: 'xmas_tree', x: 0.5, y: 0.6 }] }, season: 'winter' },
+    little = base(tree),
+    grand = base({ ...tree, grandTree: true });
+  const across = big[0] / small[0],
+    up = big[1] / small[1];
+  assert.ok(Math.abs(grand.obstacles[0].rx / little.obstacles[0].rx - across) < 1e-9);
+  assert.ok(Math.abs(grand.obstacles[0].x - little.obstacles[0].x) < 1e-9, 'on the same foot');
+  const height = b => b.bottom - b.top;
+  assert.ok(height(grand.bodies[0]) / height(little.bodies[0]) > up * 0.95, 'drawn over by its grand height');
+  assert.ok(Math.abs(grand.bodies[0].bottom - little.bodies[0].bottom) < 1e-9, 'standing on the same ground');
+  assert.deepEqual(
+    base({ ...tree, grandTree: true, garden: { decor: [{ kind: 'bench', x: 0.5, y: 0.6 }] } }).obstacles,
+    base({ ...tree, garden: { decor: [{ kind: 'bench', x: 0.5, y: 0.6 }] } }).obstacles,
+    'only the tree grows',
+  );
+});

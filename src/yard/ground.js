@@ -2,10 +2,11 @@
 import { clamp } from '../core/math.js';
 import { data } from '../core/state.js';
 import { giftKind, treeKind, treeSize } from './catalog.js';
-import { decorShown, yardSeason } from './decor-shown.js';
+import { christmasNight, decorShown, yardSeason } from './decor-shown.js';
 import { projectFootprint, treeStage } from './discovery-rules.js';
 import { environmentLake } from './environment.js';
 import { decorFloor, depthScaleAt, EDGE, field, hasEdge, propZoom, topAt } from './field.js';
+import { grandBox } from './grand-tree.js';
 import { plantBreadth, stageOf } from './growth.js';
 import { giftSize } from './props.js';
 import { scene } from './world.js';
@@ -47,6 +48,9 @@ export function buildGroundProfile({
   topAt = null,
   // The lowest a gift goes at a yard x (field.js decorFloor), where the field begins higher; else giftFloor.
   giftFloorAt = null,
+  // Whether the Christmas tree stands grand (decor-shown.js christmasNight): it takes the grand
+  // tree's ground.
+  grandTree = false,
 }) {
   const profile = {
     soil: world?.capabilities?.soil ?? world?.capabilities?.sky !== false,
@@ -145,7 +149,8 @@ export function buildGroundProfile({
     const gift = giftKind(item.kind),
       // Drawn as decor.js places it: one friends stand on stays on the field.
       at = foot({ x: item.x, y: Math.min(item.y, gift?.stand === 'on' ? 1 : floorAt(item.x)) }),
-      size = giftDimensions(item.kind, item.holds),
+      small = giftDimensions(item.kind, item.holds),
+      size = grandTree && item.kind === 'xmas_tree' ? grandBox(small.w, small.h, small.foot) : small,
       depth = depthScaleAt(at.x, at.y),
       w = size.w * depth,
       h = size.h * depth,
@@ -189,5 +194,6 @@ export function groundProfile({ skipTreeId = null, garden = data.garden, now = D
     season: yardSeason(scene),
     topAt: hasEdge() ? topAt : null,
     giftFloorAt: hasEdge() ? decorFloor : null,
+    grandTree: christmasNight(scene, garden?.decor || [], new Date(now)),
   });
 }

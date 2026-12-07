@@ -356,7 +356,7 @@ export function sendDiscovery(v, point, action, kind, own = false) {
               !before.has(found.id),
               'treasure',
               null,
-              { rare: rareKind('treasure', found) },
+              { rare: rareKind('treasure', found), kind: found.id },
             );
         } else if (result.outcome === 'sapling') {
           bubble(v, t('discovery.sapling', { kind: t(`tree.${result.kind}`) }), 3000);

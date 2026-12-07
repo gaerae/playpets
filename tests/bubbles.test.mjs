@@ -3,7 +3,7 @@ import test from 'node:test';
 import { element, installDom } from './support/dom.mjs';
 
 const { setData, views } = await import('../src/core/state.js');
-const { bubble } = await import('../src/yard/views.js');
+const { bubble, restackBubbles } = await import('../src/yard/views.js');
 const { measureYard } = await import('../src/yard/field.js');
 
 function friend(name, rect) {
@@ -32,6 +32,36 @@ test('a bubble that would cover another rises above it, stays its reading time a
   assert.equal(pip.bubble.hidden, false, 'a short line still stays three seconds');
   t.mock.timers.tick(1);
   assert.equal(pip.bubble.hidden, true);
+});
+
+// A bubble's rise was measured once, when it was shown: after the window changed size two friends
+// apart had a bubble hanging high over nothing, and two brought together talked over each other.
+// The yard's new size stacks the showing bubbles again, the oldest staying where it is.
+test('a new size stacks the showing bubbles again, the newer over the older', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  installDom(t, { anyId: true });
+  const daisy = friend('Daisy', { left: 100, right: 220, top: 400, bottom: 440 });
+  const pip = friend('Pip', { left: 160, right: 280, top: 410, bottom: 450 });
+  views.clear();
+  views.set('pip', pip);
+  views.set('daisy', daisy);
+  setData({ pets: [daisy.pet, pip.pet], assets: [] });
+  t.after(() => views.clear());
+  bubble(daisy, 'Look, a ladybug!');
+  t.mock.timers.tick(100);
+  bubble(pip, 'Where?');
+  assert.equal(pip.bubble.style['--bubble-lift'], '60px');
+  // Apart at the new size: nothing to rise over.
+  pip.bubble.getBoundingClientRect = () => ({ left: 300, right: 420, top: 410, bottom: 450 });
+  restackBubbles();
+  assert.equal(pip.bubble.style['--bubble-lift'], undefined);
+  assert.equal(daisy.bubble.style['--bubble-lift'], undefined);
+  // Together again: Pip, who spoke second, rises; Daisy stays, though Pip comes first in the yard.
+  pip.bubble.getBoundingClientRect = () => ({ left: 160, right: 280, top: 410, bottom: 450 });
+  restackBubbles();
+  assert.equal(pip.bubble.style['--bubble-lift'], '60px');
+  assert.equal(daisy.bubble.style['--bubble-lift'], undefined);
+  assert.equal(pip.bubble.hidden, false, 'a new size puts no line away');
 });
 
 test('a bubble near a side of the yard moves over to stay inside it, by the least it can', async () => {

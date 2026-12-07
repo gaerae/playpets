@@ -175,17 +175,18 @@ test('one yard fills the freely resized window without mode-specific scene rules
   assert.match(css, /\.yard\{[^}]*flex:1;[^}]*height:auto;[^}]*min-height:0/);
 });
 
-test('a small window shows a find in one line: its name, a short New and its book, without Close', async () => {
+test('a small window shows a find in one line: its name and a short New, without Close or the album', async () => {
   const css = await styles();
   // The short New is a paper tag beside the name at every size (card.js), the sentence read aloud.
-  assert.match(
-    css,
-    /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record,\.catch-stamp\)\{display:inline-flex;/,
-  );
+  assert.match(css, /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record\)\{display:inline-flex;/);
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\{display:flex;[^}]*align-items:baseline/);
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\.catch-new\{display:none;/);
   assert.match(css, /body\.compact \.catch-card \.catch-new-short\{display:block;/);
   assert.match(css, /body\.compact \.catch-dismiss\{display:none;/);
+  // A small window has no room for the album's pages, so the card offers none.
+  assert.match(css, /body\.compact \.catch-album\{display:none;/);
+  // A stamp is the album page's alone: the card has no tag for it.
+  assert.doesNotMatch(css, /catch-stamp/);
 });
 
 test('a tool name in a small window takes a second line instead of running into the next tool', async () => {
@@ -991,6 +992,8 @@ const SET_FROM_CODE = {
   '--moon-lit': 'src/yard/sky.js',
   '--bubble-lift': 'src/yard/views.js',
   '--bubble-shift': 'src/yard/views.js',
+  '--closer-from': 'src/yard/bond.js',
+  '--closer-to': 'src/yard/bond.js',
   '--depth': 'src/yard/views.js',
   '--album-found': 'src/panel/album.js',
   '--album-card': 'src/panel/album.js',
@@ -1137,7 +1140,8 @@ test("the bush at a trail's end takes the trail end's scale, so a smaller window
 });
 
 // A grey dimming left the gifts, the bush and the plants a neutral grey against the night's blue
-// snow and grass; one tint (index.html #night-tint) darkens them toward that blue instead.
+// snow and grass; one tint (index.html #night-tint) darkens them toward that blue instead. The full
+// tint left them too dark beside the friends, so it keeps nearly half of their own colour.
 test('at night the drawings in the yard darken toward the blue of the night, all with one tint', async () => {
   const css = await styles();
   assert.doesNotMatch(css, /brightness\(0\.6[0-9]*\)saturate/, 'no grey night dimming is left');
@@ -1160,7 +1164,13 @@ test('at night the drawings in the yard darken toward the blue of the night, all
   const m = matrix[1].trim().split(/\s+/).map(Number);
   const gain = row => m.slice(row * 5, row * 5 + 3).reduce((a, b) => a + b, 0);
   assert.ok(gain(2) > gain(1) && gain(1) > gain(0), 'blue kept most, red least');
-  assert.ok(gain(0) < 0.62 && gain(2) < 0.9, 'darker than day');
+  assert.ok(gain(0) < 0.8 && gain(2) < 0.9, 'darker than day');
+  // Nearly half of a thing's own colour stays: a red gift or ladybug is still red and a wooden bench
+  // still brown at night, not a dark grey beside the friends, who keep their own colours.
+  const red = [0, 1, 2].map(row => m.slice(row * 5, row * 5 + 3).reduce((a, k, i) => a + k * [0.8, 0.15, 0.15][i], 0));
+  assert.ok(red[0] > 2 * Math.max(red[1], red[2]), `a red thing stays red: ${red.map(v => v.toFixed(2))}`);
+  const wood = [0, 1, 2].map(row => m.slice(row * 5, row * 5 + 3).reduce((a, k, i) => a + k * [0.6, 0.4, 0.25][i], 0));
+  assert.ok(wood[0] > 0.4 && wood[0] > wood[2] + 0.1, `wood stays brown: ${wood.map(v => v.toFixed(2))}`);
   // A white, a warm cream or the snowman's painted white (a touch pink) reads as moonlit white: a
   // pale grey-blue with the night snow's own hue (green about a third of the way from red to blue,
   // as on the yard's snow at night), not lilac.
@@ -1372,16 +1382,25 @@ test('a bird behind the trail bush is drawn to the bush scale', async () => {
   }
 });
 
-// The sleigh over the moon is a silhouette in the night's own dark blue with a thin backlit rim,
-// not a black cut-out haloed in gold, which read as a sticker on the sky (most of all when still).
-test('the sleigh is a night-blue silhouette with a thin rim', async () => {
+// The sleigh shows in its own colours, Santa red and the reindeer brown, lit by a warm glow, not a
+// dark silhouette that melted into the night clouds (feedback, 2026-12-07: no need for it to be dark).
+test('the sleigh flies in its own colours with a warm glow', async () => {
   const css = await styles();
   const filter = css.match(/\.xmas-sleigh svg\{[^}]*filter:([^;]+);/)?.[1] || '';
-  assert.match(filter, /^url\(#sleigh-silhouette\)/);
-  assert.doesNotMatch(filter, /brightness\(0\)/);
-  for (const [, blur] of filter.matchAll(/drop-shadow\(0 0 ([\d.]+)px/g)) assert.ok(Number(blur) <= 1, `rim ${blur}px`);
+  assert.doesNotMatch(filter, /url\(|brightness\(0\)/, 'no silhouette');
+  const glows = [...filter.matchAll(/drop-shadow\(0 0 ([\d.]+)px (#[0-9a-f]{6,8})\)/g)];
+  assert.ok(glows.length >= 2, 'a rim and a softer glow');
+  for (const [, , colour] of glows) assert.ok(parseInt(colour.slice(1, 3), 16) >= 0xf0, `${colour} is warm light`);
   const page = await readFile('src/index.html', 'utf8');
-  assert.match(page, /<filter id="sleigh-silhouette"[^>]*>\s*<feFlood flood-color="#[0-9a-f]{6}"/);
+  assert.doesNotMatch(page, /sleigh-silhouette/);
+});
+
+// Every part of the sleigh's flight grows and shrinks with the sleigh (its box is min(8%, 64px) of
+// the yard): a star sized in pixels stood twice the sleigh's height in a 300x210 window.
+test('the stars after the sleigh are sized as a share of its box', async () => {
+  const css = await styles();
+  const width = css.match(/\.xmas-star-glint\{[^}]*?width:([^;]+);/)?.[1] || '';
+  assert.match(width, /^\d+(?:\.\d+)?%$/, `width:${width}`);
 });
 
 // Keyboard focus looks one way everywhere: one ring, 3px in the focus colour. Only on dark paint
@@ -1769,4 +1788,14 @@ test("Windows' scrollbars wear the page's colours, and only Windows'", async () 
   for (const [rule] of css.matchAll(/[^{}]*::-webkit-scrollbar[^{]*\{/g))
     assert.match(rule, new RegExp(`^(?:${on}[\\w:-]*,?)+\\{$`), rule);
   assert.doesNotMatch(css, /scrollbar-(?:color|width):/);
+});
+
+// Every stylesheet loads into one page, so a keyframes name is one animation everywhere: the sleigh's
+// stars once took the tree bulbs' `xmas-twinkle` and showed as fixed dots (2026-12-07).
+test('no two keyframes share a name across the stylesheets', async () => {
+  const names = [...(await styles()).matchAll(/@keyframes\s+([\w-]+)/g)].map(([, name]) => name);
+  assert.deepEqual(
+    names.filter((name, i) => names.indexOf(name) !== i),
+    [],
+  );
 });

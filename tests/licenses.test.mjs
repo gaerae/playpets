@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -61,6 +61,26 @@ test('native notices fail closed when the lock or generated notice has changed',
     rmSync(root, { recursive: true, force: true });
   }
   verifyNativeNotices(process.cwd());
+});
+
+// A supplement outlives its crate when an update moves to another version: the new version needs its
+// own record (licenses.mjs refuses to go without), and the old one and its text would stay unread.
+test('every native supplement names a crate in the lockfile, and every upstream text is used', () => {
+  const lock = readFileSync('src-tauri/Cargo.lock', 'utf8');
+  const locked = new Set([...lock.matchAll(/name = "([^"]+)"\nversion = "([^"]+)"/g)].map(m => `${m[1]}@${m[2]}`));
+  const rust = JSON.parse(readFileSync('packaging/licenses/rust-supplements.json', 'utf8'));
+  const website = JSON.parse(readFileSync('packaging/licenses/website-supplements.json', 'utf8'));
+  assert.deepEqual(
+    Object.keys(rust).filter(key => !locked.has(key)),
+    [],
+  );
+  const used = new Set([...Object.values(rust), ...Object.values(website)].flat().map(record => record.file));
+  assert.deepEqual(
+    readdirSync('packaging/licenses/upstream')
+      .map(file => `upstream/${file}`)
+      .filter(file => !used.has(file)),
+    [],
+  );
 });
 
 test('native installers carry license notices without duplicating them as release assets', () => {

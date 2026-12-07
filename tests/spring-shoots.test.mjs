@@ -52,7 +52,7 @@ test('the Spring shoots book shows each shoot, its name and the season', t => {
   assert.equal(morel.children[1].textContent, translate('shoot.morel'));
   assert.equal(
     morel.children.find(c => c.className === 'album-record').textContent,
-    translate('shoot.count', { count: 2 }),
+    translate('album.found_count', { count: 2 }),
   );
   assert.equal(tab.children[1].textContent, '1/8');
   assert.equal(
@@ -362,7 +362,7 @@ test('the yard wires the shoots in before the sky first paints, and draws them w
   const minute = app.indexOf('shootsMinute();'),
     shown = app.indexOf('refreshShownDecor();');
   assert.ok(minute > shown && minute < app.indexOf('seasonPicked'), 'each repaint looks at the shoots');
-  // Each hook draws the ground again (app.js redrawGround), and a new size or land ends the work under
+  // Each hook draws the ground again (app.js refit, redrawGround), and a new size or land ends the work under
   // way (cancelYardWork).
   const helper = name => {
     const from = app.indexOf(`function ${name}() {`);
@@ -376,7 +376,8 @@ test('the yard wires the shoots in before the sky first paints, and draws them w
   for (const hook of ['worldChanged', 'landChanged', 'resized']) {
     const from = app.indexOf(`${hook}:`),
       body = app.slice(from, app.indexOf('\n  },', from));
-    assert.ok(body.includes('redrawGround();'), hook);
+    // Through the one refit every new frame runs (tests/reframe.test.mjs).
+    assert.ok(body.includes('refit();'), hook);
     if (hook !== 'worldChanged') assert.ok(body.includes('cancelYardWork();'), hook);
   }
   assert.ok(render.indexOf('renderShoots();') > render.indexOf('renderTrees();'), 'a state change redraws them');
@@ -391,7 +392,10 @@ test('a shoot rises once, stays still for reduced motion, and lets a tool or a g
   for (const [, property] of frames.matchAll(/([a-z-]+):/g))
     assert.ok(['transform', 'opacity'].includes(property), property);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^@]*\.shoot\.sprouted svg \{ animation: none; \}/);
-  assert.match(css, /\.yard\.aiming \.shoot, \.yard\.playing \.shoot \{ pointer-events: none; \}/);
+  assert.match(
+    css,
+    /\.yard:is\(\.aiming, \.playing\) :is\(\.shoot, \.fallen-fruit, \.leaf-pile\) \{ pointer-events: none; \}/,
+  );
 });
 
 // Clicking a shoot (src/yard/shoots.js gatherShoot): a friend walks over, digs it up as for a
@@ -662,9 +666,12 @@ test('the shoot stays when the album cannot keep it', async ctx => {
 
 test('a shoot being dug looks taken, stands out from the grass, and takes the light as the flowers do', async () => {
   const css = (await readFile('src/styles/garden.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
-  assert.match(css, /\.shoot\.picking \{ cursor: default; \}/);
-  assert.match(css, /\.shoot\.picking svg \{ opacity: 0\.7; transition: opacity 0\.3s; \}/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^@]*\.shoot\.picking svg \{ transition: none; \}/);
+  assert.match(css, /:is\(\.shoot, \.fallen-fruit, \.leaf-pile\)\.picking \{ cursor: default; \}/);
+  assert.match(css, /:is\(\.shoot, \.fallen-fruit\)\.picking svg \{ opacity: 0\.7; transition: opacity 0\.3s; \}/);
+  assert.match(
+    css,
+    /@media \(prefers-reduced-motion: reduce\) \{[^@]*:is\(\.shoot, \.fallen-fruit\)\.picking svg \{ transition: none; \}/,
+  );
   assert.match(css, /\.plant svg > use \{[^}]*filter: var\(--drawing-light, none\);/);
   // Green shoots on green grass: a soft shade of soil under the foot and a shadow to the lower right
   // (the light comes from the upper left), both still, and the scene's light on top (morning,

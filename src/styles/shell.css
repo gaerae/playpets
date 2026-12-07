@@ -112,9 +112,10 @@ body {
   left: 50%;
   z-index: 40;
   display: flex;
-  gap: 2px;
+  gap: 1px;
   padding: 2px;
   border: var(--garden-message-border);
+  border-width: 2px;
   border-radius: var(--radius-garden);
   background: var(--garden-frame);
   box-shadow: var(--message-shadow);
@@ -130,6 +131,15 @@ body.window-top .window-buttons,
 }
 .mac .window-buttons {
   flex-direction: row-reverse;
+}
+/* A small bar, not the size of the yard's controls, so a small window keeps its yard. */
+.window-buttons .icon-button {
+  width: 26px;
+  height: 26px;
+}
+.window-buttons svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* Native resize gestures own only the outer boundary, leaving the landscape unobstructed. */

@@ -4,19 +4,21 @@ import { element, installDom, installStorage } from './support/dom.mjs';
 
 const { albumSeen, bookSeen, newBooks, setupCard, showCard } = await import('../src/yard/card.js');
 
-test('a find in the album offers one press to its book and marks Play until the album is opened', async t => {
+// A new find offers one press to its own page in the album; a find met before, or news outside the
+// album, offers none: the card stays short, and Album's dot says something new waits.
+test('a new find offers one press to its own page and marks Play until the album is opened', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { nodes } = installDom(t, { anyId: true });
   installStorage(t);
   Object.assign(document.getElementById('catch-card'), { hidden: true, querySelector: () => element() });
   const opened = [];
-  setupCard({ openAlbum: book => opened.push(book) });
-  showCard('<svg></svg>', 'Pond snail', 'A new one', true, 'fish');
+  setupCard({ openAlbum: (book, kind) => opened.push([book, kind]) });
+  showCard('<svg></svg>', 'Pond snail', 'A new one', true, 'fish', null, { kind: 'pond_snail' });
   const link = nodes.get('catch-card').children.find(child => child.className === 'catch-album');
   assert.ok(link, 'the card offers its album book');
   assert.equal(link.textContent, 'See in album');
   await link.onclick({ stopPropagation() {} });
-  assert.deepEqual(opened, ['fish']);
+  assert.deepEqual(opened, [['fish', 'pond_snail']], 'the book, open at that find');
   assert.equal(nodes.get('catch-card').hidden, true, 'the card makes way for the album');
   assert.equal(nodes.get('album-button').classList.contains('has-new'), true, 'Album carries a dot');
   assert.equal(nodes.get('play-button').classList.contains('has-new'), true, 'and so does Play in the dock');
@@ -30,6 +32,24 @@ test('a find in the album offers one press to its book and marks Play until the 
   const before = links();
   showCard('<svg></svg>', 'Event', 'Started', false);
   assert.equal(links(), before, 'cards about something outside the album add no link');
+  const card = nodes.get('catch-card');
+  card.hidden = true;
+  showCard('<svg></svg>', 'Ladybug', 'Caught 10 times', false, 'bug', null, { kind: 'ladybug', keep: true });
+  assert.equal(links(), before, 'a find met before offers no link');
+  card.hidden = true;
+  showCard('<svg></svg>', 'Bugs', 'Every one found', false, 'bug', null, { done: true, keep: true });
+  assert.equal(links(), before + 1, 'a book just filled still leads to it');
+  card.hidden = true;
+  opened.length = 0;
+  const old = new Set(card.children);
+  // Santa's sack: no single find, but new gifts just went into the book, so the card leads there.
+  showCard('<svg></svg>', "Santa's sack", '3 gifts came', false, 'gift', null, { added: true, kind: 'santa' });
+  assert.equal(links(), before + 2, 'gifts just added lead to their book');
+  await card.children
+    .find(child => child.className === 'catch-album' && !old.has(child))
+    .onclick({ stopPropagation() {} });
+  assert.deepEqual(opened, [['gift', 'santa']], 'open at the first of them');
+  assert.equal(card.classList.contains('first'), false, 'without the New tag of a single find');
 });
 
 test('each find marks its own book, the latest last, until that book is opened', async t => {
@@ -100,4 +120,17 @@ test('a first may say in its own words why it is news, on the line a narrow yard
   showCard('<svg></svg>', 'Round and round', 'You spun a friend', 'You found a hidden secret!', 'secret');
   assert.equal(parts.get('.catch-new').textContent, 'You found a hidden secret!');
   assert.equal(parts.get('small').textContent, 'You spun a friend');
+});
+
+// Each new find's card names its kind, so the album opens on it (album.js openAlbum).
+test('every find card names its kind for the album', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = file => readFile(new URL(`../src/yard/${file}`, import.meta.url), 'utf8');
+  const catchJs = await source('catch.js');
+  assert.match(catchJs, /'fish', null, \{[^}]*kind: fish\.id/, 'a fish');
+  assert.match(catchJs, /'bug', null, \{[^}]*kind: bug\.id/, 'a bug');
+  assert.match(await source('discovery.js'), /'treasure',\s*null,\s*\{[^}]*kind: found\.id/, 'a keepsake');
+  assert.match(await source('shoots.js'), /'shoot',\s*null,\s*\{\s*kind: kind\.id\s*\}/, 'a shoot');
+  assert.match(await source('garden.js'), /'flower', null, \{\s*kind: plant\.kind,?\s*\}/, 'a flower');
+  assert.match(await source('decor.js'), /'gift', null, \{[^}]*kind: d\.kind/, 'a gift');
 });

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import './support/content.mjs';
-import { BUGS } from '../src/yard/catalog.js';
+import { BUGS, yardSize } from '../src/yard/catalog.js';
 import { bugSvg } from '../src/yard/creatures.js';
 import { fireflyLit, fireflyPace, paintPlainBug } from '../src/yard/scenery.js';
 
@@ -62,9 +62,9 @@ test('the Heike firefly flickers quickly, the late firefly holds a steady light'
 });
 
 test('a damselfly flies smaller than the blue dragonfly it shares the pond with', () => {
-  const size = id => BUGS.find(bug => bug.id === id).look.size ?? 1;
-  assert.ok(size('damselfly') <= size('dragonfly') * 0.8, 'a damselfly is small and slender');
-  assert.ok(size('blue_butterfly') <= size('cabbage_white') * 0.8, 'and so is the little blue butterfly');
+  const size = id => yardSize(BUGS.find(bug => bug.id === id));
+  assert.ok(size('damselfly') <= size('dragonfly') * 0.9, 'a damselfly is small and slender');
+  assert.ok(size('blue_butterfly') < size('cabbage_white'), 'and so is the little blue butterfly');
 });
 
 test('the field cricket is neither the green katydid nor the brown Emma cricket', () => {
@@ -96,7 +96,8 @@ test('a damselfly drawn before its art is ready is still smaller than the dragon
       },
       { get: (target, key) => target[key] ?? (() => {}) },
     );
-    paintPlainBug(ctx, { ...bug(id), x: 100, y: 100, heading: 0, phase: 1 }, 2);
+    // As the yard makes it (scenery.js critter): its size among its kind.
+    paintPlainBug(ctx, { ...bug(id), size: yardSize(bug(id)), x: 100, y: 100, heading: 0, phase: 1 }, 2);
     return largest;
   };
   assert.ok(reach('damselfly') < reach('dragonfly'), 'the damselfly');
@@ -113,7 +114,8 @@ test('the album draws the little blue butterfly narrower than the cabbage white 
 });
 
 test('two bugs of one kind and about one size differ in a colour or a marking', () => {
-  const size = item => item.look.size ?? 1;
+  // About one size in the yard (catalog.js yardSize), where they are told apart.
+  const size = yardSize;
   const COLOURS = ['body', 'wing', 'edge', 'glow', 'spots', 'stripes', 'sheen', 'eyes'];
   const distance = (a, b) => Math.hypot(...rgb(a).map((value, i) => value - rgb(b)[i]));
   const marks = item => Object.keys(item.look).filter(key => key !== 'size' && !COLOURS.includes(key));

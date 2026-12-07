@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { element, installDom, installStorage } from './support/dom.mjs';
 
-const { cardSound, rareKind, setupCard, showCard, stampOf } = await import('../src/yard/card.js');
+const { cardSound, rareKind, setupCard, showCard } = await import('../src/yard/card.js');
+
+// A page module's source, for the checks that each caller passes what its card needs.
+const source = file => readFile(new URL(`../src/yard/${file}`, import.meta.url), 'utf8');
 
 function card(t) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -85,8 +89,6 @@ test('a card whose caller keeps its words keeps them in view; other cards do not
 // A fish's size, a bug's count and a letter's quote are what their card is about: each caller says
 // so, so a large window does not tuck them away until hovered (shell.css).
 test('the fish, bug and letter-back cards keep their words', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const source = f => readFile(new URL(`../src/yard/${f}`, import.meta.url), 'utf8');
   const catchJs = await source('catch.js');
   assert.match(catchJs, /showCard\(fishSvg[^;]*'fish',\s*null,\s*\{[^}]*keep:\s*true/);
   assert.match(catchJs, /showCard\(bugSvg[^;]*'bug',\s*null,\s*\{[^}]*keep:\s*true/);
@@ -94,11 +96,27 @@ test('the fish, bug and letter-back cards keep their words', async () => {
   assert.match(letter, /t\('letter\.back_quote'[\s\S]*?\{\s*keep:\s*true\s*\}/);
 });
 
+// A packet and Santa's sack have no album page of their own: how many came and where they wait is
+// what their card says, so it stays in view too.
+test("a packet's card and the sack's card keep their words", async () => {
+  assert.match(
+    await source('decor.js'),
+    /t\(broughtCard\(d, detail\), \{ name: name\(v\.pet\), count[\s\S]*?\{\s*keep:\s*true\s*\}/,
+  );
+  // The sack's gifts went into the Gifts book: its card leads there, open at the first of them.
+  assert.match(
+    await source('santa-sack.js'),
+    /t\('decor\.sack'[\s\S]*?'gift',\s*null,\s*\{\s*keep:\s*true,\s*added:\s*true,\s*kind:\s*sack\[0\]\?\.kind,?\s*\}/,
+  );
+});
+
 // The album marks a gift that comes only with an event Rare (album.js `rare`); its card says so too.
 test('a gift a friend brings wears Rare when the album would call it rare', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const decor = await readFile(new URL('../src/yard/decor.js', import.meta.url), 'utf8');
-  assert.match(decor, /showCard\([^;]*'gift',\s*null,\s*\{\s*rare:\s*rareKind\('gift',\s*gift\),?\s*\}/);
+  const decor = await source('decor.js');
+  assert.match(
+    decor,
+    /showCard\([^;]*'gift',\s*null,\s*\{\s*rare:\s*rareKind\('gift',\s*gift\),\s*kind:\s*d\.kind,?\s*\}/,
+  );
 });
 
 // What a card rings as it shows: a whole book its own fanfare, a rare find or a record the level-up,
@@ -111,22 +129,13 @@ test('a card rings by what it marks', () => {
   assert.equal(cardSound({}, false), null);
 });
 
-// The 10th and the 50th of a bug earn the album's stamp (stampOf); the card that brings it wears it,
-// so the moment is seen when it comes, not only on the album's page later.
-test('a catch that earns a stamp wears it on its card; the next one does not', async t => {
-  const { node, parts, next } = card(t);
+// A find card stays short: its name, what it is and the book. The stamps a find earns by coming
+// again and again (album.js stampOf) are kept on its album page, not told on the card.
+test('a find card wears no stamp; the album page keeps them', async t => {
+  const { node, next } = card(t);
   showCard('<svg></svg>', 'Ladybug', 'Caught 10 times', false, 'bug', null, { stamp: 10, keep: true });
-  assert.match(node.innerHTML, /class="catch-stamp"/);
-  assert.equal(parts.get('.catch-stamp').textContent, '10 times!');
+  assert.doesNotMatch(node.innerHTML, /stamp/);
   next();
-  showCard('<svg></svg>', 'Ladybug', 'Caught 11 times', false, 'bug', null, { keep: true });
-  assert.doesNotMatch(node.innerHTML, /catch-stamp/);
-  const { readFile } = await import('node:fs/promises');
-  const catchJs = await readFile(new URL('../src/yard/catch.js', import.meta.url), 'utf8');
-  assert.match(
-    catchJs,
-    /stamp: stampOf\('bug', entry\) === entry\.count \? entry\.count : 0/,
-    'only the catch that reaches it',
-  );
-  assert.equal(stampOf('bug', { count: 10 }), 10);
+  for (const file of ['catch.js', 'discovery.js', 'shoots.js', 'garden.js'])
+    assert.doesNotMatch(await source(file), /stamp/i, file);
 });

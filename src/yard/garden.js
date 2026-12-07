@@ -25,7 +25,7 @@ import { depthAt, field, fieldToYard, footTarget, petHeight, sizeOf, standAt, to
 import { flowerFor, hoursMinutes, offersPatch, plantBreadth, plantLook, stageOf, untilBloom } from './growth.js';
 import { shapeHits } from './hit-shape.js';
 import { answer, answerOf } from './press-answer.js';
-import { movable, moveSaved, propButton, propScale, reconcile, removeWithUndo, setDown } from './props.js';
+import { letGo, movable, moveSaved, propButton, propScale, reconcile, removeWithUndo, setDown } from './props.js';
 import { cue } from './sound.js';
 import { forPerson, release, rest, sendTo } from './trips.js';
 import { bubble, cheer } from './views.js';
@@ -180,7 +180,9 @@ function bloomed(plant, now) {
       asked.add(plant.id);
       bloomRetry.delete(plant.id);
       if (r?.entry?.count === 1)
-        showCard(flowerSvg(plant.kind), t(`garden.kind_${plant.kind}`), t('catch.bloomed'), true, 'flower');
+        showCard(flowerSvg(plant.kind), t(`garden.kind_${plant.kind}`), t('catch.bloomed'), true, 'flower', null, {
+          kind: plant.kind,
+        });
       // A bloom counted just now (the backend answers nothing for one counted before) may be what a
       // friend wished for.
       if (r?.entry) wishAnswered('flower', plant.kind);
@@ -274,7 +276,10 @@ export function seedLook(at) {
     scale = propScale(at);
   return { art, width: aw * UNIT * scale, height: ah * UNIT * scale, zoom: clamp(scale, 0.6, 1.2) };
 }
-function cancelPlanting() {
+/** A flower in the hand when the yard is framed anew goes back to its place (app.js refit). */
+export const letGoOfFlowers = () => letGo(shown);
+/** A friend on its way to plant was sent in yard pixels: it is let go, and the seed stays in hand. */
+export function cancelPlanting() {
   for (const v of planting.keys()) release(v);
 }
 function sendPlanting(v, point, kind, clip) {
