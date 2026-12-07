@@ -55,7 +55,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Website and docs
 
-- The README is shorter and easier to scan: one point per line, a table of the AIs and coding agents it works with, and the development commands in a block.
+- The README is shorter and easier to scan: one point per line, a table of the AIs and coding agents it works with, and the development commands in a block. Its links to the site's languages, and the creator kit's links to its guides, name each language in that language.
 - The guide says how an event's gifts, Santa's sack and the packets after a full set of gifts come, and that a gift is set down by a friend while a keepsake is dug up.
 - The guide says the Christmas sleigh comes right after the tree grows and that clicking Santa calls it again.
 - The guide says that See in album shows only for a new find or Santa's sack and opens on it, and where a find's stamps show (10 and 50, or 5 and 20) in the album.

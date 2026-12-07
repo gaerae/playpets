@@ -13,7 +13,7 @@
 
 **[Download](https://playpets.gaerae.com/#download)** · **[User guide](https://playpets.gaerae.com/guide/)** · **[Studio](https://playpets.gaerae.com/guide/creator-kit)** · **[Releases](https://playpets.gaerae.com/releases/)** · **[Developer docs](https://playpets.gaerae.com/dev/)**
 
-Site in [English](https://playpets.gaerae.com/) · [Korean](https://playpets.gaerae.com/ko/) · [Japanese](https://playpets.gaerae.com/ja/) · [Simplified Chinese](https://playpets.gaerae.com/zh-hans/)
+[English](https://playpets.gaerae.com/) · [한국어](https://playpets.gaerae.com/ko/) · [日本語](https://playpets.gaerae.com/ja/) · [简体中文](https://playpets.gaerae.com/zh-hans/)
 
 <img src="assets/demo.gif" alt="Four friends dig up a find and catch a fish in the yard, then watch a show light up the night sky">
 

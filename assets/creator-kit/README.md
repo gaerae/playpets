@@ -67,6 +67,6 @@ pnpm run site:build
 
 ## User guides
 - [English](../../website/guide/creator-kit.md)
-- [Korean](../../website/ko/guide/creator-kit.md)
-- [Japanese](../../website/ja/guide/creator-kit.md)
-- [Simplified Chinese](../../website/zh-hans/guide/creator-kit.md)
+- [한국어](../../website/ko/guide/creator-kit.md)
+- [日本語](../../website/ja/guide/creator-kit.md)
+- [简体中文](../../website/zh-hans/guide/creator-kit.md)
