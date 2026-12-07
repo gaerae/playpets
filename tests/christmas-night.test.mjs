@@ -595,6 +595,33 @@ test('with the baby reindeer and Santa out, the sleigh crosses the moon once tha
   }
 });
 
+// As it crosses the moon the moon's halo brightens a moment, and once it has passed stars along
+// its way twinkle one after another; all of it goes with the flight (feedback, 2026-12-07).
+test('the moon glows as the sleigh crosses it, then stars twinkle in turn, and all of it goes', async ctx => {
+  const parts = await sleighYard(ctx),
+    { timers } = ctx.mock,
+    glow = () => parts.nodes.get('yard').children.filter(c => c.classList?.contains('xmas-glow') && !c.removed);
+  timers.tick(1000);
+  assert.equal(glow().length, 0);
+  timers.tick(1200);
+  assert.equal(glow().length, 1, 'with the flight');
+  const [box] = glow();
+  assert.equal(box.children.filter(c => c.classList.contains('xmas-moonglow')).length, 1, 'the halo round the moon');
+  const twinkles = box.children.filter(c => c.classList.contains('xmas-star-glint'));
+  assert.ok(twinkles.length >= 8);
+  const waits = twinkles.map(c => parseFloat(c.style.animationDelay));
+  assert.ok(waits[0] >= 6000, 'after the sleigh has passed');
+  assert.deepEqual(
+    [...waits].sort((a, b) => a - b),
+    waits,
+    'one after another',
+  );
+  assert.ok(waits.at(-1) + 1800 <= 6000 + 4800, 'over before the night is given back');
+  timers.tick(6000);
+  timers.tick(4800);
+  assert.equal(glow().length, 0, 'gone with the flight');
+});
+
 test('a restart the same night after the sleigh brings no second one', async ctx => {
   const { sleigh, moon } = await sleighYard(ctx, {
     before: ({ storage }) => storage.setItem('xmas-sleigh', '2026-12-24'),
@@ -634,6 +661,7 @@ test('with reduced motion the sleigh is a still vignette and no gold falls', asy
   assert.ok(has(sleigh, 'still'));
   assert.ok(!has(sleigh, 'flying'));
   assert.equal(nodes.get('yard').children.filter(c => c.classList?.contains('xmas-dust')).length, 0, 'no dust');
+  assert.equal(nodes.get('yard').children.filter(c => c.classList?.contains('xmas-glow')).length, 0, 'no glow');
   assert.ok(moon());
   assert.ok(!looking(reindeer()) && !looking(santa()));
   for (let n = 0; n < 30; n++) {

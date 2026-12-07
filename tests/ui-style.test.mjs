@@ -1382,16 +1382,17 @@ test('a bird behind the trail bush is drawn to the bush scale', async () => {
   }
 });
 
-// The sleigh over the moon is a silhouette in the night's own dark blue with a thin backlit rim,
-// not a black cut-out haloed in gold, which read as a sticker on the sky (most of all when still).
-test('the sleigh is a night-blue silhouette with a thin rim', async () => {
+// The sleigh shows in its own colours, Santa red and the reindeer brown, lit by a warm glow, not a
+// dark silhouette that melted into the night clouds (feedback, 2026-12-07: no need for it to be dark).
+test('the sleigh flies in its own colours with a warm glow', async () => {
   const css = await styles();
   const filter = css.match(/\.xmas-sleigh svg\{[^}]*filter:([^;]+);/)?.[1] || '';
-  assert.match(filter, /^url\(#sleigh-silhouette\)/);
-  assert.doesNotMatch(filter, /brightness\(0\)/);
-  for (const [, blur] of filter.matchAll(/drop-shadow\(0 0 ([\d.]+)px/g)) assert.ok(Number(blur) <= 1, `rim ${blur}px`);
+  assert.doesNotMatch(filter, /url\(|brightness\(0\)/, 'no silhouette');
+  const glows = [...filter.matchAll(/drop-shadow\(0 0 ([\d.]+)px (#[0-9a-f]{6,8})\)/g)];
+  assert.ok(glows.length >= 2, 'a rim and a softer glow');
+  for (const [, , colour] of glows) assert.ok(parseInt(colour.slice(1, 3), 16) >= 0xf0, `${colour} is warm light`);
   const page = await readFile('src/index.html', 'utf8');
-  assert.match(page, /<filter id="sleigh-silhouette"[^>]*>\s*<feFlood flood-color="#[0-9a-f]{6}"/);
+  assert.doesNotMatch(page, /sleigh-silhouette/);
 });
 
 // Keyboard focus looks one way everywhere: one ring, 3px in the focus colour. Only on dark paint
@@ -1779,4 +1780,14 @@ test("Windows' scrollbars wear the page's colours, and only Windows'", async () 
   for (const [rule] of css.matchAll(/[^{}]*::-webkit-scrollbar[^{]*\{/g))
     assert.match(rule, new RegExp(`^(?:${on}[\\w:-]*,?)+\\{$`), rule);
   assert.doesNotMatch(css, /scrollbar-(?:color|width):/);
+});
+
+// Every stylesheet loads into one page, so a keyframes name is one animation everywhere: the sleigh's
+// stars once took the tree bulbs' `xmas-twinkle` and showed as fixed dots (2026-12-07).
+test('no two keyframes share a name across the stylesheets', async () => {
+  const names = [...(await styles()).matchAll(/@keyframes\s+([\w-]+)/g)].map(([, name]) => name);
+  assert.deepEqual(
+    names.filter((name, i) => names.indexOf(name) !== i),
+    [],
+  );
 });

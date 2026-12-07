@@ -166,3 +166,9 @@ Follow-up (2026-11-10): the letter has its own chip (`#letter-chip`) beside the 
 - A press on the tree in a small window says so (`decorating.bigger`) with **Reset window size**; once the window has its usual size, the view opens. A window made small closes the view.
 - The album keeps the same rule (`album.bigger`), so its one-page small-window layout and book chooser are gone. Both use `src/core/window-size.js` (`needsRoom`, `closeWhenSmall`).
 - In short windows the stage gives way (`min(300px, 44vh, 70vh - 180px)` in dialog.css), so from 481 px up the dialog fits without a scrollbar of its own.
+
+## Follow-up: the sleigh in its own colours (2026-12-07)
+
+- The sleigh is no longer a dark silhouette: it flies in its own colours with a warm drop-shadow rim (scenery.css `.xmas-sleigh svg`); the `sleigh-silhouette` filter is gone.
+- Its trail is longer and brighter, and gold dust falls from it a little further.
+- While it flies, a halo behind it brightens round the moon (`.xmas-moonglow`), and once it has passed nine stars along its way twinkle one after another (`.xmas-star-glint`, christmas-night.js `TWINKLES`); all of it goes with the flight, and reduced motion shows none of it.

@@ -106,6 +106,7 @@ let sleighWait = null,
   lookers = [],
   motes = [],
   dust = null,
+  glow = null,
   waver = null;
 // The warm light that blooms round the tree while it grows (garden.css .xmas-bloom).
 let bloom = null;
@@ -282,9 +283,11 @@ function stopSleigh() {
   for (const button of lookers) button.classList.remove('look-up');
   for (const mote of motes) mote.remove();
   dust?.remove();
+  glow?.remove();
   lookers = [];
   motes = [];
   dust = null;
+  glow = null;
   $('yard')?.classList.remove('xmas-moon');
   waver?.classList.remove('waving');
   waver = null;
@@ -348,6 +351,7 @@ function crossMoon(guests) {
   later(FLY_AT, () => {
     show('flying');
     dropDust();
+    lightSky();
   });
   later(FLY_AT + FLY_MS, () => {
     sleigh.classList.remove('flying');
@@ -427,6 +431,39 @@ function dropDust() {
     dust.append(mote);
   }
   $('yard')?.append(dust);
+}
+
+// Stars along its way that twinkle in turn once it has passed, in shares of the sleigh's size from
+// the moon's centre (scenery.css .xmas-glow), and the wait between one and the next.
+const TWINKLES = [
+    [-0.9, -0.6],
+    [-1.8, 0.5],
+    [0.7, -0.8],
+    [-2.6, -0.4],
+    [1.5, 0.5],
+    [-0.4, 1.1],
+    [-1.4, -1.0],
+    [0.4, 0.9],
+    [-2.2, 1.0],
+  ],
+  TWINKLE_STEP = 320;
+// The moon's halo brightens as the sleigh crosses it, and after it the stars twinkle in turn
+// (scenery.css .xmas-moonglow, .xmas-star-glint); it goes with the flight (stopSleigh).
+function lightSky() {
+  glow = span('xmas-glow');
+  glow.setAttribute('aria-hidden', 'true');
+  glow.append(span('xmas-moonglow'));
+  TWINKLES.forEach(([x, y], i) => {
+    const star = span('xmas-star-glint');
+    star.style.left = percent(x);
+    star.style.top = percent(y);
+    star.style.animationDelay = `${FLY_MS + i * TWINKLE_STEP}ms`;
+    glow.append(star);
+  });
+  // Behind the sleigh, so the glow lights the sky round it and not the sleigh itself.
+  const sleigh = $('xmas-sleigh');
+  if (sleigh?.parentNode) sleigh.before(glow);
+  else $('yard')?.append(glow);
 }
 
 // The tree goes back to small at once (its classes' transitions make it a crossfade).
