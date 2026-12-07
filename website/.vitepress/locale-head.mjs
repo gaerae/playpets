@@ -177,13 +177,13 @@ export function howToStructuredData(relativePath, markdown) {
 
 // A release page's title: "1.4.0: Gifts from friends" says more in a result than the bare version.
 // A headline too long for a result's 60 letters, with " | PlayPets" after it, leaves the title to
-// the version and the words for release notes; the page and the release lists still show it.
+// the version and the words for release notes in the page's language (its landing copy's
+// releaseNotes); the page and the release lists still show it.
 const TITLE_ROOM = 60;
-const RELEASE_NOTES = { en: 'release notes', ko: '변경 사항', ja: 'リリースノート', 'zh-hans': '更新说明' };
-export function releaseTitle(frontmatter, lang = 'en') {
+export function releaseTitle(frontmatter, releaseNotes = 'release notes') {
   if (!frontmatter.version) return undefined;
   const version = String(frontmatter.version);
   if (!frontmatter.headline) return version;
   const full = `${version}: ${frontmatter.headline}`;
-  return textRoom(`${full} | PlayPets`) <= TITLE_ROOM ? full : `${version} ${RELEASE_NOTES[lang]}`;
+  return textRoom(`${full} | PlayPets`) <= TITLE_ROOM ? full : `${version} ${releaseNotes}`;
 }

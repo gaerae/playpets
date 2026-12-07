@@ -195,20 +195,29 @@ test('a release page is titled with its version and headline', async () => {
   assert.equal(releaseTitle({ version: '1.4.0' }), '1.4.0');
   assert.equal(releaseTitle({ title: 'Guide' }), undefined);
   // A headline too long for a search result leaves the title to the version and the words for
-  // release notes in the page's language; the page and the release lists still show the headline.
-  const long = 'Flowers in patches, and things that answer a click';
-  assert.equal(releaseTitle({ version: '1.10.1', headline: long }), '1.10.1 release notes');
-  assert.equal(
-    releaseTitle({ version: '0.1.0', headline: '첫 공개 버전: 놀이터, 바탕화면 모드, AI 대화' }, 'ko'),
-    '0.1.0 변경 사항',
-  );
-  assert.equal(
-    releaseTitle({ version: '0.1.0', headline: '初めての公開版：庭、デスクトップ、AI会話、連携' }, 'ja'),
-    '0.1.0 リリースノート',
-  );
-  assert.equal(
-    releaseTitle({ version: '0.1.0', headline: '首个公开版本：乐园、桌面模式、AI 对话、编码代理联动' }, 'zh-hans'),
-    '0.1.0 更新说明',
+  // release notes in the page's language, taken from that language's landing copy (the same words
+  // its "Version and release notes" link uses); the page and the release lists still show the headline.
+  const long = {
+    en: 'Flowers in patches, and things that answer a click',
+    ko: '첫 공개 버전: 놀이터, 바탕화면 모드, AI 대화',
+    ja: '初めての公開版：庭、デスクトップ、AI会話、連携',
+    'zh-hans': '首个公开版本：乐园、桌面模式、AI 对话、编码代理联动',
+  };
+  const expected = { en: 'release notes', ko: '변경 사항', ja: 'リリースノート', 'zh-hans': '更新说明' };
+  for (const [lang, headline] of Object.entries(long)) {
+    const { copy } = await import(`../website/.vitepress/theme/landing-${lang}.ts`);
+    assert.equal(copy.releaseNotes, expected[lang], lang);
+    assert.ok(
+      copy.releaseLabel.toLowerCase().includes(copy.releaseNotes),
+      `${lang}: releaseLabel says ${copy.releaseNotes}`,
+    );
+    assert.equal(releaseTitle({ version: '0.1.0', headline }, copy.releaseNotes), `0.1.0 ${copy.releaseNotes}`, lang);
+  }
+  assert.equal(releaseTitle({ version: '1.10.1', headline: long.en }), '1.10.1 release notes');
+  // The head's logic holds no language's words: they all come from the landing copies.
+  assert.doesNotMatch(
+    readFileSync(new URL('../website/.vitepress/locale-head.mjs', import.meta.url), 'utf8'),
+    /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/u,
   );
 });
 

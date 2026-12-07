@@ -33,6 +33,8 @@ export const copy = {
   privacyBody:
     'Friends and settings are saved on your computer. Conversations go to the AI you connect, whose own data policy applies. PlayPets does not save chat history to a file.',
   releaseLabel: 'Version and release notes',
+  // A release page's search title when its headline is too long (locale-head.mjs releaseTitle).
+  releaseNotes: 'release notes',
   faqLink: 'Questions before you install? Read the FAQ',
 };
 export const worldCopy = {

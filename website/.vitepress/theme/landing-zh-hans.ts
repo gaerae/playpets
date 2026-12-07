@@ -33,6 +33,7 @@ export const copy = {
   privacyBody:
     '伙伴和设置都保存在你的电脑上。对话会发给你连接的 AI，适用对方自己的数据政策。PlayPets 不会把聊天记录存成文件。',
   releaseLabel: '版本与更新说明',
+  releaseNotes: '更新说明',
   faqLink: '安装前有疑问？看常见问题',
 };
 export const worldCopy = {

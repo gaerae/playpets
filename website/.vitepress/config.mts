@@ -396,7 +396,9 @@ export default defineConfig({
     const markdown = source(pageData.relativePath);
     const description = pageData.frontmatter.description ? undefined : leadDescription(markdown);
     const lang = pageData.relativePath.match(/^(ko|ja|zh-hans)\//)?.[1] ?? 'en';
-    const title = pageData.frontmatter.title ? undefined : releaseTitle(pageData.frontmatter, lang);
+    const title = pageData.frontmatter.title
+      ? undefined
+      : releaseTitle(pageData.frontmatter, LANDING_COPY[lang].releaseNotes);
     return { ...(description && { description }), ...(title && { title }) };
   },
   // The share card in the page's language: og.png for English, og-<language>.png for the others,
