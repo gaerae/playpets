@@ -85,6 +85,11 @@ test('winget gets the three manifests of a version, with both installers', () =>
     files[`${dir}/gaerae.PlayPets.locale.en-US.yaml`],
     /\nReleaseNotesUrl: https:\/\/playpets\.gaerae\.com\/releases\/0\.2\.0\n/,
   );
+  // winget policy 1.5.1: an app that sends what people write to an AI names its privacy policy.
+  assert.match(
+    files[`${dir}/gaerae.PlayPets.locale.en-US.yaml`],
+    /\nPackageUrl: https:\/\/github\.com\/gaerae\/playpets\nPrivacyUrl: https:\/\/playpets\.gaerae\.com\/privacy\n/,
+  );
   // wingetcreate refuses a manifest whose first line does not name its schema.
   for (const [path, text] of Object.entries(files)) {
     const type = text.match(/^ManifestType: (\w+)$/m)[1];
