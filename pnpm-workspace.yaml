@@ -27,7 +27,7 @@ minimumReleaseAge: 1440
 overrides:
   # The pinned VitePress 1.6.4 still asks for vite 5, whose dev server has known advisories.
   # Dependabot cannot raise an overridden package, so a fixed vite is raised here by hand.
-  vite: ^6.4.5
+  vite: ^6.4.6
   # Pulled in by mermaid.
   katex: ^0.19.0
 
