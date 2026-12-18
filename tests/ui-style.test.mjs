@@ -471,7 +471,11 @@ test("every message's Close is a quiet bare × in its line", async () => {
 // leads to the album, card.js newestFind), so no rule styles one.
 test("a message's one button is Undo's paper chip, and a card has none", async () => {
   const css = await styles();
-  assert.match(css.match(/(?:^|\})\.toast-action\{([^}]*)\}/)[1], /background:var\(--soft\)/);
+  const chip = css.match(/(?:^|\})\.toast-action\{([^}]*)\}/)[1];
+  assert.match(chip, /background:var\(--soft\)/);
+  // A long one (Reset window size in Japanese, in a 300 px window) wraps inside the chip instead of
+  // running past it.
+  assert.doesNotMatch(chip, /white-space:nowrap|flex:none/);
   assert.doesNotMatch(css, /catch-album/);
 });
 
