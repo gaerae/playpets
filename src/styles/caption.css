@@ -241,6 +241,7 @@
 .view-toggle[aria-pressed="true"] .wander-switch,
 .view-wander input:checked ~ .wander-switch {
   background: var(--accent);
+  box-shadow: none;
 }
 .view-toggle[aria-pressed="true"] .wander-switch::after,
 .view-wander input:checked ~ .wander-switch::after {

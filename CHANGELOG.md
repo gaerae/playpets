@@ -29,6 +29,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Fixed
 
+- A switch that is off has an edge you can see; on the cream paper of Settings and the dock it had almost disappeared. **Friends & AI** draws one line under its last connection, not two.
 - In the evening and at night, a friend walking into a lit gift's light or standing over it no longer shows a pale square round the friend.
 - The × on an error notice, grey on dark, can be seen again.
 - Clicked, the wreath stand's wreath swings whole, its ring and leaves included, instead of leaving its top and edges behind, and the pinwheel's blades spin without their tips staying put.

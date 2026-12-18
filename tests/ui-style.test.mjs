@@ -1967,3 +1967,20 @@ test("the album's Close keeps a dark ink on the wooden cover in either theme", a
   assert.match(css, /(?:^|\})\.album-heading-actions\{grid-area:close;[^}]*color:var\(--album-cover-ink\)/);
 });
 
+// An off switch was its track alone, the dividers' colour: 1.4:1 on the paper, so in Settings it
+// read as nothing there. Off, it has an edge mixed from the ink (3:1 or more in either theme); on,
+// the accent alone.
+test('an off switch keeps an edge you can see on the paper', async () => {
+  const css = await styles();
+  const off = css.match(/(?:^|\})\.wander-switch\{([^}]*)\}/)?.[1] || '';
+  assert.match(off, /box-shadow:inset 0 0 0 1\.5px color-mix\(in srgb,var\(--ink\) ?60%,transparent\)/);
+  assert.match(css, /\.wander-toggle input:checked ~ \.wander-switch\{background:var\(--accent\);box-shadow:none;?\}/);
+  // The scenery menu's switches, lit by their button's pressed state, lose the edge the same way.
+  assert.match(css, /\.view-wander input:checked ~ \.wander-switch\{background:var\(--accent\);box-shadow:none;?\}/);
+});
+
+// Friends & AI drew two lines 8px apart under its last connection: the list's own and the add row's.
+test('the AI connections end on one line', async () => {
+  const css = await styles();
+  assert.doesNotMatch(css.match(/(?:^|\})\.app-row\{([^}]*)\}/)?.[1] || '', /border-top/);
+});
