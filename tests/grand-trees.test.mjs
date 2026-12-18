@@ -30,7 +30,7 @@ const NIGHT = { world: 'woodland', event: 'lights', season: 'winter', period: 'n
 const GROWING = ['xmas_tree', 'ribbon_tree', 'retro_tree'];
 const art = kinds => kinds.flatMap(kind => [giftKind(kind).art, nightLook(kind).art]);
 
-async function yard(ctx, decor) {
+async function yard(ctx, decor, before) {
   const parts = await drawYard(ctx, {
     now: NOW,
     scene: NIGHT,
@@ -38,6 +38,7 @@ async function yard(ctx, decor) {
     garden: { decor },
     drawn: christmasNightCheck,
     setup: () => setupChristmasNight(),
+    before,
   });
   return { ...parts, find: kind => parts.shown().find(b => b.dataset.kind === kind) };
 }
@@ -102,4 +103,26 @@ test('the Christmas tree and a retro tree grow together, and the desktop hears b
   assert.deepEqual(told.at(-1), []);
   assert.ok(!has(find('xmas_tree'), 'xmas-grand'));
   assert.ok(!has(find('retro_tree'), 'xmas-grand'));
+});
+
+// One glint chain serves every grand tree, so with more trees out it runs more often: each tree still
+// glints about every 10 to 16 seconds, as the Christmas tree alone does.
+test('with two trees grand, a glint comes twice as often, so each glints as often as one alone', async ctx => {
+  ctx.mock.method(Math, 'random', () => 0);
+  const { find } = await yard(
+    ctx,
+    [
+      { id: 'x', kind: 'xmas_tree', x: 0.3, y: 0.5 },
+      { id: 'r', kind: 'ribbon_tree', x: 0.7, y: 0.5 },
+    ],
+    ({ storage }) => storage.setItem('xmas-night', '2026-12-24'),
+  );
+  const glinting = () =>
+    ['xmas_tree', 'ribbon_tree'].some(kind =>
+      layer(find(kind)).children.some(c => c.classList?.contains('xmas-glint') && c.classList.contains('glinting')),
+    );
+  ctx.mock.timers.tick(4_999);
+  assert.ok(!glinting());
+  ctx.mock.timers.tick(1);
+  assert.ok(glinting());
 });

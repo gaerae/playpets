@@ -246,12 +246,14 @@ function runBulbs(n) {
   while (picked.length < GLINTS) picked.push((picked.at(-1) + 2 + Math.floor(Math.random() * 3)) % n);
   return picked;
 }
+// The grand trees settled from their change, the ones a glint can light.
+const settled = () => [...grands.values()].filter(b => !b.classList.contains('xmas-rise'));
 // One run of glints on one of the settled grand trees, and the timer for the next one; a single wait
-// at a time, however many trees stand grand.
+// at a time, shorter with more trees, so each still glints about as often as one tree alone.
 function glintLater() {
-  const gap = between(Math.random, GLINT_GAP);
+  const gap = between(Math.random, GLINT_GAP) / Math.max(1, settled().length);
   glintTimer = setTimeout(() => {
-    const button = pick([...grands.values()].filter(b => !b.classList.contains('xmas-rise'))),
+    const button = pick(settled()),
       lit = button && sparkles.get(button);
     if (!lit?.glints.length || reduced.matches || document.hidden || !seen()) return stopGlints();
     endRun();
@@ -565,7 +567,7 @@ export function christmasNightCheck() {
   // Named for how they stand now; the check this drawing runs finds nothing left to change.
   if (changed) renderDecor();
   // A tree standing grand and settled (not mid-change) with no chain yet: begin the glints.
-  if ([...grands.values()].some(b => !b.classList.contains('xmas-rise'))) startGlints();
+  if (settled().length) startGlints();
   sleighCheck(now);
 }
 
