@@ -76,6 +76,8 @@ pub fn act(app: &AppHandle, id: &str) {
             });
         }
         "quit" => quit(app),
+        // The tray's line for a friend whose coding agent needs the person (tray.rs): that friend.
+        _ if id.starts_with("attention:") => open(json!({"type": "select", "petId": &id["attention:".len()..]})),
         _ => desktop_act(app, id),
     }
 }

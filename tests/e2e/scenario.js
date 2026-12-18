@@ -3358,7 +3358,9 @@
     }, 5000);
     await L(
       'trayWaiting=' +
-        (trayWait && trayWait.tooltip.includes(E2E.trayWaiting) ? 'tooltip' : 'err:' + JSON.stringify(await trayAt())),
+        (trayWait && trayWait.tooltip.includes(E2E.trayWaiting) && trayWait.items[0] === 'attention'
+          ? 'tooltip'
+          : 'err:' + JSON.stringify(await trayAt())),
     );
     await must('removePet2', playPets.removePet(p2.data.id));
     const snippet = await playPets.copyConnection('claude');

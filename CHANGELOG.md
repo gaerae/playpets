@@ -12,6 +12,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Added
 
+- When a friend's coding agent is waiting for you or ran into trouble, the tray menu says so on its first line, with the friend's name, as the icon's tooltip does; choosing it opens the yard on that friend. A click on the icon opens the menu on macOS and Linux, where only the mark said something was wrong.
 - Each day in the yard looks a little different: the clouds in a clear sky stand in another place, the breeze leans the trees, flowers and grass a little less on a still day and a little more on a breezy one, and one of the birds sits the day out. The day changes in the morning, at five, so nothing shifts while you watch.
 - On a later day, a friend may bring up what the sky did last time you saw the yard: a rainbow, shooting stars, glittering snow, a sunshower, mist, snow or rain. Each memory is said once, the same one not again within a week, and only what you saw counts.
 - Friends also remember what happened in the yard: a friend who joined, a kind of gift you had not had before, or a new kind in the album. On a later day one of them is brought up once, like the sky's memories; a new friend comes first, and a find comes before everyday rain or snow.
