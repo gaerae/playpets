@@ -1392,6 +1392,10 @@
     );
     // A gift: a friend the person did something with that day brings it, every other day; the backend picks the first
     // kind; a drag moves it and it stays moved; it can be put away.
+    // In Santa's sack days the page asks for the day's sack once, the first minute the yard is seen; it is asked for
+    // here, with the yard in view, so it never lands inside these checks and takes the event's gifts (by the date).
+    const { askSack } = await import('./yard/santa-sack.js');
+    await askSack();
     await window.__TAURI__.core.invoke('call', { name: 'e2eFreshGifts', args: [] });
     await until(() => !document.querySelector('.decor'));
     const giver = (await playPets.bootstrap()).data.pets[0].id,

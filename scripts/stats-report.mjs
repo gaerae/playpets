@@ -9,6 +9,10 @@ import { DAY, dayOf, shiftDate } from './stats-lib.mjs';
 const HOMEBREW_STARS = 75;
 // A language is worth adding once this share of Store installs comes from where it is spoken.
 const LANGUAGE_SHARE = 5;
+// Below this many acquisitions a market's share is noise: three installs can be 5% of sixty.
+const LANGUAGE_MIN = 5;
+// A Store average below this asks for a look at the reviews in Partner Center.
+const LOW_RATING = 3.5;
 
 // The main language of a Store market (ISO country code), as the site and app name languages.
 const MARKET_LANGUAGE = {
@@ -74,7 +78,9 @@ export function languageSignals(markets) {
       share: round1((market.count / total) * 100),
       language: MARKET_LANGUAGE[market.market] ?? null,
     }))
-    .filter(signal => signal.share >= LANGUAGE_SHARE && !SITE_LANGS.includes(signal.language))
+    .filter(
+      signal => signal.count >= LANGUAGE_MIN && signal.share >= LANGUAGE_SHARE && !SITE_LANGS.includes(signal.language),
+    )
     .sort((a, b) => b.count - a.count || a.market.localeCompare(b.market));
 }
 
@@ -118,15 +124,16 @@ export function insights({ days, releases = [], markets, funnel, ratings, commun
     storeWeek,
     mix,
     checksPerDay,
+    // The funnel's acquisitions disagree with the daily report (0 against 53 on the first read), so
+    // only its page views, installs and users are kept.
     funnel:
       funnel && funnel.pageViews > 0
-        ? {
-            pageViews: funnel.pageViews,
-            acquisitions: funnel.acquisitions,
-            conversion: round1((funnel.acquisitions / funnel.pageViews) * 100),
-          }
+        ? { pageViews: funnel.pageViews, installs: funnel.installs, usage: funnel.usage }
         : null,
-    rating: ratings && ratings.count > 0 ? { count: ratings.count, average: ratings.average } : null,
+    rating:
+      ratings && ratings.count > 0
+        ? { count: ratings.count, average: ratings.average, low: ratings.average < LOW_RATING }
+        : null,
     stars: latestStars
       ? {
           stars: latestStars.stars,
@@ -234,7 +241,7 @@ export function renderChart(days, releases = []) {
     if (Number(rx) - named >= 44) {
       named = Number(rx);
       out.push(
-        `<text x="${(Number(rx) + 3).toFixed(1)}" y="${TOP.y + 10}" font-size="10" fill="#9a8a76">${escape(release.tag.replace(/^v/, ''))}</text>`,
+        `<text x="${(Number(rx) + 3).toFixed(1)}" y="${TOP.y + 10}" font-size="10" fill="#9a8a76" stroke="#fffdf8" stroke-width="3" paint-order="stroke">${escape(release.tag.replace(/^v/, ''))}</text>`,
       );
     }
   }
@@ -320,9 +327,14 @@ function insightLines(found, data) {
     );
   if (found.funnel)
     lines.push(
-      `- **Store listing:** ${found.funnel.acquisitions} acquisitions from ${found.funnel.pageViews} page views, ${found.funnel.conversion}% of Store page views.`,
+      `- **Store listing:** ${found.funnel.pageViews} Store page views, ${found.funnel.installs} installs and ${found.funnel.usage} people using it, by the Store's funnel report.`,
     );
-  if (found.rating) lines.push(`- **Store rating:** ${found.rating.average} from ${found.rating.count} ratings.`);
+  if (found.rating) {
+    const look = found.rating.low ? ' Low: read the review in Partner Center and answer it there.' : '';
+    lines.push(
+      `- **Store rating:** ${found.rating.average} from ${found.rating.count} rating${found.rating.count === 1 ? '' : 's'}.${look}`,
+    );
+  }
   if (found.stars) {
     const week = found.stars.week === null ? '' : ` (${signed(found.stars.week)} this week)`;
     const brew = found.stars.left
