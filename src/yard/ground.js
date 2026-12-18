@@ -155,8 +155,10 @@ export function buildGroundProfile({
       w = size.w * depth,
       h = size.h * depth,
       flat = gift?.flat;
-    // Furniture drawing clamps its foot inward by half its rendered width plus four pixels.
-    at.x = clamp(at.x, left + w / 2 + 4, right - w / 2 - 4);
+    // Furniture drawing clamps its foot inward by half its rendered width plus four pixels; a grand
+    // tree grows about the little one's foot (decor.js places the little one), so it is clamped as that.
+    const placed = small.w * depth;
+    at.x = clamp(at.x, left + placed / 2 + 4, right - placed / 2 - 4);
     add(profile.obstacles, {
       x: at.x,
       y: at.y - (flat ? h / 2 : 0),
