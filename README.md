@@ -33,7 +33,7 @@ Latest snapshot: 2026-12-18 (UTC).
 | Linux | 213 |
 | Microsoft Store (Windows) | 53 |
 | macOS in-app updates (not in the total) | 79 |
-| Update checks by the GitHub builds (not in the total) | 652 |
+| Update checks by the GitHub builds (not in the total) | 654 |
 
 ## Recent days
 
