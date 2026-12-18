@@ -499,6 +499,57 @@ button:active:not(:disabled) {
 .icon-button:hover {
   background: var(--control-hover);
 }
+/* Close: one component for every panel, dialog and message. A bare × in its surface's own ink with a
+   soft round tint under the pointer, at one size and weight. A message's is the quiet one, smaller
+   and faint until the pointer is on its message (a plain notice and a card also close on a press
+   anywhere and go by themselves). */
+.close-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    opacity 0.15s,
+    background-color 0.15s;
+}
+.close-button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.close-button [data-icon] svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2px;
+}
+.close-button.quiet {
+  width: 24px;
+  height: 24px;
+  opacity: 0.6;
+}
+.close-button.quiet [data-icon] svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2px;
+}
+:is(:hover, :focus-within) > .close-button.quiet {
+  opacity: 1;
+}
+/* A touch screen has no hover: there a Close is at full strength and the touch size. */
+@media (pointer: coarse) {
+  .close-button {
+    width: 44px;
+    height: 44px;
+  }
+  .close-button.quiet {
+    opacity: 1;
+  }
+}
 /* One of a few choices as a card: a label around its radio, outlined and tinted when chosen. The
    kinds (.ai-type in settings.css, .relation-card in dialog.css, .appearance-card in friend.css)
    set only their size, spacing and hover. */

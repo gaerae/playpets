@@ -370,55 +370,6 @@ body.window-top .window-buttons,
 .toast-action:hover {
   background: var(--control-hover);
 }
-/* Every message's × (a notice, a find's card, the tool strip, the startup notice) is a bare mark at the end of its line,
-   in the message's own ink: no ring and no disc, which belong to a panel's corner Close. It stays
-   quiet until the pointer is on the message; a plain notice and a card also close on a press
-   anywhere and go by themselves. */
-.toast-close,
-.catch-dismiss,
-#discovery-cancel,
-#dismiss-warnings {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  opacity: 0.6;
-  transition:
-    opacity 0.15s,
-    background-color 0.15s;
-}
-:is(.toast > span, .catch-card, .discovery-target, .startup-notice):is(:hover, :focus-within)
-  :is(.toast-close, .catch-dismiss, #discovery-cancel, #dismiss-warnings) {
-  opacity: 1;
-}
-:is(.toast-close, .catch-dismiss, #discovery-cancel, #dismiss-warnings):hover {
-  background: color-mix(in srgb, currentColor 12%, transparent);
-}
-/* A touch screen has no hover: there the × is at full strength and the touch size of every icon
-   button. */
-@media (pointer: coarse) {
-  .toast-close,
-  .catch-dismiss,
-  #discovery-cancel,
-  #dismiss-warnings {
-    width: 44px;
-    height: 44px;
-    opacity: 1;
-  }
-}
-/* Named by its icon, as the card's own pictures are sized by `.catch-card svg` (play.css). */
-:is(.toast-close, .catch-dismiss, #discovery-cancel, #dismiss-warnings) [data-icon] svg {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2.2px;
-}
 /* A how-to shown in pictures: each gesture over its one word, side by side. */
 .toast-clues {
   display: inline-flex;
@@ -611,10 +562,9 @@ body.compact .toast > span {
   flex: none;
   background: url("../art/ui/sprig.webp") center / contain no-repeat;
 }
-/* A Close at a panel's or a dialog's corner is the same round wooden button, and so are a small
-   window's two corner buttons (compact.css, dialog.css). One on a notice or a card waits at its
-   corner in the message's thin rim (.toast-close, .catch-dismiss). */
-:is(.corner-close, #compact-launcher, #update-compact) {
+/* A small window's two corner buttons stand on the scenery, not on paper, so they are round wooden
+   buttons (compact.css); every Close is the bare × of base.css .close-button. */
+:is(#compact-launcher, #update-compact) {
   border: 2px solid var(--garden-rim);
   border-radius: 50%;
   background: var(--garden-paper-deep);
@@ -623,20 +573,8 @@ body.compact .toast > span {
     inset 0 1px 0 var(--garden-rim-light),
     0 1px 2px var(--garden-honey-shadow);
 }
-:is(.corner-close, #compact-launcher, #update-compact):hover {
+:is(#compact-launcher, #update-compact):hover {
   background: var(--garden-hover);
-}
-/* One size and one weight of × at every corner; a touch screen still gets its larger target
-   (base.css). The side panel's Close is named so this outranks the size its head gives every other
-   button (panel.css .panel-head .icon-button). */
-:is(.corner-close, #close-panel) {
-  width: 32px;
-  height: 32px;
-}
-:is(.corner-close, #close-panel) svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 2px;
 }
 /* It scrolls up and down only: overflow-y alone leaves the other axis at auto, and Windows then drew
    a second bar under Play's tiles for the painted hand on Album, a few pixels past the edge. */

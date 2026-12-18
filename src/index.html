@@ -42,14 +42,14 @@
           <div class="yard-frame">
 <div class="yard-dock"><button id="update-pill" type="button" aria-controls="update-dialog" aria-expanded="false" class="button secondary update-pill" hidden><span data-icon="download"></span><span id="update-pill-label"></span></button><span class="caption-main"><button id="scene-button" type="button" class="scene-button" aria-expanded="false" aria-controls="scene-menu" data-i18n-title="scene.title"><i id="sky-dot" class="sun-dot"></i><span id="scene-caption"></span><span class="scene-chevron" data-icon="chevron"></span></button><span id="pet-count" class="caption-count"></span><span id="agent-summary" class="caption-agents" aria-live="polite"></span><span id="event-chip" class="caption-event" hidden></span><button type="button" id="letter-chip" class="caption-letter" hidden data-i18n-title="letter.chip_title"><span data-icon="mail"></span><span data-i18n="letter.chip"></span></button></span><button id="play-button" type="button" class="yard-play-toggle" aria-expanded="false" aria-controls="play-panel"><span data-icon="spark"></span><span data-i18n="controls.play"></span></button><button id="yard-controls-toggle" class="yard-controls-toggle" type="button" aria-controls="yard-controls-panel" aria-expanded="false"><span data-icon="more"></span><span data-i18n="controls.menu"></span></button></div>
 <div id="discovery-target" class="discovery-target" role="group" data-i18n-aria-label="discovery.explore" hidden>
-  <div class="discovery-target-heading"><strong id="discovery-target-label"></strong><button id="discovery-cancel" type="button" class="icon-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+  <div class="discovery-target-heading"><strong id="discovery-target-label"></strong><button id="discovery-cancel" type="button" class="close-button quiet" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
   <div id="discovery-tools" class="discovery-tools" role="group" data-i18n-aria-label="play.tools"></div>
   <div id="discovery-tree-picker" class="tree-picker" hidden><button id="discovery-tree-button" type="button" class="tree-button" aria-haspopup="menu" aria-expanded="false" aria-controls="discovery-tree-choices" data-i18n-title="discovery.tree_pick"><span id="discovery-tree-picture" class="hand-picture" aria-hidden="true"></span><span id="discovery-tree-current" class="hand-name"></span><span data-icon="chevron"></span></button><div id="discovery-tree-choices" class="tree-menu" role="menu" data-i18n-aria-label="discovery.tree_pick" hidden></div></div>
   <div id="discovery-seed-hand" class="tree-picker" hidden><span class="tree-button hand-only"><span id="discovery-seed-picture" class="hand-picture" data-clue="seeds" aria-hidden="true"></span><span id="discovery-seed-current" class="hand-name"></span></span></div>
   <button id="discovery-find" type="button" class="button secondary" data-i18n="discovery.dig" hidden></button>
 </div>
               <div id="scene-menu" class="scene-menu dock-panel" role="group" data-i18n-aria-label="scene.title" hidden>
-                <div class="dock-panel-head"><strong data-i18n="controls.scene"></strong><button id="scene-close" type="button" class="icon-button corner-close" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+                <div class="dock-panel-head"><strong data-i18n="controls.scene"></strong><button id="scene-close" type="button" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
                 <div id="scene-body" class="scene-page dock-panel-body">
                 <section class="dock-section scene-places" aria-labelledby="scene-places-label"><div class="dock-section-head"><h3 id="scene-places-label" class="dock-section-label" data-i18n="scene.places"></h3><div class="background-actions"><button id="background-import" type="button" class="button text"><span data-icon="folder"></span><span data-i18n="background.import"></span></button><button id="background-remove" type="button" class="button text" data-i18n="background.remove" hidden></button><button id="background-create" type="button" class="button text"><span data-icon="spark"></span><span data-i18n="background.create"></span></button><input id="background-file" type="file" accept=".json,application/json" hidden></div></div><select id="world" hidden aria-hidden="true" tabindex="-1"></select>
                 <div id="background-gallery" class="background-gallery" role="group" data-i18n-aria-label="world.label"></div>
@@ -67,7 +67,7 @@
                 </div>
               </div>
 <div id="yard-controls-panel" class="yard-controls-panel dock-panel" role="group" data-i18n-aria-label="controls.menu" hidden>
-  <div class="dock-panel-head"><strong data-i18n="controls.menu"></strong><button id="close-controls" type="button" class="icon-button corner-close" data-i18n-aria-label="panel.close"><span data-icon="close"></span></button></div>
+  <div class="dock-panel-head"><strong data-i18n="controls.menu"></strong><button id="close-controls" type="button" class="close-button" data-i18n-aria-label="panel.close"><span data-icon="close"></span></button></div>
   <div class="dock-panel-body">
   <section class="dock-section management-destinations" aria-labelledby="management-friends-label"><h3 id="management-friends-label" class="dock-section-label sr-only" data-i18n="controls.menu"></h3>
     <button id="menu-friends" type="button" class="panel-tab menu-destination" data-panel="pet" aria-controls="side-panel" aria-expanded="false"><span data-icon="chat"></span><span class="menu-destination-copy"><strong data-i18n="controls.friends"></strong></span></button>
@@ -82,7 +82,7 @@
   </div>
 </div>
 <div id="play-panel" class="play-board dock-panel" role="group" aria-labelledby="play-title play-who" hidden>
-  <div class="dock-panel-head"><span id="play-portrait" class="play-portrait" aria-hidden="true" hidden></span><span class="play-heading"><strong id="play-title" data-i18n="controls.play"></strong><small id="play-who" class="play-who" hidden></small></span><button id="close-play" type="button" class="icon-button corner-close" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+  <div class="dock-panel-head"><span id="play-portrait" class="play-portrait" aria-hidden="true" hidden></span><span class="play-heading"><strong id="play-title" data-i18n="controls.play"></strong><small id="play-who" class="play-who" hidden></small></span><button id="close-play" type="button" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
   <div id="play-empty" class="play-empty" hidden><p data-i18n="controls.play_empty"></p><button type="button" class="panel-tab button secondary" data-panel="invite" aria-controls="side-panel" aria-expanded="false" data-i18n="tabs.invite"></button></div>
   <div id="play-sections" class="dock-panel-body">
     <section class="dock-section" aria-labelledby="play-find-label"><h3 id="play-find-label" class="dock-section-label" data-i18n="play.find"></h3>
@@ -203,7 +203,7 @@
               <summary id="warning-toggle"><span data-icon="info"></span><span id="warning-summary" role="status" tabindex="-1"></span><span data-icon="chevron"></span></summary>
               <div id="warning-messages" tabindex="0"></div>
             </details>
-            <button id="dismiss-warnings" type="button" class="icon-button" data-i18n-aria-label="notices.dismiss" data-i18n-title="notices.dismiss"><span data-icon="close"></span></button>
+            <button id="dismiss-warnings" type="button" class="close-button quiet" data-i18n-aria-label="notices.dismiss" data-i18n-title="notices.dismiss"><span data-icon="close"></span></button>
           </section>
               <div id="game-banner" class="game-banner" role="status" aria-live="polite" hidden><small id="banner-label"></small><strong id="banner-title"></strong><span id="banner-sub"></span></div>
               <div id="catch-card" class="catch-card" role="status" aria-live="polite" hidden></div>
@@ -215,7 +215,7 @@
         <aside id="side-panel" class="side-panel" aria-labelledby="panel-title" hidden>
           <div class="panel-head"><button id="panel-menu" type="button" class="icon-button" data-i18n-aria-label="controls.back" data-i18n-title="controls.back"><span data-icon="back"></span></button>
             <h2 id="panel-title" data-i18n="tabs.friend" tabindex="-1"></h2>
-            <button id="import" type="button" class="button text" data-i18n-title="invite.import"><span data-icon="download"></span><span data-i18n="invite.import_go"></span></button><button id="panel-expand" type="button" class="icon-button" data-expand-window data-i18n-title="win.fullscreen" data-i18n-aria-label="win.fullscreen"><span data-icon="expand"></span></button><button id="close-panel" class="icon-button corner-close" data-i18n-aria-label="panel.close" data-i18n-title="panel.close"><span data-icon="close"></span></button>
+            <button id="import" type="button" class="button text" data-i18n-title="invite.import"><span data-icon="download"></span><span data-i18n="invite.import_go"></span></button><button id="panel-expand" type="button" class="icon-button" data-expand-window data-i18n-title="win.fullscreen" data-i18n-aria-label="win.fullscreen"><span data-icon="expand"></span></button><button id="close-panel" class="close-button" data-i18n-aria-label="panel.close" data-i18n-title="panel.close"><span data-icon="close"></span></button>
           </div>
           <div id="panel-pet" class="panel-body" data-title="tabs.friend">
             <div id="empty-panel" class="empty-panel">
@@ -418,7 +418,7 @@
             <p class="eyebrow" data-i18n="friend.settings"></p>
             <h2 id="pet-dialog-name" data-i18n="tabs.friend"></h2>
           </div>
-          <button type="button" id="close-pet-dialog" class="icon-button corner-close" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
+          <button type="button" id="close-pet-dialog" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
         </div>
         <div class="dialog-body friend-dialog-body">
         <label for="pet-name" data-i18n="pet.name"></label><input id="pet-name" maxlength="24" data-i18n-placeholder="pet.name_placeholder"><label for="pet-persona" data-i18n="pet.persona"></label>
@@ -460,7 +460,7 @@
             <p class="eyebrow" data-i18n="invite.community"></p>
             <h2 id="import-title" data-i18n="invite.import"></h2>
           </div>
-          <button type="button" id="close-import" class="icon-button corner-close" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
+          <button type="button" id="close-import" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
         </div>
         <div class="dialog-body">
         <p class="dialog-description" data-i18n="invite.import_lead"></p>
@@ -489,7 +489,7 @@
             <p class="eyebrow" data-i18n="connection.eyebrow"></p>
             <h2 id="dialog-title" data-i18n="connection.title_new"></h2>
           </div>
-          <button type="button" id="close-dialog" class="icon-button corner-close" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
+          <button type="button" id="close-dialog" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
         </div>
         <div class="dialog-body">
         <p class="dialog-description" data-i18n="connection.lead"></p>
@@ -527,7 +527,7 @@
           <p id="album-total" class="album-total"></p>
         </div>
         <div class="album-heading-actions">
-          <button type="button" id="close-album" class="icon-button corner-close" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
+          <button type="button" id="close-album" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
         </div>
       </div>
       <div id="album-tabs" class="album-tabs" role="tablist"></div>
@@ -535,14 +535,14 @@
       <div class="album-right"><p id="album-dig-status" class="album-dig-status" hidden></p><div id="album-grid" class="album-grid" role="tabpanel" tabindex="0"></div></div>
     </dialog>
     <dialog id="decorating-dialog" class="decorating-dialog" aria-labelledby="decorating-title">
-      <div class="dialog-heading"><h2 id="decorating-title" data-i18n="decorating.title"></h2><button type="button" id="close-decorating" class="icon-button corner-close" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+      <div class="dialog-heading"><h2 id="decorating-title" data-i18n="decorating.title"></h2><button type="button" id="close-decorating" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
       <div id="decorating-stage" class="decorating-stage"><div id="decorating-tree" class="decorating-tree"></div><div id="decorating-friend" class="decorating-friend" aria-hidden="true" hidden></div><p id="decorating-bubble" class="decorating-bubble" aria-hidden="true" hidden></p><div id="ornament-card" class="ornament-card" role="dialog" aria-labelledby="ornament-card-name" hidden></div></div>
       <p id="decorating-status" class="decorating-status" aria-live="polite"></p>
       <div id="decorating-kinds" class="decorating-kinds"></div>
       <div id="decorating-tray" class="decorating-tray"></div>
     </dialog>
     <dialog id="letter-dialog" class="letter-dialog" aria-labelledby="letter-title">
-      <div class="dialog-heading"><h2 id="letter-title"></h2><button type="button" id="letter-close" class="icon-button corner-close" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+      <div class="dialog-heading"><h2 id="letter-title"></h2><button type="button" id="letter-close" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
       <div class="letter-paper"><p id="letter-text"></p></div>
       <form id="letter-form" class="letter-form">
         <label for="letter-answer" data-i18n="letter.answer_label"></label>
@@ -555,7 +555,7 @@
       <div class="letter-footer"><small data-i18n="letter.private"></small><button type="button" id="letter-delete" class="icon-button" data-i18n-title="letter.delete" data-i18n-aria-label="letter.delete"><span data-icon="trash"></span></button></div>
     </dialog>
     <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
-      <div class="dialog-heading"><h2 id="confirm-title"></h2><button type="button" id="confirm-close" class="icon-button corner-close" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+      <div class="dialog-heading"><h2 id="confirm-title"></h2><button type="button" id="confirm-close" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
       <p id="confirm-body" class="dialog-description"></p>
       <div class="dialog-actions">
         <button type="button" id="confirm-cancel" class="button text" data-i18n="confirm.cancel"></button><button type="button" id="confirm-ok" class="button primary"></button>

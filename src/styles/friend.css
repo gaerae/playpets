@@ -275,7 +275,7 @@
   z-index: 3;
 }
 .menu-anchor > .icon-button,
-.side-panel:has(#panel-pet:not([hidden]) #pet-panel:not([hidden])) .panel-head .icon-button:not(#close-panel) {
+.side-panel:has(#panel-pet:not([hidden]) #pet-panel:not([hidden])) .panel-head .icon-button {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-control);

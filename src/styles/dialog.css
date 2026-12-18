@@ -423,6 +423,8 @@ body.compact .update-compact {
   --album-ground: #e6efd9;
   --album-ground-hi: #f4f8ec;
   --album-wood: #f3e6d2;
+  /* the wooden cover's own ink, dark in either theme, as the cover stays wood (3:1 or more) */
+  --album-cover-ink: #3d2b1c;
   --album-wood-hi: #fbf5ec;
   /* A card's number, on the ground of its drawing: quieter than the ink, readable on every book's. */
   --album-number: #6b5038;
@@ -509,15 +511,11 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 }
 /* Close is on the wooden cover at the end of the ribbons, off the pages (album.js openAlbum puts
    the focus on the book's tab, not on it). */
-/* On the wooden cover the rim is the cover's own colour, so Close takes the Play button's darker
-   edge to stay a button in either theme. */
-#close-album {
-  border-color: var(--garden-rim-edge);
-}
 .album-heading-actions {
   grid-area: close;
   align-self: center;
   padding: 0 4px 0 2px;
+  color: var(--album-cover-ink);
 }
 .album-dialog > :not(.album-right) {
   flex-shrink: 0;

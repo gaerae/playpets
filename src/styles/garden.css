@@ -1083,7 +1083,7 @@
   grid-column: 1 / -1;
   padding-left: 6px;
 }
-/* The strip's × is every message's bare × (shell.css), at the end of its row. */
+/* The strip's × is every message's quiet Close (base.css .close-button), at the end of its row. */
 #discovery-cancel {
   grid-row: 1;
   grid-column: 2;

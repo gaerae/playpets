@@ -183,7 +183,7 @@ function draw(args) {
   // Words the caller keeps (a fish's size, a bug's count, a letter's quote) are what the card is
   // about; they stay in view in a large window (shell.css).
   card.classList.toggle('keep-detail', keep);
-  card.innerHTML = `<div class="catch-specimen">${svg}</div><div class="catch-copy">${title}<small></small>${news}</div><button class="icon-button catch-dismiss" type="button"><span data-icon="close"></span></button>`;
+  card.innerHTML = `<div class="catch-specimen">${svg}</div><div class="catch-copy">${title}<small></small>${news}</div><button class="close-button quiet catch-dismiss" type="button"><span data-icon="close"></span></button>`;
   const close = card.querySelector('.catch-dismiss');
   // The card's own click (setupCard) puts it away, Close included.
   close.setAttribute('aria-label', t('common.close'));

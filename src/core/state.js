@@ -155,7 +155,7 @@ export function toast(message, { error = false, action = null, ms = 0, onClose =
     if (!action) line.addEventListener('click', close);
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'toast-close';
+    button.className = 'close-button quiet toast-close';
     button.title = t('common.close');
     button.setAttribute('aria-label', button.title);
     button.innerHTML = '<span data-icon="close"></span>';

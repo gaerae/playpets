@@ -179,5 +179,5 @@ test('a notice of pictures keeps its sentence for a screen reader', t => {
   assert.equal(said.className, 'sr-only');
   assert.equal(said.textContent, 'Click the name to chat. Drag to move it.');
   assert.equal(line.title, 'Click the name to chat. Drag to move it.');
-  assert.equal(line.children.at(-1).className, 'toast-close');
+  assert.equal(line.children.at(-1).className, 'close-button quiet toast-close');
 });

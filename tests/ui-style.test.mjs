@@ -386,35 +386,63 @@ test("Play is the dock's honey button at the dock's height", async () => {
   assert.doesNotMatch(play, /margin:-/, 'not over the rim');
 });
 
-// A Close at a panel's corner is a round wooden button, one size with one weight of × everywhere:
-// they were 32px and 36px with a 14px to 20px ×, so the same button looked heavy in one place and
-// faint in the next.
-test('every round wooden Close is one size with one weight of ×', async () => {
+// A Close was two designs: a round wooden disc at a panel's or a dialog's corner, and a bare × on a
+// message. Beside the panel head's bare back and expand buttons the disc read as a different thing.
+// Every Close is one component now (base.css .close-button): a bare × in its surface's ink, one size
+// and weight, a soft round tint under the pointer. A message's is the quiet one, smaller and faint.
+const CORNER_CLOSES = [
+  'scene-close',
+  'close-controls',
+  'close-play',
+  'close-panel',
+  'close-album',
+  'close-pet-dialog',
+  'close-import',
+  'close-dialog',
+  'close-decorating',
+  'letter-close',
+  'confirm-close',
+];
+test('every Close is one component: a bare × at one size', async () => {
   const [css, html] = await Promise.all([styles(), readFile('src/index.html', 'utf8')]);
-  // Each corner Close says so by its class, the side panel's and every dialog's included.
-  for (const id of [
-    'scene-close',
-    'close-controls',
-    'close-play',
-    'close-panel',
-    'close-album',
-    'close-pet-dialog',
-    'close-import',
-    'close-dialog',
-    'close-decorating',
-    'letter-close',
-    'confirm-close',
+  for (const id of CORNER_CLOSES) {
+    const tag = html.match(new RegExp(`<button[^>]*id="${id}"[^>]*>`))?.[0] || '';
+    assert.match(tag, /class="close-button"/, id);
+  }
+  for (const id of ['discovery-cancel', 'dismiss-warnings']) {
+    const tag = html.match(new RegExp(`<button[^>]*id="${id}"[^>]*>`))?.[0] || '';
+    assert.match(tag, /class="close-button quiet"/, id);
+  }
+  assert.doesNotMatch(html + css, /corner-close/, 'no second design of Close is left');
+  const rule = css.match(/(?:^|\})\.close-button\{([^}]*)\}/)?.[1] || '';
+  for (const part of [
+    /width:32px/,
+    /height:32px/,
+    /border:0/,
+    /border-radius:50%/,
+    /background:transparent/,
+    /color:inherit/,
   ])
-    assert.match(html, new RegExp(`<button[^>]*id="${id}"[^>]*class="[^"]*\\bcorner-close\\b`), id);
-  const closes = ':is(.corner-close,#close-panel)';
-  const at = css.indexOf(`${closes}{`);
-  assert.ok(at >= 0, 'one rule sizes every corner Close');
-  assert.match(css.slice(at), /^[^{]*\{width:32px;height:32px;?\}/);
-  assert.ok(css.includes(`${closes}svg{width:18px;height:18px;stroke-width:2px`), 'and its ×');
+    assert.match(rule, part);
+  assert.match(css, /\.close-button:hover\{background:color-mix\(in srgb,currentColor 12%,transparent\);?\}/);
+  assert.match(css, /\.close-button \[data-icon\] svg\{width:18px;height:18px;stroke-width:2px;?\}/);
+  // No surface sizes or paints its own Close.
+  for (const own of [/#close-panel\{/, /#close-album\{/, /\.panel-head \.icon-button:not\(#close-panel\)/])
+    assert.doesNotMatch(css, own);
   for (const size of [/\.dock-panel-head \.icon-button\{width:/, /\.discovery-target-heading \.icon-button\{width:/])
-    assert.doesNotMatch(css, size, 'no corner sets a size of its own');
-  assert.doesNotMatch(css, /\.album-dialog \.dialog-heading \.icon-button\{/);
-  assert.doesNotMatch(css, /\.dialog-form>\.dialog-heading \.icon-button\{/);
+    assert.doesNotMatch(css, size);
+  // A small window's two corner buttons stand on the scenery, not on paper, and keep their wooden disc.
+  assert.match(css, /(?:^|\}):is\(#compact-launcher,#update-compact\)\{border:2px solid var\(--garden-rim\)/);
+});
+
+// A message's Close is the component's quiet size, made by code too for a notice line and a find card.
+test("a message's Close is the component's quiet one, from the page and from code", async () => {
+  const [card, state] = await Promise.all([
+    readFile('src/yard/card.js', 'utf8'),
+    readFile('src/core/state.js', 'utf8'),
+  ]);
+  assert.match(card, /<button class="close-button quiet catch-dismiss"/);
+  assert.match(state, /button\.className = 'close-button quiet toast-close'/);
 });
 
 // A message on the yard (a notice, a card, a banner, the tool strip) wears the same thin wooden rim
@@ -456,16 +484,16 @@ test('every message and dropdown on the yard takes its frame from one rule', asy
 // on a press anywhere and go by themselves. On a touch screen it is full strength at the touch size.
 test("every message's Close is a quiet bare × in its line", async () => {
   const css = await styles();
-  const close = css.match(/(?:^|\})\.toast-close,\.catch-dismiss,#discovery-cancel,#dismiss-warnings\{([^}]*)\}/)?.[1];
-  assert.ok(close, 'one rule for the four');
-  assert.doesNotMatch(css, /\.startup-notice>\.icon-button\{/, 'the startup notice sizes no × of its own');
-  for (const part of [/border:0/, /background:transparent/, /border-radius:50%/, /color:inherit/, /opacity:0\.6/])
-    assert.match(close, part);
-  assert.doesNotMatch(close, /position:absolute/);
-  assert.doesNotMatch(close, /pointer-events/, 'a quiet × still takes a press');
-  assert.match(
+  const quiet = css.match(/(?:^|\})\.close-button\.quiet\{([^}]*)\}/)?.[1];
+  assert.ok(quiet, 'one rule for every message');
+  for (const part of [/width:24px/, /height:24px/, /opacity:0\.6/]) assert.match(quiet, part);
+  assert.doesNotMatch(quiet, /position:absolute|pointer-events/, 'a quiet × still takes a press');
+  assert.match(css, /\.close-button\.quiet \[data-icon\] svg\{width:14px;height:14px;stroke-width:2\.2px;?\}/);
+  assert.match(css, /:is\(:hover,:focus-within\)>\.close-button\.quiet\{opacity:1;?\}/);
+  assert.doesNotMatch(
     css,
-    /:is\(\.toast>span,\.catch-card,\.discovery-target,\.startup-notice\):is\(:hover,:focus-within\) ?:is\(\.toast-close,\.catch-dismiss,#discovery-cancel,#dismiss-warnings\)\{opacity:1;?\}/,
+    /\.toast-close,\.catch-dismiss|\.startup-notice>\.icon-button\{/,
+    'no list of messages styles its ×',
   );
   // The × sits at the line's end, where the padding would be.
   assert.match(css.match(/(?:^|\})\.toast>span\{([^}]*)\}/)[1], /padding:6px 4px 6px 16px/);
@@ -541,17 +569,12 @@ test("an album tab's new dot sits inside the tab", async () => {
   assert.match(await styles(), /\.album-tabs button\.has-new::after\{[^}]*top:6px;right:8px;/);
 });
 
-// On the album's wooden cover the rim was the cover's own colour, so in dark mode the Close was a
-// disc with no edge; it takes the darker edge the Play button has.
-test("the album's Close keeps an edge on the wooden cover", async () => {
-  assert.match(await styles(), /(?:^|\})#close-album\{border-color:var\(--garden-rim-edge\);?\}/);
-});
-
 // On a touch screen a message's × is at full strength and the touch size every other icon button has.
 test("a notice's Close is large enough to touch", async () => {
+  const css = await styles();
   assert.match(
-    await styles(),
-    /@media ?\(pointer:coarse\)\{\.toast-close,\.catch-dismiss,#discovery-cancel,#dismiss-warnings\{width:44px;height:44px;opacity:1;?\}/,
+    css,
+    /@media ?\(pointer:coarse\)\{\.close-button\{width:44px;height:44px;?\}\.close-button\.quiet\{opacity:1;?\}/,
   );
 });
 
@@ -1932,5 +1955,15 @@ test('no two keyframes share a name across the stylesheets', async () => {
 // panels' wooden ring.
 test("the tool strip's Close is a bare ×, not a wooden ring", async () => {
   const html = await readFile('src/index.html', 'utf8');
-  assert.doesNotMatch(html.match(/<button id="discovery-cancel"[^>]*>/)[0], /corner-close/);
+  assert.match(html.match(/<button id="discovery-cancel"[^>]*>/)[0], /class="close-button quiet"/);
 });
+
+// Album's Close stands on the wooden cover, which stays wood in the dark theme: the panels' cream ink
+// was under 3:1 on it there, so the cover's corner takes a dark ink of its own in both themes.
+test("the album's Close keeps a dark ink on the wooden cover in either theme", async () => {
+  const css = await styles();
+  assert.match(css, /--album-cover-ink:#[0-9a-f]{6}/);
+  assert.equal(css.match(/--album-cover-ink:/g).length, 1, 'the dark theme keeps it');
+  assert.match(css, /(?:^|\})\.album-heading-actions\{grid-area:close;[^}]*color:var\(--album-cover-ink\)/);
+});
+
