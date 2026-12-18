@@ -52,7 +52,7 @@ export function saplingPreview(kind, foot, season) {
   const art = treeKind(kind) && treeArt(kind, 0, season);
   if (!art) return null;
   const { width, height, zoom } = treeBox(kind, foot, 0);
-  return { art, width: width * 1.5, height: height * 1.5, zoom: clamp(zoom * 1.2, 0.7, 1.4) };
+  return { art, width: width * 1.5, height: height * 1.5, zoom: Math.min(zoom * 1.2, 1.4) };
 }
 
 /** Where a tree whose place is `point` (its own by default) is drawn at `stage`, in yard pixels: its

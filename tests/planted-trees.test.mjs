@@ -257,7 +257,7 @@ test('the planting spot shows a see-through sapling of the kind in hand, at the 
   // A seedling is small: shown half again its size so its kind reads at a glance.
   assert.equal(look.width, box.width * 1.5);
   assert.equal(look.height, box.height * 1.5);
-  // The soil under it follows the depth, within bounds.
-  assert.ok(look.zoom >= 0.7 && look.zoom <= 1.4);
+  // The soil under it follows the depth and the yard's size, no larger than 1.4.
+  assert.equal(look.zoom, Math.min(box.zoom * 1.2, 1.4));
   assert.equal(saplingPreview('no-such-tree', near, 'autumn'), null);
 });

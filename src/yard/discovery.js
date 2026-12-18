@@ -19,6 +19,7 @@ import { EDGE, field, fieldToYard, inYard, petHeight, sizeOf, topAt, yardToDecor
 import { noRoomForSeed, onSpareSeeds, seedLook, seedSpot, spareSeeds } from './garden.js';
 import { groundProfile } from './ground.js';
 import { saplingPreview } from './planted-trees.js';
+import { propScale } from './props.js';
 import { atRainbowEnd, clearRainbowEnd } from './rainbow-end.js';
 import { learn } from './show-how.js';
 import { cue } from './sound.js';
@@ -238,7 +239,8 @@ function showMarker(event) {
 }
 // The spot shows what will happen there: a patch of turned soil (the season's; none on a floor), and
 // in it a see-through look of what goes in, the sapling in hand or a seed, at the size it starts at
-// that depth (garden.css).
+// that depth (garden.css). The soil is as big as the yard draws things there, a dig's too: in a small
+// window a mark at its full size stood bigger than the friend beside it.
 function markSpot(marker, at, tool) {
   marker.dataset.soil = !groundProfile().soil ? 'none' : scene.season === 'winter' ? 'winter' : 'base';
   if (!marker.parts) {
@@ -260,10 +262,10 @@ function markSpot(marker, at, tool) {
     sapling.dataset.art = look?.art || '';
     sapling.innerHTML = look ? artSvg(look.art) : '';
   }
-  if (!look) return marker.style.removeProperty('--zoom');
+  marker.style.setProperty('--zoom', String(look?.zoom ?? propScale(at)));
+  if (!look) return;
   sapling.style.width = `${look.width}px`;
   sapling.style.height = `${look.height}px`;
-  marker.style.setProperty('--zoom', String(look.zoom));
 }
 
 /** A task owns its timer and effect. Taking the friend away cancels only the presentation. `own` is
