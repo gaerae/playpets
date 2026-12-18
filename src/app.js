@@ -96,7 +96,7 @@ import { petalTick, setupPetals, wishAt } from './yard/petals.js';
 import { letGoOfTrees, removeTree, renderTrees } from './yard/planted-trees.js';
 import { after, endGame, gameTap, judge, playGame, setupPlay, startGame, syncGameUi } from './yard/play.js';
 import { placeMark } from './yard/rainbow-end.js';
-import { idleChatter } from './yard/remarks.js';
+import { idleChatter, noteNews } from './yard/remarks.js';
 import { settleSoon } from './yard/resettle.js';
 import { setupRest } from './yard/rest.js';
 import { setupSantaSack } from './yard/santa-sack.js';
@@ -128,9 +128,15 @@ let shown = true,
   windowEvents = 0,
   // Until the yard is set up, a `window` event is only noted: what `seenAs` stops is not there yet.
   setUp = false;
+// The backend's state, over the page's: a friend who joined, a new gift or a new find in it is
+// something friends remember (yard/memories.js). A push and a reload may each bring it first.
+function takeState(next) {
+  noteNews(data, next);
+  setData(next);
+}
 // Reloads everything from the backend, for actions that need the page current right away.
 async function refresh() {
-  setData(await call('bootstrap'));
+  takeState(await call('bootstrap'));
   render();
   refreshChat();
 }
@@ -446,7 +452,7 @@ api.onChange(next => {
     pushed = { old: selected, ai: pet()?.providerId };
     setTimeout(drawPushed, 0);
   }
-  setData(next);
+  takeState(next);
 });
 function drawPushed() {
   const { old, ai } = pushed;

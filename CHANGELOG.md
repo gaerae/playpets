@@ -14,6 +14,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 - Each day in the yard looks a little different: the clouds in a clear sky stand in another place, the breeze leans the trees, flowers and grass a little less on a still day and a little more on a breezy one, and one of the birds sits the day out. The day changes in the morning, at five, so nothing shifts while you watch.
 - On a later day, a friend may bring up what the sky did last time you saw the yard: a rainbow, shooting stars, glittering snow, a sunshower, mist, snow or rain. Each memory is said once, the same one not again within a week, and only what you saw counts.
+- Friends also remember what happened in the yard: a friend who joined, a kind of gift you had not had before, or a new kind in the album. On a later day one of them is brought up once, like the sky's memories; a new friend comes first, and a find comes before everyday rain or snow.
 
 ### Changed
 
@@ -25,11 +26,12 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 - In the evening and at night, a friend walking into a lit gift's light or standing over it no longer shows a pale square round the friend.
 - Clicked, the wreath stand's wreath swings whole, its ring and leaves included, instead of leaving its top and edges behind, and the pinwheel's blades spin without their tips staying put.
+- At either side of the yard, friends walk round a grown Christmas tree where it is drawn instead of through it, and no longer step round an empty patch of grass beside it.
 
 ### Website and docs
 
 - The guide's Christmas night says the ribbon and pastel retro trees grow too.
-- The guide's weather section says each day looks a little different and that friends remember last time's sky.
+- The guide's weather section says each day looks a little different and that friends remember last time's sky, a new friend, a gift and a new find.
 
 ## [1.10.3] - 2026-12-07
 

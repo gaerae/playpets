@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const { createMemories, MEMORABLE } = await import('../src/yard/memories.js');
+const { createMemories, MEMORABLE, newsBetween } = await import('../src/yard/memories.js');
 const { list } = await import('../src/core/i18n.js');
 
 const day = (d, h = 12) => new Date(2026, 6, d, h).getTime();
@@ -113,4 +113,44 @@ test('memories kept in an unknown shape start afresh', async () => {
     assert.doesNotThrow(() => m.toSay(day(2)), kept);
     assert.equal(m.toSay(day(2)), 'rain', kept);
   }
+});
+
+// What the person did in the yard is remembered too: a friend who joined, a kind of gift never had
+// before, a new kind in the album. They are told by the state the app pushes, before and after.
+test('a new friend, a new kind of gift and a new album find are news between two states', () => {
+  const before = {
+    pets: [{ id: 'a' }],
+    garden: { received: ['bench'] },
+    album: { fish: { carp: { count: 1 } }, secrets: {} },
+  };
+  assert.deepEqual(newsBetween(before, before), []);
+  assert.deepEqual(newsBetween(before, { ...before, pets: [{ id: 'a' }, { id: 'b' }] }), ['friend']);
+  assert.deepEqual(newsBetween(before, { ...before, pets: [] }), [], 'one leaving is not news');
+  assert.deepEqual(newsBetween(before, { ...before, garden: { received: ['bench', 'lamp'] } }), ['gift']);
+  assert.deepEqual(
+    newsBetween(before, { ...before, album: { ...before.album, fish: { carp: { count: 2 } } } }),
+    [],
+    'one more of a kind already found',
+  );
+  assert.deepEqual(
+    newsBetween(before, { ...before, album: { ...before.album, bugs: { ladybug: { count: 1 } } } }),
+    ['found'],
+    'a book that was empty',
+  );
+  assert.deepEqual(
+    newsBetween(before, { ...before, album: { ...before.album, secrets: { x: { count: 1 } } } }),
+    [],
+    'what is found in secret stays secret',
+  );
+  assert.deepEqual(newsBetween(null, before), [], 'the first state is where things start, not news');
+  assert.deepEqual(newsBetween({}, before), ['friend', 'gift', 'found'], 'a state that lacked them all');
+});
+
+test('a new friend is the most special memory, and a find comes before the everyday weather', () => {
+  const m = createMemories(store());
+  for (const thing of ['rain', 'found', 'gift', 'rainbow', 'friend']) m.saw(thing, day(1));
+  assert.equal(m.toSay(day(2)), 'friend');
+  const f = createMemories(store());
+  for (const thing of ['rain', 'snow', 'found']) f.saw(thing, day(1));
+  assert.equal(f.toSay(day(2)), 'found');
 });
