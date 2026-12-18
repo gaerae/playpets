@@ -303,11 +303,6 @@ body.window-top .window-buttons,
 .startup-notice details[open] summary > span:last-child {
   transform: rotate(180deg);
 }
-.startup-notice > .icon-button {
-  width: 44px;
-  height: 44px;
-  flex: none;
-}
 #warning-messages {
   padding: 8px;
   max-height: min(220px, 35vh);
@@ -375,13 +370,14 @@ body.window-top .window-buttons,
 .toast-action:hover {
   background: var(--control-hover);
 }
-/* Every message's × (a notice, a find's card, the tool strip) is a bare mark at the end of its line,
+/* Every message's × (a notice, a find's card, the tool strip, the startup notice) is a bare mark at the end of its line,
    in the message's own ink: no ring and no disc, which belong to a panel's corner Close. It stays
    quiet until the pointer is on the message; a plain notice and a card also close on a press
    anywhere and go by themselves. */
 .toast-close,
 .catch-dismiss,
-#discovery-cancel {
+#discovery-cancel,
+#dismiss-warnings {
   flex: none;
   display: grid;
   place-items: center;
@@ -398,11 +394,11 @@ body.window-top .window-buttons,
     opacity 0.15s,
     background-color 0.15s;
 }
-:is(.toast > span, .catch-card, .discovery-target):is(:hover, :focus-within)
-  :is(.toast-close, .catch-dismiss, #discovery-cancel) {
+:is(.toast > span, .catch-card, .discovery-target, .startup-notice):is(:hover, :focus-within)
+  :is(.toast-close, .catch-dismiss, #discovery-cancel, #dismiss-warnings) {
   opacity: 1;
 }
-:is(.toast-close, .catch-dismiss, #discovery-cancel):hover {
+:is(.toast-close, .catch-dismiss, #discovery-cancel, #dismiss-warnings):hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 /* A touch screen has no hover: there the × is at full strength and the touch size of every icon
@@ -410,14 +406,15 @@ body.window-top .window-buttons,
 @media (pointer: coarse) {
   .toast-close,
   .catch-dismiss,
-  #discovery-cancel {
+  #discovery-cancel,
+  #dismiss-warnings {
     width: 44px;
     height: 44px;
     opacity: 1;
   }
 }
 /* Named by its icon, as the card's own pictures are sized by `.catch-card svg` (play.css). */
-:is(.toast-close, .catch-dismiss, #discovery-cancel) [data-icon] svg {
+:is(.toast-close, .catch-dismiss, #discovery-cancel, #dismiss-warnings) [data-icon] svg {
   width: 14px;
   height: 14px;
   stroke-width: 2.2px;
@@ -801,10 +798,6 @@ body.compact .toast > span {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;
-  border: var(--garden-frame-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--shadow-dock);
 }
 .yard-context-menu[hidden] {
   display: none;
@@ -818,7 +811,7 @@ body.compact .toast > span {
   padding: 8px;
   text-align: left;
   white-space: nowrap;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
   background: transparent;
   color: var(--ink);
   font-size: var(--font-md);
@@ -880,8 +873,12 @@ body.compact .toast > span {
   --done-mark: var(--garden-check);
   --done-line: var(--garden-check);
 }
-/* Every message on the yard wears the window buttons' thin wooden rim (base.css
+/* Every message and dropdown on the yard wears the window buttons' thin wooden rim (base.css
    --garden-message-border) in the paper's ink; a panel, a room of its own, keeps the thick frame. */
+.yard-context-menu,
+.tree-menu,
+.pop-menu,
+.companion-chips,
 .window-buttons,
 .startup-notice,
 .toast > span,
@@ -898,8 +895,7 @@ body.compact .toast > span {
 }
 /* A colour is inherited as it was computed, so the surfaces that set none take the paper's ink too. */
 .yard-dock,
-.dock-panel,
-.yard-context-menu {
+.dock-panel {
   color: var(--ink);
 }
 /* The dock and its panels are pressed, never read: a drag across a name would select it. */

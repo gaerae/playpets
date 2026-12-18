@@ -1213,10 +1213,6 @@
   padding: 6px;
   /* Solid paper in the yard menu's wood: it lies over the strip's own words, which a see-through
      menu would let show. */
-  border: var(--garden-frame-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--shadow-dock);
 }
 .tree-menu[hidden] {
   display: none;
@@ -1228,7 +1224,7 @@
   gap: 6px;
   padding: 6px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   background: none;
   color: var(--ink);
   font: inherit;

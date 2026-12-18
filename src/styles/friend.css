@@ -1,7 +1,7 @@
 /* The Friend tab's head (who the friend is, its relationship and closeness), its menu, and the
    friend settings dialog's details. The conversation below it is chat.css. */
 .fact-chip {
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   padding: 3px 10px;
   font-size: var(--font-xs);
   font-weight: 600;
@@ -294,10 +294,6 @@
   top: calc(100% + 6px);
   min-width: 190px;
   padding: 6px;
-  border: var(--garden-frame-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--shadow-dock);
   display: grid;
 }
 .pop-menu[hidden] {
@@ -309,7 +305,7 @@
   gap: 9px;
   padding: 8px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   background: none;
   color: var(--ink);
   font-size: var(--font-md);

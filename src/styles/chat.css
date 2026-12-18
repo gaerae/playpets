@@ -253,10 +253,6 @@
   gap: 6px;
   padding: 8px;
   /* the yard menu's paper in wood, as every menu opened from a control */
-  border: var(--garden-frame-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--shadow-dock);
   z-index: 3;
 }
 /* A friend to bring into the talk is a pill on the menu's paper, large enough to press; chosen, it is
@@ -264,7 +260,7 @@
 .companion-chips > .detect-chip {
   min-height: 28px;
   padding: 0 12px;
-  border: 1.5px solid var(--garden-line);
+  border: 1px solid var(--garden-line);
   border-radius: var(--radius-pill);
   background: var(--garden-paper);
   color: var(--ink);

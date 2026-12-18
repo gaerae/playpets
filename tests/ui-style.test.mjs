@@ -427,9 +427,13 @@ test("a message on the yard has the window buttons' thin rim, a panel the thick 
 
 // Every message wears that frame from one rule, so a new message joins the list instead of copying
 // five lines, and no message can drift from the others.
-test('every message on the yard takes its frame from one rule', async () => {
+test('every message and dropdown on the yard takes its frame from one rule', async () => {
   const css = await styles();
   const messages = [
+    '.yard-context-menu',
+    '.tree-menu',
+    '.pop-menu',
+    '.companion-chips',
     '.window-buttons',
     '.startup-notice',
     '.toast>span',
@@ -452,15 +456,16 @@ test('every message on the yard takes its frame from one rule', async () => {
 // on a press anywhere and go by themselves. On a touch screen it is full strength at the touch size.
 test("every message's Close is a quiet bare × in its line", async () => {
   const css = await styles();
-  const close = css.match(/(?:^|\})\.toast-close,\.catch-dismiss,#discovery-cancel\{([^}]*)\}/)?.[1];
-  assert.ok(close, 'one rule for the three');
+  const close = css.match(/(?:^|\})\.toast-close,\.catch-dismiss,#discovery-cancel,#dismiss-warnings\{([^}]*)\}/)?.[1];
+  assert.ok(close, 'one rule for the four');
+  assert.doesNotMatch(css, /\.startup-notice>\.icon-button\{/, 'the startup notice sizes no × of its own');
   for (const part of [/border:0/, /background:transparent/, /border-radius:50%/, /color:inherit/, /opacity:0\.6/])
     assert.match(close, part);
   assert.doesNotMatch(close, /position:absolute/);
   assert.doesNotMatch(close, /pointer-events/, 'a quiet × still takes a press');
   assert.match(
     css,
-    /:is\(\.toast>span,\.catch-card,\.discovery-target\):is\(:hover,:focus-within\) ?:is\(\.toast-close,\.catch-dismiss,#discovery-cancel\)\{opacity:1;?\}/,
+    /:is\(\.toast>span,\.catch-card,\.discovery-target,\.startup-notice\):is\(:hover,:focus-within\) ?:is\(\.toast-close,\.catch-dismiss,#discovery-cancel,#dismiss-warnings\)\{opacity:1;?\}/,
   );
   // The × sits at the line's end, where the padding would be.
   assert.match(css.match(/(?:^|\})\.toast>span\{([^}]*)\}/)[1], /padding:6px 4px 6px 16px/);
@@ -546,7 +551,7 @@ test("the album's Close keeps an edge on the wooden cover", async () => {
 test("a notice's Close is large enough to touch", async () => {
   assert.match(
     await styles(),
-    /@media ?\(pointer:coarse\)\{\.toast-close,\.catch-dismiss,#discovery-cancel\{width:44px;height:44px;opacity:1;?\}/,
+    /@media ?\(pointer:coarse\)\{\.toast-close,\.catch-dismiss,#discovery-cancel,#dismiss-warnings\{width:44px;height:44px;opacity:1;?\}/,
   );
 });
 
@@ -1778,15 +1783,21 @@ test('the select chevron and another friend in a group chat take the paper colou
   assert.match(remap, /--peer-ink:var\(--garden-/);
 });
 
+// A dropdown is a small thing over the yard, like a message, not a room of its own: it wears the
+// messages' thin rim (the frame rule below lists it), and every menu's choice has one corner, the
+// paper's inner curve (14px less the 2px rim and the 6px padding).
 test("a menu opened from a control is the yard menu's paper in wood", async () => {
   const css = await styles();
-  for (const menu of ['\\.pop-menu', '\\.companion-chips', '\\.tree-menu']) {
+  for (const menu of ['\\.pop-menu', '\\.companion-chips', '\\.tree-menu', '\\.yard-context-menu']) {
     const rule = css.match(new RegExp(`(?:^|})${menu}\\{([^}]*)\\}`))?.[1] || '';
-    assert.match(rule, /border:var\(--garden-frame-border\)/, menu);
-    assert.match(rule, /background:var\(--garden-frame\)/, menu);
-    assert.match(rule, /border-radius:var\(--radius-garden\)/, menu);
+    assert.doesNotMatch(rule, /border:|background:|box-shadow:/, menu);
   }
-  assert.match(css, /\.pop-menu \[role="menuitem"\]\{[^}]*border-radius:10px/);
+  for (const item of [
+    /(?:^|\})\.pop-menu \[role="menuitem"\]\{([^}]*)\}/,
+    /(?:^|\})\.tree-menu \[role="menuitemradio"\]\{([^}]*)\}/,
+    /(?:^|\})\.yard-context-menu>button\{([^}]*)\}/,
+  ])
+    assert.match(css.match(item)?.[1] || '', /border-radius:var\(--radius-card\)/, String(item));
   assert.match(
     css,
     /\.pop-menu \[role="menuitem"\]:hover:not\(:disabled\),[^{]*\{[^}]*background:var\(--garden-hover\)/,
@@ -1832,6 +1843,9 @@ test('a friend to bring into the talk is a pill large enough to press, filled wh
   const chip = css.match(/\.companion-chips>\.detect-chip\{([^}]*)\}/)?.[1] || '';
   assert.match(chip, /min-height:28px/);
   assert.match(chip, /border-radius:var\(--radius-pill\)/);
+  // The one line every small pill on paper wears (a find's tags, a friend's facts).
+  assert.match(chip, /border:1px solid var\(--garden-line\)/);
+  assert.match(css.match(/(?:^|\})\.fact-chip\{([^}]*)\}/)?.[1] || '', /border-radius:var\(--radius-pill\)/);
   const on = css.match(/\.companion-chips>\.detect-chip\[aria-pressed="true"\]\{([^}]*)\}/)?.[1] || '';
   assert.match(on, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
 });
