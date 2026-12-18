@@ -10,7 +10,7 @@ import { loadArt } from '../yard/art.js';
 import { giftKind } from '../yard/catalog.js';
 import { dressLayers } from '../yard/dress-layers.js';
 import { decorName, drawHeld, findOutKind, heldArt } from '../yard/find-out.js';
-import { grandLayers, RISE_MS } from '../yard/grand-tree.js';
+import { grandLayers, grandNameKey, nightLook, RISE_MS } from '../yard/grand-tree.js';
 import { drawTreeOrnaments, ornamentArts } from '../yard/ornaments.js';
 
 /** The drawings a gift of `kind` needs out on the desktop: its own, then what it can wear and its
@@ -19,7 +19,7 @@ export function wearArt(kind) {
   const gift = giftKind(kind);
   if (!gift) return [];
   // A find out has no drawing of its own (find-out.js heldArt loads the find's).
-  return [gift.art, ...(gift.dress || []).map(part => part.art), ...(gift.night ? [gift.night.art] : [])].filter(
+  return [gift.art, ...(gift.dress || []).map(part => part.art), ...(gift.night ? [nightLook(kind).art] : [])].filter(
     Boolean,
   );
 }
@@ -36,19 +36,19 @@ async function showHeld(view, holds) {
   view.button.setAttribute('aria-label', view.button.title);
 }
 
-// The tree stands grand while `grand` (the yard said so: christmas-night.js tells the backend, which
-// tells this window). Out here when the night begins, it is grand at once; turning grand while out,
+// A little tree stands grand while `grand` (the yard said so: christmas-night.js tells the backend,
+// which tells this window). Out here when the night begins, it is grand at once; turning grand while out,
 // it grows as in the yard, or crossfades with reduced motion.
 function standGrand(view, grand) {
   const was = view.grand;
   view.grand = grand;
   if (was === grand || (was === undefined && !grand)) return;
   const button = view.button;
-  if (grand) grandLayers(button);
+  if (grand) grandLayers(button, view.kind);
   clearTimeout(view.riseTimer);
   button.classList.remove('xmas-rise');
   button.classList.toggle('xmas-grand', grand);
-  button.title = t(grand ? 'decor.kind_xmas_tree_grand' : 'decor.kind_xmas_tree');
+  button.title = t(grand ? grandNameKey(view.kind) : `decor.kind_${view.kind}`);
   button.setAttribute('aria-label', button.title);
   if (grand && was === false && !reduced.matches) {
     button.classList.add('xmas-rise');
@@ -74,8 +74,8 @@ export function wear(view, garden, now = new Date(), night = []) {
       view.dressLayer.innerHTML = dressLayers(view.kind, dress);
     }
   }
+  if (giftKind(view.kind)?.night) standGrand(view, night.includes(view.kind));
   if (view.kind !== 'xmas_tree') return;
-  standGrand(view, night.includes('xmas_tree'));
   drawTreeOrnaments(view.button, garden, now);
   // Drawn at once as tinted baubles, then again with the finds inside once their drawings are in
   // (ornaments.js keys a tree's layer by its drawings' sizes, so a drawing already in changes nothing).

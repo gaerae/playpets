@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { list } from '../src/core/i18n.js';
 import { data, setData, setGame, views } from '../src/core/state.js';
-import { idleChatter, momentRemark, remark } from '../src/yard/remarks.js';
+import { idleChatter, momentRemark, noteSeen, remark } from '../src/yard/remarks.js';
 import { MOMENTS } from '../src/yard/sky-moments.js';
 import { scene } from '../src/yard/world.js';
 import { useWorlds } from '../src/yard/worlds.js';
@@ -157,4 +157,67 @@ test("a moment's line is not talked over by the weather that brought it", t => {
   remark();
   t.mock.timers.tick(3000);
   assert.equal(friend.bubble.hidden, false, 'the weather is remarked on again once the moment has been pointed out');
+});
+
+// A friend brings up what the sky did last time, once, on its first quiet word of a later day
+// (src/yard/memories.js).
+test('a friend remembers the rainbow from last time, once, on a later day', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: new Date(2026, 6, 1, 12).getTime() });
+  t.mock.method(Math, 'random', () => 0.1);
+  const previous = { ...scene },
+    before = data;
+  setData({ ...data, limits: { bondLevels: [0, 10, 20, 30, 40] } });
+  views.clear();
+  const friend = { pet: { id: 'rememberer' }, bubble: { hidden: true } };
+  views.set('rememberer', friend);
+  Object.assign(scene, { world: 'woodland', weather: 'clear', period: 'day', event: null });
+  t.after(() => {
+    setData(before);
+    Object.assign(scene, previous);
+    views.clear();
+  });
+  noteSeen('rainbow');
+  t.mock.timers.setTime(new Date(2026, 6, 2, 12).getTime());
+  // The first call may only set when chatter is next due; the second is past any wait.
+  idleChatter(50_000_000);
+  idleChatter(50_200_000);
+  assert.ok(list('memory.rainbow').includes(friend.bubble.textContent), friend.bubble.textContent);
+  friend.bubble.hidden = true;
+  idleChatter(50_400_000);
+  assert.ok(!list('memory.rainbow').includes(friend.bubble.textContent), 'said once');
+});
+
+// Only what someone could see is remembered: a minimized or hidden yard (core/seen.js, which knows
+// that WebView2 keeps a minimized page "visible") keeps no memory of its weather.
+test('weather while nobody sees the yard is not remembered', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: new Date(2026, 7, 1, 12).getTime() });
+  t.mock.method(Math, 'random', () => 0.1);
+  const previous = { ...scene },
+    before = data,
+    hadDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  setData({ ...data, limits: { bondLevels: [0, 10, 20, 30, 40] } });
+  views.clear();
+  const friend = { pet: { id: 'unseen' }, bubble: { hidden: true } };
+  views.set('unseen', friend);
+  Object.assign(scene, { world: 'woodland', weather: 'clear', period: 'day', event: null });
+  t.after(() => {
+    setData(before);
+    Object.assign(scene, previous);
+    views.clear();
+  });
+  // The backend's word that the window is minimized, while the page itself still reads visible.
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: { hidden: false, documentElement: { hasAttribute: name => name === 'data-unseen' } },
+  });
+  try {
+    noteSeen('meteors');
+  } finally {
+    if (hadDocument) Object.defineProperty(globalThis, 'document', hadDocument);
+    else delete globalThis.document;
+  }
+  t.mock.timers.setTime(new Date(2026, 7, 2, 12).getTime());
+  idleChatter(60_000_000);
+  idleChatter(60_200_000);
+  assert.ok(!list('memory.meteors').includes(friend.bubble.textContent), friend.bubble.textContent);
 });

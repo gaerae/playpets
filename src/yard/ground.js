@@ -2,7 +2,7 @@
 import { clamp } from '../core/math.js';
 import { data } from '../core/state.js';
 import { giftKind, treeKind, treeSize } from './catalog.js';
-import { christmasNight, decorShown, yardSeason } from './decor-shown.js';
+import { decorShown, grandKinds, yardSeason } from './decor-shown.js';
 import { projectFootprint, treeStage } from './discovery-rules.js';
 import { environmentLake } from './environment.js';
 import { decorFloor, depthScaleAt, EDGE, field, hasEdge, propZoom, topAt } from './field.js';
@@ -48,9 +48,9 @@ export function buildGroundProfile({
   topAt = null,
   // The lowest a gift goes at a yard x (field.js decorFloor), where the field begins higher; else giftFloor.
   giftFloorAt = null,
-  // Whether the Christmas tree stands grand (decor-shown.js christmasNight): it takes the grand
-  // tree's ground.
-  grandTree = false,
+  // The little trees that stand grand (decor-shown.js grandKinds): each takes its grand drawing's
+  // ground.
+  grand = [],
 }) {
   const profile = {
     soil: world?.capabilities?.soil ?? world?.capabilities?.sky !== false,
@@ -150,7 +150,7 @@ export function buildGroundProfile({
       // Drawn as decor.js places it: one friends stand on stays on the field.
       at = foot({ x: item.x, y: Math.min(item.y, gift?.stand === 'on' ? 1 : floorAt(item.x)) }),
       small = giftDimensions(item.kind, item.holds),
-      size = grandTree && item.kind === 'xmas_tree' ? grandBox(small.w, small.h, small.foot) : small,
+      size = grand.includes(item.kind) ? grandBox(small.w, small.h, small.foot, item.kind) : small,
       depth = depthScaleAt(at.x, at.y),
       w = size.w * depth,
       h = size.h * depth,
@@ -194,6 +194,6 @@ export function groundProfile({ skipTreeId = null, garden = data.garden, now = D
     season: yardSeason(scene),
     topAt: hasEdge() ? topAt : null,
     giftFloorAt: hasEdge() ? decorFloor : null,
-    grandTree: christmasNight(scene, garden?.decor || [], new Date(now)),
+    grand: grandKinds(scene, garden?.decor || [], new Date(now)),
   });
 }

@@ -305,3 +305,28 @@ test('the seed tool put away leaves no mark on the yard', t => {
   assert.notEqual(state.aiming, 'seed');
   assert.equal($('discovery-marker').hidden, true);
 });
+
+// The spot under the pointer is the size of what goes there, in the yard as it is: a small window
+// shrinks the friends and the trees, so it shrinks the turned soil too, for a dig as for a sapling or a
+// seed. Held at its large size it stood bigger than the friend beside it.
+test('the marked spot shrinks with the yard for every ground tool', t => {
+  const { $, hover } = yard(t, { saplings: { maple: 1 }, seeds: 2 });
+  const zoomFor = (tool, width, height) => {
+    $('yard').getBoundingClientRect = () => ({ width, height, left: 0, top: 0 });
+    measureYard();
+    if (tool === 'seed') document.getElementById('plant-tool').onclick({ detail: 1 });
+    else beginDiscovery(tool);
+    hover(width / 2, height * 0.88);
+    assert.equal($('discovery-marker').hidden, false, `${tool} at ${width}×${height}`);
+    const zoom = Number($('discovery-marker').style['--zoom']);
+    cancelDiscovery();
+    setAimingMode(false);
+    return zoom;
+  };
+  for (const tool of ['dig', 'tree', 'seed']) {
+    const large = zoomFor(tool, 1000, 700),
+      small = zoomFor(tool, 420, 300);
+    assert.ok(large > 0 && small > 0, `${tool} has no zoom (${large}, ${small})`);
+    assert.ok(small < large * 0.75, `${tool} keeps its size in a small yard (${large} → ${small})`);
+  }
+});

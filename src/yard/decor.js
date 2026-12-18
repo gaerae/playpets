@@ -38,7 +38,7 @@ import {
   yardToDecor,
 } from './field.js';
 import { decorName, drawHeld, findOutEffects, findOutKind, visitLines } from './find-out.js';
-import { grandBox } from './grand-tree.js';
+import { contactShade, grandBox, grandNameKey } from './grand-tree.js';
 import { FIRST_GIFT, GIFT_WAIT, giftDue, giftWait, localDay, packetLine } from './growth.js';
 import { giftLayers, poke, quietLook, showLamp } from './poke.js';
 import { answer } from './press-answer.js';
@@ -73,9 +73,8 @@ const ARRIVE_MS = 600;
 /** Marks a gift as just come, so its next drawing pops it into place. */
 export const markFresh = id => fresh.add(id);
 const kindName = kind => t(`decor.kind_${kind}`);
-// The name a gift goes by as drawn now: the Christmas tree is called grand while it stands grand.
-const shownName = (kind, button) =>
-  button.classList.contains('xmas-grand') ? t(`decor.kind_${kind}_grand`) : kindName(kind);
+// The name a gift goes by as drawn now: a little tree standing grand goes by its grand name.
+const shownName = (kind, button) => (button.classList.contains('xmas-grand') ? t(grandNameKey(kind)) : kindName(kind));
 // Called at the end of every drawing of the gifts (setupDecor).
 let afterDrawing = () => {};
 // What a press on a kind does instead of sending a friend over (setupDecor): kind -> (id) => void,
@@ -126,8 +125,8 @@ const drawnPlace = (kind, point, holds) => {
 };
 function position(v, x, y) {
   const at = placement(v.kind, { x, y }, v.holds),
-    // Standing grand on Christmas night, the tree covers friends by the grand drawing.
-    drawn = v.button.classList.contains('xmas-grand') ? grandBox(at.w, at.h, at.foot) : null;
+    // Standing grand on Christmas night, a tree covers friends by its grand drawing.
+    drawn = v.button.classList.contains('xmas-grand') ? grandBox(at.w, at.h, at.foot, v.kind) : null;
   setDown(v.button, at.x, at.y, at.w, at.h, flat(v.kind) ? 0 : depthAt(at.y), at.foot, drawn);
   return at;
 }
@@ -145,14 +144,7 @@ function create(d) {
   // A drawing with no ground of its own stands on a contact shade, under it (garden.css); one on
   // spread feet has a small dark one under each foot, over a wide soft one under it all.
   if (gift?.shade) {
-    const shade = document.createElement('span'),
-      [w, h, y, x] = gift.shade;
-    shade.className = gift.feet ? 'decor-shade wide' : 'decor-shade';
-    shade.style.setProperty('--shade-w', String(w));
-    shade.style.setProperty('--shade-h', String(h));
-    shade.style.setProperty('--shade-y', String(y));
-    // A foot off the middle of the drawing (a kite's stand) keeps its shade under it.
-    if (x !== undefined) shade.style.setProperty('--shade-x', String(x));
+    const shade = contactShade(gift.shade, !!gift.feet);
     const feet = (gift.feet || []).map(([fx, fy, fw]) => {
       const foot = document.createElement('span');
       foot.className = 'decor-foot';

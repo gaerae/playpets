@@ -34,7 +34,8 @@ import { between, percent, pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
 import { $, call, data, forget, recall, remember, views } from '../core/state.js';
 import { artSvg } from './art.js';
-import { christmasNight, decorShown, yardSeason } from './decor-shown.js';
+import { GIFTS } from './catalog.js';
+import { christmasNight, decorShown, grandKinds, yardSeason } from './decor-shown.js';
 import { renderDecor, shownDecor } from './decor.js';
 import { petHeight, sizeOf } from './field.js';
 import { GLINTS, grandLayers, RISE_MS, treeSizes as sizes } from './grand-tree.js';
@@ -82,17 +83,21 @@ const MOTE_JITTER = 0.04,
   MOTES_MS = MOTE_DELAY[1] + MOTE_FALL[1];
 
 let seen = () => true;
-// The tree's button while it stands grand, and the timer that ends its change. `calmSeen`: this page
-// saw the tree out and small since it last grew, so the night coming together now is new to it.
-let grand = null,
-  riseTimer = null,
-  calmSeen = false;
-// Whether the backend was last told the tree stands grand (null: not told yet, or the telling failed).
+// Each little tree's button while it stands grand, by kind, and the timers that end their change.
+// `calmSeen`: the kinds this page saw out and small since they last grew, so the night coming
+// together now is new to them.
+const grands = new Map(),
+  riseTimers = new Map(),
+  calmSeen = new Set();
+// The Christmas tree's button while it stands grand: the sleigh is its own.
+const grand = () => grands.get('xmas_tree');
+// What the backend was last told stands grand, as a key (null: not told yet, or the telling failed).
 let toldGrand = null;
-// The glint chain: the wait for the next run, the timers of the run that glints, and the bulb the
-// last run began on; each button's layer and its glint nodes.
+// The glint chain: the wait for the next run, the timers of the run that glints, the tree it glints
+// on and the bulb the last run began on; each button's layer, its glint nodes and its kind.
 let glintTimer = null,
   runTimers = [],
+  runOn = null,
   lastBulb = -1;
 const sparkles = new WeakMap();
 // The sleigh: the wait before it, the timers of its crossing, and what the crossing has changed
@@ -108,8 +113,8 @@ let sleighWait = null,
   dust = null,
   glow = null,
   waver = null;
-// The warm light that blooms round the tree while it grows (garden.css .xmas-bloom).
-let bloom = null;
+// The warm light that blooms round each tree while it grows (garden.css .xmas-bloom), by kind.
+const blooms = new Map();
 // The lit tree's own light in the yard (garden.css): its bulbs in three warm groups that twinkle in
 // turn, each bulb a soft glow this share of the drawing's width across, and gold flecks round it.
 const LIGHTS = ['#ffd27a', '#ffb08f', '#fff0c8'],
@@ -145,16 +150,16 @@ export function nightOf(date) {
 
 // The grand tree's layers in the tree's button (grand-tree.js), taking no presses but through the
 // tree-shaped handle ornaments.js adds; its glint nodes are kept for the glints.
-function layers(button) {
-  const layer = grandLayers(button);
+function layers(button, kind) {
+  const layer = grandLayers(button, kind);
   if (sparkles.has(button)) return;
-  sparkles.set(button, { layer, glints: [...layer.children].filter(c => c.classList?.contains('xmas-glint')) });
-  yardLight(layer);
+  sparkles.set(button, { kind, layer, glints: [...layer.children].filter(c => c.classList?.contains('xmas-glint')) });
+  yardLight(layer, kind);
 }
 // What only the yard's lit tree has (the desktop's stays still): a halo behind it, its bulbs
 // glowing in three warm groups, and the flecks; garden.css breathes and twinkles them.
-function yardLight(layer) {
-  const { big, night } = sizes(),
+function yardLight(layer, kind) {
+  const { big, night } = sizes(kind),
     across = BULB_R * 100,
     down = (BULB_R * 100 * big[0]) / big[1],
     lights = span('xmas-lights'),
@@ -175,35 +180,37 @@ function yardLight(layer) {
   layer.append(lights, flecks);
 }
 
-// While the tree grows, a warm light blooms round it, over the snow and the friends near it.
-function bloomAt(at) {
-  const { small, big } = sizes(),
+// While a tree grows, a warm light blooms round it, over the snow and the friends near it.
+function bloomAt(at, kind) {
+  const { small, big } = sizes(kind),
     h = (at.h * big[1]) / small[1];
-  endBloom();
-  bloom = span('xmas-bloom');
+  endBloom(kind);
+  const bloom = span('xmas-bloom');
   bloom.setAttribute('aria-hidden', 'true');
   bloom.style.left = `${Math.round(at.x)}px`;
   bloom.style.top = `${Math.round(at.y - h * 0.4)}px`;
   bloom.style.width = `${Math.round(h * 2.6)}px`;
+  blooms.set(kind, bloom);
   $('yard')?.append(bloom);
 }
-function endBloom() {
-  bloom?.remove();
-  bloom = null;
+function endBloom(kind) {
+  blooms.get(kind)?.remove();
+  blooms.delete(kind);
 }
-// The backend hears whether the tree stands grand, so the desktop's tree does too; told once per
-// change, and again at the next check when a telling failed.
-function tellDesktop(on) {
-  if (toldGrand === on) return;
-  toldGrand = on;
-  call('decorNight', on ? ['xmas_tree'] : []).catch(() => {
-    if (toldGrand === on) toldGrand = null;
+// The backend hears which trees stand grand, so the desktop's trees do too; told once per change,
+// and again at the next check when a telling failed.
+function tellDesktop(kinds) {
+  const key = kinds.join();
+  if (toldGrand === key) return;
+  toldGrand = key;
+  call('decorNight', kinds).catch(() => {
+    if (toldGrand === key) toldGrand = null;
   });
 }
 
-// Free friends near the tree look up at its star; a sheet with no look rows waves instead.
-function lookUp(at) {
-  const { small, big, night } = sizes(),
+// Free friends near a tree look up at its star; a sheet with no look rows waves instead.
+function lookUp(at, kind) {
+  const { small, big, night } = sizes(kind),
     w = (at.w * big[0]) / small[0],
     h = (at.h * big[1]) / small[1],
     star = { x: at.x - w / 2 + night.star[0] * w, y: at.y - h + night.star[1] * h };
@@ -220,7 +227,8 @@ function lookUp(at) {
 function endRun() {
   for (const timer of runTimers) clearTimeout(timer);
   runTimers = [];
-  const lit = grand && sparkles.get(grand);
+  const lit = runOn && sparkles.get(runOn);
+  runOn = null;
   if (!lit) return;
   for (const node of lit.glints) node.classList.remove('glinting');
   lit.layer.classList.remove('shimmer');
@@ -238,14 +246,19 @@ function runBulbs(n) {
   while (picked.length < GLINTS) picked.push((picked.at(-1) + 2 + Math.floor(Math.random() * 3)) % n);
   return picked;
 }
-// One run of glints, and the timer for the next one; a single wait at a time.
+// The grand trees settled from their change, the ones a glint can light.
+const settled = () => [...grands.values()].filter(b => !b.classList.contains('xmas-rise'));
+// One run of glints on one of the settled grand trees, and the timer for the next one; a single wait
+// at a time, shorter with more trees, so each still glints about as often as one tree alone.
 function glintLater() {
-  const gap = between(Math.random, GLINT_GAP);
+  const gap = between(Math.random, GLINT_GAP) / Math.max(1, settled().length);
   glintTimer = setTimeout(() => {
-    const lit = grand && sparkles.get(grand);
+    const button = pick(settled()),
+      lit = button && sparkles.get(button);
     if (!lit?.glints.length || reduced.matches || document.hidden || !seen()) return stopGlints();
     endRun();
-    const { bulbs } = sizes().night;
+    runOn = button;
+    const { bulbs } = sizes(lit.kind).night;
     lit.layer.classList.add('shimmer');
     runBulbs(bulbs.length).forEach((bulb, i) => {
       const node = lit.glints[i % lit.glints.length],
@@ -302,7 +315,7 @@ const later = (ms, step) => sleighTimers.push(setTimeout(step, ms));
 // being put away is still in the garden but not in the yard.
 function sleighGuests(now) {
   const { guests } = sizes().night;
-  if (!grand || !sleighReady(scene, data.garden?.decor || [], now, guests)) return null;
+  if (!grand() || !sleighReady(scene, data.garden?.decor || [], now, guests)) return null;
   const buttons = guests.map(kind => shownDecor(kind)?.button);
   return buttons.every(Boolean) ? buttons : null;
 }
@@ -314,7 +327,7 @@ function lookUpAt(button) {
 // Gold drifts down from the star, each mote on one of three swaying paths, in one of three sizes,
 // with its own wait and pace.
 function dropMotes() {
-  const layer = grand?.querySelector('.xmas-night');
+  const layer = grand()?.querySelector('.xmas-night');
   if (!layer) return;
   const [x, y] = sizes().night.star,
     jitter = () => (Math.random() * 2 - 1) * MOTE_JITTER,
@@ -383,7 +396,7 @@ export function callSleigh() {
     guests = sleighGuests(now);
   if (!guests || document.hidden || !seen()) return false;
   // Flying, or on its way once the tree has grown: the press is taken and starts nothing more.
-  if (crossing || grand.classList.contains('xmas-rise')) return true;
+  if (crossing || grand().classList.contains('xmas-rise')) return true;
   clearTimeout(sleighWait);
   sleighWait = null;
   const tonight = nightOf(now);
@@ -396,7 +409,7 @@ export function callSleigh() {
 // Waits for the sleigh when it can fly tonight and has not; ends it the moment it cannot.
 function sleighCheck(now) {
   if (!sleighGuests(now)) return stopSleigh();
-  if (grand.classList.contains('xmas-rise') || sleighWait || crossing || recall(SLEIGH_KEY) === nightOf(now)) return;
+  if (grand().classList.contains('xmas-rise') || sleighWait || crossing || recall(SLEIGH_KEY) === nightOf(now)) return;
   sleighWait = setTimeout(() => {
     sleighWait = null;
     const at = new Date(),
@@ -483,74 +496,85 @@ function starRoom(box) {
   return [share(at.left - yard.left, -1), share(yard.right - at.left, 1)];
 }
 
-// The tree goes back to small at once (its classes' transitions make it a crossfade).
-function calm() {
-  stopSleigh();
-  stopGlints();
-  clearTimeout(riseTimer);
-  riseTimer = null;
-  endBloom();
-  grand?.classList.remove('xmas-grand', 'xmas-rise');
-  grand = null;
+// A tree goes back to small at once (its classes' transitions make it a crossfade); the sleigh goes
+// with the Christmas tree, and the glints with the last tree.
+function calm(kind) {
+  if (kind === 'xmas_tree') stopSleigh();
+  const button = grands.get(kind);
+  if (button && button === runOn) endRun();
+  clearTimeout(riseTimers.get(kind));
+  riseTimers.delete(kind);
+  endBloom(kind);
+  button?.classList.remove('xmas-grand', 'xmas-rise');
+  grands.delete(kind);
+  if (!grands.size) stopGlints();
+}
+// The little tree `kind` (`found`, as decor.js shownDecor gives it) stands grand; it grows when the
+// night is `fresh` to it and motion is not reduced.
+function grow(kind, found, fresh) {
+  const button = found.button;
+  layers(button, kind);
+  calmSeen.delete(kind);
+  grands.set(kind, button);
+  button.classList.add('xmas-grand');
+  if (!fresh || reduced.matches) return;
+  button.classList.add('xmas-rise');
+  lookUp(found.at, kind);
+  bloomAt(found.at, kind);
+  riseTimers.set(
+    kind,
+    setTimeout(() => {
+      riseTimers.delete(kind);
+      endBloom(kind);
+      button.classList.remove('xmas-rise');
+      christmasNightCheck();
+    }, RISE_MS),
+  );
 }
 
-/** Brings the tree in line with Christmas night: safe to call at any time, as often as needed. */
+/** Brings the little trees in line with the night: on a snowy winter evening or night each one out
+ * stands grand (decor-shown.js grandKinds). Safe to call at any time, as often as needed. */
 export function christmasNightCheck() {
   const now = new Date(),
-    night = christmasNight(scene, data.garden?.decor || [], now);
+    kinds = grandKinds(scene, data.garden?.decor || [], now);
   // The desktop is not hidden with the window.
-  tellDesktop(night);
+  tellDesktop(kinds);
   if (document.hidden || !seen()) {
     stopSleigh();
     return stopGlints();
   }
-  const found = shownDecor('xmas_tree'),
-    on = !!found && night;
-  // Put away, or replaced: the old button lets go, and is named small again for Undo.
-  if (grand && grand !== found?.button) {
-    calm();
-    renderDecor();
+  let changed = false;
+  // Put away, replaced, or the night over: the old button lets go, and is named small again (for Undo).
+  for (const [kind, button] of grands) {
+    if (kinds.includes(kind) && shownDecor(kind)?.button === button) continue;
+    calm(kind);
+    changed = true;
   }
-  if (found && !on) calmSeen = true;
-  if (on && !grand) {
-    const button = found.button,
-      tonight = nightOf(now),
-      // New to this page: a new night, or one called up again after it was seen small.
-      fresh = recall(NIGHT_KEY) !== tonight || calmSeen,
-      rise = fresh && !reduced.matches;
-    layers(button);
+  for (const gift of GIFTS) if (gift.night && !kinds.includes(gift.id) && shownDecor(gift.id)) calmSeen.add(gift.id);
+  const tonight = nightOf(now),
+    // New to this page: a new night, or one called up again after a tree was seen small.
+    newNight = recall(NIGHT_KEY) !== tonight;
+  for (const kind of kinds) {
+    const found = !grands.has(kind) && shownDecor(kind);
+    if (!found) continue;
+    const fresh = newNight || calmSeen.has(kind);
+    // Each time the Christmas tree grows, the sleigh may cross the moon once more.
+    if (fresh && kind === 'xmas_tree') forget(SLEIGH_KEY);
+    grow(kind, found, fresh);
     remember(NIGHT_KEY, tonight);
-    // Each time the tree grows, the sleigh may cross the moon once more.
-    if (fresh) forget(SLEIGH_KEY);
-    calmSeen = false;
-    grand = button;
-    button.classList.add('xmas-grand');
-    if (rise) {
-      button.classList.add('xmas-rise');
-      lookUp(found.at);
-      bloomAt(found.at);
-      riseTimer = setTimeout(() => {
-        riseTimer = null;
-        endBloom();
-        button.classList.remove('xmas-rise');
-        christmasNightCheck();
-      }, RISE_MS);
-    }
-    // Named grand now; the check this drawing runs finds nothing left to change.
-    renderDecor();
-  } else if (!on && grand) {
-    calm();
-    renderDecor();
+    changed = true;
   }
-  // Standing grand and settled (not mid-change) with no chain yet: begin the glints.
-  if (grand && !grand.classList.contains('xmas-rise')) startGlints();
+  // Named for how they stand now; the check this drawing runs finds nothing left to change.
+  if (changed) renderDecor();
+  // A tree standing grand and settled (not mid-change) with no chain yet: begin the glints.
+  if (settled().length) startGlints();
   sleighCheck(now);
 }
 
 /** Christmas night follows the window: `seen` says whether the app shows it (app.js). */
 export function setupChristmasNight({ seen: shows = () => true } = {}) {
   seen = shows;
-  calmSeen = false;
+  calmSeen.clear();
   toldGrand = null;
   document.addEventListener('visibilitychange', christmasNightCheck);
 }

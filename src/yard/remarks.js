@@ -1,14 +1,17 @@
 // What friends say on their own, without an AI: a word now and then about the hour and the weather,
-// a remark when the weather changes, and (level 5, bond.js) something for the person. The lines
-// are the string tables' (chatter.*, bond.dear and its lines for each relationship), chosen by
-// scene.js chatterFor and voice.js lineFor.
+// a remark when the weather changes, once on a later day what the sky did last time (memories.js),
+// and (level 5, bond.js) something for the person. The lines are the string tables' (chatter.*,
+// memory.*, bond.dear and its lines for each relationship), chosen by scene.js chatterFor and
+// voice.js lineFor.
 
 import { list } from '../core/i18n.js';
 import { between, pick, shuffle } from '../core/math.js';
-import { data, game, views } from '../core/state.js';
+import { unseen } from '../core/seen.js';
+import { data, game, ownsWebview, recall, remember, views } from '../core/state.js';
 import { stateOf } from '../core/status.js';
 import { cadence } from '../core/ticker.js';
 import { levelOf } from './bond.js';
+import { createMemories } from './memories.js';
 import { chatterFor } from './scene.js';
 import { bubble } from './views.js';
 import { lineFor } from './voice.js';
@@ -16,6 +19,17 @@ import { scene } from './world.js';
 import { worldAllows, worldFor } from './worlds.js';
 
 const remarkTimers = new Set();
+// Kept in the webview's storage only when it is this data folder's own (state.js ownsWebview): a
+// test data folder shares the installed app's, and only remembers while it runs.
+const memories = createMemories({
+  get: key => (ownsWebview() ? recall(key) : null),
+  set: (key, value) => ownsWebview() && remember(key, value),
+});
+/** The yard shows `thing` (a sky moment, rain or snow) now: something to remember, if someone can
+ * see it (core/seen.js, which knows a minimized window is not seen). */
+export function noteSeen(thing) {
+  if (!(globalThis.document && unseen())) memories.saw(thing, Date.now());
+}
 // A moment's line on its way (momentRemark): the weather that brought the moment waits for it.
 let pointing = null;
 /** A place change cancels remarks queued for its previous weather. */
@@ -93,6 +107,12 @@ export function idleChatter(now) {
   const quiet = [...views.values()].filter(v => v.bubble.hidden && !v.drag && stateOf(data, v.pet.id) === 'idle');
   if (!quiet.length) return;
   const v = pick(quiet);
+  // What the sky did last time, once, on a later day.
+  const memory = memories.toSay(Date.now());
+  if (memory) {
+    memories.said(Date.now());
+    return bubble(v, pick(list(`memory.${memory}`)), 3500);
+  }
   // The closest friends (level 5, bond.js) now and then say something to the person instead, and
   // during a seasonal event friends often talk about it.
   const dear = levelOf(v.pet.id) >= 5 && Math.random() < 0.35,

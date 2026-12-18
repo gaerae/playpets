@@ -162,6 +162,7 @@ const BUILT = [
   /^event\.[a-z]+\.(name|about|gift|lines)$/, // yard/festival.js, yard/remarks.js, panel/album.js
   /^season\.(spring|summer|autumn|winter)\.(came|about|lines)$/, // yard/festival.js seasonCame
   /^chatter\.(rainbow|sunshower|mist|snowlight|meteors)$/, // yard/remarks.js, one per sky moment
+  /^memory\.(rainbow|meteors|snowlight|sunshower|mist|snow|rain)$/, // yard/remarks.js, memories.js MEMORABLE
   /^bond\.(level_[1-5]|unlock_[2-5])$/, // yard/bond.js, panel/friend.js
   /^bond\.(welcome|up_line|dear)_(partner|senior|junior)$/, // yard/bond.js lineFor
   /^pet\.call_me_(friend|partner|senior|junior)$/, // panel/friend-settings.js

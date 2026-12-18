@@ -5,15 +5,17 @@ import { onDensityChange } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { dropdown } from '../core/menu.js';
 import { isSeason, selectedSeason, systemSouth } from '../core/season.js';
+import { unseen } from '../core/seen.js';
 import { reduced } from '../core/sprites.js';
 import { $, call, data, forget, ownsWebview, recall, remember, sceneValue } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
+import { showDay, windMark } from './days.js';
 import { createEasel } from './easel.js';
 import { byDate, eventStart, rainOf, sceneEvent } from './events.js';
 import { eventChanged, seasonCame } from './festival.js';
 import { fieldTop } from './field.js';
 import { clearRainbowEnd, placeRainbowEnd } from './rainbow-end.js';
-import { cancelRemarks, momentRemark, remark } from './remarks.js';
+import { cancelRemarks, momentRemark, noteSeen, remark } from './remarks.js';
 import {
   autoWeather,
   harvestMoon,
@@ -89,6 +91,8 @@ export function worldCaption(world, period, weather) {
 }
 // The season last handed to seasonCame, which is told only when it changes.
 let toldSeason = null;
+// The place last painted: a new one is repainted whole, so a new day's look may come with it.
+let paintedPlace = null;
 // Returns whether the weather changed.
 function paintScene() {
   const before = scene.weather,
@@ -132,8 +136,13 @@ function paintScene() {
     quiet: fullMoon && scene.period === 'night',
   });
   painting = false;
+  // A new day's look (days.js) comes only where nobody sees it change.
+  showDay(now.getTime(), paintedPlace !== scene.world || unseen());
+  paintedPlace = scene.world;
   // The weather the yard is dressed in: its own, or a moment's (a sunshower keeps the clear day).
   const looks = dressed ?? scene.weather;
+  // Rain or snow seen is something friends remember (remarks.js noteSeen).
+  if (worldAllows(scene.world, 'weather') && looks !== 'clear') noteSeen(looks);
   // The scene's own classes on the yard (scenery.css): only these are changed here; the others
   // belong to whoever sets them (aiming, playing, the catch hand, the rainbow).
   setMarks(yard, [
@@ -141,6 +150,8 @@ function paintScene() {
     `period-${scene.period}`,
     `weather-${looks}`,
     `season-${scene.season}`,
+    // the shown day's breeze (days.js)
+    windMark(),
     ...(event ? [`event-${event.id}`, ...(event.looks || []).map(look => `look-${look}`)] : []),
     // the event's own full moon and the nights either side, for the harvest moon's look
     ...(fullMoon ? ['moon-full'] : []),
@@ -211,7 +222,10 @@ function showMoment({ id, lasts, looks }, on) {
     if (!painting) paintScene();
   }
   if (!on) parts?.end();
-  else if (parts?.begin(lasts) ?? true) momentRemark(id, () => yard.classList.contains(mark));
+  else if (parts?.begin(lasts) ?? true) {
+    noteSeen(id);
+    momentRemark(id, () => yard.classList.contains(mark));
+  }
 }
 /** The season picked for the yard, or 'auto'. */
 export const chosenSeason = () => seasonChoice;

@@ -935,6 +935,10 @@
 .decor.xmas-grand:not(.xmas-rise) .xmas-hit {
   pointer-events: auto;
 }
+/* A big tree with a shade of its own (grand-tree.js) stands on it instead of the little one's. */
+.decor.xmas-grand:has(> .xmas-night > .decor-shade) > .decor-shade {
+  opacity: 0;
+}
 /* What a snowman wears and what a display holds (worn.css) scale with it as one when it is pointed
    at, chosen or dragged. */
 .decor:hover > :is(.dress-layers, .held-layer),
@@ -1493,12 +1497,31 @@
 .yard:not([data-soil="false"]) .plant.dragging:not([data-stage="seed"]) svg {
   animation-play-state: paused;
 }
+/* How far the day's breeze leans them (yard/days.js, the yard's wind-* mark): less on a still day,
+   more on a breezy one, never faster. Each wind is keyframes of its own (a variable in keyframes
+   would keep them off the compositor); the grass in the corners (scenery.css) follows them too. */
 @keyframes breeze {
   from {
     transform: skewX(-1.2deg);
   }
   to {
     transform: skewX(1.2deg);
+  }
+}
+@keyframes breeze-calm {
+  from {
+    transform: skewX(-0.66deg);
+  }
+  to {
+    transform: skewX(0.66deg);
+  }
+}
+@keyframes breeze-breezy {
+  from {
+    transform: skewX(-1.9deg);
+  }
+  to {
+    transform: skewX(1.9deg);
   }
 }
 @keyframes breeze-flower {
@@ -1509,6 +1532,37 @@
     transform: skewX(3deg);
   }
 }
+@keyframes breeze-flower-calm {
+  from {
+    transform: skewX(-2.2deg);
+  }
+  to {
+    transform: skewX(1.65deg);
+  }
+}
+@keyframes breeze-flower-breezy {
+  from {
+    transform: skewX(-6.4deg);
+  }
+  to {
+    transform: skewX(4.8deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yard.wind-calm:not([data-soil="false"]) .planted-tree svg {
+    animation-name: breeze-calm;
+  }
+  .yard.wind-breezy:not([data-soil="false"]) .planted-tree svg {
+    animation-name: breeze-breezy;
+  }
+  .yard.wind-calm:not([data-soil="false"]) .plant:not([data-stage="seed"]) svg {
+    animation-name: breeze-flower-calm;
+  }
+  .yard.wind-breezy:not([data-soil="false"]) .plant:not([data-stage="seed"]) svg {
+    animation-name: breeze-flower-breezy;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .yard:not([data-soil="false"]) .planted-tree svg,
   .yard:not([data-soil="false"]) .plant:not([data-stage="seed"]) svg {

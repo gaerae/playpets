@@ -159,7 +159,7 @@ function hang(layer, hanging, hooks, season) {
 
 /** Brings a Christmas tree's baubles in line with what hangs on it in `garden`: on the small
  * drawing in `button` (the yard's tree, or one out on the desktop), and on the grand one once the
- * yard has made it, with the grand tree's tree-shaped handle beside them. The yard runs it after
+ * yard has made it. The yard runs it after
  * every drawing of the gifts, after the Christmas night check. */
 export function drawTreeOrnaments(button, garden, now = new Date()) {
   if (!button) return;
@@ -171,5 +171,4 @@ export function drawTreeOrnaments(button, garden, now = new Date()) {
     night = button.querySelector('.xmas-night');
   if (!art || !night) return;
   hang(layerIn(art), hanging, gift.night.hooks, season);
-  if (!night.querySelector('.xmas-hit')) night.append(span('xmas-hit'));
 }

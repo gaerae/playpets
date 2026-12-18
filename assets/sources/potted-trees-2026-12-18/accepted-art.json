@@ -1,0 +1,31 @@
+{
+  "generated": "2026-12-18",
+  "tool": "Built-in image_gen imagegen, through the Codex CLI",
+  "sources": [
+    {
+      "name": "trees-potted",
+      "prompt": "Use case: stylized-concept. Asset type: production transparent game asset atlas for a cozy, cute, healing desktop pet game. Style: match the first reference image (four Christmas trees) EXACTLY: same softly sculpted miniature look, SMOOTH MATTE surfaces (NOT felt, NOT plush), soft painterly shading, key light from the UPPER LEFT, rounded silhouettes readable at small size. TRUE transparent alpha background with clean antialiased edges: NO painted background, NO haze, NO aura, NO bloom, NO glow halo, NO colored edge fringe, NO floor, NO cast shadow, NO snow mound, NO text. Light bulbs stay inside the silhouette. Landscape 1536x1024 canvas. Exactly TWO objects side by side, standing on the same baseline near the bottom, with a wide transparent gap, both complete and unclipped with generous padding: (1) LEFT: the GRAND coquette ribbon tree from the first reference (its second object: white snow-flocked fir, blush pink and cream satin bows, pearl garland, pearl and pale pink baubles, tiny warm fairy lights, one big blush pink satin bow on top) about 880 px tall INCLUDING its pot, now standing in a larger version of the SMALL ribbon tree's pot (the first object): the same cream fluted ceramic pot, same flutes, rim and colour, scaled up to suit the grand tree (about 190 px tall). (2) RIGHT: the GRAND pastel retro tree from the first reference (its fourth object: soft sage green fir with plush snow on the tiers, vintage glass baubles in blush pink, mint, butter yellow and lilac, small colourful bulbs, silver tinsel garland, pink vintage glass spire finial) about 880 px tall INCLUDING its pot, now standing in a larger version of the SMALL retro tree's pot (the third object): the same pastel striped tin bucket with its cream bow, scaled up to suit the grand tree (about 190 px tall). Keep the grand trees' designs, ornaments and proportions as in the reference; only the snow mound and trunk base are replaced by the pot.",
+      "references": [
+        "assets/sources/winter-decor-2026-11-21/trees-new.png, sha256 0ee1307aa652443cbfc19c2881fb76d55267592c882ab324b28bcd434bd3d9e1",
+        "assets/art/decor/props.png"
+      ],
+      "file": "trees-potted.png",
+      "sha256": "2394630ab1ab4f9c1f458575f8b0143dae108bd2ba5d1f88ab95ffd62e45f6c3",
+      "size": [1536, 1024],
+      "runtimeAtlas": "collection-extension/christmas-trees-3.png",
+      "acceptedIds": ["ribbon_tree_big", "retro_tree_big"],
+      "notes": "The grand ribbon and retro trees stand in larger versions of their small trees' pots instead of on a snow mound, as the Christmas tree stands in its pot; the small trees grow into them on Christmas night. One of two candidates, picked for the fuller trees. Their old drawings were cleared from collection-extension/christmas-trees-2.png."
+    }
+  ],
+  "processing": [
+    "As assets/sources/winter-decor-2026-11-21/accepted-art.json: alpha 1 or 2 anywhere, and alpha below 25 more than 6 px from the drawing (alpha 128 or more), set to 0,0,0,0.",
+    "Crops follow measured silhouettes (alpha above 24) with a 14-pixel margin, held inside the canvas; reproduce the wrappers with node scripts/pack-collection.mjs.",
+    "The night look's bulbs and top (catalog.json night) were measured on this drawing: warm bulb cores, spread by farthest-point picking."
+  ],
+  "measured": {
+    "christmas-trees-3": {
+      "ribbon_tree_big": [225, 48, 734, 1011],
+      "retro_tree_big": [818, 11, 1350, 1012]
+    }
+  }
+}

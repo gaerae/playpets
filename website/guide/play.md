@@ -65,8 +65,10 @@ Pick each one yourself, or leave it on **Auto**. Changes apply at once. On Auto,
 - Season and weather are separate. Snow in summer falls over the summer landscape and outfits; Clear in winter keeps the winter landscape. The indoor window and imported backgrounds work the same way.
 - Picking a season by hand can also call up a [seasonal event](#seasonal-events) on any day.
 - When the weather changes, one or two friends say a word about it, like "Rain!" or "Snowman time?". Left alone, friends talk to themselves in ways that fit the time of day.
+- Each day looks a little different: the clouds stand elsewhere, the breeze is stiller or livelier, and one kind of bird rests. The day changes at five in the morning.
+- On a later day, a friend may bring up a moment you saw last time, such as a rainbow or shooting stars. Each memory comes up once.
 
-### Weather moments
+### Weather moments {#weather-moments}
 
 | Moment | When | What to do |
 |---|---|---|
@@ -284,6 +286,7 @@ In Hill garden, Wild garden or Lakeside cottage, with the little Christmas tree 
 <SceneChips lang="en" :when="['season:winter', 'period:evening|night', 'weather:snow', 'gift:xmas_tree']" label="What it takes" />
 
 - The grand tree stays while the snow falls, a bulb glinting now and then. It shrinks back when the snow stops, and grows again when the snow comes back.
+- A ribbon tree or a pastel retro tree out grows the same way, into the big ribbon tree or the big pastel retro tree in its pot.
 - With the baby reindeer and Santa out too, they look up at night, and right after the tree grows a sleigh crosses the moon. Click Santa to call it again whenever you like; the friends wave as it goes by.
 - A tree out on the desktop grows along with the one in the yard.
 

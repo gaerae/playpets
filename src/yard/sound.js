@@ -12,6 +12,7 @@ import { icons } from '../core/icons.js';
 import { onShortcut } from '../core/keys.js';
 import { between } from '../core/math.js';
 import { $, call, data, guard } from '../core/state.js';
+import { dayLook, yardDay } from './days.js';
 import { mixFor } from './soundmix.js';
 import { createSoundscape } from './soundscape.js';
 
@@ -53,9 +54,16 @@ function hear(seconds) {
 // What happens by itself while the sound plays: each kind of call, a time or so a minute by the
 // scene's mix. Each says how long it lasts.
 const side = () => between(Math.random, [-0.8, 0.8]);
+/** The birds that call at `ms` in a scene with `birds` calls a minute: the scene's (a dove only where
+ * many sing), less the one the day leaves out (days.js), so each day has its own. */
+export const birdKinds = (birds, ms) =>
+  dayLook(yardDay(ms)).birds(birds >= 8 ? ['tit', 'trill', 'warble', 'dove'] : ['tit', 'trill', 'warble']);
+/** How many calls a minute of `name` the scene's `rate` comes to at `ms`: birds sing more on a still
+ * day and less on a breezy one (days.js). */
+export const callRate = (name, rate, ms) => (name === 'birds' ? rate * dayLook(yardDay(ms)).birdRate : rate);
 const CALLS = {
   birds() {
-    const kinds = mix.birds >= 8 ? ['tit', 'trill', 'warble', 'dove'] : ['tit', 'trill', 'warble'];
+    const kinds = birdKinds(mix.birds, Date.now());
     return scape.bird(kinds[Math.floor(Math.random() * kinds.length)], now(), side(), Math.random());
   },
   cicadas: () => scape.cicada(now(), side()),
@@ -67,7 +75,7 @@ const CALLS = {
 // One kind's calls: the next comes at random by the mix's rate, never on top of the last. A kind
 // the scene has none of looks again later, in case the scene has changed.
 function calls(name) {
-  const rate = mix[name];
+  const rate = callRate(name, mix[name], Date.now());
   if (!(rate > 0)) return later(20000, () => calls(name));
   const seconds = CALLS[name]();
   hear(seconds);

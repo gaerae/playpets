@@ -274,7 +274,7 @@ export function seedLook(at) {
   if (!art) return null;
   const [aw, ah] = artSize(art),
     scale = propScale(at);
-  return { art, width: aw * UNIT * scale, height: ah * UNIT * scale, zoom: clamp(scale, 0.6, 1.2) };
+  return { art, width: aw * UNIT * scale, height: ah * UNIT * scale, zoom: Math.min(scale, 1.2) };
 }
 /** A flower in the hand when the yard is framed anew goes back to its place (app.js refit). */
 export const letGoOfFlowers = () => letGo(shown);

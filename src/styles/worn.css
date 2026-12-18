@@ -39,6 +39,13 @@
 .period-night .decor .fx-pool {
   opacity: 1;
 }
+/* Lit, a gift is its own layer. A friend is one already, to move with every step (friends.css), and
+   WebKit could paint a lit gift it overlapped into that friend's layer, where the light was cut off at
+   the friend's box: a pale square round the friend whenever it walked into the gift's light. */
+.period-evening .decor:has(> .fx-glow),
+.period-night .decor:has(> .fx-glow) {
+  will-change: transform;
+}
 
 /* A gift with a moving part is laid twice (yard/poke.js), in the yard and on the desktop alike: the
    rest of it, and the part alone over it, which a poke turns once about its pivot (answer.css). */
@@ -393,7 +400,7 @@
   visibility: visible;
   transition: opacity 0.6s;
 }
-.decor[data-kind="xmas_tree"] > svg {
+.decor:is([data-kind="xmas_tree"], [data-kind="ribbon_tree"], [data-kind="retro_tree"]) > svg {
   transition:
     transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
     opacity 0.6s;
@@ -401,6 +408,12 @@
 .decor.xmas-grand > svg,
 .decor.xmas-grand > .ornaments {
   opacity: 0;
+}
+/* A little tree's own light (a ribbon or retro tree glows) gives way to the grand tree's halo and
+   pool, with the little drawing. */
+.decor.xmas-grand > :is(.fx-glow, .fx-pool) {
+  opacity: 0;
+  transition: opacity 0.6s;
 }
 /* The window the grand tree shows through while it rises. It reaches 15 % of the tree's height
    above it, room for its soft top edge (masked during the change) to clear the star at the end. */

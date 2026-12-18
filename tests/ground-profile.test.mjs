@@ -259,7 +259,7 @@ test('the grand tree takes its own ground on Christmas night', async () => {
   const { small, big } = treeSizes(),
     tree = { garden: { decor: [{ kind: 'xmas_tree', x: 0.5, y: 0.6 }] }, season: 'winter' },
     little = base(tree),
-    grand = base({ ...tree, grandTree: true });
+    grand = base({ ...tree, grand: ['xmas_tree'] });
   const across = big[0] / small[0],
     up = big[1] / small[1];
   assert.ok(Math.abs(grand.obstacles[0].rx / little.obstacles[0].rx - across) < 1e-9);
@@ -268,8 +268,14 @@ test('the grand tree takes its own ground on Christmas night', async () => {
   assert.ok(height(grand.bodies[0]) / height(little.bodies[0]) > up * 0.95, 'drawn over by its grand height');
   assert.ok(Math.abs(grand.bodies[0].bottom - little.bodies[0].bottom) < 1e-9, 'standing on the same ground');
   assert.deepEqual(
-    base({ ...tree, grandTree: true, garden: { decor: [{ kind: 'bench', x: 0.5, y: 0.6 }] } }).obstacles,
+    base({ ...tree, grand: ['xmas_tree'], garden: { decor: [{ kind: 'bench', x: 0.5, y: 0.6 }] } }).obstacles,
     base({ ...tree, garden: { decor: [{ kind: 'bench', x: 0.5, y: 0.6 }] } }).obstacles,
     'only the tree grows',
   );
+  // A ribbon tree standing grand takes its big tree's ground the same way; one not named stays small.
+  const ribbon = { garden: { decor: [{ kind: 'ribbon_tree', x: 0.5, y: 0.6 }] }, season: 'winter' },
+    sizes = treeSizes('ribbon_tree');
+  const grown = base({ ...ribbon, grand: ['ribbon_tree'] }).obstacles[0].rx / base(ribbon).obstacles[0].rx;
+  assert.ok(Math.abs(grown - sizes.big[0] / sizes.small[0]) < 1e-9);
+  assert.deepEqual(base({ ...ribbon, grand: ['xmas_tree'] }).obstacles, base(ribbon).obstacles);
 });
