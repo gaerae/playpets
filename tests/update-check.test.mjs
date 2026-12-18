@@ -123,37 +123,37 @@ test('a slow update check keeps its result quiet after Settings closes', async c
   assert.equal(nodes.get('update-pill').hidden, false, 'the result remains available without stealing focus');
 });
 
-test('the tray update action goes directly to Updates rather than app information', async context => {
+test("the tray's update action opens About, where the app's updates are", async context => {
   const { document, nodes } = installDom(context, { anyId: true, props: { hidden: true } });
   for (const id of [
-    'settings-updates-task',
+    'settings-general-task',
     'settings-about-task',
-    'settings-updates',
+    'settings-general',
     'settings-about',
     'settings-home',
     'settings-content',
   ])
     document.getElementById(id);
-  const choice = nodes.get('settings-updates-task');
-  choice.dataset.section = 'updates-title';
+  const general = nodes.get('settings-general-task');
+  general.dataset.section = 'general-title';
   const aboutChoice = nodes.get('settings-about-task');
   aboutChoice.dataset.section = 'about-title';
-  const updates = nodes.get('settings-updates');
-  updates.dataset.settingsSection = 'updates-title';
+  const generalBody = nodes.get('settings-general');
+  generalBody.dataset.settingsSection = 'general-title';
   const about = nodes.get('settings-about');
   about.dataset.settingsSection = 'about-title';
   document.querySelectorAll = selector =>
     selector.includes('settings-index')
-      ? [choice, aboutChoice]
+      ? [general, aboutChoice]
       : selector.includes('data-settings-section')
-        ? [updates, about]
+        ? [generalBody, about]
         : [];
   // A small window, where Settings shows one section at a time without its list.
   document.body.classList.add('compact');
   setData({ pets: [], version: '1.1.0', updateChannel: 'store' });
   await checkForUpdates();
-  assert.equal(updates.hidden, false);
-  assert.equal(about.hidden, true);
+  assert.equal(about.hidden, false);
+  assert.equal(generalBody.hidden, true);
   assert.equal(nodes.get('settings-home').hidden, true);
 });
 

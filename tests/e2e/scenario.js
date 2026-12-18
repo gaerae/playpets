@@ -1215,7 +1215,7 @@
     // A new version stays in the yard dock before Place, with the Settings dot as a secondary cue.
     // The button opens the dialog, and Later puts it away while the dot stays. Nothing is installed.
     const sections = [...document.querySelectorAll('#panel-settings .settings-section > h3')].map(h => h.id).join(',');
-    const inAbout = !!document.querySelector('#settings-updates #update-button');
+    const inAbout = !!document.querySelector('#settings-about #settings-updates #update-button');
     $('close-panel').click();
     window.__pp('event', { type: 'update', update: { version: '9.9.9', notes: '' } });
     await until(() => !$('update-pill').hidden);
@@ -2912,16 +2912,17 @@
     $('menu-settings').click();
     await wait(60);
     panelFlow &&= !$('settings-home').hidden;
-    document.querySelector('.settings-index [data-section="updates-title"]').click();
+    // The app's updates are About's first group; with a version waiting, About opens on its details.
+    document.querySelector('.settings-index [data-section="about-title"]').click();
     await wait(60);
-    panelFlow &&= !$('update-dialog').hidden && !$('settings-updates').hidden && $('settings-home').hidden;
+    panelFlow &&= !$('update-dialog').hidden && !$('settings-about').hidden && $('settings-home').hidden;
     markFlow('direct-update');
     if (!panelFlow)
       flowTrace.push([
         'direct-update-state',
         {
           detailsHidden: $('update-dialog').hidden,
-          sectionHidden: $('settings-updates').hidden,
+          sectionHidden: $('settings-about').hidden,
           homeHidden: $('settings-home').hidden,
           title: $('panel-title').textContent,
           note: $('update-note').textContent,

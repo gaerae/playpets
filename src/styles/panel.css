@@ -129,11 +129,12 @@
   border-radius: var(--radius-control);
   padding: 2px 4px;
 }
+/* A badge is good news (Recommended): the accent's red read as a warning beside a name. */
 .badge {
   font-size: var(--font-xs);
   font-weight: 700;
-  color: var(--white);
-  background: var(--accent);
+  color: var(--green-ink);
+  background: var(--green-soft);
   border-radius: var(--radius-card);
   padding: 1px 5px;
 }

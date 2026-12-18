@@ -451,7 +451,7 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 - The dock hides. A round button shows in the bottom-right corner while the pointer is over the window, or when you Tab to it. It opens the same short menu as a right-click on empty scenery: **Place & atmosphere**, **Play**, **Friends & settings**, **Reset window size**, **Always on top**.
 - **Cmd/Ctrl + Shift + P** opens Friends & settings.
 - Panels show their actions as tiles (names may take two lines). A line marks each group instead of its name, and the panel scrolls inside the window.
-- An available update shows as a 32-pixel download icon with a dot instead of the version pill. Its label names the version, and it opens App updates.
+- An available update shows as a 32-pixel download icon with a dot instead of the version pill. Its label names the version, and it opens the updates in About PlayPets.
 
 <Shot name="mini-chat" caption="A conversation stays inside the small yard window, beside your work." />
 

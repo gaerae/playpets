@@ -143,7 +143,7 @@ export const EXPECTED = [
   [/^relation=chip-opens-cards$/, 'the relationship shows in the Friend tab and its chip opens the relationship cards'],
   [/^about=8\/addresses\/notes-hidden$/, "the About section links the app's own pages"],
   [
-    /^updateUi=general-title,ai-title,agent-link-title,updates-title,about-title\/ok$/,
+    /^updateUi=general-title,ai-title,agent-link-title,about-title\/ok$/,
     'an update stays at the left of the yard dock before Place, opens Settings update details, and Later puts it away',
   ],
   [/^stage=yard-first$/, 'the yard leads the window (60% of the height or more)'],

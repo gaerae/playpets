@@ -2008,3 +2008,11 @@ test('every border is one of the few kinds', async () => {
     'one ring for a chosen thing',
   );
 });
+
+// "Recommended" beside an agent is good news; on the accent's red it read as a warning. Settings'
+// notes (privacy, the license) were the smallest size on a page people read closely.
+test("a badge says good news in green, and Settings' notes are a step up from the smallest", async () => {
+  const css = await styles();
+  assert.match(css, /(?:^|\})\.badge\{[^}]*color:var\(--green-ink\);[^}]*background:var\(--green-soft\)/);
+  assert.match(css, /(?:^|\})\.settings-content \.tiny\{font-size:var\(--font-sm\)/);
+});

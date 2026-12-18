@@ -106,6 +106,7 @@
   | Chosen | `inset 0 0 0 2px var(--garden-rim)` | the tool in hand, a pressed tile, a chosen place or friend |
 
 - Every Close is `base.css .close-button`, a bare × at one size; a message's is `.close-button quiet`.
+- A Settings section names a group only when it has two or more: Friends & AI and About PlayPets do, Language & startup and Coding tools open on their rows or a lead line.
 
 - A media query on the window's size uses one of these tiers:
 
@@ -296,9 +297,9 @@ All of these run with `pnpm test` and `pnpm run lint`, and CI runs the same comm
 - The scenery shows the time of day, so the yard needs no clock.
 
 ### App updates
-- Update progress, retry and explicit install-and-restart stay in the App updates task.
+- App updates are the first group of Settings → About PlayPets, under the app's name; update progress, retry and explicit install-and-restart stay in that group.
 - A small window uses a 32px update icon with an unread dot and a version in its accessible name.
 - Coarse pointers keep a 44px hit area.
-- Opening it goes directly to App updates.
+- Opening it goes directly to About PlayPets, with the details open.
 - Progress and errors do not steal focus or reopen the task.
 - Store-managed packages keep their separate update path.

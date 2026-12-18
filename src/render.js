@@ -8,7 +8,7 @@ import { CLI_LABELS, cliChoice } from './panel/cli-login.js';
 import { renderPanel } from './panel/friend.js';
 import { renderShelf } from './panel/invite.js';
 import { renderAgentPets, renderConnections, renderDesktopSwitches } from './panel/settings.js';
-import { renderUpdate, versionLabel } from './panel/update.js';
+import { renderUpdate } from './panel/update.js';
 import { renderWindow } from './window.js';
 import { renderBonds } from './yard/bond.js';
 import { syncChatter } from './yard/care.js';
@@ -42,7 +42,6 @@ function changed(section, key) {
 }
 export function render() {
   if (!data.pets.some(p => p.id === selected)) setSelected(lastFriend());
-  put($('app-version'), 'textContent', versionLabel(data.version));
   put(
     $('pet-count'),
     'textContent',
