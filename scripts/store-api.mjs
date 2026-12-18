@@ -1,7 +1,8 @@
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-async function request(fetcher, label, url, options) {
+// One request to Microsoft: its body comes back only when the answer is OK.
+export async function storeRequest(fetcher, label, url, options) {
   let response;
   try {
     response = await fetcher(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(30_000) });
@@ -41,14 +42,15 @@ const codes = list =>
     ? list.map(item => item?.code).filter(code => typeof code === 'string' && /^\w{1,80}$/.test(code))
     : [];
 
-export async function verifyStore(env, fetcher = fetch) {
+// A Partner Center access token from the Store identity in env, checked before anything is sent.
+export async function storeToken(env, fetcher = fetch) {
   for (const key of ['STORE_APP_ID', 'STORE_TENANT_ID', 'STORE_CLIENT_ID', 'STORE_CLIENT_SECRET']) {
     if (!env[key]?.trim()) throw new Error(`Missing ${key}`);
   }
   const guid = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
   if (!guid.test(env.STORE_TENANT_ID) || !guid.test(env.STORE_CLIENT_ID)) throw new Error('Invalid Store identity IDs');
   if (!/^[A-Z\d]{12}$/.test(env.STORE_APP_ID)) throw new Error('Invalid Store app ID');
-  const identity = await request(
+  const identity = await storeRequest(
     fetcher,
     'Microsoft identity',
     `https://login.microsoftonline.com/${env.STORE_TENANT_ID}/oauth2/token`,
@@ -64,9 +66,14 @@ export async function verifyStore(env, fetcher = fetch) {
   );
   if (typeof identity.access_token !== 'string' || !identity.access_token)
     throw new Error('Microsoft identity returned no access token');
-  const options = { method: 'GET', headers: { Authorization: `Bearer ${identity.access_token}` } };
+  return identity.access_token;
+}
+
+export async function verifyStore(env, fetcher = fetch) {
+  const token = await storeToken(env, fetcher);
+  const options = { method: 'GET', headers: { Authorization: `Bearer ${token}` } };
   const url = `https://manage.devcenter.microsoft.com/v1.0/my/applications/${env.STORE_APP_ID}`;
-  const app = await request(fetcher, 'Store app', url, options);
+  const app = await storeRequest(fetcher, 'Store app', url, options);
   if (
     app.id !== env.STORE_APP_ID ||
     app.packageIdentityName !== 'gaerae.PlayPets' ||
@@ -78,7 +85,7 @@ export async function verifyStore(env, fetcher = fetch) {
   let submission;
   if (pending) {
     if (!/^\d+$/.test(pending)) throw new Error('Invalid pending submission ID');
-    submission = await request(fetcher, 'Store submission', `${url}/submissions/${pending}`, options);
+    submission = await storeRequest(fetcher, 'Store submission', `${url}/submissions/${pending}`, options);
   }
   return {
     authenticated: true,
