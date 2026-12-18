@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import './support/content.mjs';
-import { installDom } from './support/dom.mjs';
+import { installDom, installStorage } from './support/dom.mjs';
 
 const state = await import('../src/core/state.js');
 const { language, t } = await import('../src/core/i18n.js');
@@ -219,4 +219,17 @@ test('keepsakes and shoots are counted as found, fish and bugs as caught', async
     assert.match(table['album.found_count'], /\{count\}/, lang);
     assert.equal(table['shoot.count'], undefined, `${lang}: one key for both books`);
   }
+});
+
+// Album's own button opens where the newest find is kept, on that find, as its card no longer offers
+// a way there of its own (card.js newestFind).
+test("Album's own button opens on the newest find", ctx => {
+  installStorage(ctx);
+  const [older, newest] = [FLOWERS[2].id, FLOWERS[3].id];
+  const nodes = album(ctx, { [older]: { count: 1, best: 0, first: 1 }, [newest]: { count: 1, best: 0, first: 2 } });
+  assert.equal(nodes.get('album-detail').dataset.kind, older, 'from a book, the first find');
+  state.remember('album-new-books', 'flower');
+  state.remember('album-newest', JSON.stringify({ book: 'flower', kind: newest }));
+  openAlbum();
+  assert.equal(nodes.get('album-detail').dataset.kind, newest);
 });

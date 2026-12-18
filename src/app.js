@@ -30,7 +30,7 @@ import {
 import { applyBusy, applyHelpers, applyStatus, fadedBetween } from './core/status.js';
 import { clip, plain, spoken } from './core/text.js';
 import { every, everyMinute } from './core/ticker.js';
-import { booksDone, findHint, openAlbum, renderAlbum, setupAlbum } from './panel/album.js';
+import { booksDone, findHint, renderAlbum, setupAlbum } from './panel/album.js';
 import { chatEvent, refreshChat, setupChat, syncBusy } from './panel/chat.js';
 import { setupConnection } from './panel/connection.js';
 import { openFriendSettings, setupFriendSettings } from './panel/friend-settings.js';
@@ -415,7 +415,7 @@ setupWish({ talk: openChat, hint: findHint });
 setupSantaSack();
 setupAlbum();
 setupDecorating();
-setupCard({ openAlbum });
+setupCard();
 setupSound();
 setupFriend();
 setupChat();

@@ -38,8 +38,8 @@ test('the window buttons are small', async () => {
   const shell = (await readFile('src/styles/shell.css', 'utf8')).replace(/\s+/g, ' ');
   assert.match(shell, /\.window-buttons \.icon-button \{ width: 26px; height: 26px;/);
   assert.match(shell, /\.window-buttons svg \{ width: 14px; height: 14px; \}/);
-  // Its frame is the paper's wood, thinner than a card's (base.css --garden-message-border).
-  assert.match(shell, /\.window-buttons \{[^}]*border-width: 2px;/);
+  // Its frame is the thin wood every message on the yard wears (base.css --garden-message-border).
+  assert.match(shell, /\.window-buttons,[^{]*\{ border: var\(--garden-message-border\);/);
 });
 
 test('the top of the yard counts as near only while the pointer is there', () => {

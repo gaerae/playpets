@@ -61,7 +61,8 @@ test('the dock and its panels are pressed, never selected', async () => {
   const css = await styles(),
     html = await readFile('src/index.html', 'utf8');
   for (const selector of ['.yard-dock', '.dock-panel']) {
-    const rules = [...css.matchAll(/(?:^|\})([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) =>
+    // The `}` before a rule is looked behind, not taken, so a rule right after a match is still read.
+    const rules = [...css.matchAll(/(?<=^|\})([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) =>
       sel.split(',').some(s => s.trim() === selector),
     );
     assert.ok(
@@ -197,7 +198,7 @@ test('one yard fills the freely resized window without mode-specific scene rules
   assert.match(css, /\.yard\{[^}]*flex:1;[^}]*height:auto;[^}]*min-height:0/);
 });
 
-test('a small window shows a find in one line: its name and a short New, without Close or the album', async () => {
+test('a small window shows a find in one line: its name and a short New, without Close', async () => {
   const css = await styles();
   // The short New is a paper tag beside the name at every size (card.js), the sentence read aloud.
   assert.match(css, /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record\)\{display:inline-flex;/);
@@ -205,8 +206,6 @@ test('a small window shows a find in one line: its name and a short New, without
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\.catch-new\{display:none;/);
   assert.match(css, /body\.compact \.catch-card \.catch-new-short\{display:block;/);
   assert.match(css, /body\.compact \.catch-dismiss\{display:none;/);
-  // A small window has no room for the album's pages, so the card offers none.
-  assert.match(css, /body\.compact \.catch-album\{display:none;/);
   // A stamp is the album page's alone: the card has no tag for it.
   assert.doesNotMatch(css, /catch-stamp/);
 });
@@ -399,7 +398,6 @@ test('every round wooden Close is one size with one weight of ×', async () => {
     'close-play',
     'close-panel',
     'close-album',
-    'discovery-cancel',
     'close-pet-dialog',
     'close-import',
     'close-dialog',
@@ -419,18 +417,71 @@ test('every round wooden Close is one size with one weight of ×', async () => {
   assert.doesNotMatch(css, /\.dialog-form>\.dialog-heading \.icon-button\{/);
 });
 
-// A notice or a card already has its own frame, so a ring round its × was a third outline beside
-// Undo's; its Close is the bare ×, with the round hover every icon button has.
-test('a Close inside a notice or a card is a bare ×, not another ring', async () => {
+// A message on the yard (a notice, a card, a banner, the tool strip) wears the same thin wooden rim
+// as the window's own buttons: a panel or a dialog, a room of its own, keeps the thicker frame.
+test("a message on the yard has the window buttons' thin rim, a panel the thick frame", async () => {
   const css = await styles();
-  const wooden = css.match(/:is\(\.corner-close[^)]*\)\{border:2px solid var\(--garden-rim\)/);
-  assert.ok(wooden, 'the wooden rule is still there');
-  assert.doesNotMatch(wooden[0], /toast-close|catch-dismiss/);
-  const toast = css.match(/(?:^|\})\.toast-close\{([^}]*)\}/)[1];
-  assert.match(toast, /border:0/);
-  assert.match(toast, /border-radius:50%/);
-  assert.match(toast, /background:transparent/);
-  assert.match(css, /\.catch-dismiss\{[^}]*border-radius:50%/);
+  assert.match(css, /--garden-message-border:2px solid transparent/);
+  assert.match(css, /--garden-rim-width:6px/);
+});
+
+// Every message wears that frame from one rule, so a new message joins the list instead of copying
+// five lines, and no message can drift from the others.
+test('every message on the yard takes its frame from one rule', async () => {
+  const css = await styles();
+  const messages = [
+    '.window-buttons',
+    '.startup-notice',
+    '.toast>span',
+    '.discovery-target',
+    '.dress-tray',
+    '.game-banner',
+    '.catch-card',
+    '.wish-card',
+  ];
+  const frame = css.match(
+    /(?:^|\})([^{}]*)\{border:var\(--garden-message-border\);border-radius:var\(--radius-garden\);background:var\(--garden-frame\);box-shadow:var\(--message-shadow\);color:var\(--ink\);?\}/,
+  );
+  assert.ok(frame, 'one rule holds the frame');
+  assert.deepEqual(frame[1].split(',').sort(), [...messages].sort());
+  assert.equal(css.match(/border:var\(--garden-message-border\)/g).length, 1, 'no message sets its own');
+});
+
+// A message's × is a bare mark in its own line, as the tool strip's always was: no ring, no disc at a
+// corner. It stays quiet until the pointer is on its message, as a plain notice and a card also close
+// on a press anywhere and go by themselves. On a touch screen it is full strength at the touch size.
+test("every message's Close is a quiet bare × in its line", async () => {
+  const css = await styles();
+  const close = css.match(/(?:^|\})\.toast-close,\.catch-dismiss,#discovery-cancel\{([^}]*)\}/)?.[1];
+  assert.ok(close, 'one rule for the three');
+  for (const part of [/border:0/, /background:transparent/, /border-radius:50%/, /color:inherit/, /opacity:0\.6/])
+    assert.match(close, part);
+  assert.doesNotMatch(close, /position:absolute/);
+  assert.doesNotMatch(close, /pointer-events/, 'a quiet × still takes a press');
+  assert.match(
+    css,
+    /:is\(\.toast>span,\.catch-card,\.discovery-target\):is\(:hover,:focus-within\) ?:is\(\.toast-close,\.catch-dismiss,#discovery-cancel\)\{opacity:1;?\}/,
+  );
+  // The × sits at the line's end, where the padding would be.
+  assert.match(css.match(/(?:^|\})\.toast>span\{([^}]*)\}/)[1], /padding:6px 4px 6px 16px/);
+  assert.match(css.match(/(?:^|\})\.catch-card\{([^}]*)\}/)[1], /padding:10px 6px 10px 12px/);
+});
+
+// Undo is the one button a message offers: a quiet paper chip. A find card offers none (Album's dot
+// leads to the album, card.js newestFind), so no rule styles one.
+test("a message's one button is Undo's paper chip, and a card has none", async () => {
+  const css = await styles();
+  assert.match(css.match(/(?:^|\})\.toast-action\{([^}]*)\}/)[1], /background:var\(--soft\)/);
+  assert.doesNotMatch(css, /catch-album/);
+});
+
+// The wish card is a message on the yard too: it takes the paper's brown ink and buttons, not the
+// page's blue-green (its Talk button was the only blue-green fill on the yard).
+test('the wish card wears the paper ink as every other message does', async () => {
+  const css = await styles();
+  const scope = css.match(/([^{}]*\.window-buttons,\.empty-yard)\{([^}]*)\}/);
+  assert.match(scope[1], /\.wish-card,/);
+  assert.match(scope[2], /--ink:var\(--garden-ink\)/);
 });
 
 // "New" was five dots of three sizes, one with no edge, so on honey or in dark mode it was hard to
@@ -487,9 +538,12 @@ test("the album's Close keeps an edge on the wooden cover", async () => {
   assert.match(await styles(), /(?:^|\})#close-album\{border-color:var\(--garden-rim-edge\);?\}/);
 });
 
-// A notice's bare × grows to the touch size every other icon button has.
+// On a touch screen a message's × is at full strength and the touch size every other icon button has.
 test("a notice's Close is large enough to touch", async () => {
-  assert.match(await styles(), /@media ?\(pointer:coarse\)\{\.toast-close\{width:44px;height:44px;?\}/);
+  assert.match(
+    await styles(),
+    /@media ?\(pointer:coarse\)\{\.toast-close,\.catch-dismiss,#discovery-cancel\{width:44px;height:44px;opacity:1;?\}/,
+  );
 });
 
 // Cancel, a word with no padding beside Save, was 23px wide to aim at in every dialog.
@@ -1850,4 +1904,11 @@ test('no two keyframes share a name across the stylesheets', async () => {
     names.filter((name, i) => names.indexOf(name) !== i),
     [],
   );
+});
+
+// The tool strip is a message on the yard, not a panel: its Close is the messages' bare ×, without the
+// panels' wooden ring.
+test("the tool strip's Close is a bare ×, not a wooden ring", async () => {
+  const html = await readFile('src/index.html', 'utf8');
+  assert.doesNotMatch(html.match(/<button id="discovery-cancel"[^>]*>/)[0], /corner-close/);
 });

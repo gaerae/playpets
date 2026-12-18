@@ -404,7 +404,7 @@ test('a shoot rises once, stays still for reduced motion, and lets a tool or a g
 const { element } = await import('./support/dom.mjs');
 const { list } = await import('../src/core/i18n.js');
 const { artSvg } = await import('../src/yard/art.js');
-const { setupCard } = await import('../src/yard/card.js');
+const { newestFind, setupCard } = await import('../src/yard/card.js');
 const { release } = await import('../src/yard/trips.js');
 const { cancelShootDigs, gatherShoot, shootDigging } = await import('../src/yard/shoots.js');
 
@@ -418,8 +418,7 @@ async function digYard(ctx, { friend = true } = {}) {
     parts = new Map();
   card.hidden = true;
   card.querySelector = selector => parts.get(selector) ?? parts.set(selector, element()).get(selector);
-  const opened = [];
-  setupCard({ openAlbum: book => opened.push(book) });
+  setupCard();
   shootsMinute();
   const pet = { id: 'clover', size: 112, name: 'Clover' },
     v = { pet, px: 120, py: 300, x: 0.1, y: 0.5, pose: 'idle', bubble: element('span') };
@@ -441,7 +440,6 @@ async function digYard(ctx, { friend = true } = {}) {
     button,
     card,
     parts,
-    opened,
     click: (init = {}) => button.dispatch('click', init),
     // The friend gets where it was sent: its trip is let go of, then its end runs.
     async arrive() {
@@ -485,8 +483,7 @@ test('clicking a shoot sends a friend to dig it up and keeps it in the album', a
   assert.equal(y.parts.get('strong').textContent, translate('shoot.morel'));
   assert.equal(y.parts.get('small').textContent, '', 'a first find says so on its own line');
   assert.ok(y.card.innerHTML.includes(artSvg(SHOOTS.find(s => s.id === 'morel').art)), "the album's drawing");
-  await y.card.children.find(child => child.className === 'catch-album').onclick({ stopPropagation() {} });
-  assert.deepEqual(y.opened, ['shoot']);
+  assert.deepEqual(newestFind(), { book: 'shoot', kind: 'morel' }, 'Album opens on it');
   assert.ok(list('shoot.found').includes(y.v.bubble.textContent), y.v.bubble.textContent);
   assert.equal(effect.removed, true);
   assert.equal(y.v.doing, null);

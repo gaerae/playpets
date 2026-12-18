@@ -669,7 +669,6 @@ export const strings = {
   'bond.dear_junior': ['きみのこと、だーいすき！', 'ずっと一緒に遊ぼうね、約束！', 'きみが一番！'],
   'catch.action': '釣り',
   'catch.action_title': '友だちを水辺へ送り、釣りをします',
-  'catch.see_album': '図鑑で見る',
   'catch.album': '図鑑',
   'catch.reel': '釣れたものを引き上げる',
   'catch.album_title': '見つけたものを集めた8冊の図鑑',

@@ -608,7 +608,6 @@ export const strings = {
   'bond.dear_junior': ['我超级超级喜欢你！', '我们要一直一起玩，说好了！', '你是最棒的！'],
   'catch.action': '钓鱼',
   'catch.action_title': '让伙伴去水边钓鱼',
-  'catch.see_album': '在图鉴中查看',
   'catch.album': '图鉴',
   'catch.reel': '收竿拉起收获',
   'catch.album_title': '收集你找到的一切的 8 本图鉴',

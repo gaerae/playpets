@@ -636,7 +636,6 @@ export const strings = {
   'bond.dear_junior': ['나 너 진짜 좋아해!', '오래오래 같이 놀자, 약속!', '너랑 노는 게 제일 재밌어!'],
   'catch.action': '낚시',
   'catch.action_title': '친구를 물가로 보내 낚시해요',
-  'catch.see_album': '도감에서 보기',
   'catch.album': '도감',
   'catch.reel': '낚은 생물 끌어올리기',
   'catch.album_title': '찾은 것을 모은 도감 8권',

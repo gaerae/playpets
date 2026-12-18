@@ -10,7 +10,7 @@ import { systemSouth } from '../core/season.js';
 import { $, call, data, name, recall, remember } from '../core/state.js';
 import { closeWhenSmall, needsRoom } from '../core/window-size.js';
 import { previewSvg, sharpen } from '../yard/art.js';
-import { albumSeen, bookSeen, newBooks, rareKind, showCard } from '../yard/card.js';
+import { albumSeen, bookSeen, newBooks, newestFind, rareKind, showCard } from '../yard/card.js';
 import {
   BUGS,
   bugChances,
@@ -697,15 +697,19 @@ export function booksDone() {
     );
   }
 }
-/** Opens the album (Play's Album button), at a given book when a card asks for it, and on `kind`
- * when that card is a find's. */
+/** Opens the album (Play's Album button), at a given book and on `kind` when asked, else at the
+ * latest book with something new, on the newest find when it is kept there. */
 export function openAlbum(open = null, kind = null) {
   // A small window has no room for its pages: a card, its clues and the books together.
   if (needsRoom(t('album.bigger'), () => openAlbum(open, kind))) return;
-  // From its own button, at the latest book with something new in it.
-  open ??= newBooks().findLast(isBook);
+  // From its own button, at the latest book with something new in it, on the newest find.
+  if (open == null) {
+    open = newBooks().findLast(isBook);
+    const newest = newestFind();
+    if (open && newest?.book === open) kind ??= newest.kind;
+  }
   if (open && isBook(open)) book = open;
-  // From a find's card, on that find.
+  // On that find.
   const at = kind && book === open ? kind : null;
   if (at) chosen[book] = at;
   $('album-dialog').showModal();

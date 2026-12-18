@@ -8,11 +8,6 @@
   align-items: baseline;
   gap: 2px 8px;
   padding: 6px 14px;
-  border: var(--garden-message-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--message-shadow);
-  color: var(--ink);
   text-align: center;
   width: max-content;
   max-width: calc(100% - 32px);
@@ -226,11 +221,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 18px 10px 12px;
-  border: var(--garden-message-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--message-shadow);
+  padding: 10px 6px 10px 12px;
   animation: card-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   /* A press anywhere puts it away, as a notice line (shell.css .toast > span), so a drag never
      selects its words. */
@@ -257,23 +248,6 @@
   overflow-wrap: anywhere;
 }
 /* A find stands above the friend who made it (card.js), clear of that friend's speech bubble. */
-/* A find kept in the album leads to its book in one press. */
-.catch-album {
-  flex: none;
-  min-height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--soft);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--font-sm);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.catch-album:hover {
-  background: var(--control-hover);
-}
 /* Album, and Play in the dock (a small window's corner button), carry a dot while something new
    waits in the album. */
 #album-button.has-new,
@@ -293,19 +267,6 @@
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 2px var(--garden-paper);
-}
-/* The card is the frame, so its Close is the bare × with a round hover. */
-.catch-dismiss {
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  color: var(--muted);
-}
-.catch-card .catch-dismiss [data-icon] svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2px;
 }
 .catch-specimen {
   display: grid;

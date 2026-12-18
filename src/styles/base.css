@@ -73,8 +73,9 @@
      `background: var(--garden-frame)` and `box-shadow: var(--shadow-garden)`. */
   --garden-rim-width: 6px;
   --garden-frame-border: var(--garden-rim-width) solid transparent;
-  /* A message on the yard (a notice, a card, a banner, a tool strip) has a lighter rim than a panel. */
-  --garden-message-border: 4px solid transparent;
+  /* A message on the yard (a notice, a card, a banner, a tool strip) has the thin rim of the window's
+     own buttons; a panel or a dialog, a room of its own, keeps the thick frame. */
+  --garden-message-border: 2px solid transparent;
   /* The wood's two ends, named so a piece set against a rim (a bar's notch) takes the rim's colour. */
   --garden-wood-head: #efc887;
   --garden-wood-foot: #a97338;

@@ -23,10 +23,13 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - With a small window, the spot a ground tool marks (planting a tree, sowing seeds, digging) is drawn smaller with the yard instead of staying as big as in a large window.
 - Friends walk down nearly to the bottom of the yard. Where there is no room for a name tag under a friend's feet, at the bottom or above the dock, the tag shows over its head, and a speech bubble with it goes above the tag. Gifts, flowers, trees and seeds can be set down nearly as low, except right above the dock; nothing already in the yard moves.
 - A name tag now comes with a chat answer, but not with a friend's everyday lines, and in a game only the friend who is "it" shows its tag.
+- Notices, find cards, the wish card, the tool strip and the game line wear the thin wooden rim of the window's own buttons instead of a thick one. Their × is one small mark at the end of the line, faint until you point at the message, and the tool strip's loses its ring. Undo is a quiet paper button, and the wish card takes the brown ink and buttons of the other messages.
+- A find's card no longer has **See in album**: **Album**, which carries a dot when something new is there, now opens on the newest find.
 
 ### Fixed
 
 - In the evening and at night, a friend walking into a lit gift's light or standing over it no longer shows a pale square round the friend.
+- The × on an error notice, grey on dark, can be seen again.
 - Clicked, the wreath stand's wreath swings whole, its ring and leaves included, instead of leaving its top and edges behind, and the pinwheel's blades spin without their tips staying put.
 - At either side of the yard, friends walk round a grown Christmas tree where it is drawn instead of through it, and no longer step round an empty patch of grass beside it.
 

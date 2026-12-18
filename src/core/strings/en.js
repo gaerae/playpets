@@ -674,7 +674,6 @@ export const strings = {
   ],
   'catch.action': 'Fish',
   'catch.action_title': 'Send a friend to fish at the water',
-  'catch.see_album': 'See in album',
   'catch.album': 'Album',
   'catch.reel': 'Reel in the catch',
   'catch.album_title': 'Everything you’ve found, in 8 books',

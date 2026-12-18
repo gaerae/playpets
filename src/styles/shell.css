@@ -114,11 +114,6 @@ body {
   display: flex;
   gap: 1px;
   padding: 2px;
-  border: var(--garden-message-border);
-  border-width: 2px;
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--message-shadow);
   transform: translateX(-50%);
   opacity: 0;
   pointer-events: none;
@@ -278,11 +273,6 @@ body.window-top .window-buttons,
   width: max-content;
   max-width: min(420px, calc(100% - 24px));
   padding: 6px;
-  border: var(--garden-message-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  color: var(--ink);
-  box-shadow: var(--message-shadow);
 }
 .startup-notice details {
   flex: 1;
@@ -357,15 +347,10 @@ body.window-top .window-buttons,
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 4px 4px 14px;
+  padding: 6px 4px 6px 16px;
   user-select: none;
   -webkit-user-select: none;
   cursor: pointer;
-  border: var(--garden-message-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  color: var(--ink);
-  box-shadow: var(--message-shadow);
   font-size: var(--font-sm);
   line-height: 1.5;
   text-align: center;
@@ -374,47 +359,70 @@ body.window-top .window-buttons,
 .toast > span:has(.toast-action) {
   cursor: default;
 }
-/* One action on a notice, such as Undo: a quiet text button that still reads as pressable. */
+/* Undo, the one button a message offers: a paper chip that still reads as pressable. */
 .toast-action {
-  padding: 2px 8px;
-  border: 1px solid var(--message-line);
+  flex: none;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-control);
-  background: transparent;
-  color: inherit;
+  background: var(--soft);
+  color: var(--ink);
   font: inherit;
+  font-size: var(--font-sm);
   font-weight: 650;
+  white-space: nowrap;
   cursor: pointer;
 }
 .toast-action:hover {
   background: var(--control-hover);
 }
-.toast-close {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
+/* Every message's × (a notice, a find's card, the tool strip) is a bare mark at the end of its line,
+   in the message's own ink: no ring and no disc, which belong to a panel's corner Close. It stays
+   quiet until the pointer is on the message; a plain notice and a card also close on a press
+   anywhere and go by themselves. */
+.toast-close,
+.catch-dismiss,
+#discovery-cancel {
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--muted);
+  color: inherit;
   cursor: pointer;
+  opacity: 0.6;
+  transition:
+    opacity 0.15s,
+    background-color 0.15s;
 }
-.toast-close:hover {
-  background: var(--control-hover);
-  color: var(--ink);
+:is(.toast > span, .catch-card, .discovery-target):is(:hover, :focus-within)
+  :is(.toast-close, .catch-dismiss, #discovery-cancel) {
+  opacity: 1;
 }
+:is(.toast-close, .catch-dismiss, #discovery-cancel):hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+/* A touch screen has no hover: there the × is at full strength and the touch size of every icon
+   button. */
 @media (pointer: coarse) {
-  .toast-close {
+  .toast-close,
+  .catch-dismiss,
+  #discovery-cancel {
     width: 44px;
     height: 44px;
+    opacity: 1;
   }
 }
-.toast-close svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2px;
+/* Named by its icon, as the card's own pictures are sized by `.catch-card svg` (play.css). */
+:is(.toast-close, .catch-dismiss, #discovery-cancel) [data-icon] svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2px;
 }
 /* A how-to shown in pictures: each gesture over its one word, side by side. */
 .toast-clues {
@@ -609,8 +617,8 @@ body.compact .toast > span {
   background: url("../art/ui/sprig.webp") center / contain no-repeat;
 }
 /* A Close at a panel's or a dialog's corner is the same round wooden button, and so are a small
-   window's two corner buttons (compact.css, dialog.css). One inside a notice or a card, which has a
-   frame of its own, is the bare × (.toast-close, play.css). */
+   window's two corner buttons (compact.css, dialog.css). One on a notice or a card waits at its
+   corner in the message's thin rim (.toast-close, .catch-dismiss). */
 :is(.corner-close, #compact-launcher, #update-compact) {
   border: 2px solid var(--garden-rim);
   border-radius: 50%;
@@ -854,6 +862,7 @@ body.compact .toast > span {
 .catch-card,
 .dress-tray,
 .discovery-target,
+.wish-card,
 .window-buttons,
 .empty-yard {
   --ink: var(--garden-ink);
@@ -873,12 +882,26 @@ body.compact .toast > span {
   --done-mark: var(--garden-check);
   --done-line: var(--garden-check);
 }
+/* Every message on the yard wears the window buttons' thin wooden rim (base.css
+   --garden-message-border) in the paper's ink; a panel, a room of its own, keeps the thick frame. */
+.window-buttons,
+.startup-notice,
+.toast > span,
+.discovery-target,
+.dress-tray,
+.game-banner,
+.catch-card,
+.wish-card {
+  border: var(--garden-message-border);
+  border-radius: var(--radius-garden);
+  background: var(--garden-frame);
+  box-shadow: var(--message-shadow);
+  color: var(--ink);
+}
 /* A colour is inherited as it was computed, so the surfaces that set none take the paper's ink too. */
 .yard-dock,
 .dock-panel,
-.yard-context-menu,
-.catch-card,
-.window-buttons {
+.yard-context-menu {
   color: var(--ink);
 }
 /* The dock and its panels are pressed, never read: a drag across a name would select it. */
