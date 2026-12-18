@@ -19,6 +19,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 ### Fixed
 
 - In the evening and at night, a friend walking into a lit gift's light or standing over it no longer shows a pale square round the friend.
+- Clicked, the wreath stand's wreath swings whole, its ring and leaves included, instead of leaving its top and edges behind, and the pinwheel's blades spin without their tips staying put.
 
 ### Website and docs
 
