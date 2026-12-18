@@ -111,6 +111,26 @@ test('the desktop tree stands grand while the yard says so, and grows when it tu
   assert.ok(!has('xmas-rise'), 'with reduced motion it is a crossfade');
 });
 
+test('a little ribbon tree out on the desktop stands grand as its big potted tree with the yard', async t => {
+  const { wearArt } = await import('../src/overlay/wear.js');
+  const { t: say } = await import('../src/core/i18n.js');
+  await drawYard(t, { now: NOW, art: wearArt('ribbon_tree') });
+  assert.ok(wearArt('ribbon_tree').includes(giftKind('ribbon_tree_big').art), 'the big tree is loaded too');
+  const tree = desktopThing('r', 'ribbon_tree');
+  const garden = { plants: [], decor: [{ id: 'r', kind: 'ribbon_tree', x: 0.5, y: 0.5 }] };
+  await drawDecor(
+    tree,
+    () => garden,
+    () => 'winter',
+    () => ['ribbon_tree'],
+  );
+  assert.ok(tree.button.classList.contains('xmas-grand'));
+  assert.equal(tree.button.title, say('decor.kind_ribbon_tree_big'));
+  dressDecor(tree, garden, 'winter', new Date(NOW), ['xmas_tree']);
+  assert.ok(!tree.button.classList.contains('xmas-grand'), 'the Christmas tree alone is not this tree');
+  assert.equal(tree.button.title, say('decor.kind_ribbon_tree'));
+});
+
 test('a find out of the album has no drawing of its own and is still drawn, named for the find', async t => {
   const { FISH } = await import('../src/yard/catalog.js');
   const { t: say } = await import('../src/core/i18n.js');

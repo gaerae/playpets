@@ -42,16 +42,17 @@ export function hiddenKinds(date, season) {
   return GIFTS.filter(gift => !shows(gift, md, season)).map(gift => gift.id);
 }
 
-/** Whether `scene` is Christmas night in the yard: a snowy winter evening or night with the little
- * Christmas tree out and shown among `decor` at `date`. The tree then stands grand
- * (christmas-night.js), and takes the grand tree's ground (ground.js). */
-export function christmasNight(scene, decor, date) {
+/** The little trees that stand grand in `scene` (catalog.json `night`), in the catalogue's order: on
+ * a snowy winter evening or night, each such tree out and shown among `decor` at `date`. They then
+ * grow (christmas-night.js) and take their grand drawing's ground (ground.js). */
+export function grandKinds(scene, decor, date) {
   const season = yardSeason(scene);
-  return (
-    season === 'winter' &&
-    (scene.period === 'evening' || scene.period === 'night') &&
-    scene.weather === 'snow' &&
-    decor.some(d => d.kind === 'xmas_tree') &&
-    decorShown('xmas_tree', date, season)
-  );
+  if (season !== 'winter' || (scene.period !== 'evening' && scene.period !== 'night') || scene.weather !== 'snow')
+    return [];
+  return GIFTS.filter(
+    gift => gift.night && decor.some(d => d.kind === gift.id) && decorShown(gift.id, date, season),
+  ).map(gift => gift.id);
 }
+/** Whether `scene` is Christmas night in the yard: the little Christmas tree stands grand
+ * (grandKinds), so the sleigh may come. */
+export const christmasNight = (scene, decor, date) => grandKinds(scene, decor, date).includes('xmas_tree');

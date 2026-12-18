@@ -85,8 +85,9 @@ export function artOf(catalog, events = { events: [] }) {
     ...catalog.flowers.flatMap(f => (f.patch ? [f.patch] : [])),
     ...catalog.gifts,
     ...(catalog.findsOut || []),
-    // A gift's Christmas night is a second look (the grand tree) and the sleigh that comes only with it.
-    ...catalog.gifts.flatMap(g => (g.night ? [{ art: g.night.art }, { art: g.night.sleigh }] : [])),
+    // A gift's Christmas night is a second look (the grand tree) and the sleigh that comes only with it;
+    // a tree that grows into a big gift (`as`) takes that gift's drawing, listed with the gifts.
+    ...catalog.gifts.flatMap(g => [g.night?.art, g.night?.sleigh].filter(Boolean).map(art => ({ art }))),
     // A built snowman's ball while it is rolled, and the things the person puts on it.
     ...catalog.gifts.flatMap(g => [...(g.ball ? [{ art: g.ball }] : []), ...(g.dress || [])]),
     ...(catalog.treasures || []),

@@ -400,7 +400,7 @@
   visibility: visible;
   transition: opacity 0.6s;
 }
-.decor[data-kind="xmas_tree"] > svg {
+.decor:is([data-kind="xmas_tree"], [data-kind="ribbon_tree"], [data-kind="retro_tree"]) > svg {
   transition:
     transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
     opacity 0.6s;

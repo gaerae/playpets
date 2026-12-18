@@ -1,0 +1,105 @@
+// Every little tree with a night look grows as the Christmas tree does: on a snowy winter evening or
+// night, the ribbon tree and the retro tree stand as their big potted trees, with the same change,
+// and go back when the night does (src/yard/christmas-night.js, grand-tree.js). The big trees stay
+// gifts of their own; the sleigh stays the Christmas tree's.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import './support/content.mjs';
+
+globalThis.playPets = {
+  moveDecor: async () => ({ ok: true, data: null }),
+  hideDecor: async () => ({ ok: true, data: null }),
+  putAway: async () => ({ ok: true, data: null }),
+};
+const told = [];
+globalThis.playPets.decorNight = async kinds => {
+  told.push(kinds);
+  return { ok: true, data: null };
+};
+const { t } = await import('../src/core/i18n.js');
+const { percent } = await import('../src/core/math.js');
+const { giftKind, GIFTS } = await import('../src/yard/catalog.js');
+const { scene } = await import('../src/yard/world.js');
+const { grandKinds } = await import('../src/yard/decor-shown.js');
+const { nightLook, treeSizes } = await import('../src/yard/grand-tree.js');
+const { christmasNightCheck, setupChristmasNight } = await import('../src/yard/christmas-night.js');
+const { drawYard } = await import('./support/yard.mjs');
+
+const NOW = new Date(2026, 11, 24, 21).getTime();
+const NIGHT = { world: 'woodland', event: 'lights', season: 'winter', period: 'night', weather: 'snow' };
+const GROWING = ['xmas_tree', 'ribbon_tree', 'retro_tree'];
+const art = kinds => kinds.flatMap(kind => [giftKind(kind).art, nightLook(kind).art]);
+
+async function yard(ctx, decor) {
+  const parts = await drawYard(ctx, {
+    now: NOW,
+    scene: NIGHT,
+    art: [...art(GROWING), 'decor/sleigh.svg'],
+    garden: { decor },
+    drawn: christmasNightCheck,
+    setup: () => setupChristmasNight(),
+  });
+  return { ...parts, find: kind => parts.shown().find(b => b.dataset.kind === kind) };
+}
+const has = (button, name) => button.classList.contains(name);
+const layer = button => button.children.find(c => typeof c === 'object' && c.classList.contains('xmas-night'));
+
+test('the trees that grow are the little ones with a night look, each to a drawing it has', () => {
+  assert.deepEqual(
+    GIFTS.filter(gift => gift.night).map(gift => gift.id),
+    GROWING,
+  );
+  for (const kind of GROWING) {
+    const look = nightLook(kind),
+      { small, big } = treeSizes(kind);
+    assert.ok(look.art, `${kind} has no night drawing`);
+    assert.ok(big[1] > small[1] * 1.3, `${kind} does not grow much`);
+    assert.ok(look.bulbs.length >= 10, `${kind} has too few bulbs to glint`);
+    for (const [x, y] of [...look.bulbs, look.star]) assert.ok(x > 0 && x < 1 && y > 0 && y < 1, `${kind} ${x},${y}`);
+  }
+  // The ribbon and retro trees grow into the big trees the album has, potted as they are.
+  assert.equal(nightLook('ribbon_tree').art, giftKind('ribbon_tree_big').art);
+  assert.equal(nightLook('retro_tree').art, giftKind('retro_tree_big').art);
+  assert.deepEqual(treeSizes('ribbon_tree').big, giftKind('ribbon_tree_big').size);
+});
+
+test('on the same snowy night every little tree out stands grand', () => {
+  const decor = GROWING.map(kind => ({ kind }));
+  const night = new Date(NOW);
+  assert.deepEqual(grandKinds(NIGHT, decor, night), GROWING);
+  assert.deepEqual(grandKinds({ ...NIGHT, weather: 'clear' }, decor, night), []);
+  assert.deepEqual(grandKinds({ ...NIGHT, period: 'day' }, decor, night), []);
+  assert.deepEqual(grandKinds(NIGHT, [{ kind: 'retro_tree' }], night), ['retro_tree']);
+  assert.deepEqual(grandKinds(NIGHT, [{ kind: 'retro_tree_big' }], night), [], 'a big tree is a gift as it is');
+});
+
+test('the little ribbon tree grows into its big potted tree, named for it, and goes back with the snow', async ctx => {
+  const { find } = await yard(ctx, [{ id: 'r', kind: 'ribbon_tree', x: 0.5, y: 0.5 }]);
+  const tree = find('ribbon_tree');
+  assert.ok(has(tree, 'xmas-grand'));
+  assert.ok(has(tree, 'xmas-rise'), 'it grows with the same change');
+  const { small, big } = treeSizes('ribbon_tree');
+  assert.equal(layer(tree).style.height, percent(big[1] / small[1]), 'as tall as the big tree');
+  assert.equal(tree.title, t('decor.title', { kind: t('decor.kind_ribbon_tree_big') }));
+  ctx.mock.timers.tick(2600);
+  assert.ok(!has(tree, 'xmas-rise'));
+  scene.weather = 'clear';
+  christmasNightCheck();
+  assert.ok(!has(find('ribbon_tree'), 'xmas-grand'));
+});
+
+test('the Christmas tree and a retro tree grow together, and the desktop hears both', async ctx => {
+  told.length = 0;
+  const { find } = await yard(ctx, [
+    { id: 'x', kind: 'xmas_tree', x: 0.3, y: 0.5 },
+    { id: 'r', kind: 'retro_tree', x: 0.7, y: 0.5 },
+  ]);
+  assert.ok(has(find('xmas_tree'), 'xmas-grand'));
+  assert.ok(has(find('retro_tree'), 'xmas-grand'));
+  assert.deepEqual(told.at(-1), ['xmas_tree', 'retro_tree']);
+  scene.weather = 'clear';
+  christmasNightCheck();
+  assert.deepEqual(told.at(-1), []);
+  assert.ok(!has(find('xmas_tree'), 'xmas-grand'));
+  assert.ok(!has(find('retro_tree'), 'xmas-grand'));
+});

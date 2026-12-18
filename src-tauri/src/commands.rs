@@ -526,7 +526,7 @@ static COMMANDS: &[Command] = &[
         crate::app::desktop_items_changed(c.app, &d, was_on);
         Ok(Value::Null)
     }),
-    // (kinds): the gift kinds the yard shows in their night look now (the Christmas tree standing
+    // (kinds): the gift kinds the yard shows in their night look now (the little trees standing
     // grand, yard/christmas-night.js), so the desktop shows them so too (not saved).
     main("decorNight", |c| {
         let kinds = gift_kinds(c.arg(0))?;

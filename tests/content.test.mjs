@@ -345,11 +345,15 @@ test('a gift says how it comes and when it shows', () => {
     catalog.gifts.slice(-lights.length).map(g => g.id),
     lights,
   );
+  // The little ribbon and retro trees grow on Christmas night into their big trees; no other newer
+  // decoration has a night look, and only the Christmas tree takes ornaments.
+  const growing = { ribbon_tree: 'ribbon_tree_big', retro_tree: 'retro_tree_big' };
   for (const id of lights.slice(3)) {
     const g = giftKind(id);
     assert.equal(g.shown, 'christmas', id);
     assert.deepEqual(g.seasons, ['winter'], id);
-    assert.ok(!g.night && !g.hooks, `${id}: no ornaments and no Christmas night, the little tree's own`);
+    assert.ok(!g.hooks, `${id}: no ornaments, the Christmas tree's own`);
+    assert.equal(g.night?.as, growing[id], `${id}: its night look`);
   }
 });
 
@@ -379,13 +383,20 @@ test("a gift's Christmas night names its drawings, its star, its bulbs and its g
   const nights = catalog.gifts.filter(g => g.night);
   assert.deepEqual(
     nights.map(g => g.id),
-    ['xmas_tree'],
+    ['xmas_tree', 'ribbon_tree', 'retro_tree'],
   );
   for (const { id, event, night } of nights) {
-    assert.ok(loaded.has(night.art) && loaded.has(night.sleigh), `${id}: its drawings load`);
     const inside = ([x, y]) => x >= 0 && x <= 1 && y >= 0 && y <= 1;
     assert.ok(inside(night.star), `${id}: star`);
     assert.ok(night.bulbs.length >= 6 && night.bulbs.every(inside), `${id}: bulbs`);
+    // A tree that grows into a big gift takes that gift's drawing; the sleigh is the Christmas tree's.
+    if (night.as) {
+      const big = catalog.gifts.find(g => g.id === night.as);
+      assert.equal(big?.event, event, `${id}: grows into a gift of its own event`);
+      assert.ok(!night.art && !night.sleigh && !night.guests, `${id}: no drawing or sleigh of its own`);
+      continue;
+    }
+    assert.ok(loaded.has(night.art) && loaded.has(night.sleigh), `${id}: its drawings load`);
     for (const guest of night.guests)
       assert.equal(catalog.gifts.find(g => g.id === guest)?.event, event, `${id}: ${guest}`);
   }
