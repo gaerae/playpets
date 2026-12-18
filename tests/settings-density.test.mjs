@@ -21,6 +21,11 @@ test('Settings stays a compact desktop sheet with readable rows and its existing
   assert.match(css, /\.settings-lead\{[^}]*font-size:var\(--font-md\)/);
   assert.match(css, /\.settings-content\{[^}]*min-height:0;[^}]*overflow-y:auto/);
   assert.match(css, /\.settings-index\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  // Five sections two a row left About alone on a third; where three fit they are three and two.
+  assert.match(
+    css,
+    /@media\(min-width:480px\)\{body\.compact \.settings-index\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\);?\}\}/,
+  );
 });
 
 test('a wide window lays the list of sections beside the open one, the open one marked', async () => {

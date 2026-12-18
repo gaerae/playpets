@@ -6,6 +6,7 @@ import { clamp } from './math.js';
 import { dropdown, menuNavigation } from './menu.js';
 import { canvas, drawStill } from './sprites.js';
 import { $, aiming, call, data, game, guard, name, recall, remember, selected, toast, views } from './state.js';
+import { balanceTiles } from './tile-rows.js';
 
 let surfaces = [];
 let showControls = null;
@@ -200,7 +201,22 @@ export function setupControls({
     $('play-sections').hidden = !pet;
     // Dig and Plant a tree also need soil; syncDiscovery (discovery.js) keeps those.
     for (const id of ['plant-tool', 'feed']) $(id).disabled = !pet || !!game;
+    balancePlay();
   };
+  // A small window's tiles are shared evenly over their rows (compact.css), from the names' widths now.
+  const balancePlay = () => {
+    const groups = [...$('play-panel').querySelectorAll('.play-actions')];
+    if (document.body.classList.contains('compact')) balanceTiles(groups);
+    else for (const group of groups) group.style.removeProperty('--tile-cols');
+  };
+  let balancing = 0;
+  globalThis.window?.addEventListener('resize', () => {
+    if ($('play-panel')?.hidden !== false || balancing) return;
+    balancing = requestAnimationFrame(() => {
+      balancing = 0;
+      balancePlay();
+    });
+  });
   showControls = () => menu?.open();
   showPlay = () => play?.open();
   $('play-button')?.addEventListener('click', () => {

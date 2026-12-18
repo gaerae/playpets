@@ -103,12 +103,13 @@ body.compact .dock-section + .dock-section,
 body.compact .dock-panel-body > .window-actions {
   padding-top: 6px;
 }
-/* Three tiles a row in every group, so a name stays whole on one line in each language: six games
-   in one row were too narrow and broke their names inside the word. A font that draws a name wider
-   than its tile cuts it with an ellipsis, never a break. The games take two rows, so the tiles are
-   close set (the icon over the name, the seed count in the corner above it, small gaps) and the
-   panel stays under two thirds of a 320px window. A group's last row gathers in the middle, so a
-   fourth game is not left alone at the left. */
+/* As many tiles a row as their names leave room for (core/tile-rows.js sets --tile-cols when Play
+   opens), shared evenly, so a name stays whole on one line in each language and no tile is left alone
+   under a full row: six games in one row were too narrow and broke their names inside the word, and
+   three a row left a fourth game alone. A font that draws a name wider than its tile cuts it with an
+   ellipsis, never a break. The tiles are close set (the icon over the name, the seed count in the
+   corner above it, small gaps) so the panel stays under two thirds of a 320px window. A group's last
+   row gathers in the middle. */
 body.compact .play-actions {
   display: flex;
   flex-wrap: wrap;
@@ -124,13 +125,21 @@ body.compact .play-board .dock-section + .dock-section {
   padding-top: 3px;
 }
 body.compact .play-action {
-  flex: 0 0 calc((100% - 4px) / 3);
+  flex: 0 0 calc((100% - (var(--tile-cols, 3) - 1) * 2px) / var(--tile-cols, 3));
   min-width: 0;
   min-height: 0;
   gap: 1px;
   padding: 2px;
   line-height: 1.2;
   text-align: center;
+}
+/* Each tile at its own width for a moment, so the balancing reads the widest name. */
+body.compact .play-actions.measuring .play-action {
+  flex: none;
+  width: max-content;
+}
+body.compact .play-actions.measuring .play-action > :is(span[data-i18n], .game-name) {
+  max-width: none;
 }
 body.compact .play-action svg {
   width: 14px;
@@ -154,12 +163,6 @@ body.compact .play-action > .tool-count {
 @media (max-width: 400px) {
   body.compact .play-action {
     font-size: var(--font-xs);
-  }
-}
-/* Find's four tools share one row while a tile is still over 100px, so Catch a bug adds no row. */
-@media (min-width: 400px) {
-  body.compact #play-actions > .play-action {
-    flex-basis: calc((100% - 6px) / 4);
   }
 }
 /* The shortest windows close the last gaps, so the four rows fit without scrolling. */

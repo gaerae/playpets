@@ -685,7 +685,12 @@ test('a small window shows the four starters in one row of small pictures', asyn
 test('a Play name stays whole on one line in a small window', async () => {
   const css = await styles();
   assert.match(css, /body\.compact \.play-actions\{display:flex;flex-wrap:wrap;justify-content:center;gap:2px/);
-  assert.match(css, /body\.compact \.play-action\{[^}]*flex:0 0 calc\(\(100% - 4px\)\/ 3\)/);
+  // As many tiles a row as the group's balancing (core/tile-rows.js) sets, three before it runs.
+  assert.match(
+    css,
+    /body\.compact \.play-action\{[^}]*flex:0 0 calc\(\(100% -\(var\(--tile-cols,3\)- 1\)\* 2px\)\/ var\(--tile-cols,3\)\)/,
+  );
+  assert.match(css, /body\.compact \.play-actions\.measuring \.play-action\{flex:none;width:max-content;?\}/);
   assert.match(css, /body\.compact \.play-board \.dock-section \+ \.dock-section\{border-top:1px solid var\(--line\)/);
   const tile = css.match(/(?:^|\})body\.compact \.play-action\{([^}]*)\}/)?.[1] || '';
   assert.doesNotMatch(tile, /white-space:normal|overflow-wrap:anywhere|word-break|flex-direction:row/);
@@ -697,10 +702,8 @@ test('a Play name stays whole on one line in a small window', async () => {
   assert.doesNotMatch(css, /body\.compact \.play-action>\.tool-count\{[^}]*position:static/);
   const narrow = [...css.matchAll(/@media\(max-width:400px\)\{((?:[^{}]*\{[^}]*\})*)\}/g)].map(m => m[1]).join('');
   assert.match(narrow, /body\.compact \.play-action\{[^}]*font-size:var\(--font-xs\)/);
-  // Find's four tools (Dig, Fish, Catch a bug, the album) share one row where a tile is still over
-  // 100px, so Catch a bug added no row and the panel keeps under two thirds of 460 by 320.
-  const wide = [...css.matchAll(/@media\(min-width:400px\)\{((?:[^{}]*\{[^}]*\})*)\}/g)].map(m => m[1]).join('');
-  assert.match(wide, /body\.compact #play-actions>\.play-action\{flex-basis:calc\(\(100% - 6px\)\/ 4\)/);
+  // Find's four tools no longer need a width of their own to share one row: the balancing sees they fit.
+  assert.doesNotMatch(css, /#play-actions>\.play-action\{flex-basis/);
 });
 
 // At 300 by 210 the next-steps card began 112px down, ran past the bottom and went under the corner
@@ -1067,6 +1070,7 @@ test('no custom property is defined from itself', async () => {
 const SET_FROM_CODE = {
   '--notch': 'src/core/controls.js',
   '--order': 'src/core/controls.js',
+  '--tile-cols': 'src/core/tile-rows.js',
   '--dig-scale': 'src/yard/work.js',
   '--dig-duration': 'src/yard/work.js',
   '--dig-contact': 'src/yard/work.js',

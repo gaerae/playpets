@@ -557,6 +557,12 @@ body.compact .settings-index button {
   border-bottom: 0;
   border-radius: var(--radius-control);
 }
+/* Five sections two a row left About alone on a third row; where three fit they are three and two. */
+@media (min-width: 480px) {
+  body.compact .settings-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 body.compact .settings-content .settings-section > h3 {
   display: none;
 }
