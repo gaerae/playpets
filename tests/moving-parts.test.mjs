@@ -56,7 +56,11 @@ const parts = catalog.gifts.filter(g => g.part);
 
 test('every moving part is cut from a reviewed drawing', () => {
   assert.ok(parts.length >= 5);
-  for (const g of parts) assert.ok(collection.some(r => r.id === g.id), `${g.id}: no reviewed drawing to check`);
+  for (const g of parts)
+    assert.ok(
+      collection.some(r => r.id === g.id),
+      `${g.id}: no reviewed drawing to check`,
+    );
 });
 
 for (const g of parts) {
