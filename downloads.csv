@@ -1,0 +1,5 @@
+date,source,platform,kind,total
+2026-12-18,github,linux,app,213
+2026-12-18,github,macos,app,140
+2026-12-18,github,macos,update,79
+2026-12-18,github,windows,app,204
