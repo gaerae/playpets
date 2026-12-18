@@ -259,7 +259,9 @@ function agentReports() {
     replies[0]?.result?.serverInfo?.name === 'playpets' &&
     JSON.parse(replies[1]?.result?.content?.[0]?.text || '[]')[0]?.name === '타우리';
 }
-const deadline = Date.now() + 240000;
+// Only a hung app runs into this. Runners of one kind differ in speed: on a slow one every step of
+// a passing run took half as long again, so the bound leaves room well past that.
+const deadline = Date.now() + 420_000;
 while (!done && !exited && Date.now() < deadline) await new Promise(r => setTimeout(r, 200));
 child.kill();
 provider.closeAllConnections?.();

@@ -344,8 +344,20 @@
     );
     // While an answer is on its way the conversation says so, and stops saying so when it arrives.
     // The turn says so in busy events alone: no whole state is pushed for it.
+    // Earlier steps' saves (a friend added, chatter, a letter) may still be arriving on a slow
+    // runner: the turn is watched once the yard has been quiet for a moment. A whole state that
+    // comes all the same names the parts that differ, so a failure says where it came from.
+    let lastChange = performance.now();
+    const stopQuiet = playPets.onChange(() => (lastChange = performance.now()));
+    await until(() => performance.now() - lastChange > 1000, 8000);
+    stopQuiet();
+    const quietState = (await playPets.bootstrap()).data;
+    const differs = next =>
+      Object.keys({ ...quietState, ...next })
+        .filter(key => JSON.stringify(quietState[key]) !== JSON.stringify(next[key]))
+        .join('+');
     const pushes = [],
-      stopChanges = playPets.onChange(() => pushes.push('change')),
+      stopChanges = playPets.onChange(next => pushes.push('change(' + differs(next) + ')')),
       stopBusy = playPets.onEvent(e => {
         if (e.type === 'busy') pushes.push('busy:' + e.busy.join('+'));
       });
