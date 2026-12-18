@@ -39,6 +39,13 @@
 .period-night .decor .fx-pool {
   opacity: 1;
 }
+/* Lit, a gift is its own layer. A friend is one already, to move with every step (friends.css), and
+   WebKit could paint a lit gift it overlapped into that friend's layer, where the light was cut off at
+   the friend's box: a pale square round the friend whenever it walked into the gift's light. */
+.period-evening .decor:has(> .fx-glow),
+.period-night .decor:has(> .fx-glow) {
+  will-change: transform;
+}
 
 /* A gift with a moving part is laid twice (yard/poke.js), in the yard and on the desktop alike: the
    rest of it, and the part alone over it, which a poke turns once about its pivot (answer.css). */
