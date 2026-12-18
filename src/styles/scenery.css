@@ -750,6 +750,15 @@
   animation-duration: 5.9s;
   animation-delay: -2.1s;
 }
+/* The day's breeze (garden.css) leans the grass as it does the trees. */
+@media (prefers-reduced-motion: no-preference) {
+  .yard.wind-calm .living-tuft {
+    animation-name: breeze-calm;
+  }
+  .yard.wind-breezy .living-tuft {
+    animation-name: breeze-breezy;
+  }
+}
 /* Snow lies on the near grass in winter, and the small window keeps its corners clear. */
 .yard.season-winter .living-tuft,
 body.compact .living-tuft {

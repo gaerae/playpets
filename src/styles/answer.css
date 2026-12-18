@@ -35,6 +35,22 @@
     breeze 7s ease-in-out var(--sway, 0s) infinite alternate,
     answer-rustle 760ms ease-out;
 }
+/* On a still or a breezy day it answers in that day's breeze (garden.css), so the sway goes on
+   unbroken. */
+@media (prefers-reduced-motion: no-preference) {
+  .yard.wind-calm:not([data-soil="false"]) .plant.answering[data-answer="bob"]:not([data-stage="seed"]) > svg {
+    animation-name: breeze-flower-calm, answer-bob;
+  }
+  .yard.wind-breezy:not([data-soil="false"]) .plant.answering[data-answer="bob"]:not([data-stage="seed"]) > svg {
+    animation-name: breeze-flower-breezy, answer-bob;
+  }
+  .yard.wind-calm:not([data-soil="false"]) .planted-tree.answering[data-answer="rustle"] > svg {
+    animation-name: breeze-calm, answer-rustle;
+  }
+  .yard.wind-breezy:not([data-soil="false"]) .planted-tree.answering[data-answer="rustle"] > svg {
+    animation-name: breeze-breezy, answer-rustle;
+  }
+}
 @keyframes answer-bob {
   0%,
   100% {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { list } from '../src/core/i18n.js';
 import { data, setData, setGame, views } from '../src/core/state.js';
-import { idleChatter, momentRemark, remark } from '../src/yard/remarks.js';
+import { idleChatter, momentRemark, noteSeen, remark } from '../src/yard/remarks.js';
 import { MOMENTS } from '../src/yard/sky-moments.js';
 import { scene } from '../src/yard/world.js';
 import { useWorlds } from '../src/yard/worlds.js';
@@ -157,4 +157,32 @@ test("a moment's line is not talked over by the weather that brought it", t => {
   remark();
   t.mock.timers.tick(3000);
   assert.equal(friend.bubble.hidden, false, 'the weather is remarked on again once the moment has been pointed out');
+});
+
+// A friend brings up what the sky did last time, once, on its first quiet word of a later day
+// (src/yard/memories.js).
+test('a friend remembers the rainbow from last time, once, on a later day', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: new Date(2026, 6, 1, 12).getTime() });
+  t.mock.method(Math, 'random', () => 0.1);
+  const previous = { ...scene },
+    before = data;
+  setData({ ...data, limits: { bondLevels: [0, 10, 20, 30, 40] } });
+  views.clear();
+  const friend = { pet: { id: 'rememberer' }, bubble: { hidden: true } };
+  views.set('rememberer', friend);
+  Object.assign(scene, { world: 'woodland', weather: 'clear', period: 'day', event: null });
+  t.after(() => {
+    setData(before);
+    Object.assign(scene, previous);
+    views.clear();
+  });
+  noteSeen('rainbow');
+  t.mock.timers.setTime(new Date(2026, 6, 2, 12).getTime());
+  // The first call may only set when chatter is next due; the second is past any wait.
+  idleChatter(50_000_000);
+  idleChatter(50_200_000);
+  assert.ok(list('memory.rainbow').includes(friend.bubble.textContent), friend.bubble.textContent);
+  friend.bubble.hidden = true;
+  idleChatter(50_400_000);
+  assert.ok(!list('memory.rainbow').includes(friend.bubble.textContent), 'said once');
 });

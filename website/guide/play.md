@@ -65,8 +65,10 @@ Pick each one yourself, or leave it on **Auto**. Changes apply at once. On Auto,
 - Season and weather are separate. Snow in summer falls over the summer landscape and outfits; Clear in winter keeps the winter landscape. The indoor window and imported backgrounds work the same way.
 - Picking a season by hand can also call up a [seasonal event](#seasonal-events) on any day.
 - When the weather changes, one or two friends say a word about it, like "Rain!" or "Snowman time?". Left alone, friends talk to themselves in ways that fit the time of day.
+- Each day looks a little different: the clouds stand elsewhere, the breeze is stiller or livelier, and one kind of bird rests. The day changes at five in the morning.
+- On a later day, a friend may bring up a moment you saw last time, such as a rainbow or shooting stars. Each memory comes up once.
 
-### Weather moments
+### Weather moments {#weather-moments}
 
 | Moment | When | What to do |
 |---|---|---|

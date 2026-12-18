@@ -2,6 +2,7 @@
 // blue-lavender in their shade, and the overcast of a rainy or snowy day.
 import { seeded } from '../core/math.js';
 import { bumpy, gauss, mix, shade, vertical } from './brush.js';
+import { CLOUD_LAYOUTS } from './days.js';
 import { lightFor } from './palette.js';
 
 /**
@@ -32,8 +33,17 @@ export function paintCloud(ctx, cx, bottom, width, height, pal, rng, lit) {
   ctx.restore();
 }
 
-/** The sky: its light from the top down to the haze, and the clouds that stand still in it. */
-export function paintSky(ctx, w, h, palette, { period, weather, season }, images = new Map()) {
+/** The sky: its light from the top down to the haze, and the clouds that stand still in it, where
+ * the day's `layout` (days.js CLOUD_LAYOUTS) stands them in a clear sky. */
+export function paintSky(
+  ctx,
+  w,
+  h,
+  palette,
+  { period, weather, season },
+  images = new Map(),
+  layout = CLOUD_LAYOUTS[0],
+) {
   const pal = palette,
     lit = lightFor(period, weather),
     rng = seeded(23);
@@ -48,8 +58,10 @@ export function paintSky(ctx, w, h, palette, { period, weather, season }, images
     ctx.save();
     ctx.globalAlpha = period === 'night' ? 0.2 : period === 'evening' ? 0.65 : 0.9;
     if (weather === 'clear' && period !== 'night') {
-      ctx.drawImage(images.get('cumulus'), w * 0.07, h * 0.13, w * 0.27, (w * 0.27 * 295) / 512);
-      ctx.drawImage(images.get('small'), w * 0.58, h * 0.2, w * 0.19, (w * 0.19 * 226) / 475);
+      const [cx, cy, cw] = layout.cumulus,
+        [sx, sy, sw] = layout.small;
+      ctx.drawImage(images.get('cumulus'), w * cx, h * cy, w * cw, (w * cw * 295) / 512);
+      ctx.drawImage(images.get('small'), w * sx, h * sy, w * sw, (w * sw * 226) / 475);
     } else if (weather !== 'clear') {
       for (const x of [-0.12, 0.25, 0.62]) ctx.drawImage(images.get('overcast'), w * x, -h * 0.08, w * 0.5, h * 0.43);
     }
