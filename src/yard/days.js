@@ -2,19 +2,34 @@
 // where the two clouds stand in a clear sky (clouds.js), how hard the breeze blows through the trees,
 // the flowers and the grass (garden.css, scenery.css: `data-wind` on the yard), and which birds
 // call (sound.js). Nothing new is drawn, so nothing stands apart from the painting.
-// A day begins with the morning (scene.js periodFor), so the yard changes only when the sky turns
-// to morning, never while someone watches it. The same day always looks the same.
+// A day begins with the morning, at five on the clock (scene.js periodFor). The yard shows a new
+// day's look only where nobody sees it change (showDay): a cloud moving or every sway restarting at
+// once in front of someone would look like a glitch. The same day always looks the same.
 
 import { seeded } from '../core/math.js';
 
 /** When a yard day begins, in hours after midnight: the morning's start. */
 const MORNING = 5;
 
-/** The number of the yard day `ms` falls in, by the person's clock. */
+/** The number of the yard day `ms` falls in, by the person's clock: from five one morning to five
+ * the next on the clock, on the days the clocks go forward or back too. */
 export function yardDay(ms) {
-  const date = new Date(ms - MORNING * 3_600_000);
-  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
+  const date = new Date(ms),
+    day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
+  return date.getHours() < MORNING ? day - 1 : day;
 }
+
+// The day whose look the yard shows (showDay).
+let shown = null;
+/** Shows the day `ms` falls in if `unwatched` (nobody sees the yard, or it is repainted whole, as
+ * on its first paint or a change of place); otherwise the day already shown stays. */
+export function showDay(ms, unwatched) {
+  if (unwatched || shown === null) shown = yardDay(ms);
+}
+/** The day the yard shows. */
+export const shownDay = () => shown ?? yardDay(Date.now());
+/** The look of the day the yard shows. */
+export const shownLook = () => dayLook(shownDay());
 
 /** Where the big cumulus and the small cloud stand in a clear sky: each one's left, top and width, as
  * shares of the yard. The first is the sky as it always was; each was checked on every outdoor place
@@ -63,4 +78,4 @@ export function dayLook(day) {
 }
 
 /** The yard's mark for the wind of the day `ms` (a Date or a time) falls in (garden.css, scenery.css). */
-export const windMark = ms => `wind-${dayLook(yardDay(+ms)).wind}`;
+export const windMark = () => `wind-${shownLook().wind}`;

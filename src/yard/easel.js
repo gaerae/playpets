@@ -7,7 +7,7 @@
 import { seeded } from '../core/math.js';
 import { paintLand } from './backdrop.js';
 import { paintCloud, paintSky } from './clouds.js';
-import { CLOUD_LAYOUTS, dayLook, yardDay } from './days.js';
+import { CLOUD_LAYOUTS, shownLook } from './days.js';
 import { environmentLook, paintEnvironment } from './environment.js';
 import { paintFronts } from './fronts.js';
 import { lightFor, readPalette } from './palette.js';
@@ -109,8 +109,8 @@ export function createEasel(yard, reduced, geometryChanged = () => {}) {
     const density = Math.min(2, window.devicePixelRatio || 1),
       style = getComputedStyle(yard),
       pal = readPalette(name => style.getPropertyValue(`--${name}`).trim()),
-      // Today's clouds (days.js): a new day begins with the morning, when the scene repaints anyway.
-      layout = CLOUD_LAYOUTS[dayLook(yardDay(Date.now())).clouds],
+      // The shown day's clouds (days.js): they move only where nobody sees them move.
+      layout = CLOUD_LAYOUTS[shownLook().clouds],
       key = JSON.stringify([w, h, scene, pal, density, layout]);
     if (key === last) return;
     const art = wanted(scene);

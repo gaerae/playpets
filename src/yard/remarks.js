@@ -6,6 +6,7 @@
 
 import { list } from '../core/i18n.js';
 import { between, pick, shuffle } from '../core/math.js';
+import { unseen } from '../core/seen.js';
 import { data, game, ownsWebview, recall, remember, views } from '../core/state.js';
 import { stateOf } from '../core/status.js';
 import { cadence } from '../core/ticker.js';
@@ -24,9 +25,10 @@ const memories = createMemories({
   get: key => (ownsWebview() ? recall(key) : null),
   set: (key, value) => ownsWebview() && remember(key, value),
 });
-/** The yard shows `thing` (a sky moment, rain or snow) now: something to remember, if someone sees it. */
+/** The yard shows `thing` (a sky moment, rain or snow) now: something to remember, if someone can
+ * see it (core/seen.js, which knows a minimized window is not seen). */
 export function noteSeen(thing) {
-  if (!globalThis.document?.hidden) memories.saw(thing, Date.now());
+  if (!(globalThis.document && unseen())) memories.saw(thing, Date.now());
 }
 // A moment's line on its way (momentRemark): the weather that brought the moment waits for it.
 let pointing = null;

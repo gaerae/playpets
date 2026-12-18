@@ -186,3 +186,38 @@ test('a friend remembers the rainbow from last time, once, on a later day', t =>
   idleChatter(50_400_000);
   assert.ok(!list('memory.rainbow').includes(friend.bubble.textContent), 'said once');
 });
+
+// Only what someone could see is remembered: a minimized or hidden yard (core/seen.js, which knows
+// that WebView2 keeps a minimized page "visible") keeps no memory of its weather.
+test('weather while nobody sees the yard is not remembered', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: new Date(2026, 7, 1, 12).getTime() });
+  t.mock.method(Math, 'random', () => 0.1);
+  const previous = { ...scene },
+    before = data,
+    hadDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  setData({ ...data, limits: { bondLevels: [0, 10, 20, 30, 40] } });
+  views.clear();
+  const friend = { pet: { id: 'unseen' }, bubble: { hidden: true } };
+  views.set('unseen', friend);
+  Object.assign(scene, { world: 'woodland', weather: 'clear', period: 'day', event: null });
+  t.after(() => {
+    setData(before);
+    Object.assign(scene, previous);
+    views.clear();
+  });
+  // The backend's word that the window is minimized, while the page itself still reads visible.
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: { hidden: false, documentElement: { hasAttribute: name => name === 'data-unseen' } },
+  });
+  try {
+    noteSeen('meteors');
+  } finally {
+    if (hadDocument) Object.defineProperty(globalThis, 'document', hadDocument);
+    else delete globalThis.document;
+  }
+  t.mock.timers.setTime(new Date(2026, 7, 2, 12).getTime());
+  idleChatter(60_000_000);
+  idleChatter(60_200_000);
+  assert.ok(!list('memory.meteors').includes(friend.bubble.textContent), friend.bubble.textContent);
+});

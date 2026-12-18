@@ -18,12 +18,22 @@ const AGAIN_DAYS = 7;
  * only while the page runs). */
 export function createMemories(store) {
   let kept = null;
+  // What storage holds, in the shape this file writes; anything else is forgotten, not thrown over,
+  // so the minutely repaint that tells what was seen goes on.
   function load() {
     if (kept) return kept;
+    let stored = null;
     try {
-      kept = JSON.parse(store?.get(KEY) ?? 'null');
+      stored = JSON.parse(store?.get(KEY) ?? 'null');
     } catch {}
-    if (!kept || typeof kept !== 'object') kept = {};
+    const things = list => (Array.isArray(list) ? list.filter(thing => MEMORABLE.includes(thing)) : null),
+      told = stored?.told && typeof stored.told === 'object' && !Array.isArray(stored.told) ? stored.told : {};
+    kept = {
+      day: Number.isInteger(stored?.day) ? stored.day : null,
+      seen: things(stored?.seen) ?? [],
+      last: things(stored?.last),
+      told: Object.fromEntries(Object.entries(told).filter(([, day]) => Number.isInteger(day))),
+    };
     return kept;
   }
   const save = () => store?.set(KEY, JSON.stringify(kept));

@@ -92,3 +92,25 @@ test('the same memory is not brought up again within a week; another one seen wi
   m.saw('rainbow', day(8, 14));
   assert.equal(m.toSay(day(9)), 'rainbow', 'a week on, it may be told again');
 });
+
+// Storage another build or a hand edit left in another shape is forgotten, not thrown over: the
+// minutely repaint that tells what was seen must go on.
+test('memories kept in an unknown shape start afresh', async () => {
+  const { yardDay } = await import('../src/yard/days.js'),
+    today = yardDay(day(1));
+  for (const kept of [
+    `{"day":${today},"seen":5,"last":5}`,
+    `{"day":${today - 1},"seen":{"a":1},"last":5,"told":[3]}`,
+    '{"day":1,"seen":"rain","last":5}',
+    '[1,2]',
+    '{"seen":[1,{}],"told":"x"}',
+    'nonsense',
+  ]) {
+    const s = store();
+    s.set('yard-memories', kept);
+    const m = createMemories(s);
+    assert.doesNotThrow(() => m.saw('rain', day(1)), kept);
+    assert.doesNotThrow(() => m.toSay(day(2)), kept);
+    assert.equal(m.toSay(day(2)), 'rain', kept);
+  }
+});

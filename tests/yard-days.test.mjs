@@ -61,10 +61,13 @@ test('every cloud layout keeps both clouds in the sky band, apart and inside the
 // how far and never how fast. Each wind has keyframes of its own, as the compositor needs.
 test("the day's wind marks the yard, and every sway leans by it", async () => {
   const { readFile } = await import('node:fs/promises');
-  const { windMark } = await import('../src/yard/days.js');
+  const { showDay, windMark } = await import('../src/yard/days.js');
   const day = yardDay(at(18, 12));
-  assert.equal(windMark(at(18, 12)), `wind-${dayLook(day).wind}`);
-  assert.match(await readFile('src/yard/sky.js', 'utf8'), /windMark\(now\)/);
+  showDay(at(18, 12), true);
+  assert.equal(windMark(), `wind-${dayLook(day).wind}`);
+  const sky = await readFile('src/yard/sky.js', 'utf8');
+  assert.match(sky, /windMark\(\)/);
+  assert.match(sky, /showDay\(/);
   const css = (
     await Promise.all(['garden.css', 'scenery.css', 'answer.css'].map(f => readFile(`src/styles/${f}`, 'utf8')))
   ).join('\n');
@@ -96,4 +99,40 @@ test("the yard's birds are the day's, calling more on a still day and less on a 
     if (wind(n) === 'breezy') assert.ok(rate < 6);
     assert.equal(callRate('crickets', 6, day(n)), 6, 'the wind does not hush the crickets');
   }
+});
+
+// The day turns at five on the wall clock, on the days the clocks change too (a child process in a
+// zone with summer time, so the test does not depend on the machine's zone).
+test('the yard day turns at five on the clock, on the days the clocks go forward or back', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const script = `
+    const { yardDay } = await import(${JSON.stringify(new URL('../src/yard/days.js', import.meta.url).href)});
+    const at = (y, m, d, h, min = 0) => yardDay(new Date(y, m - 1, d, h, min).getTime());
+    console.log(JSON.stringify([
+      at(2027, 3, 14, 4, 59) === at(2027, 3, 13, 12), at(2027, 3, 14, 5, 30) === at(2027, 3, 13, 12) + 1,
+      at(2027, 11, 7, 4, 30) === at(2027, 11, 6, 12), at(2027, 11, 7, 5) === at(2027, 11, 6, 12) + 1,
+    ]));`;
+  const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+    env: { ...process.env, TZ: 'America/New_York' },
+  });
+  assert.deepEqual(JSON.parse(out), [true, true, true, true]);
+});
+
+// The day's look changes only where nobody sees it change: when the yard is first painted, while it is
+// not seen, or with a change of place, which repaints everything. Kept open, it waits for one of them,
+// so no cloud jumps and no sway restarts in front of someone.
+test("a new day's look waits until nobody watches or the place changes", async () => {
+  const { shownDay, showDay } = await import('../src/yard/days.js');
+  showDay(at(17, 12), true);
+  assert.equal(shownDay(), yardDay(at(17, 12)));
+  showDay(at(18, 6), false);
+  assert.equal(shownDay(), yardDay(at(17, 12)), 'watched across the morning: still yesterday');
+  showDay(at(18, 7), true);
+  assert.equal(shownDay(), yardDay(at(18, 7)));
+  assert.equal(
+    (await import('../src/yard/days.js')).windMark(),
+    `wind-${dayLook(yardDay(at(18, 7))).wind}`,
+    'the mark is the shown day',
+  );
+  assert.match(await (await import('node:fs/promises')).readFile('src/yard/easel.js', 'utf8'), /shownLook\(\)/);
 });
