@@ -1,6 +1,7 @@
-# Once a day: counts the downloads of every published release's files (scripts/stats.mjs) and
-# commits the day's snapshot to the `stats` branch: downloads.csv, a chart and a README. That
-# branch holds only the data and shares no history with main; the first run makes it.
+# Once a day: reads the Microsoft Store's acquisitions, counts the downloads of every published
+# release's files and the repository's stars (scripts/stats.mjs), and commits them to the `stats`
+# branch with a chart, a README and summary.json. That branch holds only the data and shares no
+# history with main; the first run makes it.
 name: stats
 
 on:
@@ -17,7 +18,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The Store's read-only identity lives in its own environment: no reviewer, main only. This job
+  # alone sees the secret, and it can write nothing; it hands the numbers on as an artifact.
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: microsoft-store-stats
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Read the Store's acquisitions
+        env:
+          STORE_TENANT_ID: ${{ vars.STORE_TENANT_ID }}
+          STORE_CLIENT_ID: ${{ vars.STORE_CLIENT_ID }}
+          STORE_APP_ID: ${{ vars.STORE_APP_ID }}
+          STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
+        run: node scripts/stats.mjs store "$RUNNER_TEMP/store/store.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store
+          path: ${{ runner.temp }}/store/store.json
+          if-no-files-found: error
+          retention-days: 1
+
   github:
+    needs: store
+    # A failed Store read (an expired secret) turns the run red but still records the GitHub counts.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Pushes only refs/heads/stats; the rulesets on main still refuse this token.
@@ -30,6 +61,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: store
+          path: ${{ runner.temp }}/store
       - name: Count and commit to the stats branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -41,9 +77,9 @@ jobs:
           else
             git init --quiet --initial-branch stats "$data"
           fi
-          node scripts/stats.mjs "$data"
+          node scripts/stats.mjs "$data" "$RUNNER_TEMP/store/store.json"
           cd "$data"
-          git add downloads.csv downloads.svg README.md
+          git add -A
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit --quiet -m "Downloads on $(date -u +%F)"
