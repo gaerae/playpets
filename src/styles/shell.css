@@ -33,7 +33,7 @@ body {
 .wander-switch {
   width: 30px;
   height: 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--line);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 60%, transparent);
   position: relative;
@@ -687,7 +687,7 @@ body.compact .toast > span {
   box-shadow:
     inset 0 1px 0 var(--garden-honey-shine),
     0 2px 4px var(--garden-honey-shadow);
-  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: var(--control-transition);
 }
 /* Play is the dock's main button: the painted icon is larger than the line icons beside it. */
 .yard-play-toggle > [data-icon] {
@@ -711,9 +711,6 @@ body.compact .toast > span {
     inset 0 1px 0 var(--garden-honey-shine),
     0 2px 4px var(--garden-honey-shadow),
     0 0 0 3px color-mix(in srgb, var(--garden-honey) 28%, transparent);
-}
-.yard-play-toggle:active {
-  transform: scale(0.96);
 }
 @media (prefers-reduced-motion: reduce) {
   .yard-play-toggle:is(:hover, :active) {
@@ -863,6 +860,7 @@ body.compact .toast > span {
     [data-icon="dash"],
     [data-icon="chat"],
     [data-icon="spark"],
+    [data-icon="snow"],
     [data-icon="monitor"]
   )
   > svg {
@@ -905,6 +903,10 @@ body.compact .toast > span {
 :is(.play-board, .yard-dock, .discovery-tools, .yard-context-menu > :not([data-context-for="yard"]))
   [data-icon="chat"] {
   background-image: url("../art/ui/chat.webp");
+}
+:is(.play-board, .yard-dock, .discovery-tools, .yard-context-menu > :not([data-context-for="yard"]))
+  [data-icon="snow"] {
+  background-image: url("../art/album/decor/sculpted/snowman.webp");
 }
 :is(.play-board, .yard-dock, .discovery-tools, .yard-context-menu > :not([data-context-for="yard"]))
   [data-icon="spark"] {
@@ -958,9 +960,9 @@ body.compact .toast > span {
   max-width: calc(100vw - 16px);
   overflow: visible;
   padding: 5px;
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   transform-origin: var(--notch, 50%) calc(100% + 12px);
-  animation: thing-bar-in 220ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation: thing-bar-in 220ms var(--ease-spring) backwards;
 }
 .yard-context-menu.thing-bar[data-side="below"] {
   transform-origin: var(--notch, 50%) -12px;
@@ -970,14 +972,12 @@ body.compact .toast > span {
   width: auto;
   min-height: 40px;
   padding: 6px 12px 6px 8px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
   font-weight: 600;
   animation: thing-choice-in 180ms ease-out backwards;
   animation-delay: calc(var(--order, 0) * 30ms + 60ms);
-}
-.thing-bar > button:active {
-  transform: scale(0.96);
+  transition: var(--control-transition);
 }
 .thing-bar [data-icon] {
   display: grid;
@@ -1077,7 +1077,7 @@ body.compact .toast > span {
   );
   color: var(--ink);
   font-size: var(--font-md);
-  font-weight: 750;
+  font-weight: 800;
   white-space: nowrap;
 }
 .thing-bar[data-side="below"] > .thing-plate:not([hidden]) {
@@ -1146,7 +1146,7 @@ body.compact .toast > span {
    opened. Reduced motion shows it still (base.css). */
 .dock-panel:not([hidden]) {
   transform-origin: 85% 100%;
-  animation: dock-panel-in 220ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation: dock-panel-in 220ms var(--ease-spring) backwards;
 }
 @keyframes dock-panel-in {
   from {

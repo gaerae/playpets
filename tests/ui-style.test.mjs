@@ -84,8 +84,7 @@ test('panels, controls and cards share restrained corner tokens while switches s
   for (const selector of ['\\.asset-card', '\\.appearance-picker \\.appearance-card', '\\.album-card'])
     assert.match(css, new RegExp(`${selector}\\{[^}]*border-radius:var\\(--radius-card\\)`));
   // Round: a corner at least half the switch's height.
-  const [, height, radius] = css.match(/\.wander-switch\{[^}]*height:(\d+)px;[^}]*border-radius:(\d+)px/) || [];
-  assert.ok(+radius * 2 >= +height, `${radius}px corners on a ${height}px switch`);
+  assert.match(css, /\.wander-switch\{[^}]*border-radius:var\(--radius-pill\)/);
 });
 
 test('the AI kind, relation and appearance cards are one choice card, chosen and focused alike', async () => {
@@ -1729,7 +1728,7 @@ test('the tool in hand wears a rim a hovered one never has', async () => {
   const css = await styles();
   const pressed = css.match(/\.discovery-target \[aria-pressed="true"\]\{([^}]*)\}/)?.[1] || '';
   assert.match(pressed, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
-  assert.match(pressed, /font-weight:750/);
+  assert.match(pressed, /font-weight:800/);
   assert.doesNotMatch(css.match(/\.discovery-tool:hover\{([^}]*)\}/)?.[1] || '', /box-shadow/);
   assert.doesNotMatch(css, /\.discovery-target \[aria-pressed="true"\] \.tool-count/);
 });
@@ -2015,4 +2014,69 @@ test("a badge says good news in green, and Settings' notes are a step up from th
   const css = await styles();
   assert.match(css, /(?:^|\})\.badge\{[^}]*color:var\(--green-ink\);[^}]*background:var\(--green-soft\)/);
   assert.match(css, /(?:^|\})\.settings-content \.tiny\{font-size:var\(--font-sm\)/);
+});
+
+// Every control you press answers the same way: it gives a little and springs back (one rule in
+// base.css, left out under reduced motion), with one list of transitions and one spring. The Play
+// tiles, Play itself, the thing bar's choices and the welcome starters each had a press of their own.
+const PRESSED = [
+  '.button',
+  '.close-button',
+  '.icon-button',
+  '.play-action',
+  '.yard-play-toggle',
+  '.thing-bar > button',
+  '.starter',
+  '.choice-card',
+];
+test('every pressable control gives the same springy press', async () => {
+  const css = await styles();
+  assert.match(css, /--ease-spring:cubic-bezier\(0\.34,1\.56,0\.64,1\)/);
+  assert.match(css, /--control-transition:[^;]*transform 200ms var\(--ease-spring\),scale 200ms var\(--ease-spring\)/);
+  assert.match(
+    css,
+    /@media\(prefers-reduced-motion:no-preference\)\{:is\(\.button,\.close-button,\.icon-button,\.play-action,\.yard-play-toggle,\.thing-bar>button,\.starter,\.choice-card\):active:not\(:disabled\)\{scale:0\.96;transition-duration:60ms;?\}\}/,
+  );
+  for (const selector of PRESSED) {
+    const body =
+      css.match(
+        new RegExp(`(?:^|\\})${selector.replace(/[.>]/g, m => `\\${m}`).replace(/ /g, '')}\\{([^}]*)\\}`),
+      )?.[1] || '';
+    assert.match(body, /transition:var\(--control-transition\)/, selector);
+  }
+  assert.doesNotMatch(
+    css,
+    /(?:\.play-action|\.yard-play-toggle|\.thing-bar>button|\.starter):active(?::not\(:disabled\))?\{transform/,
+  );
+  const literal = (css.match(/cubic-bezier\(0\.34,1\.56,0\.64,1\)/g) || []).length;
+  assert.equal(literal, 1, 'the spring is written once, as a token');
+});
+
+// The type keeps to the font's named weights; 550 and 750 were in between and read as a mistake.
+// A corner is one of the radius tokens, except drawn marks, the album's own book and a code span.
+test('weights and corners keep to the scale', async () => {
+  const css = await styles();
+  assert.doesNotMatch(css, /font-weight:(550|750)/);
+  for (const selector of [
+    '.wander-switch',
+    '.tool-count',
+    '.yard-context-menu.thing-bar',
+    '.thing-bar>button',
+    '.play-action',
+    '.ornament-chip',
+  ])
+    assert.match(
+      css.match(new RegExp(`(?:^|\\})${selector.replace(/[.>]/g, m => `\\${m}`)}\\{([^}]*)\\}`))?.[1] || '',
+      /border-radius:var\(--radius-(pill|bubble|garden|card|control)\)/,
+      selector,
+    );
+});
+
+// Every game on Play shows a painted picture; the snowman's was the one line drawing left, a bare
+// snowflake beside the painted flag, paws and bubble. It takes the album's painted snowman.
+test("every Play game wears a painted picture, the snowman's too", async () => {
+  const css = await styles();
+  const [, hidden] = css.match(/\[data-icon\]:is\(([^)]*\[data-icon="monitor"\][^)]*)\)>svg\{visibility:hidden/) || [];
+  assert.match(hidden || '', /\[data-icon="snow"\]/);
+  assert.match(css, /\[data-icon="snow"\]\{background-image:url\("\.\.\/art\/album\/decor\/sculpted\/snowman\.webp"\)/);
 });

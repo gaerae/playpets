@@ -5,7 +5,7 @@
   min-width: 17px;
   height: 17px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: var(--radius-pill);
   background: var(--green-soft);
   color: var(--green-ink);
   font-size: var(--font-xs);

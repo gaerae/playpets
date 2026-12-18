@@ -1670,7 +1670,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   min-width: 0;
   padding: 6px 4px 5px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--field-surface);
   font-size: var(--font-xs);
 }

@@ -37,8 +37,9 @@ test("the update's chip has no line beside it and is rounded all round", () => {
 });
 
 // Lifted on hover, the pill left the dock's line and seemed to float; it brightens and glows in
-// place instead, and still gives under a press.
-test('Play answers the pointer in place, and gives under a press', () => {
+// place instead, and still gives under a press, the shared one every control has (base.css).
+test('Play answers the pointer in place, and gives under a press', async () => {
+  const base = await readFile('src/styles/base.css', 'utf8');
   assert.doesNotMatch(css, /\.yard-play-toggle:hover\s*\{[^}]*translate/);
-  assert.match(rule('.yard-play-toggle:active'), /scale\(0\.96\)/);
+  assert.match(base, /\.yard-play-toggle,[\s\S]*?\):active:not\(:disabled\) \{\s*scale: 0\.96;/);
 });

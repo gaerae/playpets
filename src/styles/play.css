@@ -222,7 +222,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 6px 10px 12px;
-  animation: card-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: card-in 0.35s var(--ease-spring);
   /* A press anywhere puts it away, as a notice line (shell.css .toast > span), so a drag never
      selects its words. */
   cursor: pointer;
@@ -477,7 +477,7 @@
   justify-content: center;
   gap: 2px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-bubble);
   background: color-mix(in srgb, var(--garden-paper-deep) 55%, var(--garden-paper));
   color: var(--ink);
   font: inherit;
@@ -488,18 +488,11 @@
   box-shadow:
     0 1px 0 var(--garden-rim-light) inset,
     0 1px 2px #5a3d1f1f;
-  transition:
-    transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    background-color 120ms ease,
-    box-shadow 120ms ease;
+  transition: var(--control-transition);
 }
 /* A tile lifts under the pointer and gives a little when pressed, then springs back. */
 .play-action:hover:not(:disabled) {
   transform: translateY(-2px);
-}
-.play-action:active:not(:disabled) {
-  transform: scale(0.95);
-  transition-duration: 60ms;
 }
 .play-action > [data-icon] {
   display: grid;

@@ -106,6 +106,8 @@
   | Chosen | `inset 0 0 0 2px var(--garden-rim)` | the tool in hand, a pressed tile, a chosen place or friend |
 
 - Every Close is `base.css .close-button`, a bare × at one size; a message's is `.close-button quiet`.
+- Every control moves alike: `transition: var(--control-transition)`, one spring (`--ease-spring`), and one press in `base.css` (it gives to 0.96 and springs back; rows and menu items keep a 1px nudge). A new control joins that rule instead of a press of its own.
+- A weight is 400, 500, 600, 650, 700 or 800; a corner is a `--radius-*` token, except drawn marks.
 - A Settings section names a group only when it has two or more: Friends & AI and About PlayPets do, Language & startup and Coding tools open on their rows or a lead line.
 
 - A media query on the window's size uses one of these tiers:

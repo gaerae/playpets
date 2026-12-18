@@ -152,6 +152,12 @@
   --radius-control: 5px;
   --radius-card: 6px;
   --radius-pill: 999px;
+  /* One spring for everything that answers a press or arrives with a bounce, and one list of
+     transitions for every control, so each one moves alike. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --control-transition:
+    background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, color 150ms ease, opacity 150ms ease,
+    transform 200ms var(--ease-spring), scale 200ms var(--ease-spring);
   /* a line someone says, and a name: a chat message, a friend's bubble, a name tag */
   --radius-bubble: 12px;
   /* The type scale: words take one of these steps, none under 11px (tests/ui-style.test.mjs). */
@@ -431,6 +437,23 @@ button {
 button:active:not(:disabled) {
   transform: translateY(1px);
 }
+/* Press: a control you press gives a little and springs back, the same everywhere. Rows and menu
+   items, as wide as a panel, keep the 1px nudge above. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+      .button,
+      .close-button,
+      .icon-button,
+      .play-action,
+      .yard-play-toggle,
+      .thing-bar > button,
+      .starter,
+      .choice-card
+    ):active:not(:disabled) {
+    scale: 0.96;
+    transition-duration: 60ms;
+  }
+}
 [hidden] {
   /* biome-ignore lint/complexity/noImportantStyles: `hidden` must win over any display a component sets. */
   display: none !important;
@@ -446,6 +469,7 @@ button:active:not(:disabled) {
   padding: 8px 12px;
   font-size: var(--font-md);
   white-space: nowrap;
+  transition: var(--control-transition);
 }
 .button.secondary {
   background: var(--white);
@@ -490,6 +514,7 @@ button:active:not(:disabled) {
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: transparent;
+  transition: var(--control-transition);
 }
 .icon-button:hover {
   background: var(--control-hover);
@@ -510,9 +535,7 @@ button:active:not(:disabled) {
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition:
-    opacity 0.15s,
-    background-color 0.15s;
+  transition: var(--control-transition);
 }
 .close-button:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
@@ -557,9 +580,7 @@ button:active:not(:disabled) {
   /* the fields' surface, so on the paper a card is the same cream as the box beside it */
   background: var(--field-surface);
   cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background 0.15s;
+  transition: var(--control-transition);
 }
 .choice-card:has(input:checked) {
   border-color: var(--green-ink);
@@ -597,7 +618,7 @@ button:active:not(:disabled) {
 }
 .eyebrow {
   font-size: var(--font-xs);
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: 0.3px;
   color: var(--muted);
   margin-bottom: 12px;
