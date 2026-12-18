@@ -47,8 +47,7 @@ function whoGoes(px, py) {
 }
 
 /** The ground `v` may walk on, measured once for all its tries: whether it can go from field point
- * `from` to stand with its feet at (x, y), yard pixels. Not behind the dock, name tag and all
- * (reachOf), not onto a workspace's furniture, a tree, a flower or a gift, and around the lake. */
+ * `from` to stand with its feet at (x, y), yard pixels. Not behind the dock (reachOf), not onto a workspace's furniture, a tree, a flower or a gift, and around the lake. */
 export function groundFor(v) {
   const ground = groundProfile(),
     dock = dockBox(),

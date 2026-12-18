@@ -104,7 +104,7 @@ let heartsFade = null;
 // `holds`: what a find out holds, which sizes it (props.js giftSize); a saved decoration has it.
 function placement(kind, point, holds = point.holds) {
   // A gift friends stand on stays where they can reach it (footTarget keeps them on their field);
-  // others go down to just above the dock.
+  // others go down nearly to the yard's foot.
   const at = standOn(kind) ? fieldToYard({ x: point.x, y: Math.min(point.y, 1) }) : standAt(point),
     { w, h, foot } = size(kind, at, holds);
   // Saved coordinates locate the foot; wide furniture still needs room at either edge.

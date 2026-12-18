@@ -211,3 +211,20 @@ test('a bubble a dock panel would cover moves out beside the panel', t => {
   bubble(kit, 'Hello again!');
   assert.equal(kit.bubble.style['--bubble-lift'], undefined);
 });
+
+// An answer in a chat brings its friend's name tag with it (friends.css `.named`), so the person sees
+// whom to answer; an everyday line leaves the tag hidden, the bubble being over the friend already.
+test('a chat answer is a named bubble, an everyday line is not', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  installDom(t, { anyId: true });
+  const daisy = friend('Daisy', { left: 100, right: 220, top: 400, bottom: 440 });
+  views.clear();
+  views.set('daisy', daisy);
+  setData({ pets: [daisy.pet], assets: [] });
+  t.after(() => views.clear());
+  bubble(daisy, 'Hello!', 0, null, true);
+  assert.equal(daisy.bubble.classList.contains('named'), true);
+  t.mock.timers.tick(5000);
+  bubble(daisy, 'Nice weather.');
+  assert.equal(daisy.bubble.classList.contains('named'), false);
+});

@@ -539,7 +539,7 @@ const ON_EVENT = {
     // Answers that arrive together are shown one after another, so a group chat reads as one.
     const wait = Math.max(0, lastBubbleAt + BUBBLE_GAP - Date.now());
     lastBubbleAt = Date.now() + wait;
-    if (v) setTimeout(() => bubble(v, clip(plain(e.message), 80)), wait);
+    if (v) setTimeout(() => bubble(v, clip(plain(e.message), 80), 0, null, true), wait);
   },
   // A friend said in the chat that its wish of the day can go: the person is asked (wish.js).
   'wish-let-go': e => heardLetGo(e.petId),

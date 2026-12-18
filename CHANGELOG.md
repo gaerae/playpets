@@ -21,6 +21,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - On a snowy winter evening or night, a ribbon tree or a pastel retro tree out grows with the Christmas tree, the same way, into the big ribbon tree or the big pastel retro tree, and goes back when the snow stops. The sleigh still comes with the Christmas tree.
 - The big ribbon tree and the big pastel retro tree stand in larger versions of their small trees' pots instead of on a mound of snow, so every Christmas tree in the album is potted alike.
 - With a small window, the spot a ground tool marks (planting a tree, sowing seeds, digging) is drawn smaller with the yard instead of staying as big as in a large window.
+- Friends walk down nearly to the bottom of the yard. Where there is no room for a name tag under a friend's feet, at the bottom or above the dock, the tag shows over its head, and a speech bubble with it goes above the tag. Gifts, flowers, trees and seeds can be set down nearly as low, except right above the dock; nothing already in the yard moves.
+- A name tag now comes with a chat answer, but not with a friend's everyday lines, and in a game only the friend who is "it" shows its tag.
 
 ### Fixed
 
@@ -32,6 +34,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 - The guide's Christmas night says the ribbon and pastel retro trees grow too.
 - The guide's weather section says each day looks a little different and that friends remember last time's sky, a new friend, a gift and a new find.
+- The guide says when a friend's name tag shows and that it moves over the friend's head at the bottom of the yard.
 
 ## [1.10.3] - 2026-12-07
 

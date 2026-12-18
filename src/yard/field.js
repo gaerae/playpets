@@ -235,9 +235,12 @@ export const EDGE = 14;
 // Room kept at the foot of the yard for a friend's name tag, and for the tools floating over the
 // scene. Small windows hide the dock and need only the name tag's room.
 const footRoom = () => (document.body.classList.contains('compact') ? 42 : 76);
-// A friend itself needs only its name tag's room below its feet (friends.css .pet-tag), so it walks
-// on down past the field's foot; the dock floats over it there, and strolls end clear of it.
+// How much room a friend's name tag takes under its feet (friends.css .pet-tag). Where there is not
+// that much, the tag goes over its head (tagOver, views.js), so a friend walks on down past the
+// field's foot to FOOT_MARGIN above the yard's; the dock floats over it there, and strolls end
+// clear of it.
 export const TAG_ROOM = 28;
+export const FOOT_MARGIN = 6;
 /** The field friends and plants stand on, in yard pixels: the yard's width and height, the ridge
  * (top) and the front edge (bottom) a foot can reach, and the picture's left and right edges
  * (across; the yard's own, unless the window is wider than the picture). */
@@ -278,13 +281,23 @@ export function geometry(p, x) {
     w = Math.max(1, right - from - sizeOf(p) - EDGE * 2),
     ground = x === undefined ? r.height * fieldTop() : topAt(left + x * w + sizeOf(p) / 2),
     top = Math.max(12, ground - petHeight(p));
-  return { w, top, h: Math.max(1, r.height - petHeight(p) - TAG_ROOM - top), left };
+  return { w, top, h: Math.max(1, r.height - petHeight(p) - FOOT_MARGIN - top), left };
 }
 /** What floats over the yard's foot, in yard pixels: the strip of a tool in hand, which takes the
  * dock's place (garden.css .discovery-target), the dock (shell.css .yard-dock), or, in a small
  * window that hides it, the corner button there (compact.css); null while none shows. It reads the
  * layout: measure it once for the many questions a stroll asks. */
+/** The yard's height as last measured, reading no layout. */
+export const yardHeight = () => yardSize.height;
+// The dock as last measured (dockBox), for what asks where it is every frame (tagOver's callers).
+let lastDock = null;
+/** The dock as dockBox last measured it, reading no layout; null while none showed. */
+export const dockSeen = () => lastDock;
 export function dockBox() {
+  lastDock = measureDock();
+  return lastDock;
+}
+function measureDock() {
   let dock;
   for (const selector of ['.discovery-target:not([hidden])', '.yard-dock', '.compact-launcher']) {
     dock = document.querySelector(selector)?.getBoundingClientRect?.();
@@ -294,11 +307,22 @@ export function dockBox() {
   const yard = $('yard').getBoundingClientRect();
   return { left: dock.left - (yard.left || 0), top: dock.top - (yard.top || 0), width: dock.width };
 }
+// How far from its feet a name tag may stand back up under them, past where it went over the head:
+// a friend walking along that line does not flicker.
+const TAG_BACK = 6;
+/** Whether a friend's name tag goes over its head: its feet at `footY` leave no room for the tag
+ * under them before the yard's foot (`yardHeight`), or before the dock's top (`dockTop`, when the
+ * tag would be over the dock's column). `was` is where it is now: it comes back under only
+ * TAG_BACK clear of the line. */
+export function tagOver(footY, yardHeight, dockTop, was) {
+  const limit = Math.min(yardHeight, dockTop ?? Infinity);
+  return footY + TAG_ROOM > limit - (was ? TAG_BACK : 0);
+}
 /** Whether a friend whose feet are at (px, py) in the yard, `half` its width each side, stands
- * behind the dock (`box`, dockBox), or would hang its name tag behind it: a stroll does not end
- * there. */
+ * behind the dock (`box`, dockBox): a stroll does not end there. A tag that would hang behind it
+ * goes over the head instead (tagOver). */
 export function underDock(px, py, half, box = dockBox()) {
-  return !!box && px + half > box.left && px - half < box.left + box.width && py + TAG_ROOM > box.top;
+  return !!box && px + half > box.left && px - half < box.left + box.width && py > box.top;
 }
 /** A place on the field (0 to 1 each way, as plants and decorations keep it; a gift's y may go
  * past 1, decorFloor) in yard pixels. */
@@ -319,18 +343,32 @@ export function yardToField(px, py) {
     y: clamp((py - top) / Math.max(1, f.bottom - top)),
   };
 }
-// Gifts, flowers and trees have no name tag, so they stand lower than friends' field: down to just
-// above the dock (42px tall, 12px from the foot, shell.css .yard-dock), or nearly to the foot in a
-// small window, where the dock is hidden. Their place stays on the friends' field, going past 1
-// below it, so a thing placed before keeps its place (garden.rs DECOR_FLOOR_MAX holds the same bound).
-const decorRoom = () => (document.body.classList.contains('compact') ? 8 : 58);
+// Gifts, flowers and trees stand lower than the friends' field, nearly to the yard's foot. Their
+// place stays on the friends' field, going past 1 below it, so a thing placed before keeps its place
+// (garden.rs DECOR_FLOOR_MAX holds the same bound). Set down in the dock's column, one stops above
+// the dock (yardToDecor), so it is not put behind it.
+const DECOR_ROOM = 8;
 const DECOR_FLOOR_MAX = 4;
-/** The lowest a gift's, a flower's or a tree's place goes (1 or more): just above the dock, in the
- * friends' field (at `px` across the yard, where the field may begin higher). */
+// How far above the dock's top a thing set down in its column stands, and how far each side of the
+// dock that column reaches, for a thing's foot.
+const DOCK_GAP = 4;
+const DOCK_SIDE = 24;
+/** The lowest a gift's, a flower's or a tree's place goes (1 or more): nearly the yard's foot, in
+ * the friends' field (at `px` across the yard, where the field may begin higher). */
 export function decorFloor(px) {
   const f = field(),
     top = px === undefined ? f.top : topAt(px);
-  return clamp((f.height - decorRoom() - top) / Math.max(1, f.bottom - top), 1, DECOR_FLOOR_MAX);
+  return clamp((f.height - DECOR_ROOM - top) / Math.max(1, f.bottom - top), 1, DECOR_FLOOR_MAX);
+}
+/** The lowest a thing set down at yard pixel `px` goes, as a place: decorFloor, or just above the
+ * dock as last measured (dockSeen) in its column. Reads no layout, so a rolling ball asks it. */
+export function setDownFloor(px) {
+  const floor = decorFloor(px),
+    dock = lastDock;
+  if (!dock || px < dock.left - DOCK_SIDE || px > dock.left + dock.width + DOCK_SIDE) return floor;
+  const f = field(),
+    top = topAt(px);
+  return clamp(Math.min(floor, (dock.top - DOCK_GAP - top) / Math.max(1, f.bottom - top)), 0, floor);
 }
 /** Where a gift, a flower or a tree whose place is `point` stands, in yard pixels: as fieldToYard,
  * no lower than decorFloor there. A place kept in a smaller window, or in another place, may be
@@ -339,14 +377,15 @@ export function standAt(point) {
   const across = fieldToYard({ x: point.x, y: 0 }).x;
   return fieldToYard({ x: point.x, y: Math.min(point.y, decorFloor(across)) });
 }
-/** A point in the yard, in pixels, as a gift's place: as yardToField, reaching down to decorFloor. */
+/** A point in the yard, in pixels, as a gift's place: as yardToField, reaching down to decorFloor,
+ * or to just above the dock in its column. */
 export function yardToDecor(px, py) {
   const f = field(),
     { from, span } = fieldAcross(f),
     top = topAt(px);
   return {
     x: clamp((px - from) / span),
-    y: clamp((py - top) / Math.max(1, f.bottom - top), 0, decorFloor(px)),
+    y: clamp((py - top) / Math.max(1, f.bottom - top), 0, setDownFloor(px)),
   };
 }
 /** How near the viewer something whose foot is at `py` stands: the draw order friends use

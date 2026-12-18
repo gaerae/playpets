@@ -32,6 +32,7 @@ import {
   footTarget,
   geometry,
   petHeight,
+  setDownFloor,
   sizeOf,
   yardToDecor,
 } from './field.js';
@@ -176,7 +177,8 @@ function keepX(x, size) {
   const { left, right } = field();
   return clamp(x, (half - EDGE) / across(), (right - left - half - EDGE) / across());
 }
-const keepY = y => clamp(y, TOP, decorFloor());
+// Nor does it roll behind the dock (field.js setDownFloor).
+const keepY = (x, y) => clamp(y, TOP, setDownFloor(fieldToYard({ x, y: 0 }).x));
 const rolling = b => game?.kind === SNOWMAN && game.ball === b && game.stage === 'rolling';
 
 // Plays a short animation on `node` again from its start, and takes its class off when it ends.
@@ -287,7 +289,7 @@ function listen(b) {
     if (!step) return;
     e.preventDefault();
     const x = keepX(b.x + step[0] / across(), b.size),
-      y = keepY(b.y + step[1] / deep());
+      y = keepY(x, b.y + step[1] / deep());
     rolled(b, x, y, Math.hypot(x - b.x, y - b.y), performance.now());
     letGo(b);
   });
@@ -392,7 +394,7 @@ function roll(b, dt, now) {
   x = keepX(x, b.size);
   const distance = Math.abs(x - b.x);
   b.rolled += distance;
-  rolled(b, x, keepY(b.lane + WAVE * Math.sin((2 * Math.PI * b.rolled) / WAVE_EVERY)), distance, now);
+  rolled(b, x, keepY(x, b.lane + WAVE * Math.sin((2 * Math.PI * b.rolled) / WAVE_EVERY)), distance, now);
   b.dir = turn ? -dir : dir;
 }
 
@@ -400,7 +402,7 @@ function roll(b, dt, now) {
 function dragged(b, dt, now) {
   const next = dragStep(b, b.drag.to, b.size, dt),
     x = keepX(next.x, b.size),
-    y = keepY(next.y);
+    y = keepY(x, next.y);
   if (x === b.x && y === b.y) return;
   rolled(b, x, y, Math.hypot(x - b.x, y - b.y), now);
 }

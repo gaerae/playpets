@@ -129,6 +129,8 @@ export function cancelDiscovery() {
   treeMenu?.close();
   if ($('discovery-target')) $('discovery-target').hidden = true;
   if ($('discovery-marker')) $('discovery-marker').hidden = true;
+  // The dock is back in the strip's place: tags beside it stand under their friends again.
+  clearAllOfDock();
 }
 
 export function cancelDiscoveryWork() {

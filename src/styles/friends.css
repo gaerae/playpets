@@ -261,21 +261,53 @@
     visibility 0s linear 0.55s;
 }
 /* The yard shows friends, not labels: the tag comes under the pointer or the keyboard, while it
-   talks or thinks, when its agent waits for the person or failed
-   (views.js `calling`), and in a game, where it says who is it. */
+   answers in a chat (views.js bubble `named`) or thinks, when its agent waits for the person or
+   failed (views.js `calling`), and on the tagger in a game, where it says who is it. An everyday
+   line (chatter, the weather, a memory) leaves it hidden: its bubble is over the friend. */
 .pet-label.pointing .pet-tag,
 .pet-label.focused .pet-tag,
 .pet-label.thinking .pet-tag,
-.yard-bubble:not([hidden]) ~ .pet-tag,
+.yard-bubble.named:not([hidden]) ~ .pet-tag,
 .pet-label.calling .pet-tag,
 .pet-label.tagger .pet-tag,
-.yard.playing .pet-tag,
 .pet-tag:hover {
   visibility: visible;
   opacity: 1;
   transition:
     background 0.15s,
     opacity 0.12s ease;
+}
+/* With no room under the feet (the yard's foot, or the dock under them; views.js tagPlace), the tag
+   stands over the head, and a bubble or the thinking dots shown with it stand above it
+   (--tag-lift). At its new place it fades in rather than jumping there: each place has its own
+   animation, so the change starts it again. */
+.pet-label[data-tag="over"] .pet-tag {
+  position: absolute;
+  bottom: calc(100% + 4px - var(--head, 8px) * var(--depth, 1));
+  left: 50%;
+  translate: -50% 0;
+  animation: tag-over 0.22s ease-out;
+}
+.pet-label:not([data-tag="over"]) .pet-tag {
+  animation: tag-under 0.22s ease-out;
+}
+@keyframes tag-over {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tag-under {
+  from {
+    opacity: 0;
+  }
+}
+.pet-label[data-tag="over"].pointing .yard-bubble,
+.pet-label[data-tag="over"].focused .yard-bubble,
+.pet-label[data-tag="over"].calling .yard-bubble,
+.pet-label[data-tag="over"].tagger .yard-bubble,
+.pet-label[data-tag="over"] .yard-bubble.named,
+.pet-label[data-tag="over"].thinking .yard-thinking {
+  --tag-lift: 26px;
 }
 /* The tag is how to talk: under the pointer it shows a speech mark and lights up (views.js). */
 .tag-name {
@@ -360,7 +392,7 @@
   /* just above the head: --head is the cell's empty top, measured per pet (core/sprites.js crown),
      and --depth shrinks it as the friend is shrunk farther back (views.js place); --bubble-lift raises it clear of a neighbour's bubble and --bubble-shift moves it sideways to
      stay inside the yard (views.js); it still pops from over the friend */
-  bottom: calc(100% + 8px - var(--head, 8px) * var(--depth, 1) + var(--bubble-lift, 0px));
+  bottom: calc(100% + 8px - var(--head, 8px) * var(--depth, 1) + var(--bubble-lift, 0px) + var(--tag-lift, 0px));
   left: 50%;
   transform: translateX(calc(-50% + var(--bubble-shift, 0px)));
   transform-origin: calc(50% - var(--bubble-shift, 0px)) 100%;
@@ -413,7 +445,7 @@
 .yard-thinking {
   display: none;
   position: absolute;
-  bottom: calc(100% + 2px - var(--head, 8px) * var(--depth, 1));
+  bottom: calc(100% + 2px - var(--head, 8px) * var(--depth, 1) + var(--tag-lift, 0px));
   left: 50%;
   transform: translateX(-50%);
   padding: 7px 10px;
