@@ -409,6 +409,12 @@
 .decor.xmas-grand > .ornaments {
   opacity: 0;
 }
+/* A little tree's own light (a ribbon or retro tree glows) gives way to the grand tree's halo and
+   pool, with the little drawing. */
+.decor.xmas-grand > :is(.fx-glow, .fx-pool) {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
 /* The window the grand tree shows through while it rises. It reaches 15 % of the tree's height
    above it, room for its soft top edge (masked during the change) to clear the star at the end. */
 .xmas-reveal {

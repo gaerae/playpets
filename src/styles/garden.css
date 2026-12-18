@@ -935,6 +935,10 @@
 .decor.xmas-grand:not(.xmas-rise) .xmas-hit {
   pointer-events: auto;
 }
+/* A big tree with a shade of its own (grand-tree.js) stands on it instead of the little one's. */
+.decor.xmas-grand:has(> .xmas-night > .decor-shade) > .decor-shade {
+  opacity: 0;
+}
 /* What a snowman wears and what a display holds (worn.css) scale with it as one when it is pointed
    at, chosen or dragged. */
 .decor:hover > :is(.dress-layers, .held-layer),

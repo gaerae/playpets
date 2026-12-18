@@ -38,7 +38,7 @@ import {
   yardToDecor,
 } from './field.js';
 import { decorName, drawHeld, findOutEffects, findOutKind, visitLines } from './find-out.js';
-import { grandBox, grandNameKey } from './grand-tree.js';
+import { contactShade, grandBox, grandNameKey } from './grand-tree.js';
 import { FIRST_GIFT, GIFT_WAIT, giftDue, giftWait, localDay, packetLine } from './growth.js';
 import { giftLayers, poke, quietLook, showLamp } from './poke.js';
 import { answer } from './press-answer.js';
@@ -144,14 +144,7 @@ function create(d) {
   // A drawing with no ground of its own stands on a contact shade, under it (garden.css); one on
   // spread feet has a small dark one under each foot, over a wide soft one under it all.
   if (gift?.shade) {
-    const shade = document.createElement('span'),
-      [w, h, y, x] = gift.shade;
-    shade.className = gift.feet ? 'decor-shade wide' : 'decor-shade';
-    shade.style.setProperty('--shade-w', String(w));
-    shade.style.setProperty('--shade-h', String(h));
-    shade.style.setProperty('--shade-y', String(y));
-    // A foot off the middle of the drawing (a kite's stand) keeps its shade under it.
-    if (x !== undefined) shade.style.setProperty('--shade-x', String(x));
+    const shade = contactShade(gift.shade, !!gift.feet);
     const feet = (gift.feet || []).map(([fx, fy, fw]) => {
       const foot = document.createElement('span');
       foot.className = 'decor-foot';

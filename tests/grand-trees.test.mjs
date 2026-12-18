@@ -21,7 +21,8 @@ const { percent } = await import('../src/core/math.js');
 const { giftKind, GIFTS } = await import('../src/yard/catalog.js');
 const { scene } = await import('../src/yard/world.js');
 const { grandKinds } = await import('../src/yard/decor-shown.js');
-const { nightLook, treeSizes } = await import('../src/yard/grand-tree.js');
+const { grandBox, nightLook, treeSizes } = await import('../src/yard/grand-tree.js');
+const { readFileSync } = await import('node:fs');
 const { christmasNightCheck, setupChristmasNight } = await import('../src/yard/christmas-night.js');
 const { drawYard } = await import('./support/yard.mjs');
 
@@ -87,6 +88,41 @@ test('the little ribbon tree grows into its big potted tree, named for it, and g
   scene.weather = 'clear';
   christmasNightCheck();
   assert.ok(!has(find('ribbon_tree'), 'xmas-grand'));
+});
+
+// A big potted tree stands where the little one stood and is taken by its whole drawing: its pot on
+// the little tree's foot, its own shade under the pot, and only the big tree's light, not the little
+// one's halo round its middle.
+test("a grand ribbon or retro tree stands on the little one's foot, on its own shade, and is pressed anywhere on it", async ctx => {
+  const { find } = await yard(ctx, [
+    { id: 'r', kind: 'ribbon_tree', x: 0.3, y: 0.5 },
+    { id: 't', kind: 'retro_tree', x: 0.7, y: 0.5 },
+  ]);
+  for (const kind of ['ribbon_tree', 'retro_tree']) {
+    const tree = find(kind),
+      grand = layer(tree),
+      small = giftKind(kind),
+      big = giftKind(small.night.as),
+      named = name => grand.children.filter(c => c.classList?.contains(name));
+    assert.equal(named('xmas-hit').length, 1, `${kind}: its whole grand drawing takes presses`);
+    const lift = ((1 - small.foot) * small.size[1] - (1 - big.foot) * big.size[1]) / small.size[1];
+    assert.equal(grand.style.bottom, percent(lift), `${kind}: the pot stands on the little tree's foot`);
+    assert.equal(
+      grandBox(10, 10, small.foot, kind).foot.toFixed(3),
+      big.foot.toFixed(3),
+      `${kind}: the ground stands it there too`,
+    );
+    const [shade] = named('decor-shade');
+    assert.ok(shade, `${kind}: the big tree's own shade`);
+    assert.equal(shade.style['--shade-w'], String(big.shade[0]));
+    assert.equal(shade.style['--shade-y'], String(big.shade[2]));
+  }
+});
+
+test("a grand tree hides the little tree's light and shade, keeping its own", () => {
+  const css = file => readFileSync(new URL(`../src/styles/${file}`, import.meta.url), 'utf8');
+  assert.match(css('worn.css'), /\.decor\.xmas-grand > :is\(\.fx-glow, \.fx-pool\)/);
+  assert.match(css('garden.css'), /\.decor\.xmas-grand:has\(> \.xmas-night > \.decor-shade\) > \.decor-shade/);
 });
 
 test('the Christmas tree and a retro tree grow together, and the desktop hears both', async ctx => {
