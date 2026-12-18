@@ -1,6 +1,7 @@
 // Frequent yard actions have their own surface; the pointer menu delegates to the same handlers.
 
 import { prepareCompanionAction } from './companion-actions.js';
+import { isCompact } from './dom.js';
 import { t } from './i18n.js';
 import { clamp } from './math.js';
 import { dropdown, menuNavigation } from './menu.js';
@@ -18,7 +19,7 @@ let showGrowingMenu = null;
 // the bar's ends.
 const BAR_GAP = 12,
   BAR_NOTCH = 18;
-const yardFocus = button => (document.body.classList.contains('compact') ? $('yard') : button);
+const yardFocus = button => (isCompact() ? $('yard') : button);
 
 // The panels that open over the yard, by what each is for, so a panel added here is known to every
 // module that has to keep clear of it.
@@ -91,7 +92,7 @@ export function closeUpdateDetails(focus = false) {
   if (!panel || panel.hidden) return;
   panel.hidden = true;
   for (const id of ['update-pill', 'update-compact']) $(id)?.setAttribute('aria-expanded', 'false');
-  const trigger = $(document.body.classList.contains('compact') ? 'update-compact' : 'update-pill');
+  const trigger = $(isCompact() ? 'update-compact' : 'update-pill');
   const target = trigger && !trigger.hidden ? trigger : $('yard');
   if (focus) target?.focus();
   return target;
@@ -206,7 +207,7 @@ export function setupControls({
   // A small window's tiles are shared evenly over their rows (compact.css), from the names' widths now.
   const balancePlay = () => {
     const groups = [...$('play-panel').querySelectorAll('.play-actions')];
-    if (document.body.classList.contains('compact')) balanceTiles(groups);
+    if (isCompact()) balanceTiles(groups);
     else for (const group of groups) group.style.removeProperty('--tile-cols');
   };
   let balancing = 0;
@@ -251,7 +252,7 @@ export function setupControls({
       const pet = id && data.pets.find(p => p.id === id);
       // A thing's menu is a bar over it with its name on a plate; the scenery's stays a list at the
       // pointer, and so does every menu in a small window, where a row would not fit.
-      const bar = forWhat !== 'yard' && !document.body.classList.contains('compact') && !!point.from;
+      const bar = forWhat !== 'yard' && !isCompact() && !!point.from;
       context.classList.toggle('thing-bar', bar);
       context.setAttribute('aria-orientation', bar ? 'horizontal' : 'vertical');
       const plate = [...context.children].find(child => child.classList?.contains('thing-plate'));

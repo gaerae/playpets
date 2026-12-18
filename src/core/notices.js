@@ -1,6 +1,7 @@
 // Startup issues remain available without taking space from the scenery.
 import { put } from './dom.js';
 import { t } from './i18n.js';
+import { onEscape } from './keys.js';
 import { $ } from './state.js';
 
 let current = '';
@@ -31,13 +32,12 @@ export function setupNotices() {
   current = '';
   dismissed = '';
   $('dismiss-warnings').onclick = dismiss;
-  $('warnings').addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
+  onEscape(event => {
     event.preventDefault();
     event.stopPropagation();
     if ($('warning-details').open) {
       $('warning-details').open = false;
       $('warning-toggle').focus();
     } else dismiss();
-  });
+  }, $('warnings'));
 }

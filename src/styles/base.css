@@ -448,8 +448,15 @@ button:active:not(:disabled) {
       .yard-play-toggle,
       .thing-bar > button,
       .starter,
-      .choice-card
-    ):active:not(:disabled) {
+      .choice-card,
+      .chip,
+      .detect-chip,
+      .toast-action,
+      .album-take-out,
+      .discovery-tool,
+      .dress-toggle,
+      .background-card
+    ):active:not(:disabled, [aria-disabled="true"]) {
     scale: 0.96;
     transition-duration: 60ms;
   }

@@ -4,6 +4,7 @@
 // The ones found show how many (and the biggest fish); the others are silhouettes with when and
 // where to look, so there is always a next one. What there is to find is the catalogue's.
 import { closeOnBackdrop } from '../core/confirm.js';
+import { isCompact } from '../core/dom.js';
 import { joinList, joinSentences, language, t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
 import { systemSouth } from '../core/season.js';
@@ -727,8 +728,7 @@ export function setupAlbum() {
     clearTimeout(rareTimer);
     showNext();
     // The button it opened from went with the Play panel.
-    if (document.activeElement === document.body)
-      $(document.body.classList.contains('compact') ? 'yard' : 'play-button').focus();
+    if (document.activeElement === document.body) $(isCompact() ? 'yard' : 'play-button').focus();
   });
   $('album-tabs').replaceChildren(
     ...Object.entries(BOOKS).map(([id, b]) => {

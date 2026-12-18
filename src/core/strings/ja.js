@@ -814,7 +814,6 @@ export const strings = {
   'tag.held': 'わっ、動けない！',
   'tag.caught': 'つかまえた！',
   'tag.done': 'おにごっこが終わりました。みんなよく走りました！',
-  'panel.close': 'パネルを閉じる',
   'panel.empty_title': 'どの友だちと遊びますか？',
   'panel.empty_body': '友だちを招待すると、大きさを変えたり会話したりできます。',
   'friend.switch': '話す友だちを切り替える',

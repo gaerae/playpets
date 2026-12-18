@@ -1,6 +1,25 @@
 // Small helpers for the page's own elements. Each touches `document` only when called, so a module
 // that imports them still imports in Node.
 
+import { t } from './i18n.js';
+import { icons } from './icons.js';
+
+/** Whether the window is small (window.js marks body `compact`: 640px wide or 480px tall and under). */
+export const isCompact = () => document.body.classList.contains('compact');
+
+/** A Close (base.css .close-button): a bare × that says Close aloud and under the pointer; a
+ * `quiet` one ends a message. The caller decides what it closes. */
+export function closeButton({ quiet = false, className = '', label = 'common.close' } = {}) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = ['close-button', quiet && 'quiet', className].filter(Boolean).join(' ');
+  button.title = t(label);
+  button.setAttribute('aria-label', button.title);
+  button.innerHTML = '<span data-icon="close"></span>';
+  icons(button);
+  return button;
+}
+
 /** A span with `className`; a `hidden` one is decoration a screen reader passes over. */
 export function span(className, hidden = false) {
   const node = document.createElement('span');

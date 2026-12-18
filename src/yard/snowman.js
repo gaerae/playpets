@@ -14,9 +14,8 @@ import { list, t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
 import { between, clamp, pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
-import { $, aiming, call, data, game, toast, views } from '../core/state.js';
+import { $, aiming, call, data, game, showError, views } from '../core/state.js';
 import { stateOf } from '../core/status.js';
-import { spoken } from '../core/text.js';
 import { cadence } from '../core/ticker.js';
 import { artSize, artSvg } from './art.js';
 import { giftKind } from './catalog.js';
@@ -610,7 +609,7 @@ function save(round) {
       // one comes back (snowmanGame.end).
       unsay(round.cheered);
       play.end();
-      toast(spoken(error, t('error.generic')), { error: true });
+      showError(error);
     });
 }
 // Saved, and the lead has said its line and stayed: the friends go home and the dress tray opens

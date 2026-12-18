@@ -1,6 +1,6 @@
 // One frameless window: its size and its always-on-top switch are independent.
 import { CONTROL_MENUS, closeControls, closeScene } from './core/controls.js';
-import { putAttribute } from './core/dom.js';
+import { isCompact, putAttribute } from './core/dom.js';
 import { onEscape, onShortcut } from './core/keys.js';
 import { $, call, data, guard } from './core/state.js';
 
@@ -47,7 +47,7 @@ export async function quitApp() {
 let compactChanged = () => {};
 function fitWindow() {
   const compact = innerWidth <= 640 || innerHeight <= 480;
-  const changed = document.body.classList.contains('compact') !== compact;
+  const changed = isCompact() !== compact;
   const focused = changed && CONTROL_MENUS.some(id => $(id)?.contains(document.activeElement));
   document.body.classList.toggle('compact', compact);
   if (changed && $('play-panel')?.hidden !== false) closeControls(focused);

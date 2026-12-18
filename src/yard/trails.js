@@ -16,8 +16,7 @@
 import { list, t } from '../core/i18n.js';
 import { clamp, pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
-import { $, aiming, call, data, game, recall, remember, selected, toast, views } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { $, aiming, call, data, game, recall, remember, selected, showError, toast, views } from '../core/state.js';
 import { artHref, artSize, artSvg } from './art.js';
 import { showCard } from './card.js';
 import { TRACKS, trackKind, trailArt } from './catalog.js';
@@ -508,7 +507,7 @@ function peek(n, trail, follow, still) {
       else if (result?.entry?.count === SEEN_WHOLE)
         deps.card(wholeAnimal(track), name, t('album.seen_whole'), true, 'track');
     })
-    .catch(e => toast(spoken(e, t('error.generic')), { error: true }));
+    .catch(e => showError(e));
   const later = (ms, fn) => follow.timers.push(setTimeout(fn, ms));
   later(PEEK_MS, () => {
     const { end } = trail;

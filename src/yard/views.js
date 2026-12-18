@@ -464,7 +464,7 @@ function createView(p) {
     tagName = document.createElement('span'),
     agents = document.createElement('small');
   talkMark.className = 'tag-talk';
-  talkMark.innerHTML = '<span data-icon="spark"></span>';
+  talkMark.innerHTML = '<span data-icon="chat"></span>';
   icons(talkMark);
   tagName.className = 'tag-name';
   // A friend's coding agents are a small plug after its name, not a tool's name on a pet's tag.

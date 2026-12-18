@@ -41,5 +41,8 @@ test("the update's chip has no line beside it and is rounded all round", () => {
 test('Play answers the pointer in place, and gives under a press', async () => {
   const base = await readFile('src/styles/base.css', 'utf8');
   assert.doesNotMatch(css, /\.yard-play-toggle:hover\s*\{[^}]*translate/);
-  assert.match(base, /\.yard-play-toggle,[\s\S]*?\):active:not\(:disabled\) \{\s*scale: 0\.96;/);
+  assert.match(
+    base,
+    /\.yard-play-toggle,[\s\S]*?\):active:not\(:disabled, \[aria-disabled="true"\]\) \{\s*scale: 0\.96;/,
+  );
 });

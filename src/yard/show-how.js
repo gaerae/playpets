@@ -5,6 +5,7 @@
 // something is in it, each by way of Play while the panel is shut. On a friend it rides in the
 // friend's label, so it walks with the friend with nothing run per frame; on a button it rides in
 // the button; and CSS alone moves it (friends.css .show-how).
+import { isCompact } from '../core/dom.js';
 import { distance } from '../core/math.js';
 import { $, aiming, data, recall, remember, views } from '../core/state.js';
 import { field, lakeNow, petHeight, sizeOf, topAt } from './field.js';
@@ -122,7 +123,7 @@ export function showHow(line) {
       aiming,
       ground: box?.width ? openGround(shown, box) : null,
       learned,
-      compact: document.body?.classList.contains('compact') ?? false,
+      compact: isCompact() ?? false,
     });
   if (!spot) {
     if (hand) hand.remove();

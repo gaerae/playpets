@@ -2,6 +2,7 @@
 // much things shrink with it, and the conversions between a place on the field (0 to 1 each way,
 // as the backend keeps it) and yard pixels.
 
+import { isCompact } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { cellHeight } from '../core/sprites.js';
 import { $ } from '../core/state.js';
@@ -234,7 +235,7 @@ export function inYard(e) {
 export const EDGE = 14;
 // Room kept at the foot of the yard for a friend's name tag, and for the tools floating over the
 // scene. Small windows hide the dock and need only the name tag's room.
-const footRoom = () => (document.body.classList.contains('compact') ? 42 : 76);
+const footRoom = () => (isCompact() ? 42 : 76);
 // How much room a friend's name tag takes under its feet (friends.css .pet-tag). Where there is not
 // that much, the tag goes over its head (tagOver, views.js), so a friend walks on down past the
 // field's foot to FOOT_MARGIN above the yard's; the dock floats over it there, and strolls end

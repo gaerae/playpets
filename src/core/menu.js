@@ -2,6 +2,8 @@
 // click outside or Esc closes it). A popup menu is a dropdown whose items are a menu: the arrow
 // keys move between them and choosing one closes it; the items keep their own handlers.
 
+import { onEscape } from './keys.js';
+
 /** Wires `button` to open and close `panel`; `opened` runs each time it opens (to move the focus). */
 export function dropdown(
   button,
@@ -30,15 +32,15 @@ export function dropdown(
     true,
   );
   // Esc closes it from inside, or from the button that opened it (focus can stay there).
-  const onEscape = e => {
-    if (e.key !== 'Escape' || panel.hidden) return;
+  const close = e => {
+    if (panel.hidden) return;
     e.preventDefault();
     e.stopPropagation();
     const focus = show(false);
     (focus || button).focus();
   };
-  panel.addEventListener('keydown', onEscape);
-  button.addEventListener('keydown', onEscape);
+  onEscape(close, panel);
+  onEscape(close, button);
   return { open: () => show(true), close: () => show(false) };
 }
 

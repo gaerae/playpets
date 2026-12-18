@@ -5,8 +5,7 @@
 
 import { put } from '../core/dom.js';
 import { language, t } from '../core/i18n.js';
-import { call, data, toast } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { call, data, showError, toast } from '../core/state.js';
 
 export const CLI_LABELS = Object.freeze({ claude: 'Claude Code', codex: 'Codex' });
 const CLIS = Object.keys(CLI_LABELS);
@@ -111,7 +110,7 @@ function codeForm(stop) {
       await call('cliLoginCode', input.value);
       input.value = '';
     } catch (error) {
-      toast(spoken(error, t('error.generic')), { error: true });
+      showError(error);
     } finally {
       send.disabled = false;
     }
@@ -128,7 +127,7 @@ export async function startSignIn(kind) {
   } catch (error) {
     run = { kind: null, phase: 'idle' };
     onChange();
-    toast(spoken(error, t('error.generic')), { error: true });
+    showError(error);
   }
 }
 

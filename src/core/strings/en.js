@@ -819,7 +819,6 @@ export const strings = {
   'tag.held': 'Hey, I can’t move!',
   'tag.caught': 'Gotcha!',
   'tag.done': 'Tag is over. Good running, everyone!',
-  'panel.close': 'Close panel',
   'panel.empty_title': 'Who do you want to play with?',
   'panel.empty_body': 'Invite a friend, then chat with it or change its size.',
   'friend.switch': 'Switch friend',

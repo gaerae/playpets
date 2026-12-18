@@ -5,10 +5,10 @@
 // is open the friends' labels paint above it (garden.css), so a line said then is read whole.
 
 import { list, t } from '../core/i18n.js';
+import { onEscape } from '../core/keys.js';
 import { pick } from '../core/math.js';
 import { panelSpot } from '../core/menu.js';
-import { $, call, data, toast, views } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { $, call, data, showError, views } from '../core/state.js';
 import { artSvg } from './art.js';
 import { giftKind } from './catalog.js';
 import { partBox } from './dress-layers.js';
@@ -91,12 +91,11 @@ export function openDress(id, focus = true) {
     e.preventDefault();
     e.stopPropagation();
   });
-  node.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+  onEscape(e => {
     e.preventDefault();
     e.stopPropagation();
     close('button');
-  });
+  }, node);
   yard.append(node);
   // A press elsewhere closes it as it closes a menu: focus goes where the press puts it.
   const outside = e => {
@@ -207,7 +206,7 @@ async function save(id) {
   if (d) d.dress = going.kept;
   redraw();
   if (tray?.id === id) show();
-  if (error) toast(spoken(error, t('error.generic')), { error: true });
+  if (error) showError(error);
 }
 
 // A free friend likes it: the nearest whose line would not fall under the tray, else the nearest.

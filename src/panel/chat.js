@@ -19,10 +19,11 @@ import {
   providerLabel,
   selected,
   setData,
+  showError,
   temporaryMessages,
   toast,
 } from '../core/state.js';
-import { blocks, spoken, waitingLine } from '../core/text.js';
+import { blocks, waitingLine } from '../core/text.js';
 import { befriendAll } from '../yard/bond.js';
 import { localDay } from '../yard/growth.js';
 import {
@@ -188,7 +189,7 @@ export function renderChat(p) {
     for (const q of others) {
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = `detect-chip${companions.has(q.id) ? ' on' : ''}`;
+      chip.className = 'detect-chip';
       chip.setAttribute('aria-pressed', String(companions.has(q.id)));
       chip.textContent = name(q);
       chip.onclick = () => {
@@ -397,7 +398,7 @@ export async function refreshChat() {
       endUnseen = !log.clientHeight;
     }
   } catch (e) {
-    toast(spoken(e, t('error.history')), { error: true });
+    showError(e, 'error.history');
   }
 }
 /** Draws the lines before the first one drawn, when the log is scrolled to its top: what was on
@@ -528,7 +529,7 @@ export function setupChat() {
         else await quickConnect();
       } catch (error) {
         pendingChats.delete(id);
-        toast(spoken(error, t('error.generic')), { error: true });
+        showError(error);
         return;
       }
     }

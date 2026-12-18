@@ -5,8 +5,7 @@
 // friend standing there is.
 import { t } from '../core/i18n.js';
 import { clamp } from '../core/math.js';
-import { $, aiming, dropLine, game, toast } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { $, aiming, dropLine, game, showError, toast } from '../core/state.js';
 import { artHref, artSize } from './art.js';
 import { giftKind } from './catalog.js';
 import { decorFloor, depthScaleAt, field, fieldAcross, fieldToYard, propZoom, yardToDecor, yardZoom } from './field.js';
@@ -118,7 +117,7 @@ export function removeWithUndo(id, view, message, commit, restored = () => {}) {
     } catch (error) {
       view.button.hidden = false;
       restored();
-      toast(spoken(error, t('error.generic')), { error: true });
+      showError(error);
     }
   };
   leaving.set(id, { timer: setTimeout(finish, UNDO_MS), finish });

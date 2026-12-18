@@ -24,11 +24,12 @@ import {
   selected,
   setData,
   setupToast,
+  showError,
   toast,
   views,
 } from './core/state.js';
 import { applyBusy, applyHelpers, applyStatus, fadedBetween } from './core/status.js';
-import { clip, plain, spoken } from './core/text.js';
+import { clip, plain } from './core/text.js';
 import { every, everyMinute } from './core/ticker.js';
 import { booksDone, findHint, renderAlbum, setupAlbum } from './panel/album.js';
 import { chatEvent, refreshChat, setupChat, syncBusy } from './panel/chat.js';
@@ -672,9 +673,9 @@ try {
   every(BUSY_MS, animate);
   // Growth during closed time is recorded once the yard is drawn, so the first friend does not wait
   // for a save: trees that grew are saved and come back as a change, like any other.
-  await call('growTrees').catch(error => toast(spoken(error, t('error.start')), { error: true }));
+  await call('growTrees').catch(error => showError(error, 'error.start'));
 } catch (e) {
-  toast(spoken(e, t('error.start')), { error: true });
+  showError(e, 'error.start');
   showWindow();
 }
 // The backend shows the window only the first time, and never one a start at login keeps hidden.

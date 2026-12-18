@@ -753,7 +753,6 @@ export const strings = {
   'tag.held': '哎呀，动不了！',
   'tag.caught': '抓到了！',
   'tag.done': '鬼抓人结束了。大家都跑得很棒！',
-  'panel.close': '关闭面板',
   'panel.empty_title': '想和谁一起玩？',
   'panel.empty_body': '邀请伙伴后可以调整大小、和它聊天。',
   'friend.switch': '切换聊天的伙伴',

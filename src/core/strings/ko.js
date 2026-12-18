@@ -781,7 +781,6 @@ export const strings = {
   'tag.held': '앗, 못 움직이겠어!',
   'tag.caught': '잡았다!',
   'tag.done': '술래잡기가 끝났어요. 다들 잘 뛰었어요!',
-  'panel.close': '패널 닫기',
   'panel.empty_title': '어떤 친구와 놀까요?',
   'panel.empty_body': '친구를 초대하면 크기를 바꾸고 대화할 수 있어요.',
   'friend.switch': '대화할 친구 바꾸기',

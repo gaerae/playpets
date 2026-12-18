@@ -105,7 +105,16 @@
   | Line | `1px solid var(--line)` | a control, a field, a card, a row, a chip |
   | Chosen | `inset 0 0 0 2px var(--garden-rim)` | the tool in hand, a pressed tile, a chosen place or friend |
 
-- Every Close is `base.css .close-button`, a bare × at one size; a message's is `.close-button quiet`.
+- Every Close is `base.css .close-button`, a bare × at one size; a message's is `.close-button quiet`. It says Close aloud and under the pointer (`data-i18n-aria-label` and `data-i18n-title` of `common.close`); one made in code is `dom.js closeButton()`.
+- Every `<button>` in `index.html` says its `type`.
+- One way for each common thing (`tests/consistency.test.mjs`):
+
+  | What | Use | Why |
+  |---|---|---|
+  | Escape | `keys.js onEscape(run, target)` | skips a key that ends a composition and one already answered; call `preventDefault()` when it closes something, so the window does not leave fullscreen too |
+  | A failure | `state.js showError(e, fallback)` | says the backend's sentence or the fallback, and puts a page's own error in the problem report |
+  | The small window | `dom.js isCompact()` | one reading of body's `compact` |
+  | A notice line kept while read | `state.js` `keepLine` | held while the keyboard is on it; under the pointer, a few times over |
 - Every control moves alike: `transition: var(--control-transition)`, one spring (`--ease-spring`), and one press in `base.css` (it gives to 0.96 and springs back; rows and menu items keep a 1px nudge). A new control joins that rule instead of a press of its own.
 - A weight is 400, 500, 600, 650, 700 or 800; a corner is a `--radius-*` token, except drawn marks.
 - A Settings section names a group only when it has two or more: Friends & AI and About PlayPets do, Language & startup and Coding tools open on their rows or a lead line.

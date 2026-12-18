@@ -11,8 +11,7 @@ import { desktopTip } from '../core/controls.js';
 import { t } from '../core/i18n.js';
 import { icons } from '../core/icons.js';
 import { limit } from '../core/limits.js';
-import { call, data, toast } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { call, data, showError } from '../core/state.js';
 import { copiesOf, findOutFor, findsOut, heldName } from '../yard/find-out.js';
 import { isLeaving, leaveNow } from '../yard/props.js';
 import { scene } from '../yard/world.js';
@@ -84,7 +83,7 @@ export function setOutRow({ book, item, name, most, room, why = '', unseen = '',
       row.dataset.pending = 'true';
       act().catch(error => {
         delete row.dataset.pending;
-        toast(spoken(error, t('error.generic')), { error: true });
+        showError(error);
       });
     };
     return b;

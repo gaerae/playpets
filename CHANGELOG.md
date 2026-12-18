@@ -22,7 +22,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The big ribbon tree and the big pastel retro tree stand in larger versions of their small trees' pots instead of on a mound of snow, so every Christmas tree in the album is potted alike.
 - With a small window, the spot a ground tool marks (planting a tree, sowing seeds, digging) is drawn smaller with the yard instead of staying as big as in a large window.
 - In a small window, **Play** shares each group's buttons evenly over its rows, as many side by side as their names leave room for, so a fourth game (Flower viewing in spring, or Dig's row in the narrowest window) no longer stands alone under three.
-- Every button, tile and Close gives a little when pressed and springs back, the same way everywhere; Play, its tiles and the welcome card's friends each had a press of their own, and most buttons had none. **Snowman** on Play shows a painted snowman like the other games instead of a thin snowflake.
+- Every button, tile, chip and Close gives a little when pressed and springs back, the same way everywhere (one marked unavailable does not); Play, its tiles and the welcome card's friends each had a press of their own, and most buttons had none. **Snowman** on Play shows a painted snowman like the other games instead of a thin snowflake.
 - **Settings** has four sections: App updates are the first part of **About PlayPets**, where the version is said once, with when it is checked on the same row, so a small window lists the sections in two even rows. The Recommended badge beside Claude Code is green instead of a warning red, and Settings' notes are a size larger.
 - Friends walk down nearly to the bottom of the yard. Where there is no room for a name tag under a friend's feet, at the bottom or above the dock, the tag shows over its head, and a speech bubble with it goes above the tag. Gifts, flowers, trees and seeds can be set down nearly as low, except right above the dock; nothing already in the yard moves.
 - A name tag now comes with a chat answer, but not with a friend's everyday lines, and in a game only the friend who is "it" shows its tag.
@@ -31,6 +31,10 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Fixed
 
+- Escape on the day's wish card closes only the card and puts the keyboard back on its tag; in full screen it also left full screen. Escape while typing Korean, Japanese or Chinese no longer folds the AI form or closes a menu or the side panel.
+- A notice with Undo stays while the keyboard is on it, as long as that lasts; it went away after a few seconds even with Undo focused.
+- Every Close says "Close" under the pointer, and the controls panel's Close says "Close" like the others instead of "Close panel". A friend's name tag shows a speech bubble when you can click it to talk, as the desktop's Talk does, instead of a sparkle.
+- A page error shown as a notice also goes into the problem report, wherever it came from.
 - A switch that is off has an edge you can see; on the cream paper of Settings and the dock it had almost disappeared. **Friends & AI** draws one line under its last connection, not two.
 - In the evening and at night, a friend walking into a lit gift's light or standing over it no longer shows a pale square round the friend.
 - The × on an error notice, grey on dark, can be seen again.

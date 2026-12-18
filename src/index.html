@@ -42,14 +42,14 @@
           <div class="yard-frame">
 <div class="yard-dock"><button id="update-pill" type="button" aria-controls="update-dialog" aria-expanded="false" class="button secondary update-pill" hidden><span data-icon="download"></span><span id="update-pill-label"></span></button><span class="caption-main"><button id="scene-button" type="button" class="scene-button" aria-expanded="false" aria-controls="scene-menu" data-i18n-title="scene.title"><i id="sky-dot" class="sun-dot"></i><span id="scene-caption"></span><span class="scene-chevron" data-icon="chevron"></span></button><span id="pet-count" class="caption-count"></span><span id="agent-summary" class="caption-agents" aria-live="polite"></span><span id="event-chip" class="caption-event" hidden></span><button type="button" id="letter-chip" class="caption-letter" hidden data-i18n-title="letter.chip_title"><span data-icon="mail"></span><span data-i18n="letter.chip"></span></button></span><button id="play-button" type="button" class="yard-play-toggle" aria-expanded="false" aria-controls="play-panel"><span data-icon="spark"></span><span data-i18n="controls.play"></span></button><button id="yard-controls-toggle" class="yard-controls-toggle" type="button" aria-controls="yard-controls-panel" aria-expanded="false"><span data-icon="more"></span><span data-i18n="controls.menu"></span></button></div>
 <div id="discovery-target" class="discovery-target" role="group" data-i18n-aria-label="discovery.explore" hidden>
-  <div class="discovery-target-heading"><strong id="discovery-target-label"></strong><button id="discovery-cancel" type="button" class="close-button quiet" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+  <div class="discovery-target-heading"><strong id="discovery-target-label"></strong><button id="discovery-cancel" type="button" class="close-button quiet" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button></div>
   <div id="discovery-tools" class="discovery-tools" role="group" data-i18n-aria-label="play.tools"></div>
   <div id="discovery-tree-picker" class="tree-picker" hidden><button id="discovery-tree-button" type="button" class="tree-button" aria-haspopup="menu" aria-expanded="false" aria-controls="discovery-tree-choices" data-i18n-title="discovery.tree_pick"><span id="discovery-tree-picture" class="hand-picture" aria-hidden="true"></span><span id="discovery-tree-current" class="hand-name"></span><span data-icon="chevron"></span></button><div id="discovery-tree-choices" class="tree-menu" role="menu" data-i18n-aria-label="discovery.tree_pick" hidden></div></div>
   <div id="discovery-seed-hand" class="tree-picker" hidden><span class="tree-button hand-only"><span id="discovery-seed-picture" class="hand-picture" data-clue="seeds" aria-hidden="true"></span><span id="discovery-seed-current" class="hand-name"></span></span></div>
   <button id="discovery-find" type="button" class="button secondary" data-i18n="discovery.dig" hidden></button>
 </div>
               <div id="scene-menu" class="scene-menu dock-panel" role="group" data-i18n-aria-label="scene.title" hidden>
-                <div class="dock-panel-head"><strong data-i18n="controls.scene"></strong><button id="scene-close" type="button" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+                <div class="dock-panel-head"><strong data-i18n="controls.scene"></strong><button id="scene-close" type="button" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button></div>
                 <div id="scene-body" class="scene-page dock-panel-body">
                 <section class="dock-section scene-places" aria-labelledby="scene-places-label"><div class="dock-section-head"><h3 id="scene-places-label" class="dock-section-label" data-i18n="scene.places"></h3><div class="background-actions"><button id="background-import" type="button" class="button text"><span data-icon="folder"></span><span data-i18n="background.import"></span></button><button id="background-remove" type="button" class="button text" data-i18n="background.remove" hidden></button><button id="background-create" type="button" class="button text"><span data-icon="spark"></span><span data-i18n="background.create"></span></button><input id="background-file" type="file" accept=".json,application/json" hidden></div></div><select id="world" hidden aria-hidden="true" tabindex="-1"></select>
                 <div id="background-gallery" class="background-gallery" role="group" data-i18n-aria-label="world.label"></div>
@@ -67,7 +67,7 @@
                 </div>
               </div>
 <div id="yard-controls-panel" class="yard-controls-panel dock-panel" role="group" data-i18n-aria-label="controls.menu" hidden>
-  <div class="dock-panel-head"><strong data-i18n="controls.menu"></strong><button id="close-controls" type="button" class="close-button" data-i18n-aria-label="panel.close"><span data-icon="close"></span></button></div>
+  <div class="dock-panel-head"><strong data-i18n="controls.menu"></strong><button id="close-controls" type="button" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button></div>
   <div class="dock-panel-body">
   <section class="dock-section management-destinations" aria-labelledby="management-friends-label"><h3 id="management-friends-label" class="dock-section-label sr-only" data-i18n="controls.menu"></h3>
     <button id="menu-friends" type="button" class="panel-tab menu-destination" data-panel="pet" aria-controls="side-panel" aria-expanded="false"><span data-icon="chat"></span><span class="menu-destination-copy"><strong data-i18n="controls.friends"></strong></span></button>
@@ -82,7 +82,7 @@
   </div>
 </div>
 <div id="play-panel" class="play-board dock-panel" role="group" aria-labelledby="play-title play-who" hidden>
-  <div class="dock-panel-head"><span id="play-portrait" class="play-portrait" aria-hidden="true" hidden></span><span class="play-heading"><strong id="play-title" data-i18n="controls.play"></strong><small id="play-who" class="play-who" hidden></small></span><button id="close-play" type="button" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+  <div class="dock-panel-head"><span id="play-portrait" class="play-portrait" aria-hidden="true" hidden></span><span class="play-heading"><strong id="play-title" data-i18n="controls.play"></strong><small id="play-who" class="play-who" hidden></small></span><button id="close-play" type="button" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button></div>
   <div id="play-empty" class="play-empty" hidden><p data-i18n="controls.play_empty"></p><button type="button" class="panel-tab button secondary" data-panel="invite" aria-controls="side-panel" aria-expanded="false" data-i18n="tabs.invite"></button></div>
   <div id="play-sections" class="dock-panel-body">
     <section class="dock-section" aria-labelledby="play-find-label"><h3 id="play-find-label" class="dock-section-label" data-i18n="play.find"></h3>
@@ -176,16 +176,16 @@
                   <p class="welcome-title" data-i18n="welcome.title"></p>
                   <small data-i18n="welcome.lead"></small>
                   <div id="starter-picks" class="starter-picks"></div>
-                  <button id="welcome-more" class="button secondary" data-i18n="welcome.more"></button>
+                  <button id="welcome-more" type="button" class="button secondary" data-i18n="welcome.more"></button>
                 </div>
                 <div id="next-steps" class="next-steps">
                   <p data-i18n="steps.title"></p>
                   <ol class="steps-list">
                     <li data-step="invite"><span class="step-mark" aria-hidden="true"></span><span data-i18n="steps.invite"></span></li>
-                    <li data-step="ai"><span class="step-mark" aria-hidden="true"></span><span data-i18n="steps.ai"></span><button id="step-ai" class="button chip" data-i18n="steps.go_ai"></button></li>
-                    <li data-step="agent"><span class="step-mark" aria-hidden="true"></span><span data-i18n="steps.agent"></span><button id="step-agent" class="button chip" data-i18n="steps.go_agent"></button></li>
+                    <li data-step="ai"><span class="step-mark" aria-hidden="true"></span><span data-i18n="steps.ai"></span><button id="step-ai" type="button" class="button chip" data-i18n="steps.go_ai"></button></li>
+                    <li data-step="agent"><span class="step-mark" aria-hidden="true"></span><span data-i18n="steps.agent"></span><button id="step-agent" type="button" class="button chip" data-i18n="steps.go_agent"></button></li>
                   </ol>
-                  <button id="steps-dismiss" class="button text tiny-dismiss" data-i18n="steps.dismiss"></button>
+                  <button id="steps-dismiss" type="button" class="button text tiny-dismiss" data-i18n="steps.dismiss"></button>
                 </div>
               </div>
               <div id="treat" class="treat" hidden>
@@ -215,14 +215,14 @@
         <aside id="side-panel" class="side-panel" aria-labelledby="panel-title" hidden>
           <div class="panel-head"><button id="panel-menu" type="button" class="icon-button" data-i18n-aria-label="controls.back" data-i18n-title="controls.back"><span data-icon="back"></span></button>
             <h2 id="panel-title" data-i18n="tabs.friend" tabindex="-1"></h2>
-            <button id="import" type="button" class="button text" data-i18n-title="invite.import"><span data-icon="download"></span><span data-i18n="invite.import_go"></span></button><button id="panel-expand" type="button" class="icon-button" data-expand-window data-i18n-title="win.fullscreen" data-i18n-aria-label="win.fullscreen"><span data-icon="expand"></span></button><button id="close-panel" class="close-button" data-i18n-aria-label="panel.close" data-i18n-title="panel.close"><span data-icon="close"></span></button>
+            <button id="import" type="button" class="button text" data-i18n-title="invite.import"><span data-icon="download"></span><span data-i18n="invite.import_go"></span></button><button id="panel-expand" type="button" class="icon-button" data-expand-window data-i18n-title="win.fullscreen" data-i18n-aria-label="win.fullscreen"><span data-icon="expand"></span></button><button id="close-panel" type="button" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button>
           </div>
           <div id="panel-pet" class="panel-body" data-title="tabs.friend">
             <div id="empty-panel" class="empty-panel">
               <span data-icon="heart"></span>
               <h2 data-i18n="panel.empty_title"></h2>
               <p data-i18n="panel.empty_body"></p>
-              <button id="go-invite" class="button secondary" data-i18n="invite.title"></button>
+              <button id="go-invite" type="button" class="button secondary" data-i18n="invite.title"></button>
             </div>
             <div id="pet-panel" hidden>
               <div class="friend-head">
@@ -263,7 +263,7 @@
                     <div id="companion-chips" class="companion-chips" hidden></div>
                   </div>
                   <span class="composer-gap"></span>
-                  <button id="send" class="send-button" data-i18n-aria-label="chat.send" data-i18n-title="chat.send_title"><span data-icon="enter"></span></button><button id="cancel" class="cancel-button" type="button" data-i18n-aria-label="chat.stop" data-i18n-title="chat.stop" hidden><span data-icon="stop"></span></button>
+                  <button id="send" type="button" class="send-button" data-i18n-aria-label="chat.send" data-i18n-title="chat.send_title"><span data-icon="enter"></span></button><button id="cancel" class="cancel-button" type="button" data-i18n-aria-label="chat.stop" data-i18n-title="chat.stop" hidden><span data-icon="stop"></span></button>
                 </div>
               </form>
               <div class="chat-foot">
@@ -323,49 +323,49 @@
                   <div>
                     <strong><span id="agent-name-claude">Claude Code</span> <span class="badge" data-i18n="settings.recommended"></span><span class="link-state" data-link-state="claude" hidden></span></strong><small><code data-agent-file="claude">~/.claude/settings.json</code><span data-i18n="settings.each_step"></span></small><small class="link-problem" data-link-problem="claude" hidden></small>
                   </div>
-                  <label class="agent-pet"><span id="agent-pet-claude" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="claude" aria-labelledby="agent-pet-claude agent-name-claude"></select></label><span class="agent-actions"><button id="agent-connect-claude" type="button" class="button primary small" data-connect="claude" aria-labelledby="agent-connect-claude agent-name-claude" hidden></button><button id="agent-copy-claude" class="button secondary small" data-kind="claude" data-i18n="settings.copy" aria-labelledby="agent-copy-claude agent-name-claude"></button></span>
+                  <label class="agent-pet"><span id="agent-pet-claude" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="claude" aria-labelledby="agent-pet-claude agent-name-claude"></select></label><span class="agent-actions"><button id="agent-connect-claude" type="button" class="button primary small" data-connect="claude" aria-labelledby="agent-connect-claude agent-name-claude" hidden></button><button id="agent-copy-claude" type="button" class="button secondary small" data-kind="claude" data-i18n="settings.copy" aria-labelledby="agent-copy-claude agent-name-claude"></button></span>
                 </li>
                 <li class="link-row" data-tool="codex">
                   <div>
                     <strong><span id="agent-name-codex">Codex CLI</span><span class="link-state" data-link-state="codex" hidden></span></strong><small><code data-agent-file="codex">~/.codex/config.toml</code><span data-i18n="settings.codex_note"></span></small><small class="link-problem" data-link-problem="codex" hidden></small>
                   </div>
-                  <label class="agent-pet"><span id="agent-pet-codex" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="codex" aria-labelledby="agent-pet-codex agent-name-codex"></select></label><span class="agent-actions"><button id="agent-connect-codex" type="button" class="button primary small" data-connect="codex" aria-labelledby="agent-connect-codex agent-name-codex" hidden></button><button id="agent-copy-codex" class="button secondary small" data-kind="codex" data-i18n="settings.copy" aria-labelledby="agent-copy-codex agent-name-codex"></button></span>
+                  <label class="agent-pet"><span id="agent-pet-codex" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="codex" aria-labelledby="agent-pet-codex agent-name-codex"></select></label><span class="agent-actions"><button id="agent-connect-codex" type="button" class="button primary small" data-connect="codex" aria-labelledby="agent-connect-codex agent-name-codex" hidden></button><button id="agent-copy-codex" type="button" class="button secondary small" data-kind="codex" data-i18n="settings.copy" aria-labelledby="agent-copy-codex agent-name-codex"></button></span>
                 </li>
                 <li class="link-row" data-tool="gemini">
                   <div>
                     <strong><span id="agent-name-gemini">Gemini CLI</span><span class="link-state" data-link-state="gemini" hidden></span></strong><small><code data-agent-file="gemini">~/.gemini/settings.json</code><span data-i18n="settings.each_step"></span></small><small class="link-problem" data-link-problem="gemini" hidden></small>
                   </div>
-                  <label class="agent-pet"><span id="agent-pet-gemini" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="gemini" aria-labelledby="agent-pet-gemini agent-name-gemini"></select></label><span class="agent-actions"><button id="agent-connect-gemini" type="button" class="button primary small" data-connect="gemini" aria-labelledby="agent-connect-gemini agent-name-gemini" hidden></button><button id="agent-copy-gemini" class="button secondary small" data-kind="gemini" data-i18n="settings.copy" aria-labelledby="agent-copy-gemini agent-name-gemini"></button></span>
+                  <label class="agent-pet"><span id="agent-pet-gemini" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="gemini" aria-labelledby="agent-pet-gemini agent-name-gemini"></select></label><span class="agent-actions"><button id="agent-connect-gemini" type="button" class="button primary small" data-connect="gemini" aria-labelledby="agent-connect-gemini agent-name-gemini" hidden></button><button id="agent-copy-gemini" type="button" class="button secondary small" data-kind="gemini" data-i18n="settings.copy" aria-labelledby="agent-copy-gemini agent-name-gemini"></button></span>
                 </li>
                 <li class="link-row" data-tool="cursor">
                   <div>
                     <strong><span id="agent-name-cursor">Cursor</span><span class="link-state" data-link-state="cursor" hidden></span></strong><small><code data-agent-file="cursor">~/.cursor/hooks.json</code><span data-i18n="settings.cursor_note"></span></small><small class="link-problem" data-link-problem="cursor" hidden></small>
                   </div>
-                  <label class="agent-pet"><span id="agent-pet-cursor" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="cursor" aria-labelledby="agent-pet-cursor agent-name-cursor"></select></label><span class="agent-actions"><button id="agent-connect-cursor" type="button" class="button primary small" data-connect="cursor" aria-labelledby="agent-connect-cursor agent-name-cursor" hidden></button><button id="agent-copy-cursor" class="button secondary small" data-kind="cursor" data-i18n="settings.copy" aria-labelledby="agent-copy-cursor agent-name-cursor"></button></span>
+                  <label class="agent-pet"><span id="agent-pet-cursor" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="cursor" aria-labelledby="agent-pet-cursor agent-name-cursor"></select></label><span class="agent-actions"><button id="agent-connect-cursor" type="button" class="button primary small" data-connect="cursor" aria-labelledby="agent-connect-cursor agent-name-cursor" hidden></button><button id="agent-copy-cursor" type="button" class="button secondary small" data-kind="cursor" data-i18n="settings.copy" aria-labelledby="agent-copy-cursor agent-name-cursor"></button></span>
                 </li>
                 <li class="link-row" data-tool="grok">
                   <div>
                     <strong><span id="agent-name-grok">Grok Build</span><span class="link-state" data-link-state="grok" hidden></span></strong><small><code data-agent-file="grok">~/.grok/hooks/playpets.json</code><span data-i18n="settings.grok_note"></span></small><small class="link-problem" data-link-problem="grok" hidden></small>
                   </div>
-                  <label class="agent-pet"><span id="agent-pet-grok" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="grok" aria-labelledby="agent-pet-grok agent-name-grok"></select></label><span class="agent-actions"><button id="agent-connect-grok" type="button" class="button primary small" data-connect="grok" aria-labelledby="agent-connect-grok agent-name-grok" hidden></button><button id="agent-copy-grok" class="button secondary small" data-kind="grok" data-i18n="settings.copy" aria-labelledby="agent-copy-grok agent-name-grok"></button></span>
+                  <label class="agent-pet"><span id="agent-pet-grok" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="grok" aria-labelledby="agent-pet-grok agent-name-grok"></select></label><span class="agent-actions"><button id="agent-connect-grok" type="button" class="button primary small" data-connect="grok" aria-labelledby="agent-connect-grok agent-name-grok" hidden></button><button id="agent-copy-grok" type="button" class="button secondary small" data-kind="grok" data-i18n="settings.copy" aria-labelledby="agent-copy-grok agent-name-grok"></button></span>
                 </li>
                 <li class="link-row" data-tool="qoder">
                   <div>
                     <strong><span id="agent-name-qoder">Qoder</span><span class="link-state" data-link-state="qoder" hidden></span></strong><small><code data-agent-file="qoder">~/.qoder/settings.json</code><span data-i18n="settings.qoder_note"></span></small><small class="link-problem" data-link-problem="qoder" hidden></small>
                   </div>
-                  <label class="agent-pet"><span id="agent-pet-qoder" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="qoder" aria-labelledby="agent-pet-qoder agent-name-qoder"></select></label><span class="agent-actions"><button id="agent-connect-qoder" type="button" class="button primary small" data-connect="qoder" aria-labelledby="agent-connect-qoder agent-name-qoder" hidden></button><button id="agent-copy-qoder" class="button secondary small" data-kind="qoder" data-i18n="settings.copy" aria-labelledby="agent-copy-qoder agent-name-qoder"></button></span>
+                  <label class="agent-pet"><span id="agent-pet-qoder" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="qoder" aria-labelledby="agent-pet-qoder agent-name-qoder"></select></label><span class="agent-actions"><button id="agent-connect-qoder" type="button" class="button primary small" data-connect="qoder" aria-labelledby="agent-connect-qoder agent-name-qoder" hidden></button><button id="agent-copy-qoder" type="button" class="button secondary small" data-kind="qoder" data-i18n="settings.copy" aria-labelledby="agent-copy-qoder agent-name-qoder"></button></span>
                 </li>
                 <li class="link-row" data-tool="kimi">
                   <div>
                     <strong><span id="agent-name-kimi">Kimi Code</span><span class="link-state" data-link-state="kimi" hidden></span></strong><small><code data-agent-file="kimi">~/.kimi-code/config.toml</code><span data-i18n="settings.each_step"></span></small><small class="link-problem" data-link-problem="kimi" hidden></small>
                   </div>
-                  <label class="agent-pet"><span id="agent-pet-kimi" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="kimi" aria-labelledby="agent-pet-kimi agent-name-kimi"></select></label><span class="agent-actions"><button id="agent-connect-kimi" type="button" class="button primary small" data-connect="kimi" aria-labelledby="agent-connect-kimi agent-name-kimi" hidden></button><button id="agent-copy-kimi" class="button secondary small" data-kind="kimi" data-i18n="settings.copy" aria-labelledby="agent-copy-kimi agent-name-kimi"></button></span>
+                  <label class="agent-pet"><span id="agent-pet-kimi" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="kimi" aria-labelledby="agent-pet-kimi agent-name-kimi"></select></label><span class="agent-actions"><button id="agent-connect-kimi" type="button" class="button primary small" data-connect="kimi" aria-labelledby="agent-connect-kimi agent-name-kimi" hidden></button><button id="agent-copy-kimi" type="button" class="button secondary small" data-kind="kimi" data-i18n="settings.copy" aria-labelledby="agent-copy-kimi agent-name-kimi"></button></span>
                 </li>
                 <li class="link-row" data-tool="mcp">
                   <div>
                     <strong id="agent-name-mcp" data-i18n="settings.mcp"></strong><small data-i18n="settings.mcp_note"></small>
                   </div>
-                  <label class="agent-pet"><span id="agent-pet-mcp" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="mcp" aria-labelledby="agent-pet-mcp agent-name-mcp"></select></label><button id="agent-copy-mcp" class="button secondary small" data-kind="mcp" data-i18n="settings.copy" aria-labelledby="agent-copy-mcp agent-name-mcp"></button>
+                  <label class="agent-pet"><span id="agent-pet-mcp" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="mcp" aria-labelledby="agent-pet-mcp agent-name-mcp"></select></label><button id="agent-copy-mcp" type="button" class="button secondary small" data-kind="mcp" data-i18n="settings.copy" aria-labelledby="agent-copy-mcp agent-name-mcp"></button>
                 </li>
               </ul>
               <details id="agents-more" class="settings-more agents-more"><summary><span id="agents-more-label"></span><small id="agents-more-names"></small></summary><ul id="agents-other" class="link-list"></ul></details>
@@ -385,7 +385,7 @@
                   <div>
                     <strong id="update-note"></strong><small id="update-auto" class="update-auto" data-i18n="settings.update_auto"></small>
                   </div>
-                  <span class="update-actions"><button id="update-button" class="button secondary small" data-i18n="settings.update_check"></button></span>
+                  <span class="update-actions"><button id="update-button" type="button" class="button secondary small" data-i18n="settings.update_check"></button></span>
                 </li>
                 <li><button type="button" id="update-this-version" class="link-button"><span data-i18n="settings.update_this_version"></span><span data-icon="external"></span></button></li>
               </ul>
@@ -417,7 +417,7 @@
             <p class="eyebrow" data-i18n="friend.settings"></p>
             <h2 id="pet-dialog-name" data-i18n="tabs.friend"></h2>
           </div>
-          <button type="button" id="close-pet-dialog" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
+          <button type="button" id="close-pet-dialog" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button>
         </div>
         <div class="dialog-body friend-dialog-body">
         <label for="pet-name" data-i18n="pet.name"></label><input id="pet-name" maxlength="24" data-i18n-placeholder="pet.name_placeholder"><label for="pet-persona" data-i18n="pet.persona"></label>
@@ -459,7 +459,7 @@
             <p class="eyebrow" data-i18n="invite.community"></p>
             <h2 id="import-title" data-i18n="invite.import"></h2>
           </div>
-          <button type="button" id="close-import" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
+          <button type="button" id="close-import" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button>
         </div>
         <div class="dialog-body">
         <p class="dialog-description" data-i18n="invite.import_lead"></p>
@@ -488,7 +488,7 @@
             <p class="eyebrow" data-i18n="connection.eyebrow"></p>
             <h2 id="dialog-title" data-i18n="connection.title_new"></h2>
           </div>
-          <button type="button" id="close-dialog" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
+          <button type="button" id="close-dialog" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button>
         </div>
         <div class="dialog-body">
         <p class="dialog-description" data-i18n="connection.lead"></p>
@@ -526,7 +526,7 @@
           <p id="album-total" class="album-total"></p>
         </div>
         <div class="album-heading-actions">
-          <button type="button" id="close-album" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button>
+          <button type="button" id="close-album" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button>
         </div>
       </div>
       <div id="album-tabs" class="album-tabs" role="tablist"></div>
@@ -534,14 +534,14 @@
       <div class="album-right"><p id="album-dig-status" class="album-dig-status" hidden></p><div id="album-grid" class="album-grid" role="tabpanel" tabindex="0"></div></div>
     </dialog>
     <dialog id="decorating-dialog" class="decorating-dialog" aria-labelledby="decorating-title">
-      <div class="dialog-heading"><h2 id="decorating-title" data-i18n="decorating.title"></h2><button type="button" id="close-decorating" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+      <div class="dialog-heading"><h2 id="decorating-title" data-i18n="decorating.title"></h2><button type="button" id="close-decorating" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button></div>
       <div id="decorating-stage" class="decorating-stage"><div id="decorating-tree" class="decorating-tree"></div><div id="decorating-friend" class="decorating-friend" aria-hidden="true" hidden></div><p id="decorating-bubble" class="decorating-bubble" aria-hidden="true" hidden></p><div id="ornament-card" class="ornament-card" role="dialog" aria-labelledby="ornament-card-name" hidden></div></div>
       <p id="decorating-status" class="decorating-status" aria-live="polite"></p>
       <div id="decorating-kinds" class="decorating-kinds"></div>
       <div id="decorating-tray" class="decorating-tray"></div>
     </dialog>
     <dialog id="letter-dialog" class="letter-dialog" aria-labelledby="letter-title">
-      <div class="dialog-heading"><h2 id="letter-title"></h2><button type="button" id="letter-close" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+      <div class="dialog-heading"><h2 id="letter-title"></h2><button type="button" id="letter-close" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button></div>
       <div class="letter-paper"><p id="letter-text"></p></div>
       <form id="letter-form" class="letter-form">
         <label for="letter-answer" data-i18n="letter.answer_label"></label>
@@ -554,7 +554,7 @@
       <div class="letter-footer"><small data-i18n="letter.private"></small><button type="button" id="letter-delete" class="icon-button" data-i18n-title="letter.delete" data-i18n-aria-label="letter.delete"><span data-icon="trash"></span></button></div>
     </dialog>
     <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
-      <div class="dialog-heading"><h2 id="confirm-title"></h2><button type="button" id="confirm-close" class="close-button" data-i18n-aria-label="common.close"><span data-icon="close"></span></button></div>
+      <div class="dialog-heading"><h2 id="confirm-title"></h2><button type="button" id="confirm-close" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button></div>
       <p id="confirm-body" class="dialog-description"></p>
       <div class="dialog-actions">
         <button type="button" id="confirm-cancel" class="button text" data-i18n="confirm.cancel"></button><button type="button" id="confirm-ok" class="button primary"></button>

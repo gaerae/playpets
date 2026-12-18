@@ -1,4 +1,5 @@
 import { confirmAction } from '../core/confirm.js';
+import { isCompact } from '../core/dom.js';
 import { language, t } from '../core/i18n.js';
 import { projectLinks } from '../core/project.js';
 import { $, call, data, guard, toast } from '../core/state.js';
@@ -54,7 +55,7 @@ function renderGallery() {
 /** Compact disclosures keep all climate settings reachable; native radios own their choices. */
 export function setupAtmosphereChoices() {
   const disclosures = [];
-  let compact = document.body.classList.contains('compact');
+  let compact = isCompact();
   for (const [id, title] of [
     ['scene-season', 'settings.season'],
     ['period', 'period.label'],
@@ -154,7 +155,7 @@ export function setupAtmosphereChoices() {
   }
   if (disclosures.length)
     globalThis.window?.addEventListener('resize', () => {
-      const next = document.body.classList.contains('compact');
+      const next = isCompact();
       if (next === compact) return;
       compact = next;
       for (const disclosure of disclosures) {

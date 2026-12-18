@@ -3,6 +3,7 @@
 
 import { poseClock } from '../core/animation.js';
 import { clearCompanionAction, companionAction, gaitClip } from '../core/companion-actions.js';
+import { isCompact } from '../core/dom.js';
 import {
   advance,
   cellLeftMs,
@@ -15,13 +16,11 @@ import {
   TURN_MS_CELL,
   walkCell,
 } from '../core/gait.js';
-import { t } from '../core/i18n.js';
 import { between, clamp } from '../core/math.js';
 import { LEAN, leanStep, RAMP_MS, rampPace, settled } from '../core/physics.js';
 import { bodyOf, crown, drawSprite, gaitOf, reduced } from '../core/sprites.js';
-import { aiming, call, data, game, toast, views } from '../core/state.js';
+import { aiming, call, data, game, showError, views } from '../core/state.js';
 import { stateOf } from '../core/status.js';
-import { spoken } from '../core/text.js';
 import { decorTarget } from './decor.js';
 import { keepDuty } from './duty.js';
 import { bodiesApart, bodyInField, depthScaleAt, feetAt, footTarget, petHeight, sizeOf, yardToField } from './field.js';
@@ -222,8 +221,7 @@ export function moveFriends(now, dt) {
         if (v.rest && !trip?.through) v.phase = v.rest.to;
         v.rest = null;
         // Only places a friend chose or was given are saved; game positions and the walk home are not.
-        if (trip?.save !== false)
-          call('updatePet', id, { x: v.x, y: v.y }).catch(e => toast(spoken(e, t('error.generic')), { error: true }));
+        if (trip?.save !== false) call('updatePet', id, { x: v.x, y: v.y }).catch(e => showError(e));
         // Arrivals such as fishing anchor their drawings to the friend's pixel position. A walk
         // glides from step to step (views.js place), the step that ends it too.
         place(v, { glide: walking });
@@ -294,7 +292,7 @@ export function moveFriends(now, dt) {
       !reduced.matches &&
       now >= v.nextWander
     ) {
-      const quiet = document.body.classList.contains('compact');
+      const quiet = isCompact();
       // A friend's own pastime (pastimes.js), else a seat, a flower, a decoration or a stroll; each
       // friend waits its own while before the next (Miso long, Pip short).
       if (

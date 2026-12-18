@@ -12,8 +12,7 @@ import { onEscape } from '../core/keys.js';
 import { limit } from '../core/limits.js';
 import { clamp, pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
-import { $, aiming, call, data, game, guard, selected, toast, views } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { $, aiming, call, data, game, guard, selected, showError, toast, views } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
 import { artHref, artSize, artSvg, colorStyle } from './art.js';
 import { befriend } from './bond.js';
@@ -150,7 +149,7 @@ export function setSingleBloom(id, single) {
   return call('setSingleBloom', id, single).then(
     () => true,
     error => {
-      toast(spoken(error, t('error.generic')), { error: true });
+      showError(error);
       return false;
     },
   );
@@ -190,7 +189,7 @@ function bloomed(plant, now) {
     .catch(error => {
       // Retried quietly after the first message, so a backend that keeps refusing does not
       // repeat it every few seconds.
-      if (!bloomFailed.has(plant.id)) toast(spoken(error, t('error.generic')), { error: true });
+      if (!bloomFailed.has(plant.id)) showError(error);
       bloomFailed.add(plant.id);
       bloomRetry.set(plant.id, Date.now() + RETRY_MS);
     });

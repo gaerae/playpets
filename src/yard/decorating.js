@@ -17,11 +17,11 @@
 import { closeOnBackdrop } from '../core/confirm.js';
 import { span } from '../core/dom.js';
 import { joinSentences, list, t } from '../core/i18n.js';
+import { onEscape } from '../core/keys.js';
 import { limit } from '../core/limits.js';
 import { clamp, percent, pick } from '../core/math.js';
 import { canvas, drawStill, reduced } from '../core/sprites.js';
-import { $, call, data, toast, views } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { $, call, data, showError, views } from '../core/state.js';
 import { closeWhenSmall, needsRoom } from '../core/window-size.js';
 import { artSize, artSvg } from './art.js';
 import { giftKind } from './catalog.js';
@@ -429,7 +429,7 @@ function hang(hook) {
     })
     .catch(error => {
       v.busy = false;
-      toast(spoken(error, t('error.generic')), { error: true });
+      showError(error);
       if (view !== v) return;
       v.hanging = null;
       renderDecorating();
@@ -456,7 +456,7 @@ function takeDown(o) {
     })
     .catch(error => {
       v.busy = false;
-      toast(spoken(error, t('error.generic')), { error: true });
+      showError(error);
       if (view === v) syncTakeDown();
     });
 }
@@ -667,11 +667,11 @@ export function setupDecorating() {
   closeOnBackdrop(dialog);
   // Escape is read as a key: Chromium (WebView2) lets a page hold back only the first of repeated
   // `cancel` events, so the second Escape would close the view instead of putting a pick back.
-  dialog.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || !view) return;
+  onEscape(e => {
+    if (!view) return;
     e.preventDefault();
     escape(dialog);
-  });
+  }, dialog);
   // A cancel that still comes (another way to dismiss the dialog) closes it.
   dialog.addEventListener('cancel', e => {
     e.preventDefault();

@@ -440,8 +440,8 @@ test("a message's Close is the component's quiet one, from the page and from cod
     readFile('src/yard/card.js', 'utf8'),
     readFile('src/core/state.js', 'utf8'),
   ]);
-  assert.match(card, /<button class="close-button quiet catch-dismiss"/);
-  assert.match(state, /button\.className = 'close-button quiet toast-close'/);
+  assert.match(card, /closeButton\(\{ quiet: true, className: 'catch-dismiss' \}\)/);
+  assert.match(state, /closeButton\(\{ quiet: true, className: 'toast-close' \}\)/);
 });
 
 // A message on the yard (a notice, a card, a banner, the tool strip) wears the same thin wooden rim
@@ -1845,7 +1845,7 @@ test("the welcome card's title trails a vine and its starters are cards with an 
   assert.match(starter, /border-radius:var\(--radius-garden\)/);
   assert.match(starter, /background:var\(--garden-field\)/);
   assert.match(css, /\.starter:hover\{[^}]*transform:translateY\(-2px\)/);
-  assert.match(html, /<button id="welcome-more" class="button secondary"/);
+  assert.match(html, /<button id="welcome-more" type="button" class="button secondary"/);
 });
 
 test('an eyebrow is spaced like a word, not a label', async () => {
@@ -2035,7 +2035,7 @@ test('every pressable control gives the same springy press', async () => {
   assert.match(css, /--control-transition:[^;]*transform 200ms var\(--ease-spring\),scale 200ms var\(--ease-spring\)/);
   assert.match(
     css,
-    /@media\(prefers-reduced-motion:no-preference\)\{:is\(\.button,\.close-button,\.icon-button,\.play-action,\.yard-play-toggle,\.thing-bar>button,\.starter,\.choice-card\):active:not\(:disabled\)\{scale:0\.96;transition-duration:60ms;?\}\}/,
+    /@media\(prefers-reduced-motion:no-preference\)\{:is\(\.button,\.close-button,\.icon-button,\.play-action,\.yard-play-toggle,\.thing-bar>button,\.starter,\.choice-card,\.chip,\.detect-chip,\.toast-action,\.album-take-out,\.discovery-tool,\.dress-toggle,\.background-card\):active:not\(:disabled,\[aria-disabled="true"\]\)\{scale:0\.96;transition-duration:60ms;?\}\}/,
   );
   for (const selector of PRESSED) {
     const body =
