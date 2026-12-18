@@ -303,6 +303,14 @@ test('markets in a language the app does not speak show up once they reach 5% of
     { market: 'DE', count: 6, share: 6, language: 'de' },
   ]);
   assert.deepEqual(languageSignals([]), []);
+  // A handful of acquisitions is too few to read a share from.
+  assert.deepEqual(
+    languageSignals([
+      { market: 'US', count: 30 },
+      { market: 'FR', count: 4 },
+    ]),
+    [],
+  );
 });
 
 const sample = () => {
@@ -323,9 +331,9 @@ const sample = () => {
     days: series(rows),
     releases: releaseTable(releases, '2026-12-17'),
     markets: [
-      { market: 'US', count: 4 },
-      { market: 'TW', count: 2 },
-      { market: 'KR', count: 1 },
+      { market: 'US', count: 40 },
+      { market: 'TW', count: 20 },
+      { market: 'KR', count: 10 },
     ],
     clients: [
       { client: 'Microsoft Store (client)', count: 6 },
@@ -350,8 +358,11 @@ test('the insights turn the history into the few numbers worth acting on', () =>
   assert.deepEqual(found.mix, { github: 95.5, store: 4.5 });
   // The GitHub builds read latest.json on start and every six hours: (75 - 40) / 7 days.
   assert.equal(found.checksPerDay, 5);
-  assert.deepEqual(found.funnel, { pageViews: 200, acquisitions: 10, conversion: 5 });
-  assert.deepEqual(found.rating, { count: 5, average: 4.4 });
+  // The funnel's own acquisition count disagrees with the daily one (0 against 53 on the first real
+  // read), so only its page views, installs and users are used.
+  assert.deepEqual(found.funnel, { pageViews: 200, installs: 8, usage: 6 });
+  assert.deepEqual(found.rating, { count: 5, average: 4.4, low: false });
+  assert.equal(insights({ ...sample(), ratings: { count: 1, average: 1, stars: [1, 0, 0, 0, 0] } }).rating.low, true);
   assert.deepEqual(found.stars, { stars: 4, week: 1, needed: 75, left: 71 });
   assert.equal(found.bestRelease.tag, 'v1.10.2');
   assert.deepEqual(
@@ -381,6 +392,8 @@ test('the chart draws both sources over time, marks the releases and stays reada
   assert.match(svg, /<rect [^>]*fill="#6f8fc9"/);
   // A release is a dashed line, and a minor or major one is named.
   assert.match(svg, /stroke-dasharray/);
+  // A release's name stays readable over the dashed lines beside it.
+  assert.match(svg, /<text [^>]*paint-order="stroke"[^>]*>1\.10\.\d/);
   assert.ok(svg.includes('1.10.2') || svg.includes('1.10.3') || /<line [^>]*stroke-dasharray/.test(svg));
   // One day is a point, not an empty plot.
   assert.match(renderChart(days.slice(-1), []), /<circle /);
@@ -399,13 +412,17 @@ test('the README gives the totals, both sources, the last days, releases, market
   assert.match(readme, /## Releases/);
   assert.match(readme, /\| v1\.10\.3 \| 2026-12-07 \| 90 \|/);
   assert.match(readme, /## Microsoft Store markets/);
-  assert.match(readme, /\| TW \| 2 \| 29% \|/);
+  assert.match(readme, /\| TW \| 20 \| 29% \|/);
   assert.match(readme, /zh-hant/);
   assert.match(readme, /## What the numbers say/);
   assert.match(readme, /-27%/);
   assert.match(readme, /5 update checks a day/);
   assert.match(readme, /71 more stars/);
-  assert.match(readme, /5% of Store page views/);
+  assert.match(readme, /200 Store page views, 8 installs and 6 people using it/);
+  assert.doesNotMatch(readme, /Store page views, \d+(\.\d+)?%/);
+  const low = renderReadme({ ...sample(), ratings: { count: 1, average: 1, stars: [1, 0, 0, 0, 0] } });
+  assert.match(low, /1 from 1 rating\b/);
+  assert.match(low, /Partner Center/);
   assert.match(readme, /\| Microsoft Store \(client\) \| 6 \|/);
   assert.match(readme, /scripts\/stats\.mjs/);
   assert.match(readme, /in-app update/i);

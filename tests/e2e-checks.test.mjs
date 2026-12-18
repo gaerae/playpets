@@ -41,3 +41,14 @@ test('a bridge call that fails fails the run, even where no expectation reads it
   assert.match(scenario, /L\('calls=' \+/);
   assert.ok(expected.has('calls'));
 });
+
+// In Santa's sack days (12-15 to 12-25) the page asks for the sack once a day, the first minute the
+// yard is seen (santa-sack.js). On a slow runner that minute fell inside the gift checks, after they
+// cleared the garden, and took every lights gift: the Christmas tree check got a lantern. The
+// scenario settles the day's sack before it clears the garden, so the checks never depend on the date.
+test("the day's sack is settled before the gift checks clear the garden", () => {
+  const settle = scenario.search(/await askSack\(\)/),
+    firstClear = scenario.search(/name: 'e2eFreshGifts'/);
+  assert.ok(settle > 0, 'the scenario never asks for the sack itself');
+  assert.ok(settle < firstClear, 'the sack is asked for after the garden is cleared');
+});
