@@ -1,0 +1,148 @@
+{
+  "through": "2026-12-16",
+  "markets": [
+    {
+      "market": "CN",
+      "count": 4
+    },
+    {
+      "market": "KR",
+      "count": 4
+    },
+    {
+      "market": "AU",
+      "count": 3
+    },
+    {
+      "market": "PH",
+      "count": 3
+    },
+    {
+      "market": "US",
+      "count": 3
+    },
+    {
+      "market": "DE",
+      "count": 2
+    },
+    {
+      "market": "DK",
+      "count": 2
+    },
+    {
+      "market": "FI",
+      "count": 2
+    },
+    {
+      "market": "FR",
+      "count": 2
+    },
+    {
+      "market": "GB",
+      "count": 2
+    },
+    {
+      "market": "IN",
+      "count": 2
+    },
+    {
+      "market": "NG",
+      "count": 2
+    },
+    {
+      "market": "PL",
+      "count": 2
+    },
+    {
+      "market": "PT",
+      "count": 2
+    },
+    {
+      "market": "SE",
+      "count": 2
+    },
+    {
+      "market": "VN",
+      "count": 2
+    },
+    {
+      "market": "AR",
+      "count": 1
+    },
+    {
+      "market": "BR",
+      "count": 1
+    },
+    {
+      "market": "CM",
+      "count": 1
+    },
+    {
+      "market": "CR",
+      "count": 1
+    },
+    {
+      "market": "ID",
+      "count": 1
+    },
+    {
+      "market": "IS",
+      "count": 1
+    },
+    {
+      "market": "JM",
+      "count": 1
+    },
+    {
+      "market": "MT",
+      "count": 1
+    },
+    {
+      "market": "MX",
+      "count": 1
+    },
+    {
+      "market": "NA",
+      "count": 1
+    },
+    {
+      "market": "RO",
+      "count": 1
+    },
+    {
+      "market": "RS",
+      "count": 1
+    },
+    {
+      "market": "SA",
+      "count": 1
+    },
+    {
+      "market": "UY",
+      "count": 1
+    }
+  ],
+  "clients": [
+    {
+      "client": "Microsoft Store (client)",
+      "count": 53
+    }
+  ],
+  "funnel": {
+    "pageViews": 102,
+    "acquisitions": 0,
+    "installs": 22,
+    "usage": 11
+  },
+  "ratings": {
+    "count": 1,
+    "average": 1,
+    "stars": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

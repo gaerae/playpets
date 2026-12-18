@@ -1,0 +1,288 @@
+{
+  "date": "2026-12-18",
+  "total": 610,
+  "github": {
+    "total": 557,
+    "macos": 140,
+    "windows": 204,
+    "linux": 213,
+    "other": 0,
+    "macosUpdates": 79
+  },
+  "store": {
+    "total": 53,
+    "through": "2026-12-16"
+  },
+  "last7": null,
+  "last30": null,
+  "updateChecks": 652,
+  "community": {
+    "date": "2026-12-18",
+    "stars": 4,
+    "forks": 1,
+    "watchers": 0
+  },
+  "releases": [
+    {
+      "tag": "v1.10.3",
+      "published": "2026-12-07",
+      "downloads": 73,
+      "days": 11,
+      "perDay": 6.6
+    },
+    {
+      "tag": "v1.10.2",
+      "published": "2026-12-01",
+      "downloads": 74,
+      "days": 6,
+      "perDay": 12.3
+    },
+    {
+      "tag": "v1.10.1",
+      "published": "2026-11-29",
+      "downloads": 32,
+      "days": 2,
+      "perDay": 16
+    },
+    {
+      "tag": "v1.10.0",
+      "published": "2026-11-27",
+      "downloads": 19,
+      "days": 2,
+      "perDay": 9.5
+    },
+    {
+      "tag": "v1.9.0",
+      "published": "2026-11-20",
+      "downloads": 26,
+      "days": 7,
+      "perDay": 3.7
+    },
+    {
+      "tag": "v1.8.7",
+      "published": "2026-11-19",
+      "downloads": 16,
+      "days": 1,
+      "perDay": 16
+    },
+    {
+      "tag": "v1.8.6",
+      "published": "2026-11-18",
+      "downloads": 10,
+      "days": 1,
+      "perDay": 10
+    },
+    {
+      "tag": "v1.8.5",
+      "published": "2026-11-16",
+      "downloads": 30,
+      "days": 2,
+      "perDay": 15
+    },
+    {
+      "tag": "v1.8.4",
+      "published": "2026-11-16",
+      "downloads": 10,
+      "days": 1,
+      "perDay": 10
+    },
+    {
+      "tag": "v1.8.2",
+      "published": "2026-11-16",
+      "downloads": 9,
+      "days": 1,
+      "perDay": 9
+    },
+    {
+      "tag": "v1.8.1",
+      "published": "2026-11-15",
+      "downloads": 10,
+      "days": 1,
+      "perDay": 10
+    },
+    {
+      "tag": "v1.7.2",
+      "published": "2026-11-14",
+      "downloads": 10,
+      "days": 1,
+      "perDay": 10
+    }
+  ],
+  "markets": [
+    {
+      "market": "CN",
+      "count": 4
+    },
+    {
+      "market": "KR",
+      "count": 4
+    },
+    {
+      "market": "AU",
+      "count": 3
+    },
+    {
+      "market": "PH",
+      "count": 3
+    },
+    {
+      "market": "US",
+      "count": 3
+    },
+    {
+      "market": "DE",
+      "count": 2
+    },
+    {
+      "market": "DK",
+      "count": 2
+    },
+    {
+      "market": "FI",
+      "count": 2
+    },
+    {
+      "market": "FR",
+      "count": 2
+    },
+    {
+      "market": "GB",
+      "count": 2
+    },
+    {
+      "market": "IN",
+      "count": 2
+    },
+    {
+      "market": "NG",
+      "count": 2
+    },
+    {
+      "market": "PL",
+      "count": 2
+    },
+    {
+      "market": "PT",
+      "count": 2
+    },
+    {
+      "market": "SE",
+      "count": 2
+    },
+    {
+      "market": "VN",
+      "count": 2
+    },
+    {
+      "market": "AR",
+      "count": 1
+    },
+    {
+      "market": "BR",
+      "count": 1
+    },
+    {
+      "market": "CM",
+      "count": 1
+    },
+    {
+      "market": "CR",
+      "count": 1
+    },
+    {
+      "market": "ID",
+      "count": 1
+    },
+    {
+      "market": "IS",
+      "count": 1
+    },
+    {
+      "market": "JM",
+      "count": 1
+    },
+    {
+      "market": "MT",
+      "count": 1
+    },
+    {
+      "market": "MX",
+      "count": 1
+    },
+    {
+      "market": "NA",
+      "count": 1
+    },
+    {
+      "market": "RO",
+      "count": 1
+    },
+    {
+      "market": "RS",
+      "count": 1
+    },
+    {
+      "market": "SA",
+      "count": 1
+    },
+    {
+      "market": "UY",
+      "count": 1
+    }
+  ],
+  "clients": [
+    {
+      "client": "Microsoft Store (client)",
+      "count": 53
+    }
+  ],
+  "funnel": {
+    "pageViews": 102,
+    "acquisitions": 0,
+    "installs": 22,
+    "usage": 11
+  },
+  "ratings": {
+    "count": 1,
+    "average": 1,
+    "stars": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "insights": {
+    "week": null,
+    "storeWeek": null,
+    "mix": {
+      "github": 91.3,
+      "store": 8.7
+    },
+    "checksPerDay": null,
+    "funnel": {
+      "pageViews": 102,
+      "acquisitions": 0,
+      "conversion": 0
+    },
+    "rating": {
+      "count": 1,
+      "average": 1
+    },
+    "stars": {
+      "stars": 4,
+      "week": null,
+      "needed": 75,
+      "left": 71
+    },
+    "bestRelease": {
+      "tag": "v1.10.2",
+      "published": "2026-12-01",
+      "downloads": 74,
+      "days": 6,
+      "perDay": 12.3
+    },
+    "languages": []
+  }
+}
