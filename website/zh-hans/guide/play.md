@@ -284,6 +284,7 @@ import DiscoveryGuide from '../../.vitepress/theme/DiscoveryGuide.vue';
 <SceneChips lang="zh-hans" :when="['season:winter', 'period:evening|night', 'weather:snow', 'gift:xmas_tree']" label="需要" />
 
 - 下雪时它一直是大树的样子，彩灯时不时闪一下。雪停了就变回小树，雪再下起来又会长大。
+- 摆出的蝴蝶结圣诞树或粉彩复古圣诞树也会同时长大，变成种在花盆里的大蝴蝶结圣诞树或大粉彩复古圣诞树。
 - 小驯鹿和圣诞老人也在乐园里的话，夜里会一起抬头望天，树一长大，雪橇就马上从月亮前飞过。点一下圣诞老人可以随时再把雪橇叫来，雪橇飞过时伙伴们会挥手。
 - 摆到桌面上的圣诞树也会和乐园里的一起长大。
 

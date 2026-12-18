@@ -10,6 +10,20 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed
+
+- On a snowy winter evening or night, a ribbon tree or a pastel retro tree out grows with the Christmas tree, the same way, into the big ribbon tree or the big pastel retro tree, and goes back when the snow stops. The sleigh still comes with the Christmas tree.
+- The big ribbon tree and the big pastel retro tree stand in larger versions of their small trees' pots instead of on a mound of snow, so every Christmas tree in the album is potted alike.
+- With a small window, the spot a ground tool marks (planting a tree, sowing seeds, digging) is drawn smaller with the yard instead of staying as big as in a large window.
+
+### Fixed
+
+- In the evening and at night, a friend walking into a lit gift's light or standing over it no longer shows a pale square round the friend.
+
+### Website and docs
+
+- The guide's Christmas night says the ribbon and pastel retro trees grow too.
+
 ## [1.10.3] - 2026-12-07
 
 ### Added
