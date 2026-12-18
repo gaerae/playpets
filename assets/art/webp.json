@@ -280,14 +280,14 @@
     "webp": "b4c7d34f85f77842fcc3e82e3c9357b319515b26bfcb67314afae90e1e35b5fa"
   },
   "album/decor/retro_tree.webp": {
-    "png": "e7171018930a3ee86b73e86e81c91e8db67478a71ff1603d93caac63eb7eb099",
+    "png": "c505e07ffa5d7e22f5d938b39cd6cb0f988f4ace464635c88e3b3d20762feefd",
     "svg": "bde47e01171b3d7ab1e671a1231f9aac10c6754dc814bfe7a00e49992ad28d9b",
     "webp": "75bcf7f5ac1cfbd0d445be1d38bb7d6a4d14499808f7c6964daa2b4f9cc07706"
   },
   "album/decor/retro_tree_big.webp": {
-    "png": "e7171018930a3ee86b73e86e81c91e8db67478a71ff1603d93caac63eb7eb099",
-    "svg": "4e084ee67a19ba3f522704159e924f580dfc14ee218a5178150da222f7242dd4",
-    "webp": "9f84a36b238a676a427eadf65a9f40fe9bceac1ea5d438acd5d42782dc0d038a"
+    "png": "ce666b72d93524ff4baf08d38bd1d4329a2c46e32d6e772b6ca293a6e515f2f3",
+    "svg": "13e41cfb8d5bd65a945437ee4926e258858b7d20919698d69f2f9ca8923a7f27",
+    "webp": "c3bb4d825f060d2e3482745c8470daaadf8e95ca318e8fce93993301eae62ab5"
   },
   "album/decor/ribbon_bench.webp": {
     "png": "82b7d9143386f0a693639b80138c4817bbe90f11db245e2fda749f97913a5e36",
@@ -295,14 +295,14 @@
     "webp": "e4c31b2750e93d636bb45328e9f9e16ffa49753d0ea2c86a68c02652450d664c"
   },
   "album/decor/ribbon_tree.webp": {
-    "png": "e7171018930a3ee86b73e86e81c91e8db67478a71ff1603d93caac63eb7eb099",
+    "png": "c505e07ffa5d7e22f5d938b39cd6cb0f988f4ace464635c88e3b3d20762feefd",
     "svg": "c4bf6ec7543d9e28f738c5d3ef9abffc8f627a557ee23b0d399632943977e3b2",
     "webp": "bc4a96a5dcfb8f0c8ce8bfcbc711e038cb56a3ef11a0b764673187d24f7081fa"
   },
   "album/decor/ribbon_tree_big.webp": {
-    "png": "e7171018930a3ee86b73e86e81c91e8db67478a71ff1603d93caac63eb7eb099",
-    "svg": "1bf9d370a15413fc1e8f6fa99a2b63362421fe3ecd25e81f7c016c7c0414c2ba",
-    "webp": "278ba6623abbbdbaca4ff29c3d7d060c9c767827b6a647837c39af50f41c3c0c"
+    "png": "ce666b72d93524ff4baf08d38bd1d4329a2c46e32d6e772b6ca293a6e515f2f3",
+    "svg": "4739c07671d1859c7e49f5f91af45a63b6f4bb826f7b0f1fceebd84133167273",
+    "webp": "56026639766fa123fcf9e2f90c05f1121a15b5663da4f9b070784d9a6f539099"
   },
   "album/decor/santa.webp": {
     "png": "38dea105a379c23ea5a1cad131a66032f6e840d9b60dfaabedf5f5cecbb70582",
@@ -1325,8 +1325,12 @@
     "webp": "24a1ad9b23e29479a0ab3635ef110cd6dfd52081f6e09506b2fd98cb6c7762a6"
   },
   "collection-extension/christmas-trees-2.png": {
-    "png": "e7171018930a3ee86b73e86e81c91e8db67478a71ff1603d93caac63eb7eb099",
-    "webp": "6a23b89fc731229fa21a4672c28a8dd76b88355a9eefb5655f570992865a0bef"
+    "png": "c505e07ffa5d7e22f5d938b39cd6cb0f988f4ace464635c88e3b3d20762feefd",
+    "webp": "7a9690be3adbdcae2d490fead75e4ad9d47d5d4f8f8ed53456e1c196a4a2a52d"
+  },
+  "collection-extension/christmas-trees-3.png": {
+    "png": "ce666b72d93524ff4baf08d38bd1d4329a2c46e32d6e772b6ca293a6e515f2f3",
+    "webp": "88f7aaff4096e3eaf9d24b5caf4ec2ad62c5c72bbea342d628c13a1188e4def1"
   },
   "collection-extension/christmas-trees.png": {
     "png": "1ebe36553fdabcc23bdb38ee3bc57e3427734b8ce189066bf86be0059e5404be",

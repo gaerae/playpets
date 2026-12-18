@@ -1725,19 +1725,19 @@
   {
     "id": "ribbon_tree_big",
     "kind": "gifts",
-    "atlas": "collection-extension/christmas-trees-2.webp",
+    "atlas": "collection-extension/christmas-trees-3.webp",
     "atlasSize": [1536, 1024],
-    "crop": [299, 95, 454, 866],
-    "size": [69.2, 132],
+    "crop": [211, 34, 537, 990],
+    "size": [71.6, 132],
     "art": "decor/ribbon_tree_big.svg"
   },
   {
     "id": "retro_tree_big",
     "kind": "gifts",
-    "atlas": "collection-extension/christmas-trees-2.webp",
+    "atlas": "collection-extension/christmas-trees-3.webp",
     "atlasSize": [1536, 1024],
-    "crop": [1027, 30, 498, 929],
-    "size": [70.8, 132],
+    "crop": [804, 0, 560, 1024],
+    "size": [72.2, 132],
     "art": "decor/retro_tree_big.svg"
   },
   {
