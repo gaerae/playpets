@@ -30,6 +30,7 @@ const release = (tag, assets, extra = {}) => ({
   ...extra,
 });
 const github = (date, assets) => snapshot([release('v1', assets)], date);
+const isLogin = url => new URL(String(url)).hostname === 'login.microsoftonline.com';
 
 test('the app files count by system, the macOS update apart, and the files around them not at all', () => {
   assert.deepEqual(classifyAsset('PlayPets_1.10.3_macos-universal.dmg'), { platform: 'macos', kind: 'app' });
@@ -214,7 +215,7 @@ test('a Store fetch takes one token, waits between reads and out a rate limit, a
   const fetcher = async (url, options) => {
     url = String(url);
     seen.push(url);
-    if (url.includes('login.microsoftonline.com')) return Response.json({ access_token: 'token' });
+    if (isLogin(url)) return Response.json({ access_token: 'token' });
     assert.equal(options.headers.Authorization, 'Bearer token');
     if (url.includes('groupby=market') && !limited) {
       limited = true;
@@ -246,13 +247,13 @@ test('a Store fetch takes one token, waits between reads and out a rate limit, a
   assert.match(daily, /\/v1\.0\/my\/analytics\/appacquisitions\?applicationId=9NSKXQ6R187M&/);
   assert.match(daily, /endDate=2026-12-18/);
   assert.match(daily, /aggregationLevel=day/);
-  assert.equal(seen.filter(url => url.includes('login')).length, 1);
+  assert.equal(seen.filter(isLogin).length, 1);
   // A pause between reads, and a longer one after the rate limit.
   assert.ok(waits.length >= 5 && waits.every(ms => ms > 0), String(waits));
 
   // The daily counts are the point: without them the fetch fails, without the rest it carries on.
   const partial = async url =>
-    String(url).includes('login')
+    isLogin(url)
       ? Response.json({ access_token: 'token' })
       : String(url).includes('groupby=date')
         ? Response.json({ Value: answers['groupby=date'] })
@@ -261,7 +262,7 @@ test('a Store fetch takes one token, waits between reads and out a rate limit, a
   assert.equal(some.daily.length, 2);
   assert.deepEqual([some.markets, some.clients, some.funnel, some.ratings], [null, null, null, null]);
   const failing = async url =>
-    String(url).includes('login')
+    isLogin(url)
       ? Response.json({ access_token: 'token' })
       : Response.json({ message: env.STORE_CLIENT_SECRET }, { status: 500 });
   await assert.rejects(
