@@ -432,7 +432,7 @@ test('every Close is one component: a bare × at one size', async () => {
   for (const size of [/\.dock-panel-head \.icon-button\{width:/, /\.discovery-target-heading \.icon-button\{width:/])
     assert.doesNotMatch(css, size);
   // A small window's two corner buttons stand on the scenery, not on paper, and keep their wooden disc.
-  assert.match(css, /(?:^|\}):is\(#compact-launcher,#update-compact\)\{border:2px solid var\(--garden-rim\)/);
+  assert.match(css, /(?:^|\}):is\(#compact-launcher,#update-compact\)\{border:var\(--garden-border\)/);
 });
 
 // A message's Close is the component's quiet size, made by code too for a notice line and a find card.
@@ -458,6 +458,7 @@ test("a message on the yard has the window buttons' thin rim, a panel the thick 
 test('every message and dropdown on the yard takes its frame from one rule', async () => {
   const css = await styles();
   const messages = [
+    '.yard-dock',
     '.yard-context-menu',
     '.tree-menu',
     '.pop-menu',
@@ -1841,7 +1842,7 @@ test("the welcome card's title trails a vine and its starters are cards with an 
   const [css, html] = await Promise.all([styles(), readFile('src/index.html', 'utf8')]);
   assert.match(css, /\.welcome-title::after\{[^}]*title-vine\.webp/);
   const starter = css.match(/(?:^|})\.starter\{([^}]*)\}/)?.[1] || '';
-  assert.match(starter, /border:1\.5px solid var\(--garden-line\)/);
+  assert.match(starter, /border:1px solid var\(--line\)/);
   assert.match(starter, /border-radius:var\(--radius-garden\)/);
   assert.match(starter, /background:var\(--garden-field\)/);
   assert.match(css, /\.starter:hover\{[^}]*transform:translateY\(-2px\)/);
@@ -1983,4 +1984,27 @@ test('an off switch keeps an edge you can see on the paper', async () => {
 test('the AI connections end on one line', async () => {
   const css = await styles();
   assert.doesNotMatch(css.match(/(?:^|\})\.app-row\{([^}]*)\}/)?.[1] || '', /border-top/);
+});
+
+// Borders come in a few kinds (base.css): a panel's or a dialog's 6px wooden frame, the 2px thin rim
+// of every bar and message on the yard, a 2px wooden edge on a round button over the scenery, and a
+// control's 1px line. A chosen thing wears a 2px rim inside. Odd 1.5px edges had grown on the welcome
+// starters, the step numbers and Play; only a drawn chevron keeps its 1.5px stroke.
+test('every border is one of the few kinds', async () => {
+  const css = await styles();
+  const odd = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selector, body]) =>
+    [...body.matchAll(/border(?:-[a-z]+)?:1\.5px solid ([^;]+)/g)]
+      .filter(([, color]) => color !== 'currentColor')
+      .map(([d]) => `${selector.trim()} ${d}`),
+  );
+  assert.deepEqual(odd, []);
+  assert.match(css, /--garden-border:2px solid var\(--garden-rim\)/);
+  assert.match(css, /\.yard-play-toggle\{[^}]*border:2px solid var\(--garden-rim-edge\)/);
+  assert.match(css, /\.steps-list \.step-mark\{[^}]*border:1px solid var\(--line\)/);
+  assert.doesNotMatch(css, /\.button\.tool\b/, 'a tool button nothing uses');
+  assert.equal(
+    (css.match(/inset 0 0 0 2px var\(--garden-rim\)/g) || []).length >= 4,
+    true,
+    'one ring for a chosen thing',
+  );
 });

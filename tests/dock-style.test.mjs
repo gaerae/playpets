@@ -10,18 +10,15 @@ const rule = selector => {
   return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
 };
 
-// The owner asked for a thinner line round the dock so the yard holds the eye: a 1px rim in a
-// softer wood tone and a lighter shadow, while the panels it opens keep their honey-wood frame.
-test('the dock wears a thin, soft rim, and its panels keep their wooden frame', async () => {
+// The owner asked for a thinner line round the dock so the yard holds the eye, while the panels it
+// opens keep their honey-wood frame. The messages and menus on the yard now wear a thin rim of their
+// own, so the dock takes that one (shell.css, the one frame rule) instead of a fainter line of its own.
+test('the dock wears the thin rim every bar on the yard wears, and its panels keep their wooden frame', async () => {
   const base = (await readFile('src/styles/base.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
   const dock = rule('.yard-dock');
-  assert.match(dock, /border:\s*var\(--dock-bar-border\);/);
-  assert.match(dock, /box-shadow:\s*var\(--shadow-dock-bar\);/);
-  assert.doesNotMatch(dock, /--garden-frame-border|--shadow-garden/);
-  assert.match(base, /--dock-bar-border:\s*1px solid [^;]*var\(--garden-rim\)/);
-  const shadows = [...base.matchAll(/--shadow-dock-bar:\s*([^;]+);/g)].map(([, value]) => value);
-  assert.equal(shadows.length, 2, 'a light and a dark shadow');
-  for (const shadow of shadows) assert.doesNotMatch(shadow, /0 0 0 1px|inset 0 0 22px|--shadow-garden/);
+  assert.doesNotMatch(dock, /border:|box-shadow:|background:/, 'no frame of its own');
+  assert.doesNotMatch(base + css, /--dock-bar-border|--shadow-dock-bar/);
+  assert.match(css, /\.yard-dock,\s*\.yard-context-menu,[^{]*\{\s*border: var\(--garden-message-border\);/);
   assert.match(rule('.yard-controls-panel'), /border:\s*var\(--garden-frame-border\);/);
 });
 

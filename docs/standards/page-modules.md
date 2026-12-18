@@ -95,6 +95,18 @@
 
 - Play in a full window is a dock panel as wide as a sheet (`--sheet-width`): winter's five Together tiles share one row there, every name whole.
 
+- A border is one of a few kinds (`tests/ui-style.test.mjs`); a drawn mark (a chevron, a bobber, a decoration) keeps its own:
+
+  | Kind | Border | Used for |
+  |---|---|---|
+  | Frame | `--garden-frame-border` (6px wood) | a panel or a dialog, a room of its own |
+  | Thin rim | `--garden-message-border` (2px wood), in one rule in `shell.css` | every bar, message and dropdown on the yard: the dock, the window buttons, notices, cards, menus |
+  | Round edge | `--garden-border` (2px wood) | a round button or picture over the scenery: the small window's corner buttons, a place picture |
+  | Line | `1px solid var(--line)` | a control, a field, a card, a row, a chip |
+  | Chosen | `inset 0 0 0 2px var(--garden-rim)` | the tool in hand, a pressed tile, a chosen place or friend |
+
+- Every Close is `base.css .close-button`, a bare × at one size; a message's is `.close-button quiet`.
+
 - A media query on the window's size uses one of these tiers:
 
   | Tier | Query | What changes |
@@ -234,6 +246,7 @@ All of these run with `pnpm test` and `pnpm run lint`, and CI runs the same comm
 - 2026-10-30 Oxfmt formats and sorts imports in place of Biome, and Oxlint takes over Biome's JavaScript checks; Biome keeps linting CSS alone, and JSON has no linter beyond the repository's tests
 - 2026-11-11 A type scale, one width and shadow per kind of surface, named window-size tiers and colours from light and dark tokens, each checked by `ui-style.test.mjs`; contrast pairs checked by `contrast.test.mjs`
 - 2026-12-04 Yard pixels follow a new frame through one `refit()`, checked by `reframe.test.mjs`
+- 2026-12-19 Borders come in five kinds and every Close is one component, both checked by `ui-style.test.mjs`
 
 ## Quiet yard controls
 

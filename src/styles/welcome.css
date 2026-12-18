@@ -73,7 +73,7 @@
   width: 100%;
   padding: 8px 6px 10px;
   /* a card on the paper with an edge of its own, lifted a little under the pointer */
-  border: 1.5px solid var(--garden-line);
+  border: 1px solid var(--line);
   border-radius: var(--radius-garden);
   background: var(--garden-field);
   color: var(--ink);
@@ -156,7 +156,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   flex: none;
 }
 .steps-list li.done .step-mark {

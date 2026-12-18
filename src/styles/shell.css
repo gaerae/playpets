@@ -437,10 +437,6 @@ body.compact .toast > span {
   gap: 0;
   padding: 3px;
   max-width: calc(100% - 24px);
-  border: var(--dock-bar-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-paper) padding-box;
-  box-shadow: var(--shadow-dock-bar);
 }
 .yard-dock > .update-pill {
   flex: none;
@@ -568,7 +564,7 @@ body.compact .toast > span {
 /* A small window's two corner buttons stand on the scenery, not on paper, so they are round wooden
    buttons (compact.css); every Close is the bare × of base.css .close-button. */
 :is(#compact-launcher, #update-compact) {
-  border: 2px solid var(--garden-rim);
+  border: var(--garden-border);
   border-radius: 50%;
   background: var(--garden-paper-deep);
   color: var(--garden-ink);
@@ -682,7 +678,7 @@ body.compact .toast > span {
   min-height: 36px;
   margin: 0 2px;
   padding: 0 14px 0 8px;
-  border: 1.5px solid var(--garden-rim-edge);
+  border: 2px solid var(--garden-rim-edge);
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, var(--garden-honey), var(--garden-honey-deep));
   color: var(--garden-on-honey);
@@ -814,8 +810,10 @@ body.compact .toast > span {
   --done-mark: var(--garden-check);
   --done-line: var(--garden-check);
 }
-/* Every message and dropdown on the yard wears the window buttons' thin wooden rim (base.css
-   --garden-message-border) in the paper's ink; a panel, a room of its own, keeps the thick frame. */
+/* Every bar, message and dropdown on the yard (the dock too) wears the window buttons' thin wooden
+   rim (base.css --garden-message-border) in the paper's ink; a panel, a room of its own, keeps the
+   thick frame. */
+.yard-dock,
 .yard-context-menu,
 .tree-menu,
 .pop-menu,
@@ -835,7 +833,6 @@ body.compact .toast > span {
   color: var(--ink);
 }
 /* A colour is inherited as it was computed, so the surfaces that set none take the paper's ink too. */
-.yard-dock,
 .dock-panel {
   color: var(--ink);
 }

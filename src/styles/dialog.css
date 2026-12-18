@@ -675,7 +675,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 /* A place as the place picker shows it, in a round frame like the times of day. */
 .album-clues .clue > i.clue-place {
   box-sizing: border-box;
-  border: 1.5px solid var(--garden-rim);
+  border: var(--garden-border);
   border-radius: 50%;
   background-size: cover;
 }
