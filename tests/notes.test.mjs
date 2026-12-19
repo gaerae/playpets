@@ -22,7 +22,7 @@ globalThis.playPets = {
 };
 const state = await import('../src/core/state.js');
 const { list, t } = await import('../src/core/i18n.js');
-const { noteDay, noteEntries, noteText, setupNotes } = await import('../src/yard/notes.js');
+const { NOTE_LATE_DAYS, noteDay, noteEntries, noteText, setupNotes } = await import('../src/yard/notes.js');
 const { markRead, messageKey, unreadMessage } = await import('../src/yard/messages.js');
 
 const d = (y, m, day, h = 12) => new Date(y, m - 1, day, h);
@@ -138,11 +138,11 @@ test('on the 100th day the friend leaves a note once, says so, and its tag carri
 });
 
 test('no note on another day, for a cleared one, or while the yard is not seen', async ctx => {
-  let { check } = page(ctx, { now: d(2026, 4, 12, 10) });
+  let { check } = page(ctx, { now: d(2026, 4, 25, 10) });
   check();
   check();
   await flush();
-  assert.equal(kept.length, 0, 'not a day that brings one');
+  assert.equal(kept.length, 0, 'no day of the last week brings one');
   ({ check } = page(ctx, { notes: [{ friend: 'a', days: 100, years: 0, at: 1, cleared: true }] }));
   check();
   check();
@@ -174,4 +174,20 @@ test('a note the backend refuses changes nothing kept, and is not asked for agai
   assert.equal(kept.length, 1);
   assert.deepEqual(state.data.notes, []);
   assert.ok(!lettered('a'));
+});
+
+// Someone who opens the yard only now and then still gets a note that came a few days before.
+test('a note left on a day the yard was closed comes the next time within a week', async ctx => {
+  let { check } = page(ctx, { now: d(2026, 4, 15, 10) });
+  check();
+  check();
+  await flush();
+  assert.deepEqual(kept, [['a', '2026-04-11']], 'the day it was for, four days on');
+  assert.equal(state.data.notes[0].days, 100);
+  assert.ok(NOTE_LATE_DAYS >= 5 && NOTE_LATE_DAYS <= 10);
+  ({ check } = page(ctx, { now: d(2026, 4, 11 + NOTE_LATE_DAYS, 10) }));
+  check();
+  check();
+  await flush();
+  assert.deepEqual(kept, [], 'too long ago');
 });

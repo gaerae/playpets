@@ -327,7 +327,7 @@ On the first day you open PlayPets from December 15 to 31, the friend you're clo
 
 ### Notes on days together
 
-On the 100th, 200th, 300th, 500th and 1,000th day since you and a friend first did something together, and on that date every year, the friend leaves you a short note. It comes as a message at the top of its conversation, like the year-end letter: the friend tells you, its name tag shows an envelope until you read it, and **Clear chat** clears it. A note needs no answer and no AI connection.
+On the 100th, 200th, 300th, 500th and 1,000th day since you and a friend first did something together, and on that date every year, the friend leaves you a short note. If the yard stays closed that day, the note comes the first time you open it within a week. It comes as a message at the top of its conversation, like the year-end letter: the friend tells you, its name tag shows an envelope until you read it, and **Clear chat** clears it. A note needs no answer and no AI connection.
 
 ## Closeness <Since v="0.1.0" /> {#closeness}
 

@@ -2,8 +2,9 @@
 // 15 it brings back the answer the person left. When, who writes and what the letter says come
 // first, without the page; then the lines it adds to the writer's conversation (panel/chat.js
 // draws them, and the answer is written there); then how it comes, at the scene's minute check
-// (setupLetters). Read marks and the envelope are the messages' (messages.js), shared with notes. The page owns the calendar; the backend keeps the record
-// (src-tauri/src/pets/letters.rs) and decides whether the friend's AI writes it (chat/letter.rs).
+// (setupLetters). Read marks and the envelope are the messages' (messages.js), shared with notes.
+// The page owns the calendar; the backend keeps the record (src-tauri/src/pets/letters.rs) and
+// decides whether the friend's AI writes it (chat/letter.rs).
 // No line of the letter asks whether a plan was done.
 
 import { list, t } from '../core/i18n.js';
@@ -11,7 +12,7 @@ import { pick } from '../core/math.js';
 import { call, data, views } from '../core/state.js';
 import { levelOf } from './bond.js';
 import { shownDecor } from './decor.js';
-import { localDay } from './growth.js';
+import { daysBetween, localDay } from './growth.js';
 import { setTalk, syncMessages, talkTo } from './messages.js';
 import { bubble, cheer } from './views.js';
 
@@ -54,11 +55,6 @@ const THING = {
   shoots: id => t(`shoot.${id}`),
 };
 
-const dayNumber = ymd => {
-  const [y, m, d] = String(ymd).split('-').map(Number);
-  return Date.UTC(y, m - 1, d) / 86400000;
-};
-
 /** What is true of `year`: finds, the newest one, a tree grown, closeness, and days since meeting. */
 export function letterFacts({ album, trees, bond, level, year, today }) {
   let finds = 0,
@@ -80,7 +76,7 @@ export function letterFacts({ album, trees, bond, level, year, today }) {
       planted = grown.planted;
       tree = grown.kind;
     }
-  const count = bond?.met ? dayNumber(today) - dayNumber(bond.met) : NaN;
+  const count = bond?.met ? daysBetween(bond.met, today) : NaN;
   return { finds, newest, tree, level, days: count >= 1 ? count : null };
 }
 

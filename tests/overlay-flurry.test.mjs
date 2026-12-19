@@ -159,3 +159,36 @@ test('the desktop reads the wind of the yard’s day and lets a gust pass over i
   const ground = await readFile(new URL('../src/overlay/ground.js', import.meta.url), 'utf8');
   assert.match(ground, /setupFlurry\(\{[^}]*wind[^}]*gust/);
 });
+
+test('a breeze never carries the bits past the end of the grass', async t => {
+  const { fall, layers } = await flurry(t, {
+    wind: () => 'breezy',
+    random: (() => {
+      let i = 0;
+      return () => [0.99, 0.2, 0.5, 0.9][i++ % 4];
+    })(),
+  });
+  fall.season('autumn');
+  fall.fall(590, 600);
+  const css = await (
+    await import('node:fs/promises')
+  ).readFile(new URL('../src/overlay/overlay.css', import.meta.url), 'utf8');
+  const drift = Number(
+    css.match(/@keyframes flurry-drift-breezy \{[\s\S]*?translateX\((\d+)px\)[\s\S]*?translateX\((\d+)px\)/)[2],
+  );
+  for (const bit of layers()[0].children) {
+    const x = parseFloat(bit.style['--x']);
+    assert.ok(x + drift <= 600, `lands on the grass (${x} + ${drift})`);
+  }
+});
+
+test('a gust leaves a plant answering a press to its own answer', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile(new URL('../src/overlay/overlay.css', import.meta.url), 'utf8')).replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const gusts = [...css.matchAll(/([^{}]*\[data-gust[^{}]*)\{/g)].map(m => m[1].trim());
+  assert.ok(gusts.length >= 5);
+  for (const selector of gusts) assert.match(selector, /:not\(\.answering\)/, selector);
+});

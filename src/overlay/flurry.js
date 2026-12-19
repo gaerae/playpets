@@ -15,6 +15,8 @@ export const FLURRY_GAP_MS = 4 * 60_000;
 const FALLS = { spring: 'petal', autumn: 'leaf', winter: 'snow' };
 /** How many bits fall in each wind, how far either side of the friend, and for how long (ms). */
 const BITS = { calm: 5, light: 7, breezy: 10 };
+/** How far each wind carries the bits sideways (overlay.css flurry-drift-*), kept off the strip's end. */
+const DRIFT = { calm: 0, light: 26, breezy: 72 };
 const SPREAD = 150;
 const FALL_MS = [3600, 5200];
 const LATEST_START = 1400;
@@ -56,7 +58,8 @@ export function setupFlurry({
       if (!kind || reduced.matches || host.hidden || now() - last < gap) return false;
       last = now();
       clear();
-      const blowing = BITS[wind()] ? wind() : 'light';
+      const blows = wind(),
+        blowing = BITS[blows] ? blows : 'light';
       layer = document.createElement('div');
       layer.className = `flurry flurry-${kind} flurry-wind-${blowing}`;
       let longest = 0;
@@ -66,7 +69,7 @@ export function setupFlurry({
         const delay = random() * LATEST_START,
           ms = between(random, FALL_MS);
         longest = Math.max(longest, delay + ms);
-        const at = clamp(x + (random() * 2 - 1) * SPREAD, 6, width - 6);
+        const at = clamp(x + (random() * 2 - 1) * SPREAD, 6, Math.max(6, width - 6 - DRIFT[blowing]));
         bit.style.setProperty('--x', `${Math.round(at)}px`);
         bit.style.setProperty('--scale', (0.75 + random() * 0.5).toFixed(2));
         bit.style.setProperty('--delay', `${Math.round(delay)}ms`);
