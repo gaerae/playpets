@@ -6,6 +6,8 @@
 
 **A desktop companion: pet friends live in a painted yard, step out onto your desktop, and keep you and your coding agents company.**
 
+Free and open source. No account. An AI is optional.
+
 [![Latest release](https://img.shields.io/github/v/release/gaerae/playpets?style=flat-square&color=f4c44f&label=release)](https://github.com/gaerae/playpets/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/gaerae/playpets/total?style=flat-square&color=b98257)](https://github.com/gaerae/playpets/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4a3523?style=flat-square)](LICENSE)
@@ -42,15 +44,22 @@
 
 ## Install
 
-| System | Get it |
-|---|---|
-| macOS (Apple Silicon and Intel) | Homebrew, or the `.dmg` |
-| Windows (x64 and ARM) | [Microsoft Store](https://apps.microsoft.com/detail/9NSKXQ6R187M), winget, or the `-setup.exe` |
-| Linux (x64 and arm64) | The `.deb` (Debian, Ubuntu) or the `.AppImage` (needs FUSE 2) |
+| System | Runs on | Get it |
+|---|---|---|
+| macOS | Apple Silicon and Intel | Homebrew, or the `.dmg` |
+| Windows | Windows 10 or 11, x64 and ARM | [Microsoft Store](https://apps.microsoft.com/detail/9NSKXQ6R187M), winget, or the `-setup.exe` |
+| Linux | Ubuntu 22.04 or newer, x64 and arm64 | The `.deb` (Debian, Ubuntu) or the `.AppImage` (needs FUSE 2) |
+
+macOS:
 
 ```bash
-brew install gaerae/tap/playpets                     # macOS
-winget install --id 9NSKXQ6R187M --source msstore    # Windows
+brew install gaerae/tap/playpets
+```
+
+Windows:
+
+```powershell
+winget install --id 9NSKXQ6R187M --source msstore
 ```
 
 - Every file is on the [latest release](https://github.com/gaerae/playpets/releases/latest).
@@ -62,22 +71,28 @@ winget install --id 9NSKXQ6R187M --source msstore    # Windows
 ## First steps
 
 1. Open **Friends & settings → Invite a friend** and pick Daisy, Clover, Pip or Miso.
-2. Connect an AI in **Settings → Friends & AI**. Installed Claude Code and Codex are found for you.
+2. To chat, connect an AI in **Settings → Friends & AI**. Installed Claude Code and Codex are found for you. Without one, friends still play, garden, fish and go out onto your desktop.
 3. Point at a friend and click its name tag to chat.
 4. Optional: in **Settings → Coding tools**, press **Connect** next to your coding agent.
 
 The [user guide](https://playpets.gaerae.com/guide/) covers the rest:
-[chat and AI billing](https://playpets.gaerae.com/guide/chat) ·
-[the yard and its games](https://playpets.gaerae.com/guide/play) ·
-[the desktop](https://playpets.gaerae.com/guide/desktop) ·
-[coding agents](https://playpets.gaerae.com/guide/agents) ·
-[importing pets](https://playpets.gaerae.com/guide/import)
+
+| Topic | Guide |
+|---|---|
+| Chat, AI connections and what they cost | [Chat](https://playpets.gaerae.com/guide/chat) |
+| The yard, the album and the games | [Play](https://playpets.gaerae.com/guide/play) |
+| Friends and finds on the desktop | [Desktop](https://playpets.gaerae.com/guide/desktop) |
+| Coding agents | [Agents](https://playpets.gaerae.com/guide/agents) |
+| Codex and community pets | [Import](https://playpets.gaerae.com/guide/import) |
+| Common questions | [FAQ](https://playpets.gaerae.com/guide/faq) |
 
 ## Privacy
 
+- No account, no analytics, no ads.
 - Pets and settings stay in a data folder on your computer.
 - API keys go only to the system's secure storage.
 - Conversations stay in memory and are gone when the app quits.
+- With an AI connected, a chat sends your message, the recent conversation, the friend's name and persona, and a few yard facts to the AI you picked. That service's own policy applies.
 - The coding-agent bridge stays on this computer (127.0.0.1, with a token).
 - Hooks leave out your prompts and tool inputs.
 - Short completion reports can still reach your chosen AI in a conversation. A local model keeps them on this computer.
@@ -94,10 +109,18 @@ pnpm run lint
 pnpm run test:e2e    # the real app, in a desktop session
 ```
 
+Run your build with its own data, so your usual friends stay untouched:
+
+```bash
+pnpm run build:app && PLAYPETS_DATA="$PWD/.dev-data" pnpm run start
+```
+
 - Start with [Set up a development environment](docs/getting-started.md).
 - Architecture, standards and the coding-agent CLI and MCP specs: the [developer docs](docs/README.md).
-- Before a PR: [CONTRIBUTING.md](CONTRIBUTING.md). Also [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
+- Before a PR: [CONTRIBUTING.md](CONTRIBUTING.md), including the note on AI-assisted changes. Also [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [CHANGELOG.md](CHANGELOG.md).
+- Rules for AI coding agents and review bots: [AGENTS.md](AGENTS.md).
 - A bug or an idea: [open an issue](https://github.com/gaerae/playpets/issues), or read the [FAQ](https://playpets.gaerae.com/guide/faq) first.
+- A security problem: report it privately ([SECURITY.md](SECURITY.md)), not in an issue.
 
 ## License and trademarks
 

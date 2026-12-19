@@ -30,6 +30,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 - The guide's Christmas night says the ribbon and pastel retro trees grow too.
 - The guide's weather section says each day looks a little different and that friends remember last time's sky.
+- The README lists what each system needs, says an AI is optional, and says what a chat sends to the AI you picked.
 
 ## [1.10.3] - 2026-12-07
 
