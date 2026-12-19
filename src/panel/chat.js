@@ -272,6 +272,14 @@ export function syncBusy() {
 // pulled down; switching friends, clearing, or a reset starts the log over. `keys` are the whole
 // conversation's, `entries` its lines, and `from` the first line drawn.
 let shown = { pet: null, keys: [], entries: [], from: 0 };
+// The friend's letters and notes as last drawn: one kept later (a letter written, a note left, an
+// answer brought back) comes in a push, and the conversation is drawn again (messagesChanged).
+let drawnMessages = '';
+const messagesOf = id =>
+  JSON.stringify([...(data.letters || []), ...(data.notes || [])].filter(kept => kept.friend === id));
+/** Whether the selected friend's letters or notes changed since its conversation was drawn, for
+ * app.js to draw it again: the first friend is selected the moment it comes, before any of them. */
+export const messagesChanged = () => !!selected && messagesOf(selected) !== drawnMessages;
 /** How many of a conversation's last lines are drawn when it opens; scrolled to the top, the log
  * draws as many again before them (showEarlier). A long one would otherwise build every line. */
 export const CHAT_PAGE = 50;
@@ -422,6 +430,7 @@ export async function refreshChat() {
     const messages = [...letterEntries(data.letters || [], p.id), ...noteEntries(data.notes || [], p.id)].sort(
       (x, y) => x.at - y.at,
     );
+    drawnMessages = messagesOf(p.id);
     const entries = [...messages, ...logEntries(history, pendingMessage)];
     hasHistory = entries.length > 0;
     $('clear-chat').disabled = data.busy.includes(p.id) || !hasHistory;

@@ -31,11 +31,13 @@ export function winterOver(date, asked) {
 // Where a person works with something else open over the yard: a side panel (Settings, a chat), a
 // dock panel, or a tool's strip.
 const BUSY_PANELS = [...OVER_YARD, 'discovery-target'];
-/** Whether the person is busy with something else: typing in a field, in another dialog, or in a
- * panel or tool. The question waits for a later minute, so a key meant for that field never answers
- * it and it never lands on Settings half done. */
+/** Whether the person is busy with something else: typing in a field, in another dialog, in a
+ * panel or tool, or picking a first friend in an empty yard. The question waits for a later minute,
+ * so a key meant for that field never answers it and it never lands on Settings half done. */
 export function occupied(doc = globalThis.document) {
   const at = doc?.activeElement;
+  const empty = doc?.getElementById?.('empty-yard');
+  if (empty && !empty.hidden) return true;
   const typing = !!at && (at.localName === 'input' || at.localName === 'textarea' || !!at.isContentEditable);
   const panel = BUSY_PANELS.some(id => {
     const el = doc?.getElementById?.(id);

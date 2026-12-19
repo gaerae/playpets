@@ -53,8 +53,9 @@ const PANELS = ['side-panel', 'scene-menu', 'play-panel', 'yard-controls-panel',
 // A yard on the given date, with fakes for the question and for showing a season.
 function yard(t, { now, answer = true, world = 'woodland', asked = null, visible }) {
   t.mock.timers.enable({ apis: ['Date'], now: now.getTime() });
-  const { document, nodes } = installDom(t, { ids: PANELS });
+  const { document, nodes } = installDom(t, { ids: [...PANELS, 'empty-yard', 'welcome'] });
   for (const id of PANELS) nodes.get(id).hidden = true;
+  nodes.get('empty-yard').hidden = true;
   scene.world = world;
   state.setData({ ...state.data, winterAsked: asked });
   answers.length = 0;
@@ -287,4 +288,18 @@ test('the dates in the winter question stay whole where lines break between any 
   assert.match(ko['scene.winter_body'], /1월\u00a07일.*1월\u00a08일/);
   const { strings: en } = await import('../src/core/strings/en.js');
   assert.match(en['scene.winter_body'], /January\u00a07.*January\u00a08/);
+});
+
+// A first start in December: the friends to pick come first, and the question waits until one came.
+test('nothing is asked over the friends to pick in an empty yard', async t => {
+  const first = yard(t, { now: d(2026, 12, 20) });
+  first.document.getElementById('empty-yard').hidden = false;
+  first.check();
+  first.check();
+  await flush();
+  assert.equal(first.asks.length, 0);
+  first.document.getElementById('empty-yard').hidden = true;
+  first.check();
+  await flush();
+  assert.equal(first.asks.length, 1, 'asked once a friend came');
 });
