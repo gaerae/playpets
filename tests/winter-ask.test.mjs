@@ -298,8 +298,9 @@ test('nothing is asked over the friends to pick in an empty yard', async t => {
   first.check();
   await flush();
   assert.equal(first.asks.length, 0);
-  first.document.getElementById('empty-yard').hidden = true;
+  // A friend came: the same card steps aside as the next steps, which the question does not wait for.
+  first.document.getElementById('welcome').hidden = true;
   first.check();
   await flush();
-  assert.equal(first.asks.length, 1, 'asked once a friend came');
+  assert.equal(first.asks.length, 1, 'asked once a friend came, beside the next steps');
 });

@@ -207,6 +207,12 @@ fn rows<'a>(choices: &'a [Choice], sizes: &'a [Choice]) -> Vec<Row<'a>> {
     rows
 }
 
+/// A label for a native menu: muda reads a single `&` as a key mnemonic and drops it (on macOS
+/// too), so one written in a label or a friend's name is doubled to show as itself.
+pub fn menu_text(text: impl AsRef<str>) -> String {
+    text.as_ref().replace('&', "&&")
+}
+
 /// Shows `choices` where the pointer is, over the overlay window `label`, with `sizes` as a Size
 /// submenu above the last choice when there are any (rows).
 pub fn pop_desktop_menu(app: &AppHandle, label: &str, choices: &[Choice], sizes: &[Choice]) -> tauri::Result<()> {
@@ -216,8 +222,15 @@ pub fn pop_desktop_menu(app: &AppHandle, label: &str, choices: &[Choice], sizes:
     };
     let item = |(id, text, checked): &Choice| -> tauri::Result<Box<dyn IsMenuItem<tauri::Wry>>> {
         Ok(match checked {
-            Some(on) => Box::new(CheckMenuItem::with_id(app, id, text, true, *on, None::<&str>)?),
-            None => Box::new(MenuItem::with_id(app, id, text, true, None::<&str>)?),
+            Some(on) => Box::new(CheckMenuItem::with_id(
+                app,
+                id,
+                menu_text(text),
+                true,
+                *on,
+                None::<&str>,
+            )?),
+            None => Box::new(MenuItem::with_id(app, id, menu_text(text), true, None::<&str>)?),
         })
     };
     let menu = Menu::new(app)?;
@@ -225,7 +238,7 @@ pub fn pop_desktop_menu(app: &AppHandle, label: &str, choices: &[Choice], sizes:
         match row {
             Row::One(choice) => menu.append(item(choice)?.as_ref())?,
             Row::Size(steps) => {
-                let size = Submenu::new(app, crate::i18n::t("desktop.size"), true)?;
+                let size = Submenu::new(app, menu_text(crate::i18n::t("desktop.size")), true)?;
                 for choice in steps {
                     size.append(item(choice)?.as_ref())?;
                 }
@@ -318,8 +331,8 @@ pub fn app_menu(
     always_on_top: bool,
     sound: bool,
 ) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
-    use crate::i18n::t;
     use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem as P, Submenu};
+    let t = |key: &str| menu_text(crate::i18n::t(key));
     let item = |id: &str, key: &str, accel: Option<&str>| MenuItem::with_id(app, id, t(key), true, accel);
     let line = || P::separator(app);
     let text = |key: &str| Some(t(key));
@@ -617,5 +630,30 @@ mod tests {
             ["grass-full", "grass-off"],
             "the grass has no size"
         );
+    }
+
+    // muda (the native menus) reads a single "&" as a key mnemonic and drops it, on macOS too: the
+    // English View menu read "Friends  settings". This is its rule, as in its own test.
+    fn shown_by_muda(label: &str) -> String {
+        let mut out = String::new();
+        let mut chars = label.chars().peekable();
+        while let Some(c) = chars.next() {
+            match c {
+                '&' if chars.peek() == Some(&'&') => {
+                    chars.next();
+                    out.push('&');
+                }
+                '&' => {}
+                _ => out.push(c),
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn a_menu_shows_an_ampersand_as_written() {
+        for text in ["Friends & settings", "Place & atmosphere", "Tom && Jerry", "&", "plain"] {
+            assert_eq!(shown_by_muda(&menu_text(text)), text);
+        }
     }
 }

@@ -36,8 +36,10 @@ const BUSY_PANELS = [...OVER_YARD, 'discovery-target'];
  * so a key meant for that field never answers it and it never lands on Settings half done. */
 export function occupied(doc = globalThis.document) {
   const at = doc?.activeElement;
-  const empty = doc?.getElementById?.('empty-yard');
-  if (empty && !empty.hidden) return true;
+  // The empty yard's card shows the friends to pick, then steps aside as the next steps.
+  const empty = doc?.getElementById?.('empty-yard'),
+    welcome = doc?.getElementById?.('welcome');
+  if (empty && !empty.hidden && welcome && !welcome.hidden) return true;
   const typing = !!at && (at.localName === 'input' || at.localName === 'textarea' || !!at.isContentEditable);
   const panel = BUSY_PANELS.some(id => {
     const el = doc?.getElementById?.(id);
