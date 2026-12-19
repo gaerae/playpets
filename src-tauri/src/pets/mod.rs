@@ -26,6 +26,39 @@ where
     Ok(serde_json::from_value(v).unwrap_or_default())
 }
 
+/// A thing's own size in the yard and on the desktop, one of five steps, Medium (1) when a save has
+/// none or a number that is not a step (docs/design/2026-12-19-resize-things.md).
+#[derive(serde::Serialize, Clone, Copy, Debug, PartialEq)]
+#[serde(transparent)]
+pub struct Scale(pub f64);
+
+/// Tiny, Small, Medium, Large and Huge, as a friend's sizes are named.
+pub const SCALES: [f64; 5] = [0.5, 0.75, 1.0, 1.25, 1.5];
+
+impl Default for Scale {
+    fn default() -> Self {
+        Scale(1.0)
+    }
+}
+
+impl Scale {
+    /// The step `v` is, or none for any other number.
+    pub fn of(v: f64) -> Option<Self> {
+        SCALES.contains(&v).then_some(Scale(v))
+    }
+
+    pub fn is_medium(&self) -> bool {
+        self.0 == 1.0
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Scale {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let v = <serde_json::Value as serde::Deserialize>::deserialize(d)?;
+        Ok(v.as_f64().and_then(Scale::of).unwrap_or_default())
+    }
+}
+
 /// The latest date it is anywhere on Earth at `now_ms` (UTC+14), as YYYY-MM-DD. A day the page
 /// names (its own local date) is never after it; one that is comes from a clock set ahead, and is
 /// refused rather than kept, which would hold back the days after (bond.rs, garden.rs).

@@ -566,6 +566,7 @@ mod tests {
             matured: false,
             on_desktop: false,
             desktop_position: None,
+            scale: crate::pets::Scale::default(),
         });
         (pets, garden)
     }

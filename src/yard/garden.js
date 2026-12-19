@@ -20,7 +20,18 @@ import { showCard } from './card.js';
 import { setAimingMode } from './care.js';
 import { flowerKind, STAGES, UNIT } from './catalog.js';
 import { flowerSvg } from './creatures.js';
-import { depthAt, field, fieldToYard, footTarget, petHeight, sizeOf, standAt, topAt, yardToDecor } from './field.js';
+import {
+  depthAt,
+  field,
+  fieldToYard,
+  fitStep,
+  footTarget,
+  petHeight,
+  sizeOf,
+  standAt,
+  topAt,
+  yardToDecor,
+} from './field.js';
 import { flowerFor, hoursMinutes, offersPatch, plantBreadth, plantLook, stageOf, untilBloom } from './growth.js';
 import { shapeHits } from './hit-shape.js';
 import { answer, answerOf } from './press-answer.js';
@@ -69,9 +80,10 @@ function position(v, plant, now = Date.now(), point = plant) {
   // farther back, as a friend there is.
   const [aw, ah] = artSize(art),
     at = standAt(point),
-    scale = propScale(at),
-    w = aw * UNIT * scale * tall,
-    h = ah * UNIT * scale * tall;
+    medium = propScale(at) * UNIT * tall,
+    scale = medium * fitStep(plant.scale, ah * medium),
+    w = aw * scale,
+    h = ah * scale;
   v.button.style.setProperty('--foot', String(foot));
   // Whole inside the yard at either side, as a gift is (decor.js placement).
   const { left, right } = field();

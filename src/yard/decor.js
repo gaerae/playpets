@@ -107,7 +107,7 @@ function placement(kind, point, holds = point.holds) {
   // A gift friends stand on stays where they can reach it (footTarget keeps them on their field);
   // others go down nearly to the yard's foot.
   const at = standOn(kind) ? fieldToYard({ x: point.x, y: Math.min(point.y, 1) }) : standAt(point),
-    { w, h, foot } = size(kind, at, holds);
+    { w, h, foot } = size(kind, at, holds, point.scale);
   // Saved coordinates locate the foot; wide furniture still needs room at either edge.
   const { left, right } = field();
   at.x = clamp(at.x, left + w / 2 + 4, right - w / 2 - 4);
@@ -125,7 +125,7 @@ const drawnPlace = (kind, point, holds) => {
   return yardToDecor(at.x, at.y);
 };
 function position(v, x, y) {
-  const at = placement(v.kind, { x, y }, v.holds),
+  const at = placement(v.kind, { x, y, scale: v.scale }, v.holds),
     // Standing grand on Christmas night, a tree covers friends by its grand drawing.
     drawn = v.button.classList.contains('xmas-grand') ? grandBox(at.w, at.h, at.foot, v.kind) : null;
   setDown(v.button, at.x, at.y, at.w, at.h, flat(v.kind) ? 0 : depthAt(at.y), at.foot, drawn);
@@ -176,7 +176,7 @@ function create(d) {
     const current = data.garden?.decor.find(item => item.id === v.id),
       f = field();
     if (!current) return;
-    const from = drawnPlace(v.kind, current, v.holds);
+    const from = drawnPlace(v.kind, { ...current, scale: v.scale }, v.holds);
     v.drag = beginDrag(button, e, from, {
       width: fieldAcross(f).span,
       height: Math.max(1, f.bottom - f.top),
@@ -207,7 +207,7 @@ function create(d) {
     }
     // Let go on the furniture, it goes back where it stood.
     if (drag.at && !drag.free) return renderDecor();
-    if (drag.at) return save(v.id, drawnPlace(v.kind, drag.at, v.holds));
+    if (drag.at) return save(v.id, drawnPlace(v.kind, { ...drag.at, scale: v.scale }, v.holds));
   };
   button.addEventListener('pointerup', drop);
   button.addEventListener('pointercancel', () => {
@@ -290,6 +290,7 @@ export function renderDecor() {
   reconcile(shown, decor, make, (v, d) => {
     // What a find out holds sizes it, so it is known before it is placed.
     v.holds = d.holds || [];
+    v.scale = d.scale;
     // A lamp switched by a press keeps to it until the yard's part of the day changes.
     showLamp(v, scene.period);
     if (!v.drag?.moved) position(v, d.x, d.y);

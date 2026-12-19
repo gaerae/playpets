@@ -10,7 +10,17 @@ import { clamp } from '../core/math.js';
 import { $, aiming, dropLine, game, showError, toast } from '../core/state.js';
 import { artHref, artSize } from './art.js';
 import { giftKind } from './catalog.js';
-import { decorFloor, depthScaleAt, field, fieldAcross, fieldToYard, propZoom, yardToDecor, yardZoom } from './field.js';
+import {
+  decorFloor,
+  depthScaleAt,
+  field,
+  fieldAcross,
+  fieldToYard,
+  fitStep,
+  propZoom,
+  yardToDecor,
+  yardZoom,
+} from './field.js';
 import { findScale, GIFT_SCALE, standsOut } from './find-out.js';
 import { thingAt, thingGone } from './veil.js';
 import { scene } from './world.js';
@@ -309,11 +319,12 @@ export async function moveSaved(view, item, at, { send, current, show, settle })
  * yard pixels, for a foot at `at` (yard pixels; none, as at the front), and the share of the box's
  * height at which its drawing ends (`foot`, catalog.json). A find out is sized by what it `holds`
  * (find-out.js findScale: a fish by its length). One that stands by a friend's height follows the
- * friends' zoom, which a room's picture does not. */
-export function giftSize(kind, at, holds = []) {
+ * friends' zoom, which a room's picture does not. Its own size `step` (field.js fitStep) comes last. */
+export function giftSize(kind, at, holds = [], step = 1) {
   const gift = giftKind(kind),
     [w, h] = gift?.size || artSize(gift?.art),
     friends = standsOut(kind, holds) ? yardZoom() / propZoom() : 1,
-    scale = GIFT_SCALE * propScale(at) * findScale(kind, holds) * friends;
+    medium = GIFT_SCALE * propScale(at) * findScale(kind, holds) * friends,
+    scale = medium * fitStep(step, h * medium);
   return { w: w * scale, h: h * scale, foot: gift?.foot ?? 1 };
 }

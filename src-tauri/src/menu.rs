@@ -368,6 +368,7 @@ mod tests {
             matured: true,
             on_desktop: true,
             desktop_position: None,
+            scale: crate::pets::Scale::default(),
         });
         assert_eq!(taken_in(&garden, "tulip").unwrap(), ["desktop-in:tulip"]);
         assert_eq!(taken_in(&garden, "cherry").unwrap(), ["desktop-in:cherry"]);

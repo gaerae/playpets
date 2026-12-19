@@ -388,6 +388,13 @@ static COMMANDS: &[Command] = &[
             d.garden.move_plant(c.text(0), x, y).map(|_| Value::Null)
         })
     }),
+    // (what, id, scale): a gift, a flower or a tree ("decor", "plant", "tree") made one of the five sizes.
+    main("setScale", |c| {
+        let scale = c.float(2);
+        crate::app::commit_soon(c.app, &c.state, |d| {
+            d.garden.set_scale(c.text(0), c.text(1), scale).map(|_| Value::Null)
+        })
+    }),
     // (id, single): a flower with a planted patch blooms as one flower, or as its patch again.
     main("setSingleBloom", |c| {
         let single = c.arg(1).as_bool().ok_or_else(|| i18n::t("error.bad_request"))?;
@@ -1011,7 +1018,7 @@ mod tests {
         // A pat, time together, a scene picked or something moved: every page hears at once, and
         // the disk gets one write for a burst of them (app::SOON), and one at exit.
         let rows = include_str!("commands.rs");
-        for name in ["setScene", "moveTree", "movePlant", "moveDecor"] {
+        for name in ["setScene", "moveTree", "movePlant", "moveDecor", "setScale"] {
             let row = &rows[rows.find(&format!("main(\"{name}\"")).unwrap()..];
             let row = &row[..row.find("\n    }),\n").unwrap()];
             assert!(row.contains("commit_soon("), "{name} saves with the next few");

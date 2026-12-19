@@ -182,6 +182,18 @@ export function drawnBox(v) {
     height = petHeight(v.pet);
   return { x: v.px + (width * (1 - s)) / 2, y: v.py + height * (1 - s), width: width * s, height: height * s };
 }
+/** The sizes a person can give a gift, a flower, a find or a tree: Tiny to Huge, as a friend's
+ * (docs/design/2026-12-19-resize-things.md). */
+export const SIZE_STEPS = [0.5, 0.75, 1, 1.25, 1.5];
+/** How large something `height` yard pixels tall at Medium is drawn for its own size `step`:
+ * smaller as chosen, larger only within a share of the yard's `room` (its height: 40%, or 70% of a
+ * strip shorter than 280px, or nothing would grow). The step stays saved, so a taller window shows
+ * it again. Before the yard is measured, the step as it is. */
+export function fitStep(step = 1, height = 0, room = yardSize.height) {
+  const s = SIZE_STEPS.includes(step) ? step : 1;
+  if (s <= 1 || !(height > 0) || !(room > 0)) return s;
+  return clamp((room * (room < 280 ? 0.7 : 0.4)) / height, 1, s);
+}
 /** How much friends shrink in the yard as it is now. */
 export const yardZoom = () => currentZoom().friends;
 /** How much the things set on the field (gifts, plants, trees) shrink in the yard as it is now: as

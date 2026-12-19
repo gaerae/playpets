@@ -11,7 +11,7 @@ import { aiming, call, data, guard, views } from '../core/state.js';
 import { artSvg } from './art.js';
 import { treeArt, treeKind, treeSize } from './catalog.js';
 import { freeSpot, groundAllows, treesIn, treeStage } from './discovery-rules.js';
-import { depthAt, field, footOf, standAt } from './field.js';
+import { depthAt, field, fitStep, footOf, standAt } from './field.js';
 import { groundProfile } from './ground.js';
 import { shapeHits } from './hit-shape.js';
 import { answer, answerOf, remarker } from './press-answer.js';
@@ -37,12 +37,13 @@ export function treeSpot(rng = Math.random) {
 }
 
 /** How big a `kind` of tree at `stage` (grown by default) is drawn with its foot at `foot` (yard
- * pixels): its width and height, and the zoom of that depth. Smaller farther back, as a friend at its
+ * pixels) at its own size `step` (field.js fitStep): its width and height, and the zoom of that depth. Smaller farther back, as a friend at its
  * foot is. Fallen fruit and visits to a tree measure it the same way. */
-export function treeBox(kind, foot, stage = 2) {
+export function treeBox(kind, foot, stage = 2, step = 1) {
   const [width, height] = treeSize(kind, stage),
-    zoom = propScale(foot);
-  return { width: width * zoom, height: height * zoom, zoom };
+    zoom = propScale(foot),
+    own = fitStep(step, height * zoom);
+  return { width: width * zoom * own, height: height * zoom * own, zoom };
 }
 
 /** How the planting spot at `foot` (yard pixels) shows a sapling of `kind` in `season` before it is
@@ -64,7 +65,7 @@ export function treeFoot(tree, stage = 2, point = tree) {
     { left, right } = field();
   // Smaller farther back, so its width is measured again where it is moved in to.
   for (let pass = 0; pass < 2; pass++) {
-    const { width } = treeBox(tree.kind, foot, stage);
+    const { width } = treeBox(tree.kind, foot, stage, tree.scale);
     foot.x = clamp(foot.x, left + width / 2 + 4, right - width / 2 - 4);
   }
   return foot;
@@ -82,7 +83,7 @@ function position(view, tree, point = tree) {
     shapeHits(view.button, art);
   }
   const foot = treeFoot(tree, stage, point),
-    { width, height } = treeBox(tree.kind, foot, stage);
+    { width, height } = treeBox(tree.kind, foot, stage, tree.scale);
   setDown(view.button, foot.x, foot.y, width, height, depthAt(foot.y));
   view.at = foot;
   put(view.button, 'title', t('tree.drag', { kind: t(`tree.${tree.kind}`) }));
