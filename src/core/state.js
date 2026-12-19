@@ -5,6 +5,7 @@
 import { styledAsset } from './appearance.js';
 import { closeButton, clue, isCompact, newButton } from './dom.js';
 import { t } from './i18n.js';
+import { icon } from './icons.js';
 import { displayName } from './names.js';
 import { noteProblem } from './problems.js';
 import { spoken } from './text.js';
@@ -113,7 +114,7 @@ export function dropLine(line) {
   if (!notice.children.length) notice.hidden = true;
 }
 /** Says something short along the bottom of the yard; `error` marks a failure apart from news, and
- * `action` ({ label, run }) adds one button, such as Undo, for `ms` (or the reading time). Every
+ * `action` ({ label, run, icon }) adds one button, such as Undo (drawn as its `icon` when given), for `ms` (or the reading time). Every
  * line has a close button, and a plain line also closes on a press anywhere on it; one with an action
  * does not, so a press that misses Undo saves nothing. `onClose` runs when the person closes it (a
  * pending removal is saved then). `pictures` ([{ icon, text }]) shows the message as gestures, each
@@ -160,8 +161,13 @@ export function toast(message, { error = false, action = null, ms = 0, onClose =
     notice.append(line);
   }
   if (action) {
-    const button = newButton('toast-action');
-    button.textContent = action.label;
+    const button = newButton(action.icon ? 'toast-action icon' : 'toast-action');
+    // A well-known act (Undo) is its picture, named aloud and under the pointer as a Close is.
+    if (action.icon) {
+      button.append(icon(action.icon));
+      button.title = action.label;
+      button.setAttribute('aria-label', action.label);
+    } else button.textContent = action.label;
     button.onclick = event => {
       // The press is the action's, not a close of the line it sits on.
       event?.stopPropagation();

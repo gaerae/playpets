@@ -53,6 +53,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Recommended, Connected, Found and a friend's status are one round green stamp; Invite's shelf names wear the same sprig as the other group labels; the decorating kinds are chosen like Invite's pet kinds instead of turning solid dark.
 - The day's wish card closes when you press a friend, a gift or a plant, as it does for any other press outside it; the snowman's **In the yard** keeps its tooltip and can be reached with the keyboard.
 - The AI kind, relationship and look cards share one edge, corner and hover, and the controls that still moved at their own pace (the yard switch, a window button, a chevron, the message box) now move at the same one.
+- Every × is a rounded square under the pointer instead of a circle, the Play button's rim is as thin as the other buttons', **Undo** on a message is the ↶ icon, and pointing at the chosen row of a menu (one bloom or the patch) no longer hides which is chosen.
 - **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
 ### Website and docs
 

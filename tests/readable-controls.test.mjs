@@ -99,7 +99,8 @@ test('every menu row is one row', async () => {
   assert.match(
     all.shell,
     new RegExp(
-      `${ITEMS.map(i => `${i}:hover:not\\(:disabled\\)`).join(', ')} \\{ background: var\\(--garden-hover\\);`,
+      // A checked row keeps its fill under the pointer: the fill is how One bloom or Patch says which is on.
+      `${ITEMS.map(i => `${i}:hover:not\\(:disabled, \\[aria-checked="true"\\]\\)`).join(', ')} \\{ background: var\\(--garden-hover\\);`,
     ),
   );
   // Only the component draws a row: the menus' own rules keep what is theirs (a danger colour, a rule above Pin).

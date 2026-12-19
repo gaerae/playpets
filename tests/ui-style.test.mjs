@@ -419,7 +419,7 @@ test('every Close is one component: a bare × at one size', async () => {
     /width:32px/,
     /height:32px/,
     /border:0/,
-    /border-radius:50%/,
+    /border-radius:var\(--radius-control\)/,
     /background:transparent/,
     /color:inherit/,
   ])
@@ -1994,7 +1994,7 @@ test('every border is one of the few kinds', async () => {
   );
   assert.deepEqual(odd, []);
   assert.match(css, /--garden-border:2px solid var\(--garden-rim\)/);
-  assert.match(css, /\.yard-play-toggle\{[^}]*border:2px solid var\(--garden-rim-edge\)/);
+  assert.match(css, /\.yard-play-toggle\{[^}]*border:1px solid var\(--garden-rim-edge\)/);
   assert.match(css, /\.steps-list \.step-mark\{[^}]*border:1px solid var\(--line\)/);
   assert.doesNotMatch(css, /\.button\.tool\b/, 'a tool button nothing uses');
   assert.equal((css.match(/box-shadow:var\(--chosen-ring\)/g) || []).length >= 5, true, 'one ring for a chosen thing');
@@ -2147,4 +2147,14 @@ test('a dark rule does not repeat what base.css already gives', async () => {
     if (/textarea::placeholder/.test(selectors))
       assert.notEqual(body.replace(/;$/, ''), 'color:var(--muted)', selectors);
   }
+});
+
+// Every edge on the yard's controls is one weight: a Close is a rounded square under the pointer and
+// the keyboard, like the other icon buttons, not a circle; the dock's Play has a 1px rim, as a control.
+test('a Close is no circle and the Play button wears the 1px rim of a control', async () => {
+  const css = await styles();
+  const close = css.match(/(?:^|\})\.close-button\{([^}]*)\}/)[1];
+  assert.match(close, /border-radius:var\(--radius-control\)/);
+  assert.doesNotMatch(close, /50%/);
+  assert.match(css, /(?:^|\})\.yard-play-toggle\{[^}]*border:1px solid var\(--garden-rim-edge\)/);
 });

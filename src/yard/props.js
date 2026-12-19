@@ -127,6 +127,7 @@ export function removeWithUndo(id, view, message, commit, restored = () => {}) {
     onClose: finish,
     action: {
       label: t('common.undo'),
+      icon: 'undo',
       run: () => {
         clearTimeout(leaving.get(id)?.timer);
         leaving.delete(id);

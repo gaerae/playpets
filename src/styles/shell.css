@@ -370,6 +370,16 @@ body.window-top .window-buttons,
   font-weight: 650;
   cursor: pointer;
 }
+.toast-action.icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  padding: 0;
+}
+.toast-action.icon svg {
+  width: 16px;
+  height: 16px;
+}
 .toast-action:hover {
   background: var(--control-hover);
 }
@@ -682,7 +692,7 @@ body.compact .toast > span {
   min-height: 36px;
   margin: 0 2px;
   padding: 0 14px 0 8px;
-  border: 2px solid var(--garden-rim-edge);
+  border: 1px solid var(--garden-rim-edge);
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, var(--garden-honey), var(--garden-honey-deep));
   color: var(--garden-on-honey);
@@ -766,9 +776,9 @@ body.compact .toast > span {
 .tree-menu [role="menuitemradio"] {
   white-space: nowrap;
 }
-.yard-context-menu > button:hover:not(:disabled),
-.pop-menu [role="menuitem"]:hover:not(:disabled),
-.tree-menu [role="menuitemradio"]:hover:not(:disabled) {
+.yard-context-menu > button:hover:not(:disabled, [aria-checked="true"]),
+.pop-menu [role="menuitem"]:hover:not(:disabled, [aria-checked="true"]),
+.tree-menu [role="menuitemradio"]:hover:not(:disabled, [aria-checked="true"]) {
   background: var(--garden-hover);
 }
 .yard-context-menu > button:focus-visible,

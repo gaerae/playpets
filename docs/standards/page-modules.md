@@ -103,15 +103,16 @@
   | Thin rim | `--garden-message-border` (2px wood), in one rule in `shell.css` | every bar, message and dropdown on the yard: the dock, the window buttons, notices, cards, menus |
   | Round edge | `--garden-border` (2px wood) | a round button or picture over the scenery: the small window's corner buttons, a place picture |
   | Line | `1px solid var(--line)` | a control, a field, a card, a row, a chip |
-  | Chosen | `var(--chosen-ring)` on `--control-selected` (a picture card: a 1px ring outside, in `--chosen-rim`) | the tool in hand, a pressed tile, a chosen place, card or friend |
+  | Chosen | `var(--chosen-ring)` on `--control-selected` (a picture card: its own edge in `--chosen-rim` and 1px outside it, two pixels like the ring) | the tool in hand, a pressed tile, a chosen place, card or friend |
 
-- Every Close is `base.css .close-button`, a bare × at one size; a message's is `.close-button quiet`. It says Close aloud and under the pointer (`data-i18n-aria-label` and `data-i18n-title` of `common.close`); one made in code is `dom.js closeButton()`.
+- Every Close is `base.css .close-button`, a bare × at one size, a rounded square (`--radius-control`) under the pointer and the keyboard like every icon button; a message's is `.close-button quiet`. It says Close aloud and under the pointer (`data-i18n-aria-label` and `data-i18n-title` of `common.close`); one made in code is `dom.js closeButton()`.
 - Every `<button>` in `index.html` says its `type`.
 - One way for each common thing (`tests/consistency.test.mjs`):
 
   | What | Use | Why |
   |---|---|---|
   | Escape | `keys.js onEscape(run, target)` | skips a key that ends a composition and one already answered; call `preventDefault()` when it closes something, so the window does not leave fullscreen too |
+  | Undo on a message | `toast(message, { action: { label, icon: 'undo', run } })` | the ↶ picture, named aloud and under the pointer |
   | A failure | `state.js showError(e, fallback, say)` | says the backend's sentence or the fallback (inside `say`'s sentence when given), and puts a page's own error in the problem report |
   | A press outside closes it | `menu.js onPressOutside(inside, close)` | listens in the capture phase, so a friend, a gift or a plant that stops its own press still closes it |
   | The menu key | `keys.js isMenuKey(event)` | the ContextMenu key and Shift+F10, alike everywhere |

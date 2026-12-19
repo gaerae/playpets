@@ -139,3 +139,18 @@ test('closing an Undo notice saves the removal at once', async t => {
   await Promise.resolve();
   assert.equal(commits, 1, 'not saved twice');
 });
+
+// Undo is the ↶ picture, saying Undo aloud and under the pointer, as a Close says Close.
+test('Undo is an icon that says its name', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { document, nodes } = installDom(t, { ids: ['toast'] });
+  document.querySelectorAll = () => [];
+  nodes.get('toast').hidden = true;
+  removeWithUndo('tulip', { button: element('button') }, 'Tulip pulled up', async () => {});
+  const undo = nodes.get('toast').querySelector('.toast-action');
+  assert.equal(undo.textContent.trim(), '');
+  assert.equal(undo.getAttribute('aria-label'), undo.title);
+  assert.ok(undo.title, 'it has a name');
+  assert.ok(undo.classList.contains('icon'), 'drawn as an icon');
+  assert.equal(undo.children[0]?.dataset?.icon, 'undo');
+});

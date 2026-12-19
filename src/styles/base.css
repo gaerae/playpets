@@ -554,7 +554,7 @@ button:active:not(:disabled) {
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-control);
   background: transparent;
   color: inherit;
   cursor: pointer;

@@ -40,7 +40,6 @@ export function dropdown(
   return { open: () => show(true), close: () => show(false) };
 }
 
-/** Where a panel of `size` starts at `point`, measured from `bounds` and kept whole inside them. */
 /** Runs `close` on a press whose target `inside(target)` does not claim. It listens on the way down,
  * because a friend, a gift or a plant keeps its own press from going on up and a press there is
  * still a press away. Returns the way to stop listening. */
@@ -51,6 +50,7 @@ export function onPressOutside(inside, close) {
   document.addEventListener('pointerdown', run, true);
   return () => document.removeEventListener('pointerdown', run, true);
 }
+/** Where a panel of `size` starts at `point`, measured from `bounds` and kept whole inside them. */
 export function panelSpot(point, size, bounds) {
   const inside = (at, room, own) => Math.max(8, Math.min(at, room - own - 8));
   return {
