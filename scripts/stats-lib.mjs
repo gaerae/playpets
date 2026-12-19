@@ -102,13 +102,22 @@ export function releaseTable(releases, today) {
         downloads,
         floor,
         beyondFloor: files.reduce((sum, file) => sum + Math.max(0, file.count - floor), 0),
+        // The updater reads the newest release's latest.json, so this is the checks made while it
+        // was the newest; a release from before the updater has none.
+        checks: (release.assets ?? []).find(asset => asset.name === 'latest.json')?.download_count ?? null,
       };
     })
     .sort((a, b) => b.published.localeCompare(a.published));
   return published.map((release, index) => {
     const until = index === 0 ? today : published[index - 1].published;
     const days = Math.max(1, Math.round((dayOf(until) - dayOf(release.published)) / DAY));
-    return { ...release, days, perDay: Math.round((release.beyondFloor / days) * 10) / 10 };
+    const perDay = value => Math.round((value / days) * 10) / 10;
+    return {
+      ...release,
+      days,
+      perDay: perDay(release.beyondFloor),
+      checksPerDay: release.checks === null ? null : perDay(release.checks),
+    };
   });
 }
 

@@ -125,9 +125,10 @@ export function insights({ days, releases = [], systems = [], markets, funnel, r
 
   const checked = newest(days, 'checks');
   const checkBase = checked && baseline(days, checked.date, 'checks');
+  // A week of snapshots says it best; until then, the newest release out for three days or more.
   const checksPerDay = checkBase
     ? Math.round((checked.checks - checkBase.checks) / ((dayOf(checked.date) - dayOf(checkBase.date)) / DAY))
-    : null;
+    : (releases.find(release => release.days >= 3 && release.checksPerDay !== null)?.checksPerDay ?? null);
 
   const latestStars = community.at(-1);
   const starsBase = latestStars && baseline(community, latestStars.date, 'stars');
@@ -440,15 +441,15 @@ export function renderReadme(data) {
       '',
       '## Releases',
       '',
-      'App downloads of each release, the crawler floor taken off each of its files, and how many a day beyond it while it was the newest.',
+      'App downloads of each release, the crawler floor taken off each of its files, how many a day beyond it while it was the newest, and the update checks a day the GitHub builds made meanwhile.',
       '',
-      '| Release | Published | App downloads | Floor a file | Beyond the floor | Days as the newest | A day |',
-      '| --- | --- | ---: | ---: | ---: | ---: | ---: |',
+      '| Release | Published | App downloads | Floor a file | Beyond the floor | Days as the newest | A day | Update checks a day |',
+      '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |',
       ...releases
         .slice(0, 12)
         .map(
           r =>
-            `| ${r.tag} | ${r.published} | ${r.downloads} | ${r.floor} | ${r.beyondFloor} | ${r.days} | ${r.perDay} |`,
+            `| ${r.tag} | ${r.published} | ${r.downloads} | ${r.floor} | ${r.beyondFloor} | ${r.days} | ${r.perDay} | ${cell(r.checksPerDay)} |`,
         ),
     );
   if (markets?.length) {

@@ -102,8 +102,31 @@ test('each release shows its app downloads and how long it was the newest', () =
     '2026-12-17',
   );
   assert.deepEqual(table, [
-    { tag: 'v1.10.3', published: '2026-12-07', downloads: 12, floor: 0, beyondFloor: 12, days: 10, perDay: 1.2 },
-    { tag: 'v1.10.2', published: '2026-12-01', downloads: 50, floor: 0, beyondFloor: 50, days: 6, perDay: 8.3 },
+    {
+      tag: 'v1.10.3',
+      published: '2026-12-07',
+      downloads: 12,
+      floor: 0,
+      beyondFloor: 12,
+      // No latest.json: a release from before the updater says nothing about use.
+      checks: null,
+      days: 10,
+      perDay: 1.2,
+      checksPerDay: null,
+    },
+    // The updater reads the newest release's latest.json, so its count is the checks made while
+    // this release was the newest: 99 over six days.
+    {
+      tag: 'v1.10.2',
+      published: '2026-12-01',
+      downloads: 50,
+      floor: 0,
+      beyondFloor: 50,
+      checks: 99,
+      days: 6,
+      perDay: 8.3,
+      checksPerDay: 16.5,
+    },
   ]);
 });
 
@@ -399,6 +422,13 @@ test('the insights turn the history into the few numbers worth acting on', () =>
   assert.deepEqual(found.mix, { github: 95.5, store: 4.5 });
   // The GitHub builds read latest.json on start and every six hours: (75 - 40) / 7 days.
   assert.equal(found.checksPerDay, 5);
+  // Before a week of snapshots, the newest release that has been out three days says it.
+  const fresh = insights({
+    ...sample(),
+    days: sample().days.slice(-1),
+    releases: releaseTable([crawled()], '2026-12-07'),
+  });
+  assert.equal(fresh.checksPerDay, 9.2);
   // The funnel's own acquisition count disagrees with the daily one (0 against 53 on the first real
   // read), so only its page views, installs and users are used.
   assert.deepEqual(found.funnel, { pageViews: 200, installs: 8, usage: 6 });
@@ -455,6 +485,7 @@ test('the README gives the totals, both sources, the last days, releases, market
   assert.match(readme, /\| Last 7 days \| 22 \| 2026-12-10 \|/);
   assert.match(readme, /## Releases/);
   assert.match(readme, /\| v1\.10\.3 \| 2026-12-07 \| 90 \|/);
+  assert.match(readme, /\| Release \|[^\n]*\| Update checks a day \|/);
   assert.match(readme, /## Microsoft Store markets/);
   assert.match(readme, /\| TW \| 20 \| 29% \|/);
   assert.match(readme, /zh-hant/);
