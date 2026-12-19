@@ -173,3 +173,19 @@ Follow-up (2026-11-10): the letter has its own chip (`#letter-chip`) beside the 
 - Its trail is longer and brighter, and gold dust falls from it a little further.
 - While it flies, a halo behind it brightens round the moon (`.xmas-moonglow`), and once it has passed nine stars along its way twinkle one after another (`.xmas-star-glint`, christmas-night.js `TWINKLES`); all of it goes with the flight, and reduced motion shows none of it.
 - The stars are sized as a share of the sleigh's box, so they shrink with it in a small window; where a narrow window brings the moon near an edge, their spread draws in toward it (`starRoom`) so all of them stay in view.
+
+## Follow-up: the letter is a message (2026-12-20)
+
+- Why: a chip in the dock and a card of its own for one letter a year were a tool apart from everything else. The conversation is where a friend already talks to the person, with or without an AI, so the letter goes there.
+- Kept as before: who writes, when, what it says, the AI rule (chat/letter.rs) and `letters` in `state.json`. Conversations live in memory only (chat/mod.rs), so the log draws the letter from `letters`, not from the session's lines.
+
+| What | Rule |
+|---|---|
+| How it comes | The writer says so in a bubble; a press on the bubble opens its conversation. Its name tag shows, with an envelope, until the letter is read. A mailbox in the yard keeps its envelope too and opens the same conversation |
+| Where | At the top of the writer's conversation, before the session's lines: the letter as the friend's message on paper, the person's answer, the friend's thanks, and from January 1 the friend bringing the answer back. Older years first |
+| Answering | **Write back** under an unanswered letter puts the message box in answer mode: its placeholder says so and it takes 200 characters, with or without an AI. Without an AI, an unanswered letter starts the box in that mode. Sending keeps the answer (`answerLetter`); the friend thanks with a line from the string tables, and nothing goes to an AI |
+| New Year | The card goes. From January 1 to 15 the friend cheers in a bubble in a seen yard, and the quote and cheer join its conversation; that counts as brought back |
+| Kept | The text is no longer cleared on January 15: it stays as the conversation does, up to `LETTERS_MAX` years. **Clear chat** for the writer clears its letters' text and answers; the year stays, so it is not written again. A friend sent away takes its letters' text and answers with it |
+| Gone | `#letter-chip`, `#letter-dialog` and `letter-card.js`, the yard menu's Letter row, the letter's own Delete, `deleteLetter` and `clearLetters` with the January date rule |
+
+- Left to the builder: the paper look of the letter message within the chat's message styles, and the wording of the new lines within the voice rules.

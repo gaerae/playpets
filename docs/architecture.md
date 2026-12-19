@@ -60,7 +60,7 @@ flowchart LR
 | Strings | `src-tauri/src/i18n/<language>.rs`, `src/core/strings/<language>.js` | Per-language sentence tables. Registered in `i18n/mod.rs` and `core/strings.js` |
 | Import links | `src-tauri/src/links.rs` | Takes `playpets://import?url=…`, imports the pet through the same path as a pasted address, and opens the Invite tab |
 | Saved files | `src-tauri/src/store.rs` | Reads and writes the JSON files in the data folder atomically. A file that cannot be parsed is kept as a timestamped copy beside it (`state.json.corrupt-…`), so nothing is lost |
-| Auto-update | `src-tauri/src/update.rs` | Checks `latest.json` on the latest release, renames the tray's update item once a version is found, reports download, signature-check and install stages (`update-status`), then restarts ([update notice](#update-notice)). A Store installation asks Microsoft Store (`StoreContext`) on the same schedule and has the Store download and install it, with the same stages; its Store page opens where the Store cannot do it from the app |
+| Auto-update | `src-tauri/src/update.rs` | Checks `latest.json` on the latest release, adds the tray's update item once a version is found, reports download, signature-check and install stages (`update-status`), then restarts ([update notice](#update-notice)). A Store installation asks Microsoft Store (`StoreContext`) on the same schedule and has the Store download and install it, with the same stages; its Store page opens where the Store cannot do it from the app |
 
 ### Yard content
 - Every kind: fish, bugs, flowers, gifts, the garden's stages.
@@ -180,7 +180,9 @@ Format:
   - Bounds are saved as `windowRect`, pin state as `alwaysOnTop`.
   - Legacy `miniRect` is read only as a migration fallback.
 - The tray menu, rebuilt from the state on every change:
+  - open the yard, the desktop and window switches, settings and quit; places live in the yard
   - check-marked switches that appear only when they apply
+  - an update item only once a new version is found
   - a mark on the icon when a coding agent waits
 - The macOS menu bar. One handler, `menu::act`, serves both the menu bar and the tray.
 - Opens folders and addresses through the OS.
@@ -319,7 +321,7 @@ What each arrow in the diagram carries, path by path.
 | Discoveries and trees | `dig`, `plantTree`, `moveTree`, `removeTree`, `growTrees` |
 | The album | `catch`, `bloomed`, `foundSecret`, `followTracks`, `gatherShoot` |
 | A friend's wish | `makeWish`, `grantWish`, `letGoWish`, `hideWish` |
-| Year-end letters | `writeLetter`, `answerLetter`, `deleteLetter`, `letterBack`, `clearLetters` |
+| Year-end letters | `writeLetter`, `answerLetter`, `letterBack` (a letter is cleared with its conversation, `clearChat`) |
 | Winter and the Christmas tree | `answerWinter`, `endWinter`, `hangOrnament`, `takeDownOrnament`, `buildSnowman`, `dressDecor` |
 | Taking finds out of the album | `takeOut`, `takeOutFlower`, `takeOutFind`, `takeOutTree`, `albumOnDesktop` |
 | Closeness | `befriend` |

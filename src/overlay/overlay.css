@@ -54,6 +54,17 @@ body {
   width: 100%;
   height: 100%;
 }
+/* Nothing loops on the desktop on a timer (docs/standards/performance.md): a burning gift burns a
+   few times through after a poke (yard/poke.js) and settles back to its still drawing. */
+#friends .decor .flicker.moving {
+  visibility: visible;
+}
+#friends .decor .flicker.moving .frame {
+  animation: flame 1.1s 5;
+}
+#friends .decor:has(> .flicker.moving) > svg {
+  opacity: 0;
+}
 /* A flower or a planted tree stands on the bottom middle of its box, at the size the yard draws it
    (growing.js sets the size): a young plant is smaller than the box its bloom will fill. */
 .decor svg.growing {

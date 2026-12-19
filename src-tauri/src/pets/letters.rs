@@ -1,7 +1,7 @@
 //! The year-end letters: the closest friend writes one each year in late December, and the person
-//! may answer it in a line. Kept in state.json, on this computer only. A letter's text is kept
-//! until January 15 (the New Year card reads it) and then cleared, leaving the answer; deleting
-//! clears everything but the year, so the year is not written again.
+//! may answer it in a line. Kept in state.json, on this computer only. The page draws them in the
+//! writer's conversation, and they go as it does: Clear chat or the friend sent away clears all but
+//! the year, so the year is not written again.
 use crate::chat::prompt::one_line;
 use crate::i18n;
 use serde::{Deserialize, Serialize};
@@ -35,23 +35,13 @@ pub struct Letter {
 #[serde(transparent)]
 pub struct Letters(pub Vec<Letter>);
 
-/// The first day after which a year's letter text goes: every time zone has passed January 15.
-fn expires_after(year: u32) -> String {
-    format!("{:04}-01-17", year.saturating_add(1))
-}
-
-/// The last day of a year's letter on the page's own calendar: January 15.
-fn season_end(year: u32) -> String {
-    format!("{:04}-01-15", year.saturating_add(1))
-}
-
 fn bad() -> String {
     i18n::t("error.bad_request")
 }
 
 impl Letters {
     /// The letters as state.json has them; what does not read as a letter is left out.
-    pub fn restore(raw: Option<&Value>, latest: &str) -> Letters {
+    pub fn restore(raw: Option<&Value>) -> Letters {
         let mut all: Vec<Letter> = Vec::new();
         // Only objects: serde would also read an array such as `[2026]` as a letter.
         for entry in raw
@@ -73,48 +63,14 @@ impl Letters {
         all.sort_by_key(|l| l.year);
         let extra = all.len().saturating_sub(LETTERS_MAX);
         all.drain(..extra);
-        let mut letters = Letters(all);
-        letters.clear_expired(latest);
-        letters
-    }
-
-    /// Clears the text of letters past January 15 (`latest` is the latest date anywhere on Earth);
-    /// the answer stays. Run at restore; true when one was cleared.
-    pub fn clear_expired(&mut self, latest: &str) -> bool {
-        self.clear_after(latest, expires_after)
-    }
-
-    /// The same once the page's own date (`today`) is past January 15, asked at its minute check
-    /// (`clearLetters`); true when one was cleared, so nothing is saved otherwise.
-    pub fn clear_ended(&mut self, today: &str) -> bool {
-        self.clear_after(today, season_end)
-    }
-
-    /// `clearLetters`: the page's date (`today`) is checked against the latest date on Earth, so a
-    /// clock set ahead clears nothing; true when a letter was cleared and the change is to be saved.
-    pub fn clear_for_page(&mut self, today: &str, latest: &str) -> Result<bool, String> {
-        if !super::garden::is_day(today) || today > latest {
-            return Err(bad());
-        }
-        Ok(self.clear_ended(today))
-    }
-
-    fn clear_after(&mut self, day: &str, last: fn(u32) -> String) -> bool {
-        let mut cleared = false;
-        for l in &mut self.0 {
-            if !l.text.is_empty() && day > last(l.year).as_str() {
-                l.text.clear();
-                cleared = true;
-            }
-        }
-        cleared
+        Letters(all)
     }
 
     pub fn of(&self, year: u32) -> Option<&Letter> {
         self.0.iter().find(|l| l.year == year)
     }
 
-    /// Keeps a new letter for `year`; each year has one, even after it is deleted. A year older
+    /// Keeps a new letter for `year`; each year has one, even after it is cleared. A year older
     /// than all of a full list is refused rather than kept and dropped at once.
     pub fn write(&mut self, year: u32, friend: &str, text: &str, at: u64) -> Result<Letter, String> {
         let text: String = text.trim().chars().take(TEXT_MAX).collect();
@@ -151,8 +107,8 @@ impl Letters {
         }
     }
 
-    /// `letterBack`: the New Year card has shown that year's answer, so it is not brought back
-    /// again. Kept here, not in the webview's storage, which every data folder shares.
+    /// `letterBack`: the friend has brought that year's answer back, so it does not again. Kept
+    /// here, not in the webview's storage, which every data folder shares.
     pub fn bring_back(&mut self, year: u32) -> Result<(), String> {
         let l = self
             .0
@@ -163,13 +119,17 @@ impl Letters {
         Ok(())
     }
 
-    /// Clears the letter and its answer; the year and time stay.
-    pub fn delete(&mut self, year: u32) -> Result<(), String> {
-        let l = self.0.iter_mut().find(|l| l.year == year).ok_or_else(bad)?;
-        l.friend.clear();
-        l.text.clear();
-        l.answer = None;
-        Ok(())
+    /// The friend's conversation was cleared, or the friend left: its letters and their answers go
+    /// with it; the years and times stay. True when one was cleared, so nothing is saved otherwise.
+    pub fn forget_friend(&mut self, friend: &str) -> bool {
+        let mut cleared = false;
+        for l in self.0.iter_mut().filter(|l| l.friend == friend) {
+            l.friend.clear();
+            l.text.clear();
+            l.answer = None;
+            cleared = true;
+        }
+        cleared
     }
 
     /// Last year's answer, to look back on.
@@ -189,8 +149,8 @@ mod tests {
 
     #[test]
     fn letters_come_back_and_odd_ones_are_left_out() {
-        assert!(Letters::restore(None, "2026-12-27").0.is_empty());
-        assert!(Letters::restore(Some(&json!("x")), "2026-12-27").0.is_empty());
+        assert!(Letters::restore(None).0.is_empty());
+        assert!(Letters::restore(Some(&json!("x"))).0.is_empty());
         let list = json!([
             raw(json!(2026), "a", "hi", Value::Null, 1),
             raw(json!(2026), "a", "second", Value::Null, 1),
@@ -198,91 +158,33 @@ mod tests {
             raw(json!("2025"), "a", "str", Value::Null, 1),
             raw(json!(2025), "b", "t", json!("  one\ntwo "), 2),
         ]);
-        let got = Letters::restore(Some(&list), "2026-12-27");
+        let got = Letters::restore(Some(&list));
         assert_eq!(got.0.iter().map(|l| l.year).collect::<Vec<_>>(), [2025, 2026]);
         assert_eq!(got.of(2026).unwrap().text, "hi");
         assert_eq!(got.of(2025).unwrap().answer.as_deref(), Some("one two"));
         let many: Vec<Value> = (2010..2022).map(|y| raw(json!(y), "a", "t", Value::Null, 1)).collect();
-        let got = Letters::restore(Some(&json!(many)), "2026-12-27");
+        let got = Letters::restore(Some(&json!(many)));
         assert_eq!(got.0.len(), LETTERS_MAX);
         assert_eq!(got.0[0].year, 2012);
     }
 
     #[test]
     fn older_files_read_back_as_not_brought_back() {
-        let got = Letters::restore(
-            Some(&json!([raw(json!(2026), "a", "hi", Value::Null, 1)])),
-            "2026-12-27",
-        );
+        let got = Letters::restore(Some(&json!([raw(json!(2026), "a", "hi", Value::Null, 1)])));
         assert!(!got.of(2026).unwrap().back);
         let mut with_back = raw(json!(2026), "a", "hi", Value::Null, 1);
         with_back["back"] = json!(true);
-        assert!(
-            Letters::restore(Some(&json!([with_back])), "2026-12-27")
-                .of(2026)
-                .unwrap()
-                .back
-        );
+        assert!(Letters::restore(Some(&json!([with_back]))).of(2026).unwrap().back);
     }
 
+    // The letter lives in its writer's conversation now and stays as the conversation does: no
+    // date clears it (docs/design/2026-11-09-a-winter-to-share.md, 2026-12-20).
     #[test]
-    fn after_january_15_only_the_answer_is_kept() {
+    fn a_letter_keeps_its_text_after_january() {
         let list = json!([raw(json!(2026), "a", "hi", json!("hike"), 1)]);
-        let kept = Letters::restore(Some(&list), "2027-01-17");
-        assert_eq!(kept.of(2026).unwrap().text, "hi");
-        let late = Letters::restore(Some(&list), "2027-01-18");
-        let l = late.of(2026).unwrap();
-        assert_eq!(
-            (l.text.as_str(), l.answer.as_deref(), l.friend.as_str()),
-            ("", Some("hike"), "a")
-        );
-    }
-
-    #[test]
-    fn clear_expired_can_run_again_later() {
-        let mut l = Letters::default();
-        l.write(2026, "a", "hi", 1).unwrap();
-        l.clear_expired("2027-01-17");
-        assert_eq!(l.of(2026).unwrap().text, "hi");
-        l.clear_expired("2027-01-18");
-        assert_eq!(l.of(2026).unwrap().text, "");
-        assert!(l.answer(2026, "x").is_err());
-    }
-
-    #[test]
-    fn the_page_clears_a_letter_after_january_15_by_its_own_date() {
-        let mut l = Letters::default();
-        l.write(2026, "a", "hi", 1).unwrap();
-        l.answer(2026, "hike").unwrap();
-        assert!(!l.clear_ended("2027-01-15"));
-        assert_eq!(l.of(2026).unwrap().text, "hi");
-        assert!(l.clear_ended("2027-01-16"));
-        let kept = l.of(2026).unwrap();
-        assert_eq!((kept.text.as_str(), kept.answer.as_deref()), ("", Some("hike")));
-        assert!(!l.clear_ended("2027-01-17"), "nothing left to clear: no save");
-    }
-
-    #[test]
-    fn the_page_date_must_be_a_day_not_past_the_latest_on_earth_and_saves_only_on_a_change() {
-        let mut l = Letters::default();
-        l.write(2026, "a", "hi", 1).unwrap();
-        assert!(l.clear_for_page("2027-1-8", "2027-01-16").is_err(), "not a day");
-        assert!(
-            l.clear_for_page("2027-01-17", "2027-01-16").is_err(),
-            "a clock set ahead"
-        );
-        assert_eq!(l.of(2026).unwrap().text, "hi", "refused: nothing cleared");
-        assert_eq!(
-            l.clear_for_page("2027-01-15", "2027-01-16"),
-            Ok(false),
-            "still its season"
-        );
-        assert_eq!(l.clear_for_page("2027-01-16", "2027-01-16"), Ok(true));
-        assert_eq!(
-            l.clear_for_page("2027-01-16", "2027-01-16"),
-            Ok(false),
-            "nothing left: no save"
-        );
+        let kept = Letters::restore(Some(&list));
+        let l = kept.of(2026).unwrap();
+        assert_eq!((l.text.as_str(), l.answer.as_deref()), ("hi", Some("hike")));
     }
 
     #[test]
@@ -317,12 +219,16 @@ mod tests {
         assert!(l.answer(2025, "x").is_err());
     }
 
+    // Clear chat, or the friend sent away: its letters go as its conversation does, and only the
+    // years stay, so none is written again.
     #[test]
-    fn a_deleted_letter_keeps_only_its_year() {
+    fn a_friend_s_letters_go_with_its_conversation_and_keep_only_their_year() {
         let mut l = Letters::default();
+        l.write(2025, "a", "old", 8).unwrap();
         l.write(2026, "a", "hi", 9).unwrap();
         l.answer(2026, "hike").unwrap();
-        l.delete(2026).unwrap();
+        l.write(2027, "b", "other", 10).unwrap();
+        assert!(l.forget_friend("a"));
         let want = Letter {
             year: 2026,
             friend: String::new(),
@@ -332,9 +238,12 @@ mod tests {
             back: false,
         };
         assert_eq!(l.of(2026), Some(&want));
-        assert!(l.write(2026, "a", "again", 10).is_err());
+        assert_eq!(l.of(2025).unwrap().text, "");
+        assert_eq!(l.of(2027).unwrap().text, "other", "another friend's letter stays");
+        assert!(l.write(2026, "c", "again", 11).is_err());
         assert!(l.answer(2026, "x").is_err());
         assert_eq!(l.answer_before(2027), None);
+        assert!(!l.forget_friend("a"), "nothing left of it: nothing to save");
     }
 
     #[test]
@@ -348,8 +257,6 @@ mod tests {
         assert!(l.of(2026).unwrap().back);
         assert!(l.bring_back(2026).is_ok(), "again: still brought back, no error");
         assert!(l.bring_back(2025).is_err(), "no such year");
-        l.clear_ended("2027-01-16");
-        assert!(l.of(2026).unwrap().back, "kept when the text goes");
     }
 
     #[test]
@@ -382,13 +289,8 @@ mod tests {
             [2026],
             raw(json!(2026), "a", &"x".repeat(TEXT_MAX + 50), Value::Null, 1),
         ]);
-        let got = Letters::restore(Some(&list), "2026-12-27");
+        let got = Letters::restore(Some(&list));
         assert_eq!(got.0.len(), 1);
         assert_eq!(got.of(2026).unwrap().text.chars().count(), TEXT_MAX);
-    }
-
-    #[test]
-    fn the_last_year_there_is_does_not_overflow() {
-        assert_eq!(expires_after(u32::MAX), format!("{}-01-17", u32::MAX));
     }
 }

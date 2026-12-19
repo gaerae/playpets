@@ -200,7 +200,7 @@ static COMMANDS: &[Command] = &[
         let id = c.text(0);
         require_pet(&d, id).map(|_| json!(d.talks.log(id)))
     }),
-    main("clearChat", |c| chat::clear(&c.state, &c.cli, c.text(0))),
+    main("clearChat", |c| chat::clear(c.app, &c.state, &c.cli, c.text(0))),
     main("cancelChat", |c| {
         let d = lock(&c.state);
         let id = c.text(0);
@@ -259,27 +259,10 @@ static COMMANDS: &[Command] = &[
             d.letters.answer(year, c.text(1)).map(|()| Value::Null)
         })
     }),
-    // (year): clears that year's letter and answer; the year stays so it is not written again.
-    main("deleteLetter", |c| {
-        let year = c.parse::<u32>(0)?;
-        commit(c.app, &c.state, |d| d.letters.delete(year).map(|()| Value::Null))
-    }),
-    // (year): the New Year card showed that year's answer; it is not brought back again.
+    // (year): the friend brought that year's answer back in a seen yard; it does not again.
     main("letterBack", |c| {
         let year = c.parse::<u32>(0)?;
         commit(c.app, &c.state, |d| d.letters.bring_back(year).map(|()| Value::Null))
-    }),
-    // (today): the page's date; letters whose season ended by it lose their text, the answer stays.
-    // Saved and shown only when one did. Returns the letters.
-    main("clearLetters", |c| {
-        let latest = crate::pets::latest_day(now_ms());
-        let mut d = lock(&c.state);
-        let cleared = d.letters.clear_for_page(c.text(0), &latest)?;
-        let letters = json!(d.letters);
-        if cleared {
-            crate::app::show_and_save(c.app, d)?;
-        }
-        Ok(letters)
     }),
     // Imported backgrounds, a file each in the data folder; read and written outside the lock.
     main("listBackgrounds", |c| {
@@ -563,9 +546,10 @@ static COMMANDS: &[Command] = &[
             return Err(i18n::t("error.bad_request"));
         }
         // Worked out under the lock, shown after it: the menu waits on the main thread.
-        let choices = crate::menu::desktop_choices(&lock(&c.state), id).ok_or_else(|| i18n::t("error.bad_request"))?;
+        let (choices, sizes) =
+            crate::menu::desktop_choices(&lock(&c.state), id).ok_or_else(|| i18n::t("error.bad_request"))?;
         // A menu that cannot be shown leaves nothing to tell: the press simply did nothing.
-        let _ = crate::menu::pop_desktop_menu(c.app, c.sender, &choices);
+        let _ = crate::menu::pop_desktop_menu(c.app, c.sender, &choices, &sizes);
         Ok(Value::Null)
     }),
     // (kind, x, y, desktop): a gift that came before, out of the album and down in the yard again,
@@ -687,7 +671,7 @@ static COMMANDS: &[Command] = &[
             return Err(i18n::t("error.bad_request"));
         }
         // A menu that cannot be shown leaves nothing to tell, as with desktopMenu.
-        let _ = crate::menu::pop_desktop_menu(c.app, c.sender, &crate::menu::grass_choices());
+        let _ = crate::menu::pop_desktop_menu(c.app, c.sender, &crate::menu::grass_choices(), &[]);
         Ok(Value::Null)
     }),
     main("windowDrag", |c| window::command(c.app, c.name, c.args)),
@@ -1097,10 +1081,10 @@ mod tests {
         }
         assert!(may_call("main", "followTracks") && !may_call("overlay0", "followTracks"));
         assert!(may_call("main", "gatherShoot") && !may_call("overlay0", "gatherShoot"));
-        assert!(may_call("main", "answerLetter") && may_call("main", "deleteLetter"));
+        assert!(may_call("main", "answerLetter") && !may_call("main", "deleteLetter"));
         assert!(!may_call("overlay0", "answerLetter"));
         assert!(may_call("main", "writeLetter") && !may_call("overlay0", "writeLetter"));
-        assert!(may_call("main", "clearLetters") && !may_call("overlay0", "clearLetters"));
+        assert!(!may_call("main", "clearLetters"), "no date clears a letter");
         assert!(may_call("main", "letterBack") && !may_call("overlay0", "letterBack"));
         assert!(may_call("main", "markViewed") && !may_call("overlay0", "markViewed"));
         assert!(may_call("main", "markWished") && !may_call("overlay0", "markWished"));

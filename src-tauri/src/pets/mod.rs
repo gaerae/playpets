@@ -52,6 +52,45 @@ impl Scale {
     }
 }
 
+/// A friend's five sizes in pixels, Tiny to Huge: the settings' slider steps (model.rs).
+pub const FRIEND_SIZES: [f64; 5] = [64.0, 96.0, 128.0, 160.0, 192.0];
+
+/// Which of the five sizes the friend, gift, flower or tree `id` is, 0 (Tiny) to 4 (Huge); None for
+/// one not there. One between steps reads as Medium, as the yard's Size row reads it.
+pub fn size_step(pets: &[model::Pet], garden: &garden::Garden, id: &str) -> Option<usize> {
+    let step = |at: Option<usize>| at.unwrap_or(2);
+    if let Some(p) = pets.iter().find(|p| p.id == id) {
+        return Some(step(FRIEND_SIZES.iter().position(|&s| s == p.size)));
+    }
+    let scale = garden
+        .decor
+        .iter()
+        .find(|d| d.id == id)
+        .map(|d| d.scale)
+        .or_else(|| garden.plants.iter().find(|p| p.id == id).map(|p| p.scale))
+        .or_else(|| garden.trees.iter().find(|t| t.id == id).map(|t| t.scale))?;
+    Some(step(SCALES.iter().position(|&s| s == scale.0)))
+}
+
+/// Gives the friend, gift, flower or tree `id` the `step`-th of the five sizes.
+pub fn resize(pets: &mut [model::Pet], garden: &mut garden::Garden, id: &str, step: usize) -> Result<(), String> {
+    let (Some(&size), Some(&scale)) = (FRIEND_SIZES.get(step), SCALES.get(step)) else {
+        return Err(crate::i18n::t("error.bad_request"));
+    };
+    if let Some(p) = pets.iter_mut().find(|p| p.id == id) {
+        p.size = size;
+        return Ok(());
+    }
+    let what = if garden.decor.iter().any(|d| d.id == id) {
+        "decor"
+    } else if garden.plants.iter().any(|p| p.id == id) {
+        "plant"
+    } else {
+        "tree"
+    };
+    garden.set_scale(what, id, scale)
+}
+
 impl<'de> serde::Deserialize<'de> for Scale {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         let v = <serde_json::Value as serde::Deserialize>::deserialize(d)?;
@@ -238,5 +277,40 @@ mod tests {
         assert!(garden.wish.is_some(), "the day itself has come");
         forget_days_after(&mut bonds, &mut garden, "2026-12-20");
         assert!(garden.wish.is_none());
+    }
+
+    #[test]
+    fn a_friend_or_a_thing_on_the_desktop_takes_one_of_five_sizes_by_its_id() {
+        // The desktop's right-click menu (menu.rs size_choices) names the same five steps as the
+        // yard's Size row (yard/resize.js): a friend in pixels, a gift, flower or tree as a scale.
+        let mut miso = model::create_pet("white", &[]).unwrap();
+        miso.id = "miso".into();
+        let mut pets = vec![miso];
+        let mut garden = garden::Garden::default();
+        garden.decor.push(garden::Decor {
+            id: "bench".into(),
+            kind: "bench".into(),
+            ..garden::Decor::default()
+        });
+        garden.seeds = 1;
+        garden.plant("tulip", 0.5, 0.5, 1).unwrap();
+        let tulip = garden.plants[0].id.clone();
+        assert_eq!(size_step(&pets, &garden, "miso"), Some(2), "a new friend is Medium");
+        assert_eq!(size_step(&pets, &garden, "bench"), Some(2));
+        assert_eq!(size_step(&pets, &garden, "nobody"), None);
+
+        resize(&mut pets, &mut garden, "miso", 4).unwrap();
+        assert_eq!(pets[0].size, 192.0, "Huge is the settings' largest step");
+        resize(&mut pets, &mut garden, "bench", 0).unwrap();
+        assert_eq!(garden.decor[0].scale, Scale(0.5));
+        resize(&mut pets, &mut garden, &tulip, 3).unwrap();
+        assert_eq!(garden.plants[0].scale, Scale(1.25));
+        assert_eq!(size_step(&pets, &garden, "miso"), Some(4));
+        assert_eq!(size_step(&pets, &garden, "bench"), Some(0));
+        assert_eq!(size_step(&pets, &garden, &tulip), Some(3));
+
+        assert!(resize(&mut pets, &mut garden, "miso", 5).is_err(), "no step past Huge");
+        assert!(resize(&mut pets, &mut garden, "nobody", 1).is_err());
+        assert_eq!(pets[0].size, 192.0, "a refused step changes nothing");
     }
 }

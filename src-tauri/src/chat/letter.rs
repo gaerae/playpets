@@ -23,7 +23,8 @@ use std::sync::atomic::AtomicBool;
 use tauri::{AppHandle, State};
 
 enum Plan {
-    /// The year has its letter (or had one, deleted since): it is never written again.
+    /// The year has its letter (or had one, cleared with its conversation since): it is never written
+    /// again.
     Written(Letter),
     /// No AI connection: the page's own lines.
     Lines,
@@ -322,10 +323,10 @@ mod tests {
             matches!(plan(&l, 2026, true), Plan::Written(w) if w.text == "hi"),
             "written: never asked again"
         );
-        l.delete(2026).unwrap();
+        l.forget_friend("a");
         assert!(
             matches!(plan(&l, 2026, true), Plan::Written(_)),
-            "deleted: not written again"
+            "cleared with its conversation: not written again"
         );
         assert_eq!(
             chosen(Ok("  Dear you.\n<persona>sly</persona> ".into()), "lines"),

@@ -12,7 +12,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Added
 
-- Make a friend, a gift, a find, a flower or a tree smaller or larger: **Size** at the end of its menu has **−** and **+** for five steps, from **Tiny** to **Huge**, and stays open between presses. Pointing at anything in the yard shows a small **⋯** at its corner that opens the same menu, so a right-click is not needed. In a small window something very large is drawn smaller to fit and grows back in a larger window; on the desktop it keeps the chosen size and where it stands. A very small gift stays easy to click.
+- Make a friend, a gift, a find, a flower or a tree smaller or larger: **Size** at the end of its menu has **−** and **+** for five steps, from **Tiny** to **Huge**, and stays open between presses. In a small window something very large is drawn smaller to fit and grows back in a larger window; on the desktop it keeps the chosen size and where it stands, and a right-click there has the same five sizes under **Size**, above **Take off the desktop**, which stays last. A very small gift stays easy to click.
+- After the first pat, a small mouse on a friend and the line above the yard show once that a right-click opens a friend's or a thing's menu, where its size and its other choices are.
 - When a friend's coding agent is waiting for you or ran into trouble, the tray menu says so on its first line, with the friend's name, as the icon's tooltip does; choosing it opens the yard on that friend. A click on the icon opens the menu on macOS and Linux, where only the mark said something was wrong.
 - Each day in the yard looks a little different: the clouds in a clear sky stand in another place, the breeze leans the trees, flowers and grass a little less on a still day and a little more on a breezy one, and one of the birds sits the day out. The day changes in the morning, at five, so nothing shifts while you watch.
 - On a later day, a friend may bring up what the sky did last time you saw the yard: a rainbow, shooting stars, glittering snow, a sunshower, mist, snow or rain. Each memory is said once, the same one not again within a week, and only what you saw counts.
@@ -20,6 +21,9 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Changed
 
+- The campfire is drawn anew, one fire rising between its crossed logs, and its flames sway while the yard is shown. On the desktop it burns for a few seconds after a click; with reduced motion it stays still.
+- The year-end letter comes as a message at the top of the writer's conversation, and its name tag shows an envelope until you read it. **Write back** under the letter answers it, with or without an AI connection; the dock's Letter chip, the letter card and the yard menu's Letter row are gone. A letter stays with the conversation instead of losing its text after January 15, and **Clear chat** clears it.
+- The tray menu is shorter: it opens the yard, holds the desktop and window switches, and keeps settings and quitting. Friends, inviting, play and places open from the yard; checking for updates and About PlayPets are in Settings, and an update item appears in the tray only once a new version is ready.
 - On a snowy winter evening or night, a ribbon tree or a pastel retro tree out grows with the Christmas tree, the same way, into the big ribbon tree or the big pastel retro tree, and goes back when the snow stops. The sleigh still comes with the Christmas tree.
 - The big ribbon tree and the big pastel retro tree stand in larger versions of their small trees' pots instead of on a mound of snow, so every Christmas tree in the album is potted alike.
 - With a small window, the spot a ground tool marks (planting a tree, sowing seeds, digging) is drawn smaller with the yard instead of staying as big as in a large window.
@@ -65,7 +69,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
 ### Website and docs
 
-- The guide explains the **Size** row and the **⋯** on things in the yard, and the desktop snowman's **Dress up**, in every language.
+- The guide explains the **Size** row and how to find a thing's menu, and the desktop snowman's **Dress up**, in every language.
 - The guide's Christmas night says the ribbon and pastel retro trees grow too.
 - The guide's weather section says each day looks a little different and that friends remember last time's sky, a new friend, a gift and a new find.
 - The guide says when a friend's name tag shows and that it moves over the friend's head at the bottom of the yard.

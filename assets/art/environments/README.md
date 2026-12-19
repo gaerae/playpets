@@ -38,7 +38,7 @@
 
 - Made with the built-in image generation tool on 2026-10-11, next to the first environment set.
 - Flower atlas (`../flowers/specimens.png`): a transparent 1536 by 1024 atlas with four columns and two rows; centered isolated tulip, daffodil, sunflower, hydrangea, cosmos, chrysanthemum, camellia and snowdrop. Smooth sculpted petal volumes, soft gradients, natural pastel colors, generous margins, no labels, pots, soil or panels.
-- Prop atlas (`../decor/props.png`): a transparent 1536 by 1024 atlas with three columns and two rows; honey-wood bench, sage tent with ivory trim, stone-lined pond with lily pad, cream mailbox with coral roof, gingham picnic blanket with basket and apples, and a stone-ring campfire. Rounded edges, soft highlights and ambient occlusion, consistent gently elevated front view, no labels, scenery or characters.
+- Prop atlas (`../decor/props.png`): a transparent 1536 by 1024 atlas with three columns and two rows; honey-wood bench, sage tent with ivory trim, stone-lined pond with lily pad, cream mailbox with coral roof, gingham picnic blanket with basket and apples, and a stone-ring campfire (no longer drawn: the campfire has its own frames, `../decor/campfire.png`, from `../../sources/campfire-2026-12-20/`). Rounded edges, soft highlights and ambient occlusion, consistent gently elevated front view, no labels, scenery or characters.
 - The eight flower symbols reference the flower atlas, so planting, discovery cards and the album share the same artwork.
 - Original vector growth stages remain for seeds, sprouts, leaves and buds.
 

@@ -107,6 +107,38 @@
   padding: 6px 12px;
   margin: 4px 0 0;
 }
+/* The year-end letter opens its writer's conversation on paper: whose it is, then its lines, one
+   sentence to a line, on a warm ruled sheet (chat.js letterNode). Nothing moves. */
+.message.letter {
+  --letter-sheet: color-mix(in srgb, var(--field-surface) 95%, var(--accent));
+  --letter-rule: color-mix(in srgb, var(--line) 70%, transparent);
+  padding: 10px 14px 12px;
+  border: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(1.7em - 1px),
+        var(--letter-rule) calc(1.7em - 1px),
+        var(--letter-rule) 1.7em
+      )
+      content-box,
+    var(--letter-sheet);
+}
+.message.letter b {
+  display: block;
+  font-size: var(--font-sm);
+  font-weight: 700;
+  line-height: 1.7;
+}
+.message.letter p {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.7;
+}
+.letter-reply {
+  margin-top: 8px;
+}
 .message.peer b {
   display: block;
   font-size: var(--font-xs);

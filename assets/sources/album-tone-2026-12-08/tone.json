@@ -752,6 +752,33 @@
         [100.0, 100.0]
       ]
     },
+    "decor/campfire.png": {
+      "untoned": "eae739e5853f05080efd1c4234216c5697a1c52318a78eb5c75f6408d95d2dcf",
+      "toned": "67042edd4f692108f220639da99a113a8a59803027355bbdbe878511e2b9c8a2",
+      "before": {
+        "mean": 54.5,
+        "p05": 25.4,
+        "p50": 56.0,
+        "p95": 80.3,
+        "p99": 91.7
+      },
+      "after": {
+        "mean": 59.6,
+        "p05": 25.4,
+        "p50": 60.7,
+        "p95": 90.3,
+        "p99": 96.1
+      },
+      "lift": 12.0,
+      "capped": true,
+      "anchors": [
+        [0.0, 0.0],
+        [25.0, 25.0],
+        [56.0, 60.8],
+        [80.3, 92.3],
+        [100.0, 100.0]
+      ]
+    },
     "decor/collection.png": {
       "untoned": "91982fad471b0a72f8216f06f80cd06950bb2fe699096fafc7ade476308372d0",
       "toned": "9a95d4d69541d3aff627cc5234301bf9ec2c88ab344c332283e00d957bee6c8f",

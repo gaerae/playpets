@@ -36,7 +36,7 @@ Every friend at once:
 - The grass thins while the pointer is over it, and turns to snow when the yard shows winter.
 - Turning off **Show on desktop** brings everything back to the yard: friends, gifts, finds, flowers and trees.
 - Desktop mode is unavailable with no friends.
-- The tray icon's menu has the same items, so you don't need to open the yard window.
+- The tray icon's menu has the same switches, so you don't need to open the yard window.
 
 ## Things to do on the desktop <Since v="0.1.0" /> {#things-to-do-on-the-desktop}
 
@@ -45,7 +45,7 @@ Every friend at once:
 | Pat | Left-click a friend once. It counts toward [closeness](./play.md#closeness) as a pat in the yard does, and a friend that reaches a new level hops, lets out hearts and says so |
 | Move | Drag a friend and drop it, onto another monitor too |
 | Chat | Point at a friend: its name shows below it with a speech mark. Click the name and the yard opens on that friend's chat |
-| Menu | Right-click a friend for **Talk to** or **Take off the desktop**. A gift, a flower, a tree and a fish, bug or keepsake from the album have **Take off the desktop**; a flower in bloom with a patch also has **One bloom** and **A patch**, and a snowman has **Dress up**, which opens the yard on its outfits |
+| Menu | Right-click a friend for **Talk to** or **Take off the desktop**. A gift, a flower, a tree and a fish, bug or keepsake from the album have **Take off the desktop**; a flower in bloom with a patch also has **One bloom** and **A patch**, and a snowman has **Dress up**, which opens the yard on its outfits. Every menu has **Size** with the same five steps as in the yard, from **Tiny** to **Huge**, and **Take off the desktop** is always last |
 | Eye contact | Move the mouse over a resting friend's face and its eyes follow. Only v2 pets with 16-direction gaze artwork can do this |
 
 - Send something out while PlayPets runs and it arrives: a friend drops in from above, lands in a puff of dust and waves; a gift, a flower or a tree pops up, and the nearest friend hops over to greet it. With reduced motion it is just there.
@@ -61,7 +61,7 @@ Right-click a gift in the yard, such as the bench or a flowerpot, and choose **S
 - Drag it to move it, onto another monitor too. It stays where you leave it.
 - Friends strolling on the desktop walk over to a gift now and then, stand beside it and say something about it. On the bench, swing, hammock, stump, picnic blanket, stepping stones, ribbon bench, petal aisle or garden pergola they stand on it.
 - The lantern, the campfire and the wedding decorations light up from evening, by your computer's clock.
-- A click answers: the pinwheel spins, the wind chime swings and rings, the lantern and the wedding decorations switch off and on until the time of day changes, and the others bob. Now and then a friend standing near says something about it. With reduced motion nothing turns, but the light still switches and the chime still rings.
+- A click answers: the pinwheel spins, the campfire burns for a few seconds, the wind chime swings and rings, the lantern and the wedding decorations switch off and on until the time of day changes, and the others bob. Now and then a friend standing near says something about it. With reduced motion nothing turns, but the light still switches and the chime still rings.
 - Set the wind chime, the hanging pot or the mobile down near the top of a screen and it hangs from there on a cord, swinging when clicked.
 - A fish, bug, keepsake or footprint animal set out from the album goes out like a gift, or straight from its card with the small screen button ([Album](./play.md#album)). Each answers a click its own way: a fish swims a turn with a few bubbles, a butterfly flaps, a firefly blinks, a keepsake sparkles and an animal hops.
 - While the yard window is closed, a gift that is due comes to a friend out on the desktop. The friend hops, tells you, and the gift pops up beside it; when the yard is full, the friend says it is waiting in the album. Opening the yard later brings no second one.

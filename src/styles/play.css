@@ -421,15 +421,6 @@
     transform: scale(1) rotate(0);
   }
 }
-/* The New Year card quotes the person's answer in four lines at most (the letter keeps it whole);
-   the friend's cheer is the line below it, so it always shows. */
-.catch-card:has(.letter-back) small:not(.catch-new) {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-}
 @keyframes card-in {
   from {
     opacity: 0;

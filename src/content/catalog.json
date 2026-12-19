@@ -645,8 +645,9 @@
     {
       "id": "campfire",
       "art": "decor/campfire.svg",
-      "size": [64, 64],
-      "foot": 0.898,
+      "size": [64, 69],
+      "foot": 0.897,
+      "flicker": { "sheet": "decor/campfire.webp", "frames": 10 },
       "shade": [0.96, 0.24, 0.85],
       "effects": ["glow"]
     },

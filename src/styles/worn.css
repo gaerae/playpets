@@ -47,6 +47,41 @@
   will-change: transform;
 }
 
+/* A burning gift's frames (yard/poke.js flickerLayer) lie over its still drawing, which keeps its
+   shape for clicks (hit-shape.js). They wait hidden until the yard or a poke on the desktop burns
+   them (garden.css, overlay.css). Each frame is a window on the sheet that shows for its tenth of a
+   turn by opacity alone, started early by its own delay (poke.js): the compositor runs that, where
+   WebKit runs a stepped slide on the page's thread, which cost the yard about seven points of a
+   core. */
+.decor .flicker {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.decor .flicker .frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+.decor .flicker img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  max-width: none;
+}
+@keyframes flame {
+  0%,
+  9.9% {
+    opacity: 1;
+  }
+  10%,
+  100% {
+    opacity: 0;
+  }
+}
+
 /* A gift with a moving part is laid twice (yard/poke.js), in the yard and on the desktop alike: the
    rest of it, and the part alone over it, which a poke turns once about its pivot (answer.css). */
 .decor .part-still,

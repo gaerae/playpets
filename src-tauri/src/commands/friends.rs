@@ -540,6 +540,7 @@ fn forget(d: &mut AppData, cli: &chat::cli::CliManager, id: &str) -> Result<(), 
     d.activity.remove(id);
     d.bonds.forget(id);
     d.garden.forget_friend(id);
+    d.letters.forget_friend(id);
     // An agent that reported to this friend goes back to the first one.
     d.agent_pets.retain(|_, pet| pet != id);
     Ok(())
@@ -888,13 +889,18 @@ mod tests {
         );
     }
 
+    // A letter is drawn in its writer's conversation, so it goes with the friend as the
+    // conversation does; the year stays, so it is not written again.
     #[test]
-    fn a_friend_who_leaves_keeps_the_letters_it_wrote() {
+    fn a_friend_who_leaves_takes_its_letters_with_it() {
         let pet = |id: &str| json!({"id": id, "assetId": "a", "name": id, "size": 96, "x": 0.5, "y": 0.5});
         let mut d = yard(json!([pet("gone"), pet("stays")]));
         d.letters.write(2026, "gone", "hi", 1).unwrap();
+        d.letters.write(2027, "stays", "hey", 2).unwrap();
         forget(&mut d, &chat::cli::CliManager::default(), "gone").unwrap();
-        assert_eq!(d.letters.of(2026).unwrap().friend, "gone");
+        let gone = d.letters.of(2026).unwrap();
+        assert_eq!((gone.friend.as_str(), gone.text.as_str()), ("", ""));
+        assert_eq!(d.letters.of(2027).unwrap().text, "hey");
     }
 
     fn friend_out(id: &str, out: bool) -> Value {

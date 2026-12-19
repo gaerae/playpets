@@ -726,14 +726,6 @@ body.compact .toast > span {
   line-height: 1.35;
 }
 /* As wide as its longest choice, so no language leaves a word's last letter on a line of its own. */
-/* The ⋯ at a thing's corner (yard/thing-more.js): the quiet icon button on a paper chip, so it reads
-   on grass and water alike; under the menu it opens. */
-.thing-more {
-  position: fixed;
-  z-index: 39;
-  background: var(--garden-paper);
-  box-shadow: var(--shadow-garden);
-}
 .yard-context-menu {
   position: fixed;
   z-index: 40;

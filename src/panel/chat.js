@@ -4,7 +4,7 @@ import { logEntries } from '../core/chatlog.js';
 import { confirmAction } from '../core/confirm.js';
 import { newButton, put, putAttribute } from '../core/dom.js';
 import { joinList, t } from '../core/i18n.js';
-import { composing } from '../core/keys.js';
+import { composing, onEscape } from '../core/keys.js';
 import { dropdown } from '../core/menu.js';
 import { canvas, drawStill, photoOver, spriteSource } from '../core/sprites.js';
 import {
@@ -23,9 +23,10 @@ import {
   temporaryMessages,
   toast,
 } from '../core/state.js';
-import { blocks, waitingLine } from '../core/text.js';
+import { blocks, plain, waitingLine } from '../core/text.js';
 import { befriendAll } from '../yard/bond.js';
 import { localDay } from '../yard/growth.js';
+import { answered, letterEntries, markLetterRead } from '../yard/letter.js';
 import {
   CLI_LABELS,
   cliChoice,
@@ -123,6 +124,27 @@ function syncWaiting() {
 }
 // What is being written belongs to the friend it is written to, so it cannot go to the next one.
 const drafts = new Map();
+// The year-end letter being answered from the message box ({friend, year}), or null. The backend
+// keeps at most ANSWER_MAX characters (pets/letters.rs); the box takes no more meanwhile.
+let replying = null;
+const ANSWER_MAX = 200,
+  MESSAGE_MAX = 4000;
+const unanswered = p => (data.letters || []).findLast(l => l.friend === p?.id && l.text && !l.answer) || null;
+/** Puts the box in answer mode for `year`'s letter, or back to the chat with null. */
+function reply(year) {
+  const p = pet();
+  replying = year === null || !p ? null : { friend: p.id, year };
+  for (const button of $('chat-log').querySelectorAll('.letter-reply'))
+    putAttribute(button, 'aria-pressed', String(!!replying && Number(button.dataset.year) === year));
+  if (p) syncSignIn(p);
+}
+// Without an AI a letter not yet answered is what the box is for: it starts as its answer. Another
+// friend's, or one answered, puts the box back.
+function syncReply(p) {
+  const letter = unanswered(p);
+  if (replying && (replying.friend !== p.id || replying.year !== letter?.year)) replying = null;
+  if (!replying && letter && !p.providerId) replying = { friend: p.id, year: letter.year };
+}
 /** Moves the composer from one friend to another, called just before `selected` changes. */
 export function swapDraft(from, to) {
   if (from) drafts.set(from, $('message').value);
@@ -132,6 +154,8 @@ export function swapDraft(from, to) {
 // Which CLI this friend needs signed in before it can talk: its own, or the one a friend with no AI
 // would be given (none when a saved connection would be used instead).
 function signInFor(p) {
+  // An answer to a letter is kept as it is written: no AI reads it now.
+  if (replying?.friend === p?.id) return null;
   const provider = p?.providerId && data.providers.find(c => c.id === p.providerId);
   if (provider) return signedOut(provider.type) ? provider.type : null;
   if (!p || sharedConnection()) return null;
@@ -145,8 +169,13 @@ function syncSignIn(p) {
   renderSignIn($('chat-sign-in'), kind);
   for (const node of $('chat-log').querySelectorAll('.connect-cta, .chat-starters')) put(node, 'hidden', !!kind);
   put($('message'), 'disabled', !!kind);
-  // The box itself says why it waits: a small window hides the note under it.
-  put($('message'), 'placeholder', t(kind ? 'signin.note' : 'chat.placeholder'));
+  // The box itself says why it waits, or what it is for: a small window hides the note under it.
+  put(
+    $('message'),
+    'placeholder',
+    t(kind ? 'signin.note' : replying ? 'letter.answer_placeholder' : 'chat.placeholder'),
+  );
+  put($('message'), 'maxLength', replying ? ANSWER_MAX : MESSAGE_MAX);
   if (kind) note(t('signin.note'));
   syncSend();
 }
@@ -159,10 +188,13 @@ function note(text) {
 // first message: the send button's own title says them after that.
 function syncNote(p) {
   if (signInFor(p)) return;
+  // An answer stays on this computer; the note says so while one is written.
+  if (replying) return note(t('letter.private'));
   const busy = data.busy.includes(p.id);
   note(busy ? t('chat.note_busy') : !p.providerId ? t('chat.note_connect') : hasHistory ? '' : t('chat.note_keys'));
 }
 export function renderChat(p) {
+  syncReply(p);
   const key = JSON.stringify(data.providers);
   if (key !== providerKey) {
     providerKey = key;
@@ -247,7 +279,7 @@ const TOP_SLACK = 40;
 const lineNodes = log =>
   [...log.children].filter(n => n.classList?.contains('message') && !n.classList.contains('waiting'));
 let endUnseen = false;
-const keyOf = m => `${m.role}|${m.name || ''}|${m.content}`;
+const keyOf = m => m.key ?? `${m.role}|${m.name || ''}|${m.content}`;
 // Which friend said it: the friend talked with, or a friend in the group by its id (lines kept
 // before ids were, by its name); none for the person, or a friend no longer here.
 const friendOf = m =>
@@ -288,9 +320,38 @@ function refreshAvatars(log) {
     if (frame.dataset.appearance !== appearanceKey(art)) paintAvatar(frame, art);
   }
 }
-function messageNode(m, prev) {
+// The letter on paper: whose it is, its words as text, and while it is not answered a button that
+// turns the message box to its answer.
+function letterNode(m) {
   const node = document.createElement('div');
-  if (m.name) {
+  node.className = 'message assistant letter';
+  const from = document.createElement('b'),
+    words = document.createElement('p');
+  from.textContent = t('letter.title', { name: name(pet()) });
+  // An AI's letter may carry Markdown marks; it shows plain words, as a bubble does.
+  words.textContent = plain(m.content);
+  node.append(from, words);
+  if (m.reply) {
+    const button = newButton('button chip letter-reply');
+    button.textContent = t('letter.answer_label');
+    button.dataset.year = String(m.letter);
+    button.setAttribute('aria-pressed', String(replying?.year === m.letter));
+    button.onclick = () => {
+      reply(replying?.year === m.letter && pet()?.providerId ? null : m.letter);
+      $('message').focus();
+    };
+    node.append(button);
+  }
+  return node;
+}
+function messageNode(m, prev) {
+  const node = m.letter ? letterNode(m) : document.createElement('div');
+  if (m.letter) {
+    // The letter's own class and button are set; its turn and picture follow below.
+  } else if (m.plain) {
+    node.className = `message ${m.role}`;
+    node.textContent = m.content;
+  } else if (m.name) {
     node.className = 'message peer';
     const who = document.createElement('b');
     who.textContent = m.name;
@@ -354,8 +415,11 @@ export async function refreshChat() {
     const history = await call('getChat', p.id);
     if (selected !== p.id || epoch !== chatEpoch) return;
     const pendingMessage = temporaryMessages.get(p.id);
-    const entries = logEntries(history, pendingMessage);
-    hasHistory = history.length > 0;
+    // The friend's year-end letters open its conversation, kept apart from the session's lines
+    // (which live in memory only) and cleared with them.
+    const letters = letterEntries(data.letters || [], p.id);
+    const entries = [...letters, ...logEntries(history, pendingMessage)];
+    hasHistory = entries.length > 0;
     $('clear-chat').disabled = data.busy.includes(p.id) || !hasHistory;
     syncNote(p);
     const keys = entries.map(keyOf);
@@ -391,6 +455,7 @@ export async function refreshChat() {
       log.scrollTop = log.scrollHeight;
       endUnseen = !log.clientHeight;
     }
+    if (letters.length && !$('panel-pet').hidden) markLetterRead(p.id);
   } catch (e) {
     showError(e, 'error.history');
   }
@@ -416,6 +481,7 @@ export function showEarlier() {
 /** The panel just opened: a log filled while hidden could not scroll, so it goes to its end now. */
 export function chatShown() {
   if (unmeasured) syncSend();
+  if (pet()) markLetterRead(pet().id);
   if (!endUnseen) return;
   endUnseen = false;
   const log = $('chat-log');
@@ -463,6 +529,30 @@ async function afterSignIn() {
   if (p && !p.providerId && !sharedConnection()) await quickConnect();
   $('message').focus();
 }
+// The answer to `year`'s letter, kept as written (pets/letters.rs answer): the friend's thanks is a
+// line of the string tables (letterEntries), so nothing goes to an AI.
+async function answer(id, year, text) {
+  pendingChats.add(id);
+  syncSend();
+  try {
+    await call('answerLetter', year, text);
+    const line = text.replace(/\s+/g, ' ');
+    data.letters = (data.letters || []).map(l => (l.year === year ? { ...l, answer: line } : l));
+    if (selected === id) {
+      $('message').value = '';
+      replying = null;
+    }
+    // Written from January 1 to 15, it counts as brought back already (letter.js).
+    await answered(year);
+  } catch (error) {
+    showError(error);
+  } finally {
+    pendingChats.delete(id);
+  }
+  if (selected !== id) return;
+  renderChat(pet());
+  refreshChat();
+}
 // Wires the conversation: the AI choice, the composer and the chat buttons. Called once, by app.js.
 export function setupChat() {
   setupSignIn({
@@ -502,6 +592,7 @@ export function setupChat() {
     const id = selected,
       text = $('message').value.trim();
     if (!text || data.busy.includes(id) || pendingChats.has(id)) return;
+    if (replying?.friend === id) return answer(id, replying.year, text);
     // A word for a friend with no AI yet is kept: connecting one sends it.
     if (!pet()?.providerId) {
       const shared = sharedConnection();
@@ -561,6 +652,12 @@ export function setupChat() {
     if (selected === id) refreshChat();
   };
   $('message').addEventListener('input', syncSend);
+  // With an AI the box can go back to the chat; without one it is the letter's until answered.
+  onEscape(e => {
+    if (!replying || !pet()?.providerId) return;
+    e.preventDefault();
+    reply(null);
+  }, $('message'));
   $('message').addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey && !composing(e)) {
       e.preventDefault();

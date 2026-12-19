@@ -88,8 +88,7 @@ import {
 import { seeToHelpers } from './yard/helpers.js';
 import { hint } from './yard/hint.js';
 import { cancelLeafJumps, leafPileTick, renderLeafPiles, setupLeafPiles } from './yard/leaf-piles.js';
-import { setupLetterCard } from './yard/letter-card.js';
-import { answered, letterPress, letterReadable, openReadable, setupLetters, syncLetter } from './yard/letter.js';
+import { letterPress, setupLetters } from './yard/letter.js';
 import { renderLiving } from './yard/living.js';
 import { moveFriends } from './yard/motion.js';
 import { drawTreeOrnaments } from './yard/ornaments.js';
@@ -103,13 +102,12 @@ import { resizeThing, sizeIndex } from './yard/resize.js';
 import { setupRest } from './yard/rest.js';
 import { setupSantaSack } from './yard/santa-sack.js';
 import { cancelShootDigs, renderShoots, setupShoots, shootsMinute } from './yard/shoots.js';
-import { setupShowHow } from './yard/show-how.js';
+import { learn, learned, setupShowHow } from './yard/show-how.js';
 import { chosenSeason, restSky, setupSky, showSeason, wakeSky } from './yard/sky.js';
 import { resizeTrail, setupSnowTrail } from './yard/snow-trail.js';
 import { canDress, closeDress, openDress, renderDress, setupDress } from './yard/snowman-dress.js';
 import { resizeSnowman, setupSnowman, showsWinter, snowmanTick } from './yard/snowman.js';
 import { cue, setupSound, soundSeen } from './yard/sound.js';
-import { hideThingMore, setupThingMore } from './yard/thing-more.js';
 import { setupTouches } from './yard/touches.js';
 import { resizeTrails, setupTrails, trailsCheck, trailsSeen } from './yard/trails.js';
 import { cancelTreeVisit, setupTreeMoments, syncTreeMoments, treeMomentTick } from './yard/tree-moments.js';
@@ -175,9 +173,6 @@ await loadContent();
 apply();
 icons();
 setupConfirm();
-// The letter's ways in (the chip, the mailbox's envelope) follow the card: an opened letter loses
-// its envelope.
-setupLetterCard({ onClosed: syncLetter, onAnswered: answered });
 setupNotices();
 setupToast();
 setupProblemReports();
@@ -185,7 +180,6 @@ setupInteractions();
 // The small layout leaves less room under the field, so the yard stands everything again.
 setupWindow({ compactChanged: refitYard });
 setupTabs({ beforeOpen: cancelDiscovery });
-setupThingMore();
 setupControls({
   openChat,
   putAway,
@@ -200,8 +194,11 @@ setupControls({
   closeness: levelOf,
   canDigAt,
   digAt,
-  letterReadable,
-  openLetter: openReadable,
+  thingMenuOpened: () => {
+    if (learned('menu')) return;
+    learn('menu');
+    hint();
+  },
   digWith: id => {
     select(id);
     beginDiscovery('dig');
@@ -289,15 +286,15 @@ function refit() {
   refitViewing();
   liftWalkMark();
   placeOrnamentCard();
-  hideThingMore();
   // The hand tapping the water moves with the water (show-how.js).
   hint();
   settleSoon();
 }
 // The winter lights' question about the winter yard, checked at each repaint of the scene.
 const winterCheck = setupWinter({ choice: chosenSeason, show: showSeason, visible: () => shown && !document.hidden });
-// The year-end letter, written and brought while the yard is seen (letter.js).
-const letterCheck = setupLetters({ visible: () => shown && !document.hidden });
+// The year-end letter, written and brought while the yard is seen (letter.js); it comes as a message
+// in its writer's conversation.
+const letterCheck = setupLetters({ talk: openChat, visible: () => shown && !document.hidden });
 setupSky({
   seasonChanged: season => {
     // Each minute's repaint: a Christmas gift or a snowman comes or goes with the date and season.

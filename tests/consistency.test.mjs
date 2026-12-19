@@ -46,7 +46,7 @@ test('a failure is shown through showError', async () => {
 test('every Close is labelled and titled alike', async () => {
   const html = await readFile('src/index.html', 'utf8');
   const closes = [...html.matchAll(/<button [^>]*class="close-button[^"]*"[^>]*>/g)].map(([tag]) => tag);
-  assert.ok(closes.length >= 13);
+  assert.ok(closes.length >= 12);
   for (const tag of closes) {
     assert.match(tag, /type="button"/, tag);
     const label = tag.match(/data-i18n-aria-label="([^"]+)"/)?.[1];

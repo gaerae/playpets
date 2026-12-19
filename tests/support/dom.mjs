@@ -137,6 +137,12 @@ export function element(tag = 'div', { rect, ...props } = {}) {
         this.children.push(item);
       }
     },
+    prepend(...items) {
+      for (const item of items.reverse()) {
+        this.append(item);
+        this.children.unshift(this.children.pop());
+      }
+    },
     insertBefore(item, before) {
       this.append(item);
       if (before) this.children.splice(this.children.indexOf(before), 0, this.children.pop());
