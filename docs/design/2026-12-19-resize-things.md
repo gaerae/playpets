@@ -57,5 +57,5 @@ Each person likes some things in the yard larger or smaller. A friend, a gift, a
 
 ## Follow-up (2026-12-20, the desktop menu)
 
-- The desktop's right-click menu is the system's own (`menu.rs`), which has no − and + row. It ends with a **Size** submenu of the five words, the current one checked, as the yard's row ends its menu.
+- The desktop's right-click menu is the system's own (`menu.rs`), which has no − and + row. It has a **Size** submenu of the five words, the current one checked, just above **Take off the desktop**, which stays the last line wherever it shows (`rows`).
 - A choice is saved through the same rule as the yard's (`pets::resize`: a friend's pixels, a thing's scale) and shown with `show_and_save`; the overlay keeps the feet as it does for a change made in the yard.

@@ -89,7 +89,7 @@ pub type Choice = (String, String, Option<bool>);
 /// What a right click on the desktop offers: talking to a friend; for a flower in bloom with a
 /// patch, blooming as one flower or as its patch; taking a friend, a decoration, a flower or a
 /// planted tree off the desktop (it stays in the yard); and its size. None for what is not out there.
-/// The Size submenu that ends it comes apart (size_choices).
+/// The Size submenu comes apart (size_choices); `rows` puts it above taking the thing in.
 pub fn desktop_choices(d: &crate::app::AppData, id: &str) -> Option<(Vec<Choice>, Vec<Choice>)> {
     let name = |p: &crate::pets::model::Pet| crate::app::pet_name(d, p, &crate::i18n::t("chat.a_friend"));
     let choices = choices_for(&d.pets, &d.garden, id, name, crate::app::now_ms())?;
@@ -179,8 +179,25 @@ pub fn grass_choices() -> Vec<Choice> {
     ]
 }
 
-/// Shows `choices` where the pointer is, over the overlay window `label`, and after them `sizes` as a
-/// Size submenu when there are any.
+/// A line of a desktop menu: a choice, or the Size submenu of its five steps.
+#[derive(Debug)]
+enum Row<'a> {
+    One(&'a Choice),
+    Size(&'a [Choice]),
+}
+
+/// The lines in order: a thing's own choices, then its size, and taking it off the desktop (its
+/// last choice) always at the foot, where a person looks to put a thing away.
+fn rows<'a>(choices: &'a [Choice], sizes: &'a [Choice]) -> Vec<Row<'a>> {
+    let mut rows: Vec<Row> = choices.iter().map(Row::One).collect();
+    if !sizes.is_empty() {
+        rows.insert(rows.len().saturating_sub(1), Row::Size(sizes));
+    }
+    rows
+}
+
+/// Shows `choices` where the pointer is, over the overlay window `label`, with `sizes` as a Size
+/// submenu above the last choice when there are any (rows).
 pub fn pop_desktop_menu(app: &AppHandle, label: &str, choices: &[Choice], sizes: &[Choice]) -> tauri::Result<()> {
     use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, Submenu};
     let Some(win) = app.get_webview_window(label) else {
@@ -193,15 +210,17 @@ pub fn pop_desktop_menu(app: &AppHandle, label: &str, choices: &[Choice], sizes:
         })
     };
     let menu = Menu::new(app)?;
-    for choice in choices {
-        menu.append(item(choice)?.as_ref())?;
-    }
-    if !sizes.is_empty() {
-        let size = Submenu::new(app, crate::i18n::t("desktop.size"), true)?;
-        for choice in sizes {
-            size.append(item(choice)?.as_ref())?;
+    for row in rows(choices, sizes) {
+        match row {
+            Row::One(choice) => menu.append(item(choice)?.as_ref())?,
+            Row::Size(steps) => {
+                let size = Submenu::new(app, crate::i18n::t("desktop.size"), true)?;
+                for choice in steps {
+                    size.append(item(choice)?.as_ref())?;
+                }
+                menu.append(&size)?;
+            }
         }
-        menu.append(&size)?;
     }
     win.popup_menu(&menu)
 }
@@ -488,7 +507,7 @@ mod tests {
     #[test]
     fn a_right_click_on_the_desktop_offers_five_sizes_with_the_one_it_is_checked() {
         // The yard's Size row (yard/resize.js) has no native counterpart, so the desktop names its
-        // five steps in a submenu that ends the menu, as the row ends the yard's.
+        // five steps in a submenu (placed above Take off the desktop by `rows`).
         let mut miso = create_pet("white", &[]).unwrap();
         miso.id = "miso".into();
         miso.on_desktop = true;
@@ -542,5 +561,31 @@ mod tests {
         ] {
             assert_eq!(size_choice(wrong), None, "{wrong}");
         }
+    }
+
+    #[test]
+    fn taking_a_thing_off_the_desktop_stays_the_last_line_under_its_size() {
+        let choice = |id: &str| (id.to_string(), id.to_string(), None);
+        let own = [choice("desktop-talk:miso"), choice("desktop-in:miso")];
+        let sizes = [choice("desktop-size:0:miso"), choice("desktop-size:1:miso")];
+        let shown = |rows: Vec<Row>| {
+            rows.iter()
+                .map(|row| match row {
+                    Row::One((id, ..)) => id.clone(),
+                    Row::Size(steps) => format!("size({})", steps.len()),
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            shown(rows(&own, &sizes)),
+            ["desktop-talk:miso", "size(2)", "desktop-in:miso"]
+        );
+        assert_eq!(shown(rows(&own, &[])), ["desktop-talk:miso", "desktop-in:miso"]);
+        let grass = grass_choices();
+        assert_eq!(
+            shown(rows(&grass, &[])),
+            ["grass-full", "grass-off"],
+            "the grass has no size"
+        );
     }
 }
