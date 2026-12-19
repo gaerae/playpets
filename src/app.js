@@ -32,7 +32,7 @@ import { applyBusy, applyHelpers, applyStatus, fadedBetween } from './core/statu
 import { clip, plain } from './core/text.js';
 import { every, everyMinute } from './core/ticker.js';
 import { booksDone, findHint, renderAlbum, setupAlbum } from './panel/album.js';
-import { chatEvent, refreshChat, setupChat, syncBusy } from './panel/chat.js';
+import { chatEvent, messagesChanged, refreshChat, setupChat, syncBusy } from './panel/chat.js';
 import { setupConnection } from './panel/connection.js';
 import { openFriendSettings, setupFriendSettings } from './panel/friend-settings.js';
 import { drawPortrait, renderPanel, select, setupFriend } from './panel/friend.js';
@@ -475,8 +475,9 @@ function drawPushed() {
   pushed = null;
   render();
   booksDone();
-  // What the log says before a first word depends on whether the friend has an AI.
-  if (old !== selected || ai !== pet()?.providerId) refreshChat();
+  // What the log says before a first word depends on whether the friend has an AI; a letter or a
+  // note kept since it was drawn joins it.
+  if (old !== selected || ai !== pet()?.providerId || messagesChanged()) refreshChat();
 }
 // The friends chat among themselves every so often when the setting is on: not while the window
 // is hidden, not while someone is answering, and only with two friends who have an AI.
