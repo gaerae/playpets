@@ -97,3 +97,21 @@ export function waitingLine(seconds) {
   if (seconds < 30) return t('wait.mid');
   return t('wait.long');
 }
+
+// A word in kanji or katakana starts a phrase; kana after it (particles, endings) and marks belong to it.
+const PHRASE_HEAD = /^[\p{Script=Han}\p{Script=Katakana}ー]/u,
+  PHRASE_TAIL = /[\p{Script=Han}\p{Script=Katakana}ー]$/u;
+/** `text` in pieces a line may break between: for Japanese, its phrases (a narrow bubble broke inside
+ * words, ココ / ア); for any other language, or where the system cannot cut words, the text whole. */
+export function phrases(text, lang) {
+  if (lang !== 'ja' || !text || !globalThis.Intl?.Segmenter) return [text];
+  const out = [];
+  let prev = '';
+  for (const { segment } of new Intl.Segmenter('ja', { granularity: 'word' }).segment(text)) {
+    if (out.length && PHRASE_HEAD.test(segment) && !PHRASE_TAIL.test(prev)) out.push(segment);
+    else if (out.length) out[out.length - 1] += segment;
+    else out.push(segment);
+    prev = segment;
+  }
+  return out;
+}

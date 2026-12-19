@@ -48,6 +48,13 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Connecting an AI from **Settings → Friends & AI** shows the form as the dialog does: names above their fields, notes in the small grey type.
 - A chosen pet kind in Invite and a chosen ornament kind take the chosen fill and ring like every other choice; a tool in hand keeps its fill under the pointer.
 - The message box shows the keyboard with the same ring as every field; its faint halo was hard to see.
+- In the shortest window the friends to pick on first start show whole, from the top of the yard.
+- In a low window the seed count sits on the seed picture, clear of its word.
+- A speech bubble moves out from under the Friends panel and the notices, also when they open after it.
+- Japanese speech bubbles and place names break between words, not inside one.
+- The album's left page fits its last row of hints in a window about 850 high.
+- A friend's menu says **Settings** in English, as it does in the other languages, and its next closeness step reads "Next: At ease. Greets you when you come back".
+- In the smallest window the menu's three icons stay in a row when a name takes two lines, and a panel's vine stops before its buttons.
 - Everything that cannot be pressed fades by the same amount; an AI's **Edit** is the same small button as **Add** under it; the AI kinds' title and notes are the friend dialog's size; a button whose menu is open takes the pointer's tint, not the chosen fill; a Second button and a chip take the same tint under the pointer as the other controls.
 - The album's **−** and **+** beside how many are out are the same icons as **Size** in a menu.
 - In the smallest window, **Hide this** on the next steps stays inside the card instead of past its bottom edge.

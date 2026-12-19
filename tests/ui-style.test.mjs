@@ -325,6 +325,9 @@ test('a short window draws the album large picture smaller, so the hint under it
     /@media ?\(max-height:720px\)\{[^@]*\.album-detail \.album-specimen\{max-height:clamp\(112px,calc\(100dvh - 408px\),200px\)/,
   );
   assert.match(css, /@media ?\(max-height:720px\)\{[^@]*\.album-clues \.clue>i\{width:24px;height:24px/);
+  // Above that it grows with the window from 200px to 260px, so at 850 high the left page's last clue
+  // row (When) is not cut at its foot, as it was at a fixed 260px.
+  assert.match(css, /\.album-detail \.album-specimen\{[^}]*max-height:clamp\(200px,calc\(100dvh - 612px\),260px\)/);
 });
 
 // At 460 by 320 the board's painted tiles, three to a row under their sections' names, took the
@@ -2201,4 +2204,44 @@ test('the welcome title is as heavy as a panel title and says no size it never g
   const title = css.match(/(?:^|\})\.empty-yard \.welcome-title\{([^}]*)\}/)?.[1] || '';
   assert.match(title, /font-weight:800/);
   assert.doesNotMatch(css.match(/(?:^|\})\.welcome-title\{([^}]*)\}/)?.[1] || '', /font-size/);
+});
+
+// In the shortest window the friends to pick showed only to their necks: the card ended 88px above
+// the bottom and its title, with the vine, took two lines.
+test('the shortest window shows the friends to pick whole', async () => {
+  const css = await styles();
+  const short = /@media ?\(max-height: ?280px\) ?\{[^@]*/g;
+  const rules = (css.match(short) || []).join('');
+  assert.match(rules, /body\.compact \.empty-yard:not\(\.aside\)\{top:8px;max-height:calc\(100% - 60px\);\}/);
+  assert.match(rules, /body\.compact \.welcome-title::after\{display:none;\}/);
+});
+
+// In a low small window a tile is one line, its word cut short with an ellipsis: the seed count pinned
+// to the tile's right edge sat on that word ("Plant a s3"). It is a badge on the seed picture's corner.
+test("a low window's seed count sits on its picture, clear of the word", async () => {
+  const css = await styles();
+  const rule = css.match(/body\.compact \.play-board \.play-action>\.tool-count\{([^}]*)\}/)?.[1] || '';
+  assert.match(rule, /left:2px/);
+  assert.match(rule, /right:auto/);
+});
+
+// A small window's place cards scroll sideways; in Japanese their columns were too narrow for one
+// word (ガーデン工 / 房). They take the room for six characters at the smallest step.
+test("a small window's Japanese place names stay on their line", async () => {
+  const css = await styles();
+  assert.match(
+    css,
+    /:root:lang\(ja\) ?body\.compact \.background-gallery\{grid-auto-columns:minmax\(76px,calc\(\(100% - 24px\) ?\/ ?4\)\);\}/,
+  );
+});
+
+// In the smallest window Invite a friend takes two lines: centred, its + sat higher than the other
+// two icons. The three start at the top, icons in one row. The title's vine stops short of the
+// buttons after it instead of running into them.
+test("the menu's destinations keep their icons in a row, and the vine stops before the buttons", async () => {
+  const css = await styles();
+  const row = css.match(/(?:^|\})\.management-destinations \.menu-destination\{([^}]*)\}/)?.[1] || '';
+  assert.match(row, /justify-content:flex-start/);
+  const vine = css.match(/:is\(\.dock-panel-head,\.panel-head\)::after\{([^}]*)\}/)?.[1] || '';
+  assert.match(vine, /margin-inline-end:8px/);
 });

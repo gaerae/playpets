@@ -429,6 +429,11 @@
   pointer-events: none;
   z-index: 3;
 }
+/* Japanese words cut into phrases (views.js show): lines break only between them; a phrase wider than
+   the bubble still may break. */
+.yard-bubble.phrased {
+  word-break: keep-all;
+}
 /* Its tail points down at the friend however far the bubble slid to stay inside the yard: the rim's
    triangle, and the label's own over it, 6px lower than the bubble (bottom above leaves that room). */
 .yard-bubble::before,

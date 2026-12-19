@@ -540,6 +540,7 @@ body.compact .toast > span {
   flex: 1 1 0;
   min-width: 0;
   height: 22px;
+  margin-inline-end: 8px;
   background: url("../art/ui/title-vine.webp") left center / auto 100% no-repeat;
 }
 :is(.dock-panel-head, .panel-head) > :is(button, .button) {
@@ -1319,7 +1320,8 @@ body:not(.compact)
 .management-destinations .menu-destination {
   width: 100%;
   flex-direction: column;
-  justify-content: center;
+  /* from the top, so a name on two lines leaves the icons in one row */
+  justify-content: flex-start;
   gap: 2px;
   padding: 8px;
   text-align: center;

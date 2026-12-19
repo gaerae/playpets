@@ -179,6 +179,10 @@ body.compact .background-gallery {
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
+/* A Japanese place name is one word (ガーデン工房): its column holds six characters at the smallest step. */
+:root:lang(ja) body.compact .background-gallery {
+  grid-auto-columns: minmax(76px, calc((100% - 24px) / 4));
+}
 body.compact .menu-destination {
   min-width: 0;
   padding: 4px;
@@ -285,6 +289,15 @@ body.compact .starter canvas {
 }
 @media (max-height: 280px) {
   body.compact .empty-yard:not(.aside) small {
+    display: none;
+  }
+  /* The friends to pick come first in the shortest window: the card starts at the top and ends above
+     the corner button as the next steps do, and the title drops its vine to stay on one line. */
+  body.compact .empty-yard:not(.aside) {
+    top: 8px;
+    max-height: calc(100% - 60px);
+  }
+  body.compact .welcome-title::after {
     display: none;
   }
   body.compact .starter-picks {

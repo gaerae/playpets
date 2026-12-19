@@ -481,7 +481,9 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   position: relative;
   height: auto;
   aspect-ratio: 1;
-  max-height: 260px;
+  /* grows with the window up to 260px, leaving the clues under it room at 850 high; a short window's
+     own step is below */
+  max-height: clamp(200px, calc(100dvh - 612px), 260px);
   max-width: 260px;
   margin-bottom: 4px;
   border: 1px solid var(--album-edge);
