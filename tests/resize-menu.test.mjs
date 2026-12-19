@@ -111,7 +111,7 @@ test('on a thing’s bar the Size row takes its own line under the choices', asy
 // A new size is not a jump cut: the thing starts at the size it was and settles to the new one,
 // about its feet, in the frame the new size is drawn.
 test('a resized thing grows from the size it was, about its feet, once it is drawn at the new one', async () => {
-  const { growFrom } = await import('../src/yard/resize.js');
+  const { growFrom } = await import('../src/core/grow.js');
   const heights = [80, 80, 120],
     frames = [],
     played = [];
@@ -139,7 +139,7 @@ test('a resized thing grows from the size it was, about its feet, once it is dra
 // A gift, a flower or a tree is placed by its transform (props.js setDown): the size goes inside it,
 // after the move, or the move itself would be scaled and the thing would leave its spot.
 test('a thing placed by its transform grows inside that transform and keeps its spot', async () => {
-  const { growFrom } = await import('../src/yard/resize.js');
+  const { growFrom } = await import('../src/core/grow.js');
   const frames = [],
     played = [];
   const button = {
@@ -156,7 +156,7 @@ test('a thing placed by its transform grows inside that transform and keeps its 
 });
 
 test('with reduced motion, or a size that never changes, nothing plays', async () => {
-  const { growFrom } = await import('../src/yard/resize.js');
+  const { growFrom } = await import('../src/core/grow.js');
   const frames = [],
     played = [];
   const button = { getBoundingClientRect: () => ({ width: 100, height: 80 }), animate: () => played.push(1) };
@@ -171,4 +171,16 @@ test('a size saved from the menu grows the thing’s own button', async () => {
   const code = await readFile('src/yard/resize.js', 'utf8');
   assert.match(code, /const button = thingButton\(forWhat, id\),\s*before = button\?\.getBoundingClientRect\(\);/);
   assert.match(code, /growFrom\(button, before\);/);
+});
+
+// On the desktop too a new size settles in: a gift, a flower or a tree by its box (a flower's next
+// stage included), a friend by its drawing, as its box glides while it walks (overlay.js).
+test('the desktop grows a thing or a friend from the size it was', async () => {
+  const code = await readFile('src/overlay/overlay.js', 'utf8');
+  assert.match(code, /import \{ growFrom \} from '\.\.\/core\/grow\.js';/);
+  assert.match(
+    code,
+    /if \(v\.height && v\.height !== position\.height\) growFrom\(v\.wrap, \{ height: v\.height \}\);/,
+  );
+  assert.match(code, /if \(v\.height && v\.height !== height\) growFrom\(v\.sprite, \{ height: v\.height \}\);/);
 });

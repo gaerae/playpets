@@ -87,6 +87,15 @@ test('a desktop friend held follows the pointer at once on every screen', async 
   assert.equal(glideMs({ drag: null }, {}, true), 0, 'with reduced motion');
 });
 
+// A new size moves the box's top, not its foot: gliding there would sink the taller drawing below
+// its foot for a frame or two before it settles (core/grow.js grows it from the foot instead).
+test('a desktop friend whose box changes height goes there at once', async () => {
+  const { GLIDE_MS: desktopGlide, glideMs } = await import('../src/overlay/glide.js');
+  assert.equal(glideMs({ drag: null, box: 150 }, { height: 150 }, false), desktopGlide, 'same size glides');
+  assert.equal(glideMs({ drag: null, box: 150 }, { height: 190 }, false), 0, 'a new size');
+  assert.equal(glideMs({ drag: null }, { height: 190 }, false), desktopGlide, 'first shown');
+});
+
 // A fake node that records the glides started on it.
 function gliding() {
   const node = element('div', {
