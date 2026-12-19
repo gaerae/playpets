@@ -88,8 +88,7 @@ import {
 import { seeToHelpers } from './yard/helpers.js';
 import { hint } from './yard/hint.js';
 import { cancelLeafJumps, leafPileTick, renderLeafPiles, setupLeafPiles } from './yard/leaf-piles.js';
-import { setupLetterCard } from './yard/letter-card.js';
-import { answered, letterPress, letterReadable, openReadable, setupLetters, syncLetter } from './yard/letter.js';
+import { letterPress, setupLetters } from './yard/letter.js';
 import { renderLiving } from './yard/living.js';
 import { moveFriends } from './yard/motion.js';
 import { drawTreeOrnaments } from './yard/ornaments.js';
@@ -174,9 +173,6 @@ await loadContent();
 apply();
 icons();
 setupConfirm();
-// The letter's ways in (the chip, the mailbox's envelope) follow the card: an opened letter loses
-// its envelope.
-setupLetterCard({ onClosed: syncLetter, onAnswered: answered });
 setupNotices();
 setupToast();
 setupProblemReports();
@@ -198,8 +194,6 @@ setupControls({
   closeness: levelOf,
   canDigAt,
   digAt,
-  letterReadable,
-  openLetter: openReadable,
   thingMenuOpened: () => {
     if (learned('menu')) return;
     learn('menu');
@@ -298,8 +292,9 @@ function refit() {
 }
 // The winter lights' question about the winter yard, checked at each repaint of the scene.
 const winterCheck = setupWinter({ choice: chosenSeason, show: showSeason, visible: () => shown && !document.hidden });
-// The year-end letter, written and brought while the yard is seen (letter.js).
-const letterCheck = setupLetters({ visible: () => shown && !document.hidden });
+// The year-end letter, written and brought while the yard is seen (letter.js); it comes as a message
+// in its writer's conversation.
+const letterCheck = setupLetters({ talk: openChat, visible: () => shown && !document.hidden });
 setupSky({
   seasonChanged: season => {
     // Each minute's repaint: a Christmas gift or a snowman comes or goes with the date and season.

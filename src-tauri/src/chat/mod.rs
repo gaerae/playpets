@@ -327,14 +327,18 @@ pub fn cancel(d: &AppData, cli: &cli::CliManager, id: &str) {
     cli.cancel(id);
 }
 
-/// Empties a conversation; not while an answer is on its way.
-pub fn clear(state: &State<Shared>, cli: &cli::CliManager, id: &str) -> Result<Value, String> {
+/// Empties a conversation, and the year-end letters drawn in it (pets/letters.rs); not while an
+/// answer is on its way. Saved only when a letter went.
+pub fn clear(app: &AppHandle, state: &State<Shared>, cli: &cli::CliManager, id: &str) -> Result<Value, String> {
     let mut d = lock(state);
     require_pet(&d, id)?;
     if d.talks.busy(id) {
         return Err(i18n::t("error.cancel_before_clear"));
     }
     reset(&mut d, cli, id);
+    if d.letters.forget_friend(id) {
+        crate::app::show_and_save(app, d)?;
+    }
     Ok(Value::Null)
 }
 

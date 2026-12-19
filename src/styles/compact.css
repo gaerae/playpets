@@ -247,11 +247,6 @@ body.compact .catch-card .catch-new-short {
 body.compact .catch-dismiss {
   display: none;
 }
-/* The New Year card's line is the person's own answer, quoted: it is the card, so it stays, in the
-   four lines play.css gives it. */
-body.compact .catch-card:has(.letter-back) small:not(.catch-new) {
-  display: -webkit-box;
-}
 body.compact .empty-yard:not(.aside) {
   top: 24px;
   transform: translateX(-50%);

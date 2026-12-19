@@ -1,14 +1,14 @@
-// The year-end letter (src/yard/letter.js): when it is written and read, who writes it, the true
-// things it says, and how it comes on the first day open from December 15. Dates are built locally
+// The year-end letter (src/yard/letter.js): when it is written, who writes it, the true things it
+// says, how it comes on the first day open from December 15, and the lines it adds to its writer's
+// conversation (docs/design/2026-11-09-a-winter-to-share.md, 2026-12-20). Dates are built locally
 // and the clock is the test's, so no test reads the real one.
 
 import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import './support/content.mjs';
-import { element, installDom, installStorage, keepGlobals } from './support/dom.mjs';
+import { element, installDom, installStorage } from './support/dom.mjs';
 
 const writes = [],
-  clears = [],
   backs = [];
 const write = (year, friend, _facts, text) => ({ ok: true, data: { year, friend, text, answer: null, at: 1 } });
 // What writeLetter answers in a test; by default the page's own letter is kept.
@@ -20,19 +20,11 @@ globalThis.playPets = {
     writes.push(args);
     return writing(...args);
   },
-  // The backend's rule (pets/letters.rs clear_ended): text goes after January 15 by the page's date.
-  clearLetters: async today => {
-    clears.push(today);
-    const letters = state.data.letters.map(letter =>
-      today > `${letter.year + 1}-01-15` ? { ...letter, text: '' } : letter,
-    );
-    return { ok: true, data: letters };
-  },
   letterBack: async year => {
     backs.push(year);
     return bringing(year);
   },
-  // Not asked for in a test of the letter: the card answers it (letter-card.js).
+  // Not asked for in a test of the letter: the conversation answers it (panel/chat.js).
   answerLetter: async () => assert.fail('answerLetter'),
   moveDecor: async () => ({ ok: true, data: null }),
   hideDecor: async () => ({ ok: true, data: null }),
@@ -44,16 +36,16 @@ const { levelOf } = await import('../src/yard/bond.js');
 const { markDecor, setupDecor } = await import('../src/yard/decor.js');
 const {
   answered,
-  bringerOf,
   composeLetter,
   factLines,
+  letterEntries,
   letterFacts,
   letterPress,
-  letterReadable,
   letterTime,
   letterYear,
-  readableLetter,
+  markLetterRead,
   setupLetters,
+  unreadLetter,
   writerOf,
 } = await import('../src/yard/letter.js');
 const { drawYard } = await import('./support/yard.mjs');
@@ -69,12 +61,62 @@ test('the letter comes from December 15 and comes back from January 1 to 15', ()
   assert.equal(letterTime(d(2027, 1, 16, 0)), null);
   assert.equal(letterYear(d(2027, 1, 3)), 2026);
   assert.equal(letterYear(d(2026, 12, 30)), 2026);
-  const letters = [{ year: 2026, friend: 'a', text: 'hi', answer: null, at: 1 }];
-  assert.equal(readableLetter(letters, d(2026, 12, 27))?.year, 2026);
-  assert.equal(readableLetter(letters, d(2027, 1, 15))?.year, 2026);
-  assert.equal(readableLetter(letters, d(2027, 1, 16)), null);
-  assert.equal(readableLetter(letters, d(2026, 12, 14)), null, 'not yet');
-  assert.equal(readableLetter([{ ...letters[0], text: '' }], d(2026, 12, 27)), null, 'deleted');
+});
+
+// A letter waits to be read until its writer's conversation is opened, whatever the date: it stays
+// as the conversation does.
+test('a letter is unread until opened, and only while its writer is here with its text', () => {
+  const pets = [{ id: 'a' }, { id: 'b' }];
+  const letters = [
+    { year: 2025, friend: 'b', text: 'old', answer: 'x', at: 1 },
+    { year: 2026, friend: 'a', text: 'hi', answer: null, at: 2 },
+  ];
+  const none = () => false;
+  assert.equal(unreadLetter(letters, pets, none)?.year, 2026, 'the newest first');
+  assert.equal(unreadLetter(letters, pets, l => l.year === 2026)?.year, 2025);
+  assert.equal(
+    unreadLetter(letters, pets, () => true),
+    null,
+    'all read',
+  );
+  assert.equal(
+    unreadLetter(letters, [{ id: 'b' }], l => l.year === 2025),
+    null,
+    'its writer left',
+  );
+  assert.equal(unreadLetter([{ ...letters[1], text: '' }], pets, none), null, 'cleared with the chat');
+});
+
+test('the letter, the answer, the thanks and the New Year line join the writer’s conversation', () => {
+  const letters = [
+    { year: 2026, friend: 'a', text: 'Dear you', answer: 'More <b>hikes</b>', at: 2, back: true },
+    { year: 2025, friend: 'a', text: 'Last year', answer: null, at: 1 },
+    { year: 2024, friend: 'b', text: 'Not mine', answer: null, at: 0 },
+    { year: 2023, friend: 'a', text: '', answer: null, at: 0 },
+  ];
+  const entries = letterEntries(letters, 'a');
+  assert.deepEqual(
+    entries.map(m => [m.role, m.content]),
+    [
+      ['assistant', 'Last year'],
+      ['assistant', 'Dear you'],
+      ['user', 'More <b>hikes</b>'],
+      ['assistant', list('letter.thanks')[2026 % list('letter.thanks').length]],
+      ['assistant', `${t('letter.back_quote', { answer: 'More <b>hikes</b>' })}\n${t('letter.back_cheer')}`],
+    ],
+    'older years first, and only the writer’s letters with their text',
+  );
+  assert.equal(entries[0].letter, 2025);
+  assert.equal(entries[0].reply, true, 'unanswered: it can be written back to');
+  assert.equal(entries[1].reply, false);
+  assert.ok(
+    entries.every(m => m.plain),
+    'drawn as text, never as Markdown',
+  );
+  assert.equal(new Set(entries.map(m => m.key)).size, entries.length);
+  const before = letterEntries([{ ...letters[0], answer: null, back: false }], 'a')[0].key;
+  assert.notEqual(before, entries[1].key, 'answering draws the letter again, without its button');
+  assert.deepEqual(letterEntries(letters, 'c'), []);
 });
 
 test('the closest friend writes, and the one earlier in the list on a tie', () => {
@@ -82,12 +124,6 @@ test('the closest friend writes, and the one earlier in the list on a tie', () =
   assert.equal(writerOf(pets, { b: { points: 300 }, c: { points: 300 } }).id, 'b');
   assert.equal(writerOf(pets, {}).id, 'a', 'no bonds yet: the first friend');
   assert.equal(writerOf([], {}), null);
-});
-
-test('the friend who wrote brings the answer back, or the closest one if it left', () => {
-  const pets = [{ id: 'a' }, { id: 'b' }];
-  assert.equal(bringerOf({ friend: 'a' }, pets, { b: { points: 9 } }).id, 'a');
-  assert.equal(bringerOf({ friend: 'gone' }, pets, { b: { points: 9 } }).id, 'b');
 });
 
 test('the facts are this year’s, and days since meeting only when known', () => {
@@ -177,14 +213,14 @@ test('every closeness level has its line', () => {
     ]);
 });
 
-async function letterEntries(lang) {
+async function letterStrings(lang) {
   const { strings } = await import(`../src/core/strings/${lang}.js`);
   return Object.entries(strings).filter(([key]) => key.startsWith('letter.'));
 }
 
 test('no letter line asks whether a plan was done', async () => {
   for (const lang of ['en', 'ko', 'ja', 'zh-hans']) {
-    const entries = await letterEntries(lang);
+    const entries = await letterStrings(lang);
     assert.ok(entries.length > 0, `${lang} has letter strings`);
     for (const [key, value] of entries)
       assert.ok(
@@ -204,6 +240,8 @@ const BONDS = { a: { points: 50 }, b: { points: 600, met: '2026-03-14' } };
 const friendView = pet => ({
   pet,
   asset: { id: pet.id, version: 2 },
+  button: element('button'),
+  label: element('div'),
   bubble: element('span', { hidden: true }),
   x: 0.5,
   y: 0.5,
@@ -223,12 +261,11 @@ function friends(ctx, { pets = PETS, bonds = BONDS, letters = [] } = {}) {
   ctx.after(() => state.views.clear());
   for (const pet of pets) state.views.set(pet.id, friendView(pet));
   writes.length = 0;
-  clears.length = 0;
   backs.length = 0;
   writing = write;
   bringing = () => ({ ok: true, data: null });
 }
-// A page at `now` with the letter's ways in; `open` records the years opened.
+// A page at `now` with the letter's ways in; `talked` records the friends whose conversation opened.
 function page(ctx, { now = d(2026, 12, 27, 10), ...rest } = {}) {
   // A test may open the page more than once, each time at its own date.
   ctx.mock.timers.reset();
@@ -237,14 +274,16 @@ function page(ctx, { now = d(2026, 12, 27, 10), ...rest } = {}) {
   installStorage(ctx);
   state.setData({ ...state.data, garden: { decor: [], plants: [], trees: [], boxed: [] } });
   friends(ctx, rest);
-  const opened = [];
-  const check = setupLetters({ open: year => opened.push(year) });
-  return { check, opened, $: id => nodes.get(id) ?? document.getElementById(id) };
+  const talked = [];
+  const check = setupLetters({ talk: id => talked.push(id) });
+  return { check, talked, $: id => nodes.get(id) ?? document.getElementById(id) };
 }
 const bubbleOf = id => state.views.get(id).bubble;
+// The name tag shows, with an envelope, while the friend's letter waits to be read (friends.css).
+const lettered = id => state.views.get(id).button.classList.contains('lettered');
 
 test('the letter is written on the first check from December 26 with the closest friend\u2019s facts', async ctx => {
-  const { check, opened, $ } = page(ctx);
+  const { check, talked } = page(ctx);
   check();
   assert.equal(writes.length, 0, 'the first check only arms');
   check();
@@ -262,16 +301,15 @@ test('the letter is written on the first check from December 26 with the closest
   assert.deepEqual([year, friend, lines], [2026, 'b', factLines(facts)]);
   assert.ok(text.endsWith(t('letter.ask')));
   assert.equal(state.data.letters.length, 1, 'kept at once');
-  assert.equal($('letter-chip').hidden, false);
-  assert.ok(letterReadable());
+  assert.ok(lettered('b'), 'its tag shows the envelope');
+  assert.ok(state.views.get('b').label.classList.contains('lettered'), 'on the label the eye reads too');
+  assert.ok(!lettered('a'));
   const said = bubbleOf('b');
   assert.ok(list('letter.bubble').includes(said.textContent));
   assert.equal(said.hidden, false);
   assert.ok(said.classList.contains('acts'), 'the bubble can be pressed');
   said.onclick({ stopPropagation() {} });
-  assert.deepEqual(opened, [2026]);
-  $('letter-chip').onclick();
-  assert.deepEqual(opened, [2026, 2026], 'the chip opens it too');
+  assert.deepEqual(talked, ['b'], 'it opens the writer\u2019s conversation');
   assert.equal(bubbleOf('a').hidden, true, 'only the writer says so');
 });
 
@@ -309,32 +347,33 @@ test('a write the backend asks to wait for is tried again at the next check, wit
   await flush();
   assert.equal(writes.length, 1);
   assert.equal(state.data.letters.length, 0);
-  assert.equal($('letter-chip').hidden, true);
+  assert.ok(!lettered('b'));
   assert.equal($('toast').children.length, 0, 'no notice');
   assert.equal(bubbleOf('b').hidden, true);
   writing = write;
   check();
   await flush();
   assert.equal(writes.length, 2);
-  assert.equal($('letter-chip').hidden, false);
+  assert.ok(lettered('b'));
 });
 
 test('the letter is delivered by the friend the backend kept it from, and only with its text', async ctx => {
-  const { check, $ } = page(ctx);
+  const { check } = page(ctx);
   check();
   writing = year => ({ ok: true, data: { year, friend: 'a', text: 'Hi', answer: null, at: 1 } });
   check();
   await flush();
   assert.ok(list('letter.bubble').includes(bubbleOf('a').textContent));
   assert.equal(bubbleOf('b').hidden, true);
-  // A letter deleted meanwhile (another window) comes back empty: nobody says a word.
+  assert.ok(lettered('a') && !lettered('b'));
+  // A letter cleared meanwhile (its conversation cleared in another window) comes back empty.
   friends(ctx);
   writing = year => ({ ok: true, data: { year, friend: '', text: '', answer: null, at: 1 } });
   check();
   await flush();
   assert.equal(bubbleOf('a').hidden, true);
   assert.equal(bubbleOf('b').hidden, true);
-  assert.equal($('letter-chip').hidden, true);
+  assert.ok(!lettered('a') && !lettered('b'));
 });
 
 test('not before December 15, and once a year', async ctx => {
@@ -363,8 +402,8 @@ test('not before December 15, and once a year', async ctx => {
   assert.ok(writes[0][3].includes(t('letter.recall', { answer: 'more hikes' })), 'last year\u2019s answer');
 });
 
-test('a deleted letter is not written again that year', async ctx => {
-  const { check, $ } = page(ctx, {
+test('a year cleared with its conversation is not written again', async ctx => {
+  const { check } = page(ctx, {
     now: d(2026, 12, 28, 10),
     letters: [{ year: 2026, friend: '', text: '', answer: null, at: 1 }],
   });
@@ -372,58 +411,59 @@ test('a deleted letter is not written again that year', async ctx => {
   check();
   await flush();
   assert.equal(writes.length, 0);
-  assert.equal($('letter-chip').hidden, true);
-  assert.equal(letterReadable(), false);
+  assert.ok(!lettered('a') && !lettered('b'));
 });
 
 test('the first check shows a letter already there at once, and writes nothing', ctx => {
-  const { check, $ } = page(ctx, {
-    now: d(2027, 1, 2, 10),
+  const { check } = page(ctx, {
+    now: d(2027, 3, 2, 10),
     letters: [{ year: 2026, friend: 'b', text: 'Hi', answer: null, at: 1 }],
   });
-  // As index.html has it before the first check.
-  $('letter-chip').hidden = true;
   check();
-  assert.equal($('letter-chip').hidden, false);
+  assert.ok(lettered('b'), 'unread in March too: it stays as the conversation does');
   assert.equal(writes.length, 0);
 });
 
-test('the chip opens the letter until January 15', async ctx => {
-  const letters = [{ year: 2026, friend: 'b', text: 'Hi', answer: null, at: 1 }];
-  const { check, $ } = page(ctx, { now: d(2027, 1, 15, 23), letters });
+test('opening the writer\u2019s conversation reads the letter, and it stays read after a restart', ctx => {
+  const { check } = page(ctx, {
+    letters: [{ year: 2026, friend: 'b', text: 'Hi', answer: null, at: 7 }],
+  });
   check();
-  assert.equal($('letter-chip').hidden, false);
-  ctx.mock.timers.setTime(new Date(2027, 0, 16, 0, 1).getTime());
-  check();
-  assert.equal($('letter-chip').hidden, true);
-  assert.equal(letterReadable(), false);
+  assert.ok(lettered('b'));
+  markLetterRead('a');
+  assert.ok(lettered('b'), 'another friend\u2019s conversation reads nothing');
+  markLetterRead('b');
+  assert.ok(!lettered('b'));
+  assert.ok(!state.views.get('b').label.classList.contains('lettered'));
+  const again = setupLetters({ talk() {} });
+  again();
+  assert.ok(!lettered('b'));
 });
 
 test('nothing while the window is hidden, or with no friends', async ctx => {
-  let { check, $ } = page(ctx);
+  let { check } = page(ctx);
   document.hidden = true;
   check();
   check();
   await flush();
   assert.equal(writes.length, 0, 'hidden');
   document.hidden = false;
-  ({ check, $ } = page(ctx, { pets: [] }));
+  ({ check } = page(ctx, { pets: [] }));
   check();
   check();
   await flush();
   assert.equal(writes.length, 0, 'no friends');
-  assert.equal($('letter-chip').hidden, true);
   // The window the backend hid (visible() from app.js) counts as hidden too.
   friends(ctx);
-  const quiet = setupLetters({ open() {}, visible: () => false });
+  const quiet = setupLetters({ talk() {}, visible: () => false });
   quiet();
   quiet();
   await flush();
   assert.equal(writes.length, 0, 'not seen');
 });
 
-test('with a mailbox the letter waits there, and a press on it opens the letter', async ctx => {
-  const opened = [];
+test('with a mailbox the letter waits there, and a press on it opens the writer\u2019s conversation', async ctx => {
+  const talked = [];
   ctx.after(() => {
     markDecor('mailbox', null);
     setupDecor();
@@ -435,7 +475,8 @@ test('with a mailbox the letter waits there, and a press on it opens the letter'
     setup: () => setupDecor({ press: { mailbox: { take: letterPress } } }),
     before: () => friends(ctx),
   });
-  const check = setupLetters({ open: year => opened.push(year) });
+  for (const pet of PETS) Object.assign(state.views.get(pet.id), friendView(pet));
+  const check = setupLetters({ talk: id => talked.push(id) });
   const mailbox = () => y.shown().find(b => b.dataset.kind === 'mailbox');
   check();
   check();
@@ -451,91 +492,25 @@ test('with a mailbox the letter waits there, and a press on it opens the letter'
     await mailbox().dispatch('pointerup', { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
   };
   await press();
-  assert.deepEqual(opened, [2026]);
+  assert.deepEqual(talked, ['b']);
   assert.ok(
     [...state.views.values()].every(v => !v.target),
     'no friend walks over',
   );
-  state.remember('letter-opened-2026', '1');
-  check();
-  assert.equal(mailbox().dataset.mark, undefined, 'read: the mark goes');
-  await press();
-  assert.deepEqual(opened, [2026, 2026], 'a press still opens it');
   let prevented = false;
   await mailbox().dispatch('keydown', { key: 'Enter', preventDefault: () => (prevented = true) });
-  assert.deepEqual(opened, [2026, 2026, 2026], 'Enter opens it too');
+  assert.deepEqual(talked, ['b', 'b'], 'Enter opens it too');
   assert.ok(prevented);
+  markLetterRead('b');
+  assert.equal(mailbox().dataset.mark, undefined, 'read: the mark goes');
+  assert.equal(letterPress(), false, 'read: a press is the mailbox\u2019s own again');
 });
 
-test('the yard menu offers the letter while one is there to read', async ctx => {
-  const { closeControls, setupControls } = await import('../src/core/controls.js');
-  keepGlobals(ctx, 'innerWidth', 'innerHeight');
-  globalThis.innerWidth = 1000;
-  globalThis.innerHeight = 700;
-  const { nodes } = installDom(ctx);
-  const context = element('div', { id: 'yard-context-menu', hidden: true, rect: { width: 200, height: 160 } });
-  for (const node of [element('div', { id: 'yard' }), element('button', { id: 'compact-launcher' }), context])
-    nodes.set(node.id, node);
-  const row = element('button', { dataset: { contextFor: 'yard', contextAction: 'letter' } });
-  const other = element('button', { dataset: { contextFor: 'yard', contextAction: 'scene' } });
-  context.append(row, other);
-  let readable = false;
-  const opened = [];
-  setupControls({ letterReadable: () => readable, openLetter: () => opened.push('open') });
-  await nodes.get('yard').dispatch('contextmenu', { clientX: 20, clientY: 20 });
-  assert.equal(row.hidden, true);
-  assert.equal(other.hidden, false);
-  closeControls(false);
-  readable = true;
-  await nodes.get('compact-launcher').dispatch('pointerdown');
-  await nodes.get('compact-launcher').dispatch('click');
-  assert.equal(row.hidden, false, 'the small window\u2019s menu too');
-  await context.dispatch('click', { target: row });
-  assert.deepEqual(opened, ['open']);
-});
-
-test('a letter past January 15 has its text cleared by the backend once, and kept after', async ctx => {
-  const letters = [
-    { year: 2025, friend: 'b', text: '', answer: 'more hikes', at: 1 },
-    { year: 2026, friend: 'b', text: 'Hi', answer: 'camping', at: 2 },
-  ];
-  const { check } = page(ctx, { now: d(2027, 1, 15, 23), letters });
-  check();
-  check();
-  await flush();
-  assert.deepEqual(clears, [], 'still its season');
-  ctx.mock.timers.setTime(new Date(2027, 0, 16, 0, 1).getTime());
-  check();
-  check();
-  await flush();
-  assert.deepEqual(clears, ['2027-01-16']);
-  assert.equal(state.data.letters.find(letter => letter.year === 2026).text, '', 'the page holds the answer');
-  assert.equal(state.data.letters.find(letter => letter.year === 2026).answer, 'camping');
-  check();
-  await flush();
-  assert.deepEqual(clears, ['2027-01-16'], 'nothing left to clear: not asked every minute');
-});
-
-test('the text is cleared while the window is hidden too, and nothing else happens', async ctx => {
-  const { check } = page(ctx, {
-    now: d(2027, 3, 1, 9),
-    letters: [{ year: 2026, friend: 'b', text: 'Hi', answer: null, at: 1 }],
-  });
-  const doc = document;
-  doc.hidden = true;
-  // Put back even when an assertion fails (the fake document goes when the test ends anyway).
-  ctx.after(() => (doc.hidden = false));
-  check();
-  await flush();
-  assert.deepEqual(clears, ['2027-03-01']);
-  assert.equal(writes.length, 0);
-});
-
-test('a letter that comes while the window hid is not said, and its ways in still lead to it', async ctx => {
-  const { $ } = page(ctx);
+test('a letter that comes while the window hid is not said, and its tag still leads to it', async ctx => {
+  page(ctx);
   let seen = true,
     done;
-  const check = setupLetters({ open() {}, visible: () => seen });
+  const check = setupLetters({ talk() {}, visible: () => seen });
   check();
   writing = (...args) => new Promise(resolve => (done = () => resolve(write(...args))));
   check();
@@ -544,7 +519,7 @@ test('a letter that comes while the window hid is not said, and its ways in stil
   await flush();
   assert.equal(state.data.letters.length, 1, 'kept');
   assert.equal(bubbleOf('b').hidden, true, 'nobody there to hear it');
-  assert.equal($('letter-chip').hidden, false);
+  assert.ok(lettered('b'));
 });
 
 test('a failure after the letter came is not left unhandled, and the check goes on', async ctx => {
@@ -566,176 +541,85 @@ test('a failure after the letter came is not left unhandled, and the check goes 
   assert.equal(writes.length, 1, 'not busy for good, and not asked again');
 });
 
-// In the New Year. The card is the real one (card.js); its words are read from its two lines.
-function newYear(ctx, { now = d(2027, 1, 2, 9), answer = 'Go camping <b>more</b>', friend = 'a', ...rest } = {}) {
-  const letters = [{ year: 2026, friend, text: 'hi', answer, at: 1 }];
-  const opened = page(ctx, { now, letters, ...rest });
-  const card = opened.$('catch-card'),
-    title = element('strong'),
-    detail = element('small'),
-    cheering = element('small');
-  const slots = { strong: title, small: detail, '.catch-new': cheering };
-  // Hidden as index.html has it; its slots are the three lines read below.
-  Object.assign(card, { hidden: true, querySelector: selector => slots[selector] ?? element() });
-  return { ...opened, card, title, detail, cheering };
+// In the New Year: the writer cheers in a bubble, and its conversation gains the quote and cheer.
+function newYear(ctx, { now = d(2027, 1, 2, 9), answer = 'Go camping', friend = 'a', ...rest } = {}) {
+  return page(ctx, { now, letters: [{ year: 2026, friend, text: 'hi', answer, at: 1 }], ...rest });
 }
+const backLine = answer => `${t('letter.back_quote', { answer })}\n${t('letter.back_cheer')}`;
 
-test('on the first day open in the New Year the friend quotes the answer and cheers', async ctx => {
-  const { check, card, title, detail, cheering } = newYear(ctx);
+test('on the first day open in the New Year the friend cheers, and its conversation quotes the answer', async ctx => {
+  const { check } = newYear(ctx);
   check();
-  assert.equal(card.hidden, true, 'the first check only arms');
+  assert.equal(bubbleOf('a').hidden, true, 'the first check only arms');
   check();
   await flush();
-  assert.equal(card.hidden, false);
-  assert.equal(title.textContent, t('letter.back_title', { name: 'Mochi' }));
-  assert.equal(detail.textContent, t('letter.back_quote', { answer: 'Go camping <b>more</b>' }), 'plain text');
-  // A line of its own, so a long answer shortened to four lines (play.css) never hides it.
-  assert.equal(cheering.textContent, t('letter.back_cheer'));
   assert.ok(list('letter.back_bubble').includes(bubbleOf('a').textContent));
   assert.equal(state.views.get('a').pose, 'jump');
-  assert.deepEqual(backs, [2026], 'kept once it showed');
+  assert.deepEqual(backs, [2026], 'kept once it was said');
   assert.equal(state.data.letters[0].back, true);
-  card.hidden = true;
+  assert.equal(letterEntries(state.data.letters, 'a').at(-1).content, backLine('Go camping'));
+  bubbleOf('a').hidden = true;
   check();
   await flush();
-  assert.equal(card.hidden, true, 'once');
+  assert.equal(bubbleOf('a').hidden, true, 'once');
   // The next start: the backend kept it.
-  const again = setupLetters({ open() {} });
+  const again = setupLetters({ talk() {} });
   again();
   again();
   await flush();
-  assert.equal(card.hidden, true, 'not after a restart either');
+  assert.equal(bubbleOf('a').hidden, true, 'not after a restart either');
   assert.deepEqual(backs, [2026]);
   assert.equal(writes.length, 0);
 });
 
-test('a friend that left: the closest one brings it back', async ctx => {
-  const { check, title } = newYear(ctx, {
-    friend: 'gone',
-    pets: [
-      { id: 'a', name: 'Mochi', size: 96 },
-      { id: 'b', name: 'Daisy', size: 96 },
-    ],
-    bonds: { a: { points: 0 }, b: { points: 50 } },
-  });
+test('no answer, no cheer', async ctx => {
+  const { check } = newYear(ctx, { now: d(2027, 1, 1, 0), answer: null });
   check();
   check();
   await flush();
-  assert.equal(title.textContent, t('letter.back_title', { name: 'Daisy' }));
-  assert.ok(list('letter.back_bubble').includes(bubbleOf('b').textContent));
-});
-
-test('no answer, no cheer, and the letter still opens until January 15', async ctx => {
-  const { check, card, $ } = newYear(ctx, { now: d(2027, 1, 1, 0), answer: null });
-  check();
-  check();
-  await flush();
-  assert.equal(card.hidden, true);
-  assert.equal($('letter-chip').hidden, false);
+  assert.equal(bubbleOf('a').hidden, true);
   assert.deepEqual(backs, []);
-  ctx.mock.timers.setTime(new Date(2027, 0, 16, 0, 1).getTime());
-  check();
-  check();
-  await flush();
-  assert.equal($('letter-chip').hidden, true);
-  assert.equal(card.hidden, true);
 });
 
-test('no cheer while the window is hidden, or with no friends', async ctx => {
-  let { check, card } = newYear(ctx);
+test('no cheer while the window is hidden, or with the writer gone', async ctx => {
+  let { check } = newYear(ctx);
   const doc = document;
   doc.hidden = true;
   ctx.after(() => (doc.hidden = false));
   check();
   check();
   await flush();
-  assert.equal(card.hidden, true, 'hidden');
+  assert.equal(bubbleOf('a').hidden, true, 'hidden');
   doc.hidden = false;
-  ({ check, card } = newYear(ctx, { pets: [] }));
+  ({ check } = newYear(ctx, { friend: 'gone' }));
   check();
   check();
   await flush();
-  assert.equal(card.hidden, true, 'no friends');
+  assert.ok(
+    [...state.views.values()].every(v => v.bubble.hidden),
+    'nobody else speaks for it',
+  );
   assert.deepEqual(backs, []);
 });
 
-test('a card that gave way in the queue is not kept as brought back, and comes once a run', async ctx => {
-  newYear(ctx);
-  const cards = [];
-  // A card queue that drops the card: shown() never comes.
-  const check = setupLetters({ open() {}, card: (...args) => cards.push(args) });
-  check();
-  check();
-  check();
-  await flush();
-  assert.equal(cards.length, 1, 'asked for once this run');
-  assert.equal(bubbleOf('a').hidden, true, 'the cheer comes with the card');
-  assert.deepEqual(backs, [], 'never shown: not kept');
-  assert.equal(state.data.letters[0].back, undefined);
-  // The next start brings it again.
-  const next = setupLetters({ open() {}, card: (...args) => cards.push(args) });
-  next();
-  next();
-  await flush();
-  assert.equal(cards.length, 2);
-});
-
-test('a card shown to a window hidden meanwhile is not kept, and one not kept is tried again', async ctx => {
-  newYear(ctx);
-  const cards = [];
-  let seen = true;
-  const check = setupLetters({ open() {}, visible: () => seen, card: (...args) => cards.push(args) });
-  check();
-  check();
-  seen = false;
-  cards[0][5]();
-  await flush();
-  assert.deepEqual(backs, [], 'nobody saw it');
-  assert.equal(bubbleOf('a').hidden, true, 'nor heard it');
-  seen = true;
-  check();
-  assert.equal(cards.length, 1, 'not again this run');
-  // Keeping it failed: the next check shows it again and asks again.
-  const retry = setupLetters({ open() {}, card: (...args) => cards.push(args) });
-  bringing = () => ({ ok: false, error: 'Could not save.' });
-  retry();
-  retry();
-  cards[1][5]();
-  await flush();
-  assert.deepEqual(backs, [2026]);
-  assert.equal(state.data.letters[0].back, undefined);
-  retry();
-  assert.equal(cards.length, 3, 'tried again');
-  bringing = () => ({ ok: true, data: null });
-  cards[2][5]();
-  await flush();
-  assert.deepEqual(backs, [2026, 2026]);
-  assert.equal(state.data.letters[0].back, true);
-  retry();
-  assert.equal(cards.length, 3);
-});
-
-test('a save that keeps failing is tried again once a run, so the card never comes every minute', async ctx => {
-  newYear(ctx);
-  const cards = [];
-  const check = setupLetters({ open() {}, card: (...args) => cards.push(args) });
+test('a save that keeps failing is tried again once a run, so the cheer never comes every minute', async ctx => {
+  const { check } = newYear(ctx);
   bringing = () => ({ ok: false, error: 'Could not save.' });
   check();
   check();
-  cards[0][5]();
   await flush();
   check();
-  assert.equal(cards.length, 2, 'tried again once');
-  cards[1][5]();
   await flush();
+  assert.deepEqual(backs, [2026, 2026], 'tried again once');
   check();
   check();
-  assert.equal(cards.length, 2, 'not a third time this run');
-  assert.deepEqual(backs, [2026, 2026]);
+  await flush();
+  assert.deepEqual(backs, [2026, 2026], 'not a third time this run');
+  assert.equal(state.data.letters[0].back, undefined);
 });
 
 test('an answer written from January 1 to 7 counts as brought back, so no cheer follows', async ctx => {
-  const { check, card } = newYear(ctx, { answer: null });
+  const { check } = newYear(ctx, { answer: null });
   check();
   check();
   await flush();
@@ -745,7 +629,7 @@ test('an answer written from January 1 to 7 counts as brought back, so no cheer 
   assert.equal(state.data.letters[0].back, true);
   check();
   await flush();
-  assert.equal(card.hidden, true, 'no "remembered your answer" a minute after writing it');
+  assert.equal(bubbleOf('a').hidden, true, 'no "remembered your answer" a minute after writing it');
   assert.deepEqual(backs, [2026], 'asked once');
 });
 
@@ -756,20 +640,18 @@ test('an answer written in December is not brought back, and one for another yea
   assert.deepEqual(backs, []);
 });
 
-test('across midnight into the New Year: writing ends, the letter stays readable, the answer comes back once', async ctx => {
-  const { check, card, $ } = newYear(ctx, { now: d(2026, 12, 31, 23, 59), answer: 'Go camping' });
+test('across midnight into the New Year: writing ends and the answer comes back once', async ctx => {
+  const { check } = newYear(ctx, { now: d(2026, 12, 31, 23, 59), answer: 'Go camping' });
   check();
   check();
   await flush();
-  assert.equal(card.hidden, true, 'December: nothing to bring back');
-  assert.equal($('letter-chip').hidden, false, 'readable on December 31');
+  assert.equal(bubbleOf('a').hidden, true, 'December: nothing to bring back');
   assert.deepEqual(backs, []);
   assert.equal(writes.length, 0, 'this year already has its letter');
   ctx.mock.timers.setTime(new Date(2027, 0, 1, 0, 1).getTime());
   check();
   await flush();
-  assert.equal($('letter-chip').hidden, false, 'still readable on January 1');
-  assert.equal(card.hidden, false);
+  assert.ok(list('letter.back_bubble').includes(bubbleOf('a').textContent));
   assert.deepEqual(backs, [2026], 'the answer comes back once');
   assert.equal(writes.length, 0, 'no new letter for 2027 in January');
   check();

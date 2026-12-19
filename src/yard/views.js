@@ -451,6 +451,19 @@ function mirror(v) {
   // A friend picked from the Friend tab's list stands still: its label comes first here, not in place().
   if (v.z !== undefined) stackLabel(v);
 }
+// The friend whose year-end letter waits to be read (letter.js syncLetter): its tag shows, with an
+// envelope, until its conversation opens.
+let lettered = null;
+/** Marks `id`'s tag with the envelope, and no other; null marks none. */
+export function setLettered(id) {
+  lettered = id;
+  for (const [friend, v] of views) {
+    if (!v.button || v.button.classList.contains('lettered') === (friend === id)) continue;
+    v.button.classList.toggle('lettered', friend === id);
+    // At once, not at the observer's turn: the letter's lines are drawn in the same task.
+    mirror(v);
+  }
+}
 function createView(p) {
   const button = newButton('yard-pet');
   button.dataset.id = p.id;
@@ -461,15 +474,18 @@ function createView(p) {
     thinking = document.createElement('span');
   tag.className = 'pet-tag';
   const talkMark = document.createElement('span'),
+    letterMark = document.createElement('span'),
     tagName = document.createElement('span'),
     agents = document.createElement('small');
   talkMark.className = 'tag-talk';
   talkMark.append(icon('chat'));
+  // The painted envelope the mailbox wears (friends.css), shown while a letter waits.
+  letterMark.className = 'tag-letter';
   tagName.className = 'tag-name';
   // A friend's coding agents are a small plug after its name, not a tool's name on a pet's tag.
   agents.append(icon('plug'));
   agents.hidden = true;
-  tag.append(talkMark, tagName, dot, agents);
+  tag.append(talkMark, letterMark, tagName, dot, agents);
   dot.className = 'pet-state-dot';
   bubble.className = 'yard-bubble';
   bubble.hidden = true;
@@ -695,6 +711,7 @@ function labelView(v, p) {
   // An agent waiting for the person or stopped by an error shows the friend's tag, dot and all,
   // which the yard otherwise keeps hidden until it is wanted (friends.css).
   v.button.classList.toggle('calling', state === 'waiting' || state === 'error');
+  v.button.classList.toggle('lettered', p.id === lettered);
   if (state === 'done' && v.dot.dataset.state && v.dot.dataset.state !== 'done') effect(v, 'spark');
   put(v.dot, 'hidden', state === 'idle');
   put(v.dot.dataset, 'state', state);

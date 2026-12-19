@@ -262,13 +262,15 @@
 }
 /* The yard shows friends, not labels: the tag comes under the pointer or the keyboard, while it
    answers in a chat (views.js bubble `named`) or thinks, when its agent waits for the person or
-   failed (views.js `calling`), and on the tagger in a game, where it says who is it. An everyday
+   failed (views.js `calling`), while its year-end letter waits to be read (`lettered`), and on the
+   tagger in a game, where it says who is it. An everyday
    line (chatter, the weather, a memory) leaves it hidden: its bubble is over the friend. */
 .pet-label.pointing .pet-tag,
 .pet-label.focused .pet-tag,
 .pet-label.thinking .pet-tag,
 .yard-bubble.named:not([hidden]) ~ .pet-tag,
 .pet-label.calling .pet-tag,
+.pet-label.lettered .pet-tag,
 .pet-label.tagger .pet-tag,
 .pet-tag:hover {
   visibility: visible;
@@ -346,6 +348,18 @@
 }
 .yard.aiming .pet-tag {
   cursor: inherit;
+}
+/* A year-end letter waiting to be read (letter.js): the painted envelope the mailbox wears
+   (garden.css), before the name, until the friend's conversation opens. */
+.tag-letter {
+  display: none;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: url("../art/ui/letter.webp") center / contain no-repeat;
+}
+.pet-label.lettered .tag-letter {
+  display: inline-block;
 }
 /* the agents that report to this friend: a small plug after the name (views.js) */
 .pet-tag small {

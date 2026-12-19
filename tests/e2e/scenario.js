@@ -255,13 +255,15 @@
           ? 'kept'
           : 'err:' + JSON.stringify(answered).slice(0, 90)),
     );
-    await playPets.deleteLetter(pageYear);
-    const deletedLetter = (await playPets.bootstrap()).data.letters.find(l => l.year === pageYear);
+    // The letter is part of its writer's conversation: clearing it clears the letter and its answer, and the year
+    // stays so it is not written again.
+    const cleared = await playPets.clearChat(keptAnswer?.friend || p1.data.id);
+    const clearedLetter = (await playPets.bootstrap()).data.letters.find(l => l.year === pageYear);
     await L(
-      'letterDelete=' +
-        (deletedLetter && deletedLetter.text === '' && deletedLetter.answer === null
+      'letterClear=' +
+        (cleared.ok && clearedLetter && clearedLetter.text === '' && clearedLetter.answer === null
           ? 'year-only'
-          : 'err:' + JSON.stringify(deletedLetter).slice(0, 90)),
+          : 'err:' + JSON.stringify([cleared, clearedLetter]).slice(0, 90)),
     );
     const save = await must(
       'saveProvider',
@@ -288,8 +290,8 @@
           ? 'same-letter'
           : 'err:' + JSON.stringify(letterAgain).slice(0, 90)),
     );
-    // Put away again, so no chip or envelope in the yard outlasts the check.
-    await playPets.deleteLetter(otherYear);
+    // Cleared with the conversation, so no envelope on the name tag or the mailbox outlasts the check.
+    await playPets.clearChat(p1.data.id);
     const agentState =
       (await until(
         async () => (await playPets.bootstrap()).data.statuses[p1.data.id]?.state === 'working' && 'working',

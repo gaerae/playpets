@@ -400,7 +400,6 @@ const CORNER_CLOSES = [
   'close-import',
   'close-dialog',
   'close-decorating',
-  'letter-close',
   'confirm-close',
 ];
 test('every Close is one component: a bare × at one size', async () => {

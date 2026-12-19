@@ -319,11 +319,11 @@ While the cherry blossom festival is on, friends gather under a cherry tree you 
 
 On the first day you open PlayPets from December 15 to 31, the friend you're closest to writes you a letter about your year together: what you found for the album, a tree you grew, how close you've become and how long you've known each other. It asks how your year went and what you'd like to do next year.
 
-- With a mailbox in the yard, the letter waits there; otherwise the friend tells you. The **Letter** chip beside the place name in the dock and the yard's right-click menu open it until January 15.
-- Write back in up to 200 characters, or skip it.
-- On the first day you open PlayPets from January 1 to 15, a friend brings your answer back and cheers you on, and next December's letter looks back on it.
+- The letter comes as a message at the top of that friend's conversation. With a mailbox in the yard it waits there; otherwise the friend tells you, and clicking its bubble opens the conversation. Its name tag shows an envelope until you read it.
+- Press **Write back** under the letter to answer in up to 200 characters, or skip it. Without an AI connection, the message box is ready for your answer, and the friend thanks you.
+- On the first day you open PlayPets from January 1 to 15, the friend cheers you on and quotes your answer in its conversation, and next December's letter looks back on it.
 - A friend with an AI connection writes in its own words, and that AI reads your answer when it writes next year's letter.
-- Letters and answers are kept on this computer; the trash button on the letter card deletes them.
+- Letters and answers are kept on this computer and stay in the conversation; **Clear chat** clears them.
 
 ## Closeness <Since v="0.1.0" /> {#closeness}
 

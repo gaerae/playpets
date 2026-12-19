@@ -139,8 +139,6 @@ export function setupControls({
   sizeIndex = () => null,
   resizeThing = async () => true,
   closeness = () => 0,
-  letterReadable = () => false,
-  openLetter = () => {},
   thingMenuOpened = () => {},
 } = {}) {
   surfaces = [];
@@ -242,12 +240,7 @@ export function setupControls({
     const row = action =>
       [...context.querySelectorAll('[data-context-action]')].find(item => item.dataset.contextAction === action);
     const digHere = () => row('dig-here');
-    // The scenery's menu offers the year-end letter while there is one to read (letter.js).
-    const showYard = () => {
-      show('yard');
-      const letter = row('letter');
-      if (letter) letter.hidden = !letterReadable();
-    };
+    const showYard = () => show('yard');
     // What a gift's, a flower's or a planted tree's menu is about, in the garden's own list.
     const ownList = forWhat =>
       ({ decor: data.garden?.decor, plant: data.garden?.plants, tree: data.garden?.trees })[forWhat];
@@ -495,7 +488,6 @@ export function setupControls({
       else if (action === 'fit') $('window-fit').click();
       else if (action === 'menu') showControls?.();
       else if (action === 'dig-here') digAt(point.x, point.y);
-      else if (action === 'letter') openLetter();
       else if (action === 'talk') openChat(friend);
       else if (action === 'play-friend') openPlay();
       else if (action === 'dig-friend') digWith(friend);

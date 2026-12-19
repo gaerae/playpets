@@ -321,7 +321,7 @@ What each arrow in the diagram carries, path by path.
 | Discoveries and trees | `dig`, `plantTree`, `moveTree`, `removeTree`, `growTrees` |
 | The album | `catch`, `bloomed`, `foundSecret`, `followTracks`, `gatherShoot` |
 | A friend's wish | `makeWish`, `grantWish`, `letGoWish`, `hideWish` |
-| Year-end letters | `writeLetter`, `answerLetter`, `deleteLetter`, `letterBack`, `clearLetters` |
+| Year-end letters | `writeLetter`, `answerLetter`, `letterBack` (a letter is cleared with its conversation, `clearChat`) |
 | Winter and the Christmas tree | `answerWinter`, `endWinter`, `hangOrnament`, `takeDownOrnament`, `buildSnowman`, `dressDecor` |
 | Taking finds out of the album | `takeOut`, `takeOutFlower`, `takeOutFind`, `takeOutTree`, `albumOnDesktop` |
 | Closeness | `befriend` |

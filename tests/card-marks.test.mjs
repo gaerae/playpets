@@ -86,14 +86,12 @@ test('a card whose caller keeps its words keeps them in view; other cards do not
   assert.equal(node.classList.contains('keep-detail'), false);
 });
 
-// A fish's size, a bug's count and a letter's quote are what their card is about: each caller says
-// so, so a large window does not tuck them away until hovered (shell.css).
-test('the fish, bug and letter-back cards keep their words', async () => {
+// A fish's size and a bug's count are what their card is about: each caller says so, so a large
+// window does not tuck them away until hovered (shell.css).
+test('the fish and bug cards keep their words', async () => {
   const catchJs = await source('catch.js');
   assert.match(catchJs, /showCard\(fishSvg[^;]*'fish',\s*null,\s*\{[^}]*keep:\s*true/);
   assert.match(catchJs, /showCard\(bugSvg[^;]*'bug',\s*null,\s*\{[^}]*keep:\s*true/);
-  const letter = await source('letter.js');
-  assert.match(letter, /t\('letter\.back_quote'[\s\S]*?\{\s*keep:\s*true\s*\}/);
 });
 
 // A packet and Santa's sack have no album page of their own: how many came and where they wait is
