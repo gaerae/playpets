@@ -34,6 +34,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Fixed
 
+- On the desktop, a flower in bloom no longer takes clicks in a see-through strip above its head: its window is as tall as its drawing.
 - Escape on the day's wish card closes only the card and puts the keyboard back on its tag; in full screen it also left full screen. Escape while typing Korean, Japanese or Chinese no longer folds the AI form or closes a menu or the side panel.
 - A notice with Undo stays while the keyboard is on it, as long as that lasts; it went away after a few seconds even with Undo focused.
 - Every Close says "Close" under the pointer, and the controls panel's Close says "Close" like the others instead of "Close panel". A friend's name tag shows a speech bubble when you can click it to talk, as the desktop's Talk does, instead of a sparkle.

@@ -92,3 +92,29 @@ test('a flower or a tree out on the desktop is drawn at the size chosen for it',
   const young = growingLook(growing(small, 't'), 'autumn', Date.now());
   assert.deepEqual([young.width, young.height], [18, 20], '35 × 40 at 0.5');
 });
+
+// The backend sizes each desktop window from these two boxes (items.rs); a drawing shorter than
+// its window leaves a strip that still takes the desktop's clicks.
+test('the desktop sizes a flower by the drawings it really wears: a bud’s and a bloom’s', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const rust = await readFile('src-tauri/src/desktop/items.rs', 'utf8');
+  const box = name =>
+    rust
+      .match(new RegExp(`const ${name}: \\(f64, f64\\) = \\(([\\d.]+), ([\\d.]+)\\);`))
+      .slice(1)
+      .map(Number);
+  const view = async art =>
+    (await readFile(`src/art/${art}`, 'utf8'))
+      .match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)
+      .slice(1)
+      .map(n => Number(n) * 1.25);
+  const catalog = JSON.parse(await readFile('src/content/catalog.json', 'utf8'));
+  for (const stage of catalog.garden.stages.filter(s => s.art))
+    assert.deepEqual(await view(stage.art), box('PLANT_BOX'), stage.art);
+  for (const flower of catalog.flowers)
+    assert.deepEqual(
+      await view(flower.art),
+      (flower.size ?? box('BLOOM_ART')).map(n => n * 1.25),
+      flower.art,
+    );
+});

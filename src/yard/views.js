@@ -48,6 +48,7 @@ import {
 } from './field.js';
 import { hint } from './hint.js';
 import { beginDrag, dragPoint, endDrag } from './props.js';
+import { followThingMore } from './thing-more.js';
 import { release, rest, stay } from './trips.js';
 import { friendAt, friendGone } from './veil.js';
 
@@ -357,7 +358,8 @@ export function clearAllOfDock() {
 /** Sets the friend's body and label where it stands (v.x, v.y). With `glide`, the frame loop's own
  * step of a walk or a parade, it glides there (GLIDE_MS); anything else puts it there at once. */
 export function place(v, { glide = false } = {}) {
-  const { w, h, top, left } = geometry(v.pet, v.x);
+  const { w, h, top, left } = geometry(v.pet, v.x),
+    was = [v.px, v.py];
   v.px = left + v.x * w;
   v.py = top + v.y * h;
   // The body goes by translate, so its depth (scale, below) shrinks it about its feet and not its
@@ -365,6 +367,7 @@ export function place(v, { glide = false } = {}) {
   // the pointer, and with reduced motion nothing glides.
   const ms = glide && !v.drag && !reduced.matches ? GLIDE_MS : 0;
   moveTo(v.button, 'translate', [v.px, v.py], ms);
+  if (was[0] != null) followThingMore(v.button, v.px - was[0], v.py - was[1], ms);
   // Nearer the bottom is nearer the viewer: drawn on top, in front of what stands behind it. By
   // its feet, as the garden's plants and gifts in the same layer are (depthAt). Written only when
   // it changes: this runs every frame a friend moves.

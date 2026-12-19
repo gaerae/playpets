@@ -115,3 +115,23 @@ test('the ⋯ is one quiet icon button with its name in every language', async (
   const app = await readFile('src/app.js', 'utf8');
   assert.match(app, /setupThingMore\(/);
 });
+
+// A friend keeps walking while it is pointed at; the ⋯ goes along by each step it takes.
+test('the ⋯ on a walking friend goes along with it, and only with the thing it is on', async t => {
+  const { followThingMore, setupThingMore } = await import('../src/yard/thing-more.js');
+  const { yard, more, gift } = fixture(t);
+  setupThingMore();
+  yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
+  followThingMore(gift, 10, -4);
+  followThingMore(gift, 5, 0);
+  assert.equal(more.style.translate, '15px -4px');
+  followThingMore(element('button'), 50, 50);
+  assert.equal(more.style.translate, '15px -4px', 'another friend’s step moves nothing');
+  yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
+  assert.equal(more.style.translate, '0px 0px', 'shown again, it starts from the corner');
+});
+
+test('a friend’s step tells the ⋯ how far it went', async () => {
+  const views = await readFile('src/yard/views.js', 'utf8');
+  assert.match(views, /followThingMore\(v\.button, v\.px - was\[0\], v\.py - was\[1\], ms\)/);
+});

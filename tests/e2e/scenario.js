@@ -352,10 +352,26 @@
     await until(() => performance.now() - lastChange > 1000, 8000);
     stopQuiet();
     const quietState = (await playPets.bootstrap()).data;
-    const differs = next =>
-      Object.keys({ ...quietState, ...next })
-        .filter(key => JSON.stringify(quietState[key]) !== JSON.stringify(next[key]))
-        .join('+');
+    // windowShown is the starting state's alone (commands.rs bootstrap); within the garden, the
+    // list and the ids that changed.
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+      differs = next =>
+        Object.keys({ ...quietState, ...next })
+          .filter(key => key !== 'windowShown' && !same(quietState[key], next[key]))
+          .map(key =>
+            key !== 'garden'
+              ? key
+              : 'garden:' +
+                Object.keys({ ...quietState.garden, ...next.garden })
+                  .filter(list => !same(quietState.garden?.[list], next.garden?.[list]))
+                  .map(list => {
+                    const was = new Map((quietState.garden?.[list] || []).map(i => [i?.id, i]));
+                    const ids = (next.garden?.[list] || []).filter(i => !same(was.get(i?.id), i)).map(i => i?.id);
+                    return `${list}[${ids.join('/')}]`;
+                  })
+                  .join(','),
+          )
+          .join('+');
     const pushes = [],
       stopChanges = playPets.onChange(next => pushes.push('change(' + differs(next) + ')')),
       stopBusy = playPets.onEvent(e => {

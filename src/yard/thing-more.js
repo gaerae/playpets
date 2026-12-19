@@ -5,6 +5,7 @@
 
 import { clamp } from '../core/math.js';
 import { $, aiming, game } from '../core/state.js';
+import { moveTo } from '../core/ticker.js';
 
 const THINGS = '.yard-pet, .decor, .plant, .planted-tree';
 // How far the button reaches past the thing's right edge and above its top.
@@ -14,11 +15,18 @@ const OUT = 8,
 // see-through gap, which takes no pointer.
 const LINGER = 400;
 
-let hide = () => {};
+let hide = () => {},
+  follow = () => {};
 
 /** Takes the ⋯ away: it stood at a thing's box, which a new frame moves (app.js refit). */
 export function hideThingMore() {
   hide();
+}
+
+/** Moves the ⋯ by a step `thing` took (`dx`, `dy`, gliding over `ms` as it does), when it is on it:
+ * a friend keeps walking while it is pointed at (views.js place). */
+export function followThingMore(thing, dx, dy, ms = 0) {
+  follow(thing, dx, dy, ms);
 }
 
 /** Wires the ⋯ once, from the yard's entry point. `busy` says when the yard's things take no menu. */
@@ -29,7 +37,8 @@ export function setupThingMore({ busy = () => aiming || game } = {}) {
   let thing = null,
     held = false,
     linger = 0,
-    reached = false;
+    reached = false,
+    shift = [0, 0];
   hide = () => {
     clearTimeout(linger);
     more.hidden = true;
@@ -49,6 +58,13 @@ export function setupThingMore({ busy = () => aiming || game } = {}) {
       { width, height } = more.getBoundingClientRect();
     more.style.left = `${Math.round(clamp(r.right - width + OUT, 4, innerWidth - width - 4))}px`;
     more.style.top = `${Math.round(clamp(r.top - UP, 4, innerHeight - height - 4))}px`;
+    shift = [0, 0];
+    moveTo(more, 'translate', shift);
+  };
+  follow = (to, dx, dy, ms) => {
+    if (to !== thing || more.hidden) return;
+    shift = [shift[0] + dx, shift[1] + dy];
+    moveTo(more, 'translate', shift, ms);
   };
   const over = (e, sticky) => {
     if (e.target === more || more.contains?.(e.target)) return;
