@@ -454,7 +454,7 @@ import DiscoveryGuide from '../../.vitepress/theme/DiscoveryGuide.vue';
 
 <Shot name="mini-chat" caption="작은 놀이터 창 안에서 대화하고 다시 작업으로 돌아가요." />
 
-### 메뉴와 돌아가기
+### 메뉴와 돌아가기 {#menus-and-getting-back}
 
 | 어디서 | 무엇을 하나요 |
 |---|---|

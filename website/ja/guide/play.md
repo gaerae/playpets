@@ -455,7 +455,7 @@ import DiscoveryGuide from '../../.vitepress/theme/DiscoveryGuide.vue';
 
 <Shot name="mini-chat" caption="小さな庭のウィンドウの中で、作業のそばで会話できます。" />
 
-### メニューと戻り方
+### メニューと戻り方 {#menus-and-getting-back}
 
 | どこで | どうなるか |
 |---|---|

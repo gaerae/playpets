@@ -454,7 +454,7 @@ import DiscoveryGuide from '../../.vitepress/theme/DiscoveryGuide.vue';
 
 <Shot name="mini-chat" caption="对话留在工作旁边的小型乐园窗口内。" />
 
-### 菜单和返回
+### 菜单和返回 {#menus-and-getting-back}
 
 | 在哪里 | 做什么 |
 |---|---|
