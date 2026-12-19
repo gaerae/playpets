@@ -101,3 +101,47 @@ test('an unavailable button does not give', async () => {
   const base = (await readFile('src/styles/base.css', 'utf8')).replace(/\s+/g, ' ');
   assert.match(base, /\):active:not\(:disabled, \[aria-disabled="true"\]\) \{ scale: 0\.96;/);
 });
+
+// A dialog that asks for something opens with the focus on what it asks, as the friend and import
+// dialogs do; left to the browser, the focus lands on the first button, the Close, which then wears
+// its focus ring as the dialog opens.
+test('a form dialog opens with the focus on its first field, not on Close', async () => {
+  for (const [file, id] of [
+    ['src/panel/friend-settings.js', 'pet-dialog'],
+    ['src/panel/invite.js', 'import-dialog'],
+    ['src/panel/connection.js', 'connection-dialog'],
+  ]) {
+    const code = await readFile(file, 'utf8');
+    const at = code.indexOf(`$('${id}').showModal();`);
+    assert.ok(at > 0, file);
+    assert.match(code.slice(at, at + 400), /\.focus/, `${file} focuses a field after opening`);
+  }
+});
+
+// A fold opens with the app's own chevron after its words; the browser's solid triangle before
+// them is a second look for the same thing.
+test('every fold in the page wears the app chevron', async () => {
+  const html = await readFile('src/index.html', 'utf8');
+  for (const [fold] of html.matchAll(/<details[^>]*>\s*<summary[^>]*>.*?<\/summary>/gs))
+    assert.ok(/class="[^"]*\bfold\b/.test(fold) || /data-icon="chevron"/.test(fold), fold.slice(0, 60));
+  const base = (await readFile('src/styles/base.css', 'utf8')).replace(/\s+/g, ' ');
+  assert.match(base, /\.fold > summary \{[^}]*list-style: none/);
+  assert.match(base, /\.fold > summary::after \{[^}]*rotate\(45deg\)/);
+  assert.match(base, /\.fold\[open\] > summary::after \{[^}]*rotate\(225deg\)/);
+});
+
+// A dialog's title says what it is for; a small line over it saying the same again only pushes the
+// fields down (AI connection said "Connect an AI" under "AI connection").
+test('a dialog does not repeat its title in a line above it', async () => {
+  const html = await readFile('src/index.html', 'utf8');
+  assert.doesNotMatch(html, /connection\.eyebrow/);
+  for (const lang of ['ko', 'en', 'ja', 'zh-hans'])
+    assert.doesNotMatch(await readFile(`src/core/strings/${lang}.js`, 'utf8'), /'connection\.eyebrow'/);
+});
+
+// Every group label inside a sheet wears the sprig the dock's sections do, so Settings reads as the
+// same paper as Play and Place & atmosphere.
+test("Settings' group labels wear the dock's sprig", async () => {
+  const css = (await readFile('src/styles/settings.css', 'utf8')).replace(/\s+/g, ' ');
+  assert.match(css, /\.settings-group::before \{[^}]*sprig\.webp/);
+});

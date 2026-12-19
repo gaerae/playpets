@@ -941,7 +941,6 @@ export const strings = {
   'size.m': 'ふつう',
   'size.l': '大きい',
   'size.xl': 'とても大きい',
-  'connection.eyebrow': 'AI接続',
   'connection.settings': 'AI接続の設定',
   'connection.title_new': 'AIを接続する',
   'connection.title_edit': 'AI接続を編集',

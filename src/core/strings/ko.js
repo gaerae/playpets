@@ -905,7 +905,6 @@ export const strings = {
   'size.m': '보통',
   'size.l': '크게',
   'size.xl': '아주 크게',
-  'connection.eyebrow': 'AI 연결',
   'connection.settings': 'AI 연결 설정',
   'connection.title_new': 'AI 연결하기',
   'connection.title_edit': 'AI 연결 수정',

@@ -945,7 +945,6 @@ export const strings = {
   'size.m': 'Medium',
   'size.l': 'Large',
   'size.xl': 'Huge',
-  'connection.eyebrow': 'AI connection',
   'connection.settings': 'AI connection settings',
   'connection.title_new': 'Connect an AI',
   'connection.title_edit': 'Edit AI connection',

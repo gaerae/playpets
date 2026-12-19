@@ -874,7 +874,6 @@ export const strings = {
   'size.m': '中',
   'size.l': '大',
   'size.xl': '非常大',
-  'connection.eyebrow': 'AI 连接',
   'connection.settings': 'AI 连接设置',
   'connection.title_new': '连接 AI',
   'connection.title_edit': '修改 AI 连接',

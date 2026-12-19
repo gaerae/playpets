@@ -273,7 +273,7 @@
           </div>
           <div id="panel-invite" class="panel-body" data-title="invite.title" hidden>
             <section class="shelf-section">
-              <details id="invite-filters" class="invite-filters"><summary><span id="invite-filter-label" data-i18n="invite.filter"></span></summary><div class="section-heading">
+              <details id="invite-filters" class="fold invite-filters"><summary><span id="invite-filter-label" data-i18n="invite.filter"></span></summary><div class="section-heading">
                 <p class="tiny" data-i18n="invite.lead"></p>
 
               </div>
@@ -317,7 +317,7 @@
             <section id="settings-agents" class="settings-section" data-settings-section="agent-link-title" role="region" aria-labelledby="agent-link-title" hidden>
               <h3 id="agent-link-title" class="sr-only" tabindex="-1" data-i18n="settings.agents_tab"></h3>
               <p class="settings-lead" data-i18n="settings.agents_lead"></p>
-              <details class="settings-more"><summary data-i18n="settings.agents_how"></summary><p class="settings-lead" data-i18n="settings.agents_detail"></p></details>
+              <details class="fold settings-more"><summary data-i18n="settings.agents_how"></summary><p class="settings-lead" data-i18n="settings.agents_detail"></p></details>
               <ul id="agents-used" class="link-list">
                 <li class="link-row" data-tool="claude">
                   <div>
@@ -368,7 +368,7 @@
                   <label class="agent-pet"><span id="agent-pet-mcp" data-i18n="settings.agent_pet"></span><select class="language-select" data-agent="mcp" aria-labelledby="agent-pet-mcp agent-name-mcp"></select></label><button id="agent-copy-mcp" type="button" class="button secondary small" data-kind="mcp" data-i18n="settings.copy" aria-labelledby="agent-copy-mcp agent-name-mcp"></button>
                 </li>
               </ul>
-              <details id="agents-more" class="settings-more agents-more"><summary><span id="agents-more-label"></span><small id="agents-more-names"></small></summary><ul id="agents-other" class="link-list"></ul></details>
+              <details id="agents-more" class="fold settings-more agents-more"><summary><span id="agents-more-label"></span><small id="agents-more-names"></small></summary><ul id="agents-other" class="link-list"></ul></details>
               <p class="tiny" data-i18n="settings.privacy"></p>
             </section>
             <section id="settings-about" class="settings-section about" data-settings-section="about-title" role="region" aria-labelledby="about-title" hidden>
@@ -468,7 +468,7 @@
           <button type="button" id="import-folder" class="button text"><span data-icon="folder"></span><span data-i18n="invite.from_folder"></span></button>
           <button type="button" id="import-zip" class="button text"><span data-icon="archive"></span><span data-i18n="invite.from_zip"></span></button>
         </div>
-        <details id="community-discovery" class="community-discovery">
+        <details id="community-discovery" class="fold community-discovery">
           <summary><span data-i18n="invite.discovery"></span><small id="community-count"></small></summary>
           <p class="tiny" data-i18n="invite.browse"></p>
           <p class="tiny" data-i18n="invite.others_made"></p>
@@ -484,7 +484,6 @@
       <form id="connection-form" class="dialog-form">
         <div class="dialog-heading">
           <div>
-            <p class="eyebrow" data-i18n="connection.eyebrow"></p>
             <h2 id="dialog-title" data-i18n="connection.title_new"></h2>
           </div>
           <button type="button" id="close-dialog" class="close-button" data-i18n-aria-label="common.close" data-i18n-title="common.close"><span data-icon="close"></span></button>

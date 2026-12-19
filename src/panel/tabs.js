@@ -32,9 +32,12 @@ function selectSettingsSection(section, focus = false, reread = true) {
   for (const link of links)
     if (link === active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
-  const heading = $(next);
-  const titleKey = active.querySelector('[data-i18n]')?.dataset.i18n || heading?.dataset.i18n;
-  $('panel-title').textContent = t(titleKey || 'tabs.settings');
+  // Beside the list the chosen row already names the section, so the sheet is titled Settings; one
+  // section at a time, its title is the section's.
+  const titleKey = sideBySide()
+    ? 'tabs.settings'
+    : active.querySelector('[data-i18n]')?.dataset.i18n || $(next)?.dataset.i18n || 'tabs.settings';
+  $('panel-title').textContent = t(titleKey);
   // Back from a section always goes to the list of sections, however the section was opened; with
   // the list in view it goes where Back goes from any other panel.
   const back = t(sideBySide() ? 'controls.back' : 'settings.all');

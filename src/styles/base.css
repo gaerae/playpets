@@ -894,3 +894,31 @@ html.pointer-input :is(button, a, input, textarea, select, summary):focus {
     min-width: 44px;
   }
 }
+
+/* A fold (details) opens on its words with the app's chevron after them, never the browser's
+   triangle; the area's own rule sizes the line. */
+.fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 7px;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::after {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.fold[open] > summary::after {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}

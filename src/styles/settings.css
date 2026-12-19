@@ -3,13 +3,13 @@
 .auto-chatter {
   position: relative;
   margin: 6px 0 0;
-  padding: 8px 10px;
+  padding: 8px;
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
   font-size: var(--font-md);
-  align-items: flex-start;
+  align-items: center;
 }
 /* The native checkbox stays focusable without inheriting a full-width field's invisible box. */
 .auto-chatter input[type="checkbox"] {
@@ -27,7 +27,6 @@
 :is(.auto-chatter, .share-all) > .wander-switch {
   order: 1;
   margin-left: auto;
-  margin-top: 1px;
 }
 .auto-chatter small {
   font-weight: 400;
@@ -54,10 +53,10 @@
 .app-row {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8px;
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 8px;
   font-size: var(--font-md);
   color: var(--muted);
 }
@@ -84,34 +83,11 @@
   margin: -4px 0 8px;
 }
 .settings-more > summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 7px;
   width: fit-content;
   min-height: 28px;
   padding: 4px 0;
   font-size: var(--font-sm);
   color: var(--muted);
-  list-style: none;
-}
-.settings-more > summary::-webkit-details-marker {
-  display: none;
-}
-/* The app's chevron after the words, as on the folded rows of Place & atmosphere (caption.css). */
-.settings-more > summary::after {
-  content: "";
-  flex: none;
-  width: 5px;
-  height: 5px;
-  margin-top: -3px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-}
-.settings-more[open] > summary::after {
-  margin-top: 3px;
-  transform: rotate(225deg);
 }
 .settings-more > p {
   margin-top: 2px;
@@ -128,10 +104,17 @@
 .agents-more > summary > small {
   order: 1;
   flex-basis: 100%;
+  min-width: 0;
   margin-top: 2px;
+  overflow: hidden;
   font-size: inherit;
   font-weight: 400;
   line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.agents-more[open] > summary > small {
+  display: none;
 }
 .link-list {
   list-style: none;
@@ -242,10 +225,21 @@
   font-size: var(--font-sm);
 }
 .settings-group {
-  margin: 10px 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 4px;
   font-size: var(--font-sm);
-  font-weight: 650;
+  font-weight: 600;
   color: var(--muted);
+}
+/* The dock's sprig before every group label: Settings is the same paper as Play. */
+.settings-group::before {
+  content: "";
+  width: 22px;
+  height: 14px;
+  flex: none;
+  background: url("../art/ui/sprig.webp") center / contain no-repeat;
 }
 /* The project's pages (the site, releases, the code, privacy, the license) are looked up rarely:
    one row of small links at the foot of About, so the section fits a usual window unscrolled. */

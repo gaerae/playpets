@@ -179,13 +179,15 @@ export function openConnectionDialog(current, onChange = () => {}, { forFriend =
     inline.append($('connection-form'));
     inline.hidden = false;
     for (const id of ['ai-connections', 'ai-add']) if ($(id)) $(id).hidden = true;
-    // With no kind chosen yet the fields wait; the choice of kind comes first.
-    (aiType() ? $('ai-model') : $('connection-form').querySelector('input[name="ai-type"]'))?.focus?.();
+    firstField()?.focus?.();
     return;
   }
   formHome();
   $('connection-dialog').showModal();
+  firstField()?.focus?.();
 }
+// With no kind chosen yet the fields wait; the choice of kind comes first.
+const firstField = () => (aiType() ? $('ai-model') : $('connection-form').querySelector('input[name="ai-type"]'));
 // What the dialog holds, to tell whether anything was typed since it opened.
 const connectionForm = () =>
   [aiType(), ...['ai-model', 'ai-endpoint', 'ai-key'].map(id => $(id).value), $('ai-share-all').checked].join('\n');

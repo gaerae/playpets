@@ -129,7 +129,7 @@ test('atmosphere owns season and sound; Friends & AI owns automatic chat', async
   assert.match(agents, /data-i18n="settings\.agents_lead"/);
   assert.match(
     agents,
-    /<details class="settings-more"><summary data-i18n="settings\.agents_how"><\/summary><p class="settings-lead" data-i18n="settings\.agents_detail"><\/p><\/details>/,
+    /<details class="fold settings-more"><summary data-i18n="settings\.agents_how"><\/summary><p class="settings-lead" data-i18n="settings\.agents_detail"><\/p><\/details>/,
   );
   const general = html.slice(html.indexOf('id="settings-general"'), html.indexOf('id="settings-ai"'));
   assert.doesNotMatch(general, /id="auto-chatter"/);
