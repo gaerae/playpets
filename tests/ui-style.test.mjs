@@ -574,7 +574,7 @@ test("a notice's Close is large enough to touch", async () => {
   const css = await styles();
   assert.match(
     css,
-    /@media ?\(pointer:coarse\)\{\.close-button\{width:44px;height:44px;?\}\.close-button\.quiet\{opacity:1;?\}/,
+    /@media ?\(pointer:coarse\)\{\.close-button\{width:44px;height:44px;?\}\.close-button\.quiet\{width:44px;height:44px;opacity:1;?\}/,
   );
 });
 
@@ -1825,10 +1825,7 @@ test("a menu opened from a control is the yard menu's paper in wood", async () =
     /(?:^|\})\.yard-context-menu>button\{([^}]*)\}/,
   ])
     assert.match(css.match(item)?.[1] || '', /border-radius:var\(--radius-card\)/, String(item));
-  assert.match(
-    css,
-    /\.pop-menu \[role="menuitem"\]:hover:not\(:disabled\),[^{]*\{[^}]*background:var\(--garden-hover\)/,
-  );
+  assert.match(css, /\.pop-menu \[role="menuitem"\]:hover:not\(:disabled\)\{[^}]*background:var\(--garden-hover\)/);
 });
 
 test('the yard takes focus for its keys without the browser ring around the field', async () => {

@@ -318,10 +318,14 @@
   height: 15px;
   color: var(--muted);
 }
-.pop-menu [role="menuitem"]:hover:not(:disabled),
+.pop-menu [role="menuitem"]:hover:not(:disabled) {
+  background: var(--garden-hover);
+}
+/* The keyboard's row is outlined, not only tinted: the tint alone is 1.2:1 on the paper. */
 .pop-menu [role="menuitem"]:focus-visible {
   background: var(--garden-hover);
-  outline: none;
+  outline: var(--focus-ring);
+  outline-offset: -3px;
 }
 .pop-menu [role="menuitem"]:disabled {
   opacity: 0.45;

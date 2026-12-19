@@ -144,7 +144,7 @@
 /* The composer: the message, then a bar with the AI the friend talks with, who joins in, and send. */
 .composer {
   flex: none;
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-panel);
   background: var(--white);
   transition:

@@ -343,7 +343,7 @@
   font-size: var(--font-sm);
 }
 .catch-card .catch-new {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 /* A find's marks beside its name (card.js): New, Rare and a record, paper tags like the album's

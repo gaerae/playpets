@@ -124,3 +124,11 @@ test("a small window keeps the friend's status line while there is height for it
   assert.doesNotMatch(css, /body\.compact \.friend-sub \.status-pill[,{]/);
   assert.match(css, /@media\(max-height:280px\)\{body\.compact \.friend-sub\{display:none/);
 });
+
+// In a small window Place & atmosphere is as tall as what it holds, from the bottom up, as the
+// other dock panels are; filling the window hid the scenery it changes under empty paper.
+test('a small window lets Place & atmosphere end where its controls end', async () => {
+  const css = await readCss('caption');
+  assert.match(css, /body\.compact \.scene-menu\{[^}]*top:auto;[^}]*height:auto/);
+  assert.doesNotMatch(css, /body\.compact \.scene-menu\{[^}]*height:min\(400px/);
+});

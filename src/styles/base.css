@@ -5,6 +5,8 @@
   --paper: #f7f9f8;
   --line: #dfe6e3;
   --accent: #c45237;
+  /* the accent for small words: the accent itself is under 4.5:1 on cream */
+  --accent-ink: #a3422c;
   /* the ink as a shadow or a faint line, by how strong (most box shadows use these) */
   --ink-8: #213e4314;
   --ink-12: #213e431f;
@@ -15,6 +17,8 @@
   --shell: #f7f9f8;
   --panel-surface: #f7f8f3;
   --field-surface: #fffefa;
+  /* a field's edge, 3:1 on its fill (tests/contrast.test.mjs); --line is for dividers */
+  --field-line: #869590;
   /* Every message on the yard (a notice, a card, a banner, the startup notes, the tool strip) has
      one edge and one soft shadow (shell.css, play.css, garden.css). */
   --message-line: var(--garden-rim);
@@ -54,6 +58,7 @@
   --garden-heart: #e0586e;
   /* a field on the paper, and an ink-filled button under the pointer */
   --garden-field: #fffaef;
+  --garden-field-line: #a08560;
   --garden-ink-hover: #654a32;
   /* the paper's ink as a shadow or a faint line, as --ink-8…--ink-20 are the page's */
   --garden-ink-8: #4a352314;
@@ -195,11 +200,13 @@
     --paper: #2a3731;
     --line: #46574b;
     --accent: #efa888;
+    --accent-ink: #efa888;
     --danger: #f2a68d;
     --white: #202c27;
     --shell: #1b2520;
     --panel-surface: #202c27;
     --field-surface: #293a31;
+    --field-line: #7f978b;
     --soft: #384937;
     --focus: #d6c7af;
     --sheet: var(--panel-surface);
@@ -261,6 +268,7 @@
     --garden-honey-shadow: #00000066;
     --garden-heart: #ea7586;
     --garden-field: #46392b;
+    --garden-field-line: #a88a5c;
     --garden-ink-hover: #e6d3b3;
     --garden-ink-8: #00000024;
     --garden-ink-12: #00000033;
@@ -295,6 +303,7 @@ dialog {
   --panel-surface: var(--garden-paper);
   --sheet: var(--garden-paper);
   --field-surface: var(--garden-field);
+  --field-line: var(--garden-field-line);
   --soft: var(--garden-paper-deep);
   /* a switch row lit on hover, a help box: not the page's grey-green */
   --paper: var(--garden-paper-deep);
@@ -572,6 +581,8 @@ button:active:not(:disabled) {
     height: 44px;
   }
   .close-button.quiet {
+    width: 44px;
+    height: 44px;
     opacity: 1;
   }
 }
@@ -582,7 +593,7 @@ button:active:not(:disabled) {
   position: relative;
   display: grid;
   margin: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-control);
   /* the fields' surface, so on the paper a card is the same cream as the box beside it */
   background: var(--field-surface);
@@ -646,12 +657,17 @@ h2 {
 input,
 select,
 textarea {
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   background: var(--field-surface);
   border-radius: var(--radius-control);
   width: 100%;
   padding: 10px 12px;
   font-size: var(--font-md);
+}
+/* The browser's grey placeholder is 2.3:1 on the cream field. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
 }
 input:focus,
 textarea:focus,
@@ -862,8 +878,6 @@ select {
   height: 13px;
 }
 @media (prefers-color-scheme: dark) {
-  input::placeholder,
-  textarea::placeholder,
   .eyebrow {
     color: var(--muted);
   }

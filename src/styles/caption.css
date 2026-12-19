@@ -550,11 +550,14 @@
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
+/* As tall as what it holds, from the bottom up like the other dock panels: filling the window hid
+   the scenery it changes under empty paper. */
 body.compact .scene-menu {
   inset: 8px;
+  top: auto;
   width: auto;
   max-height: calc(100% - 16px);
-  height: calc(100% - 16px);
+  height: auto;
   padding: 8px;
   z-index: 32;
   gap: 4px;
@@ -564,7 +567,6 @@ body.compact .scene-menu {
   body.compact .scene-menu {
     left: auto;
     width: min(var(--dock-panel-width), calc(100% - 16px));
-    height: min(400px, calc(100% - 16px));
   }
 }
 /* The section names are hidden here, so Import and the studio follow the places instead of

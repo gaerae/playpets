@@ -447,12 +447,12 @@ body.compact .toast > span {
   /* its tint sets it apart, rounded as the dock's other parts are */
   border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--accent) 12%, var(--dock-surface));
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
 }
 .yard-dock > .update-pill:hover {
-  background: color-mix(in srgb, var(--accent) 21%, var(--dock-surface));
+  background: color-mix(in srgb, var(--accent) 16%, var(--dock-surface));
 }
 .yard-dock > .caption-main {
   min-width: 0;

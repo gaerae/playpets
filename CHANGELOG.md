@@ -44,6 +44,10 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - At either side of the yard, friends walk round a grown Christmas tree where it is drawn instead of through it, and no longer step round an empty patch of grass beside it.
 
 - Every fold opens with the app's chevron after its words; Invite's search and the community list still showed the browser's triangle. **Connect an AI** opens on its first choice instead of putting a ring on its Close, and no longer says "AI connection" above its own title.
+- Fields, choice cards and the chat box have an edge you can see (3:1 against the paper, in light and dark), and a field's hint text is the muted ink instead of the browser's pale grey. Small red words (the update pill, New on a catch card, the album's stamp) are a deeper red that reads on the cream.
+- After a click, Enter, Escape or a shortcut brings the focus ring back, so the place the focus lands on shows; before, only Tab or an arrow did. A menu row under the keyboard is outlined, not only tinted.
+- The AI connection and friend dialogs' notes (where a key is kept, where a conversation goes) are a size larger; **Send away** keeps its word in a small window, down to the narrowest; a notice's quiet × is the touch size on a touch screen.
+- In a small window **Place & atmosphere** ends where its controls end instead of covering the whole yard it changes.
 ### Website and docs
 
 - The guide's Christmas night says the ribbon and pastel retro trees grow too.

@@ -1236,10 +1236,14 @@
 .tree-menu [role="menuitemradio"][hidden] {
   display: none;
 }
-.tree-menu [role="menuitemradio"]:hover,
+.tree-menu [role="menuitemradio"]:hover {
+  background: var(--garden-hover);
+}
+/* Outlined as well: next to the checked row's fill a tint alone cannot be told apart. */
 .tree-menu [role="menuitemradio"]:focus-visible {
   background: var(--garden-hover);
-  outline: none;
+  outline: var(--focus-ring);
+  outline-offset: -3px;
 }
 .tree-menu [aria-checked="true"] {
   background: var(--control-selected);
