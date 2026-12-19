@@ -18,6 +18,7 @@ import {
   series,
   snapshot,
   storeRows,
+  systemTable,
 } from '../scripts/stats-lib.mjs';
 import { insights, languageSignals, renderChart, renderReadme, summarize } from '../scripts/stats-report.mjs';
 import { fetchStore } from '../scripts/stats-store.mjs';
@@ -101,9 +102,48 @@ test('each release shows its app downloads and how long it was the newest', () =
     '2026-12-17',
   );
   assert.deepEqual(table, [
-    { tag: 'v1.10.3', published: '2026-12-07', downloads: 12, days: 10, perDay: 1.2 },
-    { tag: 'v1.10.2', published: '2026-12-01', downloads: 50, days: 6, perDay: 8.3 },
+    { tag: 'v1.10.3', published: '2026-12-07', downloads: 12, floor: 0, beyondFloor: 12, days: 10, perDay: 1.2 },
+    { tag: 'v1.10.2', published: '2026-12-01', downloads: 50, floor: 0, beyondFloor: 50, days: 6, perDay: 8.3 },
   ]);
+});
+
+// v1.10.2 as GitHub counted it: something fetches every file of a release alike, so the smallest
+// count among its app files comes off each of them before the systems are compared.
+const crawled = () =>
+  release('v1.10.2', {
+    'PlayPets_1.10.2_linux-arm64.AppImage': 6,
+    'PlayPets_1.10.2_linux-arm64.deb': 5,
+    'PlayPets_1.10.2_linux-x64.AppImage': 7,
+    'PlayPets_1.10.2_linux-x64.deb': 4,
+    'PlayPets_1.10.2_macos-universal.app.tar.gz': 8,
+    'PlayPets_1.10.2_macos-universal.dmg': 20,
+    'PlayPets_1.10.2_windows-arm64-setup.exe': 10,
+    'PlayPets_1.10.2_windows-x64-setup.exe': 22,
+    'PlayPets_1.10.2_linux-x64-SYSTEM-SOURCE-PACKAGES.txt': 1,
+    'latest.json': 55,
+  });
+
+test('a crawler that takes every file is taken off before the systems are compared', () => {
+  const [row] = releaseTable([crawled()], '2026-12-07');
+  assert.equal(row.downloads, 74);
+  assert.equal(row.floor, 4);
+  // Seven app files, four each off: Linux's four files no longer outweigh macOS's one.
+  assert.equal(row.beyondFloor, 46);
+  // A day as the newest counts what is left beyond the floor: 46 over six days.
+  assert.equal(releaseTable([crawled()], '2026-12-07')[0].perDay, 7.7);
+  assert.deepEqual(systemTable([crawled()]), [
+    { system: 'macOS', downloads: 20, beyondFloor: 16 },
+    { system: 'Windows x64', downloads: 22, beyondFloor: 18 },
+    { system: 'Windows arm64', downloads: 10, beyondFloor: 6 },
+    { system: 'Linux x64', downloads: 11, beyondFloor: 3 },
+    { system: 'Linux arm64', downloads: 11, beyondFloor: 3 },
+  ]);
+  // A release with only a file or two has no floor to read: the one file may be all people.
+  assert.deepEqual(systemTable([release('v1', { 'P_macos-universal.dmg': 3, 'P_windows-x64-setup.exe': 2 })]), [
+    { system: 'macOS', downloads: 3, beyondFloor: 3 },
+    { system: 'Windows x64', downloads: 2, beyondFloor: 2 },
+  ]);
+  assert.deepEqual(systemTable([]), []);
 });
 
 test('the CSV reads back what it wrote, and a second run on one day replaces that day', () => {
@@ -330,6 +370,7 @@ const sample = () => {
   return {
     days: series(rows),
     releases: releaseTable(releases, '2026-12-17'),
+    systems: systemTable([crawled()]),
     markets: [
       { market: 'US', count: 40 },
       { market: 'TW', count: 20 },
@@ -365,6 +406,9 @@ test('the insights turn the history into the few numbers worth acting on', () =>
   assert.equal(insights({ ...sample(), ratings: { count: 1, average: 1, stars: [1, 0, 0, 0, 0] } }).rating.low, true);
   assert.deepEqual(found.stars, { stars: 4, week: 1, needed: 75, left: 71 });
   assert.equal(found.bestRelease.tag, 'v1.10.2');
+  // Shares of the GitHub downloads left beyond the crawler floor (46): 24 + 16 + 6.
+  assert.deepEqual(found.systems, { windows: 52.2, macos: 34.8, linux: 13 });
+  assert.equal(insights({ ...sample(), systems: [] }).systems, null);
   assert.deepEqual(
     found.languages.map(signal => signal.language),
     ['zh-hant'],
@@ -420,12 +464,19 @@ test('the README gives the totals, both sources, the last days, releases, market
   assert.match(readme, /71 more stars/);
   assert.match(readme, /200 Store page views, 8 installs and 6 people using it/);
   assert.doesNotMatch(readme, /Store page views, \d+(\.\d+)?%/);
+  // The funnel's own acquisitions disagree with the daily report, so its table leaves them out too.
+  assert.match(readme, /\| Page views \| Installs \| Used \|\n\| ---: \| ---: \| ---: \|\n\| 200 \| 8 \| 6 \|/);
   const low = renderReadme({ ...sample(), ratings: { count: 1, average: 1, stars: [1, 0, 0, 0, 0] } });
   assert.match(low, /1 from 1 rating\b/);
   assert.match(low, /Partner Center/);
   assert.match(readme, /\| Microsoft Store \(client\) \| 6 \|/);
   assert.match(readme, /scripts\/stats\.mjs/);
   assert.match(readme, /in-app update/i);
+  // Each system and kind of machine on its own row, raw and beyond the crawler floor.
+  assert.match(readme, /\| System \| Downloads \| Beyond the crawler floor \|/);
+  assert.match(readme, /\| Linux arm64 \| 11 \| 3 \|/);
+  assert.match(readme, /Windows 52\.2%, macOS 34\.8%, Linux 13%/);
+  assert.match(readme, /crawler floor/i);
   assert.doesNotMatch(readme, /undefined|NaN|null/);
 });
 
@@ -438,6 +489,7 @@ test('the summary is one small JSON file another tool can read', () => {
   assert.equal(summary.last7, 22);
   assert.equal(summary.markets[0].market, 'US');
   assert.equal(summary.releases[0].tag, 'v1.10.3');
+  assert.deepEqual(summary.systems[3], { system: 'Linux x64', downloads: 11, beyondFloor: 3 });
   assert.deepEqual(summary.insights.week, { last: 22, before: 30, change: -27 });
   assert.equal(JSON.parse(JSON.stringify(summary)).total, 157);
 });

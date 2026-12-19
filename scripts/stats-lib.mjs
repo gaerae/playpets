@@ -51,23 +51,64 @@ export function snapshot(releases, date) {
     .sort(order);
 }
 
-// Each published release, newest first: its app downloads, and how many days it was the newest.
+// Something fetches every file of a release alike (old releases show about one download on each),
+// and Linux has four files a release against macOS's one. The smallest count among a release's
+// app files is taken as that floor; with fewer than three files there is nothing to read it from.
+const FLOOR_FILES = 3;
+const SYSTEMS = ['macOS', 'Windows x64', 'Windows arm64', 'Linux x64', 'Linux arm64', 'Other'];
+const SYSTEM_NAMES = { macos: 'macOS', windows: 'Windows', linux: 'Linux', other: 'Other' };
+
+function appFiles(release) {
+  const files = (release.assets ?? [])
+    .map(asset => ({ name: asset.name, count: asset.download_count ?? 0, found: classifyAsset(asset.name) }))
+    .filter(file => file.found?.kind === 'app');
+  const floor = files.length >= FLOOR_FILES ? Math.min(...files.map(file => file.count)) : 0;
+  return { files, floor };
+}
+
+const systemOf = ({ name, found }) =>
+  found.platform === 'windows' || found.platform === 'linux'
+    ? `${SYSTEM_NAMES[found.platform]} ${/arm64|aarch64/i.test(name) ? 'arm64' : 'x64'}`
+    : SYSTEM_NAMES[found.platform];
+
+// App downloads of every published release by system and kind of machine, raw and beyond each
+// release's floor.
+export function systemTable(releases) {
+  const totals = new Map();
+  for (const release of releases) {
+    if (release.draft) continue;
+    const { files, floor } = appFiles(release);
+    for (const file of files) {
+      const row = totals.get(systemOf(file)) ?? { downloads: 0, beyondFloor: 0 };
+      row.downloads += file.count;
+      row.beyondFloor += Math.max(0, file.count - floor);
+      totals.set(systemOf(file), row);
+    }
+  }
+  return SYSTEMS.filter(system => totals.has(system)).map(system => ({ system, ...totals.get(system) }));
+}
+
+// Each published release, newest first: its app downloads, the floor taken off each of its files,
+// and how many days it was the newest.
 export function releaseTable(releases, today) {
   const published = releases
     .filter(release => !release.draft && release.published_at)
-    .map(release => ({
-      tag: release.tag_name,
-      published: release.published_at.slice(0, 10),
-      downloads: (release.assets ?? []).reduce((sum, asset) => {
-        const found = classifyAsset(asset.name);
-        return found?.kind === 'app' ? sum + (asset.download_count ?? 0) : sum;
-      }, 0),
-    }))
+    .map(release => {
+      const { files, floor } = appFiles(release);
+      const downloads = files.reduce((sum, file) => sum + file.count, 0);
+      return {
+        tag: release.tag_name,
+        published: release.published_at.slice(0, 10),
+        downloads,
+        floor,
+        beyondFloor: files.reduce((sum, file) => sum + Math.max(0, file.count - floor), 0),
+      };
+    })
     .sort((a, b) => b.published.localeCompare(a.published));
   return published.map((release, index) => {
     const until = index === 0 ? today : published[index - 1].published;
     const days = Math.max(1, Math.round((dayOf(until) - dayOf(release.published)) / DAY));
-    return { ...release, days, perDay: Math.round((release.downloads / days) * 10) / 10 };
+    return { ...release, days, perDay: Math.round((release.beyondFloor / days) * 10) / 10 };
   });
 }
 

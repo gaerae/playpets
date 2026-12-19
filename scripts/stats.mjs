@@ -24,6 +24,7 @@ import {
   series,
   snapshot,
   storeRows,
+  systemTable,
 } from './stats-lib.mjs';
 import { renderChart, renderReadme, summarize } from './stats-report.mjs';
 import { fetchStore } from './stats-store.mjs';
@@ -103,6 +104,7 @@ const days = series(rows);
 const data = {
   days,
   releases: releaseTable(published, date),
+  systems: systemTable(published),
   markets: extras?.markets ?? null,
   clients: extras?.clients ?? null,
   funnel: extras?.funnel ?? null,

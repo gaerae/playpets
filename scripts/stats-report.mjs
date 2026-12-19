@@ -85,7 +85,24 @@ export function languageSignals(markets) {
 }
 
 // The few numbers worth acting on; each is null until there is enough history to say it.
-export function insights({ days, releases = [], markets, funnel, ratings, community = [] }) {
+// Shares of the GitHub app downloads left beyond the crawler floor, by system.
+function systemShares(systems) {
+  const by = { windows: 0, macos: 0, linux: 0 };
+  for (const row of systems) {
+    const key = row.system.split(' ')[0].toLowerCase();
+    if (key in by) by[key] += row.beyondFloor;
+  }
+  const total = by.windows + by.macos + by.linux;
+  return total
+    ? {
+        windows: round1((by.windows / total) * 100),
+        macos: round1((by.macos / total) * 100),
+        linux: round1((by.linux / total) * 100),
+      }
+    : null;
+}
+
+export function insights({ days, releases = [], systems = [], markets, funnel, ratings, community = [] }) {
   const last = newest(days, 'total');
   const base = last && baseline(days, last.date, 'total');
   const before = base && baseline(days, base.date, 'total');
@@ -143,6 +160,7 @@ export function insights({ days, releases = [], markets, funnel, ratings, commun
         }
       : null,
     bestRelease,
+    systems: systemShares(systems),
     languages: languageSignals(markets ?? []),
   };
 }
@@ -317,13 +335,17 @@ function insightLines(found, data) {
     lines.push(
       `- **Where from:** ${found.mix.github}% from GitHub releases, ${found.mix.store}% from the Microsoft Store.`,
     );
+  if (found.systems)
+    lines.push(
+      `- **Which systems:** beyond the crawler floor, GitHub's app downloads are Windows ${found.systems.windows}%, macOS ${found.systems.macos}%, Linux ${found.systems.linux}%; every Store install is Windows too.`,
+    );
   if (found.checksPerDay !== null)
     lines.push(
       `- **In use:** about ${found.checksPerDay} update checks a day from the GitHub builds. A running copy checks on start and every six hours, so this follows how many copies are open, not new installs.`,
     );
   if (found.bestRelease)
     lines.push(
-      `- **Fastest release:** ${found.bestRelease.tag}, ${found.bestRelease.perDay} app downloads a day while it was the newest.`,
+      `- **Fastest release:** ${found.bestRelease.tag}, ${found.bestRelease.perDay} app downloads a day beyond the crawler floor while it was the newest.`,
     );
   if (found.funnel)
     lines.push(
@@ -357,7 +379,7 @@ function insightLines(found, data) {
 const marketShare = (count, total) => `${Math.round((count / total) * 100)}%`;
 
 export function renderReadme(data) {
-  const { days, releases = [], markets, clients, funnel, storeThrough, repo } = data;
+  const { days, releases = [], systems = [], markets, clients, funnel, storeThrough, repo } = data;
   const found = insights(data);
   const latest = newest(days, 'github') ?? days.at(-1) ?? {};
   const totals = newest(days, 'total') ?? {};
@@ -390,15 +412,14 @@ export function renderReadme(data) {
     `| Last 7 days | ${cell(week.value)} | ${week.from} |`,
     `| Last 30 days | ${cell(month.value)} | ${month.from} |`,
     '',
-    '| System | Downloads |',
-    '| --- | ---: |',
-    `| macOS | ${cell(latest.macos)} |`,
-    `| Windows | ${cell(latest.windows)} |`,
-    `| Linux | ${cell(latest.linux)} |`,
-    ...(latest.other ? [`| Other | ${latest.other} |`] : []),
-    ...(totals.store !== null && totals.store !== undefined ? [`| Microsoft Store (Windows) | ${totals.store} |`] : []),
-    `| macOS in-app updates (not in the total) | ${cell(latest.updates)} |`,
-    `| Update checks by the GitHub builds (not in the total) | ${cell(latest.checks)} |`,
+    '| System | Downloads | Beyond the crawler floor |',
+    '| --- | ---: | ---: |',
+    ...systems.map(row => `| ${row.system} | ${row.downloads} | ${row.beyondFloor} |`),
+    ...(totals.store !== null && totals.store !== undefined
+      ? [`| Microsoft Store (Windows) | ${totals.store} | ${totals.store} |`]
+      : []),
+    `| macOS in-app updates (not in the total) | ${cell(latest.updates)} | |`,
+    `| Update checks by the GitHub builds (not in the total) | ${cell(latest.checks)} | |`,
     '',
     '## Recent days',
     '',
@@ -419,11 +440,16 @@ export function renderReadme(data) {
       '',
       '## Releases',
       '',
-      'App downloads of each release, and how many a day while it was the newest.',
+      'App downloads of each release, the crawler floor taken off each of its files, and how many a day beyond it while it was the newest.',
       '',
-      '| Release | Published | App downloads | Days as the newest | A day |',
-      '| --- | --- | ---: | ---: | ---: |',
-      ...releases.slice(0, 12).map(r => `| ${r.tag} | ${r.published} | ${r.downloads} | ${r.days} | ${r.perDay} |`),
+      '| Release | Published | App downloads | Floor a file | Beyond the floor | Days as the newest | A day |',
+      '| --- | --- | ---: | ---: | ---: | ---: | ---: |',
+      ...releases
+        .slice(0, 12)
+        .map(
+          r =>
+            `| ${r.tag} | ${r.published} | ${r.downloads} | ${r.floor} | ${r.beyondFloor} | ${r.days} | ${r.perDay} |`,
+        ),
     );
   if (markets?.length) {
     const total = markets.reduce((sum, market) => sum + market.count, 0);
@@ -456,9 +482,9 @@ export function renderReadme(data) {
       '',
       '## Store listing',
       '',
-      '| Page views | Acquisitions | Installs | Used |',
-      '| ---: | ---: | ---: | ---: |',
-      `| ${funnel.pageViews} | ${funnel.acquisitions} | ${funnel.installs} | ${funnel.usage} |`,
+      '| Page views | Installs | Used |',
+      '| ---: | ---: | ---: |',
+      `| ${funnel.pageViews} | ${funnel.installs} | ${funnel.usage} |`,
     );
   out.push(
     '',
@@ -468,6 +494,7 @@ export function renderReadme(data) {
     '- macOS in-app updates download the `.app.tar.gz`; they are counted apart and left out of the total.',
     '- Update checks: every GitHub build reads `latest.json` on start and every six hours. It shows use, not installs, and stays out of the total.',
     '- Microsoft Store: acquisitions per day from Partner Center, read again in full on every run so late corrections land. Store updates are not acquisitions.',
+    "- Crawler floor: something fetches every file of a release alike, which shows on old releases as about one download on each. The smallest count among a release's app files comes off each of its files. Linux has four files a release (x64 and arm64, AppImage and `.deb`) against one for macOS, so raw counts make Linux look bigger than it is.",
     '- GitHub keeps only running totals, so a day is the difference from the snapshot before; a missed day lands in the next one.',
     '- Not counted: checksums, signatures and source lists.',
     '',
@@ -477,7 +504,16 @@ export function renderReadme(data) {
 
 // The same numbers as the README, for a script or a dashboard to read.
 export function summarize(data) {
-  const { days, releases = [], markets = null, clients = null, funnel = null, ratings = null, community = [] } = data;
+  const {
+    days,
+    releases = [],
+    systems = [],
+    markets = null,
+    clients = null,
+    funnel = null,
+    ratings = null,
+    community = [],
+  } = data;
   const found = insights(data);
   const latest = newest(days, 'github') ?? {};
   const totals = newest(days, 'total') ?? days.at(-1) ?? {};
@@ -498,6 +534,7 @@ export function summarize(data) {
     updateChecks: latest.checks ?? null,
     community: community.at(-1) ?? null,
     releases: releases.slice(0, 12),
+    systems,
     markets,
     clients,
     funnel,
