@@ -8,6 +8,8 @@ import test from 'node:test';
 const css = await readFile(new URL('../src/styles/base.css', import.meta.url), 'utf8');
 const dark = css.slice(css.indexOf('@media (prefers-color-scheme: dark)'));
 const light = css.slice(0, css.indexOf('@media (prefers-color-scheme: dark)'));
+// Every character a regular expression reads as syntax, the backslash included.
+const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const token = (block, name) => block.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})\\b`, 'i'))?.[1];
 const lum = hex => {
   const [r, g, b] = [1, 3, 5]
@@ -80,7 +82,7 @@ test('a menu row under the keyboard shows a ring', async () => {
 // A menu's row is one thing (shell.css) in the yard's menu, a friend's menu and a tree's: the same
 // height, padding, weight, hover, ring and chosen fill. They were drawn three ways.
 const ITEMS = ['.yard-context-menu > button', '.pop-menu [role="menuitem"]', '.tree-menu [role="menuitemradio"]'].map(
-  i => i.replace(/[.[\]>"=]/g, c => `\\${c}`),
+  i => escape(i),
 );
 test('every menu row is one row', async () => {
   const all = {};
@@ -241,9 +243,7 @@ test('a choice card kind keeps only its size and spacing', async () => {
   const kinds = { settings: '.ai-type', dialog: '.relation-card', friend: '.appearance-picker .appearance-card' };
   for (const [file, kind] of Object.entries(kinds)) {
     const text = await flat(file);
-    for (const [, body] of text.matchAll(
-      new RegExp(`(?:^|\\} )${kind.replace(/\./g, '\\.')}(?::hover)? \\{([^}]*)\\}`, 'g'),
-    ))
+    for (const [, body] of text.matchAll(new RegExp(`(?:^|\\} )${escape(kind)}(?::hover)? \\{([^}]*)\\}`, 'g')))
       assert.doesNotMatch(body, /border(?:-width|-color|-radius)?:/, `${kind}: ${body}`);
   }
 });

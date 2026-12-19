@@ -174,7 +174,7 @@ test('a press away is heard on its way down, in one place', async () => {
   const own = [];
   for (const [file, code] of files)
     if (
-      file !== 'src/core/menu.js' &&
+      file !== path.join('src', 'core', 'menu.js') &&
       /document\??\.addEventListener\(\s*'pointerdown',(?!\s*(?:\(\) => document\.documentElement|first\b))/.test(code)
     )
       own.push(file);
@@ -214,7 +214,7 @@ test('the menu key is read in one place', async () => {
   assert.equal(isMenuKey({ key: 'F10', shiftKey: false }), false);
   const copies = [];
   for (const [file, code] of await sources())
-    if (file !== 'src/core/keys.js' && /'ContextMenu'|'F10'/.test(code)) copies.push(file);
+    if (file !== path.join('src', 'core', 'keys.js') && /'ContextMenu'|'F10'/.test(code)) copies.push(file);
   assert.deepEqual(copies, []);
   const overlay = await readFile('src/overlay/overlay.js', 'utf8');
   for (const [, body] of overlay.matchAll(/if \(isMenuKey\(e\)\) \{([^}]*)\}/g)) assert.match(body, /preventDefault/);
