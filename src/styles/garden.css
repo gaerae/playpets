@@ -1040,11 +1040,10 @@
 .dress-done:hover {
   background: var(--control-hover);
 }
-/* A part worn is lit as a game that is on (tools.css). */
-.dress-toggle[aria-pressed="true"],
-.dress-toggle[aria-pressed="true"]:hover {
-  background: var(--pink-soft);
-  color: var(--pink-ink);
+/* A part worn is chosen, as everything chosen is. */
+.dress-toggle[aria-pressed="true"] {
+  background: var(--control-selected);
+  box-shadow: var(--chosen-ring);
 }
 .dress-toggle:focus-visible,
 .dress-done:focus-visible {
@@ -1096,7 +1095,6 @@
 .discovery-target [aria-pressed="true"] {
   background: var(--control-selected);
   box-shadow: var(--chosen-ring);
-  font-weight: 800;
 }
 /* While a tool is in hand, one press switches to another or (with Close) puts it away. */
 .discovery-tools {

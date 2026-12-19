@@ -132,8 +132,8 @@ body.window-top .window-buttons,
 }
 /* A small bar, not the size of the yard's controls, so a small window keeps its yard. */
 .window-buttons .icon-button {
-  width: 26px;
-  height: 26px;
+  width: var(--icon-button-quiet);
+  height: var(--icon-button-quiet);
 }
 .window-buttons svg {
   width: 14px;
@@ -358,8 +358,8 @@ body.window-top .window-buttons,
   cursor: default;
 }
 /* Undo, the one button a message offers: a paper chip that still reads as pressable. */
-.toast-action {
-  min-height: 28px;
+.toast-action:not(.icon-button) {
+  min-height: var(--button-xs);
   padding: 2px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -370,17 +370,7 @@ body.window-top .window-buttons,
   font-weight: 650;
   cursor: pointer;
 }
-.toast-action.icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  padding: 0;
-}
-.toast-action.icon svg {
-  width: 16px;
-  height: 16px;
-}
-.toast-action:hover {
+.toast-action:not(.icon-button):hover {
   background: var(--control-hover);
 }
 /* A how-to shown in pictures: each gesture over its one word, side by side. */
@@ -485,8 +475,8 @@ body.compact .toast > span {
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--ink);
-  font-size: var(--font-sm);
-  font-weight: 600;
+  font-size: var(--font-md);
+  font-weight: 650;
 }
 .yard-controls-toggle svg {
   width: 16px;
@@ -791,7 +781,7 @@ body.compact .toast > span {
 .yard-context-menu > [role="menuitemradio"][aria-checked="true"],
 .tree-menu [role="menuitemradio"][aria-checked="true"] {
   background: var(--garden-selected);
-  font-weight: 650;
+  box-shadow: var(--chosen-ring);
 }
 .yard-context-menu > button:disabled,
 .pop-menu [role="menuitem"]:disabled {

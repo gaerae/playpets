@@ -55,10 +55,6 @@
   min-width: 0;
   font-size: var(--font-lg);
 }
-.panel-head .icon-button {
-  width: 36px;
-  height: 36px;
-}
 .panel-head .icon-button svg {
   width: 16px;
   height: 16px;
@@ -124,13 +120,6 @@
 }
 #panel-expand {
   display: none;
-}
-
-@media (pointer: coarse) {
-  .panel-head .icon-button {
-    width: 44px;
-    height: 44px;
-  }
 }
 
 /* Invite exposes importing beside its title, independently of the optional search filters. */

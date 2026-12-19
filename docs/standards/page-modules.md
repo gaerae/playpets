@@ -112,7 +112,7 @@
   | What | Use | Why |
   |---|---|---|
   | Escape | `keys.js onEscape(run, target)` | skips a key that ends a composition and one already answered; call `preventDefault()` when it closes something, so the window does not leave fullscreen too |
-  | Undo on a message | `toast(message, { action: { label, icon: 'undo', run } })` | the ↶ picture, named aloud and under the pointer |
+  | Undo on a message | `toast(message, { action: { label, icon: 'undo', run } })` | a quiet icon button like the message's ×, named aloud and under the pointer |
   | A failure | `state.js showError(e, fallback, say)` | says the backend's sentence or the fallback (inside `say`'s sentence when given), and puts a page's own error in the problem report |
   | A press outside closes it | `menu.js onPressOutside(inside, close)` | listens in the capture phase, so a friend, a gift or a plant that stops its own press still closes it |
   | The menu key | `keys.js isMenuKey(event)` | the ContextMenu key and Shift+F10, alike everywhere |
@@ -192,10 +192,10 @@ Follow these when you can. When you cannot, say why in the PR.
 |---|---|---|
 | Task panel | Friend, Invite, Settings | One `--panel-surface` with `--radius-panel`; divide content with spacing and rules |
 | Action | Save, import, menu tools | `--radius-control`; fill only a primary or selected action, hover with `--control-hover` |
-| Icon action | Close, overflow, back | `--radius-control`, usually 36px for mouse input; compact actions may use 32px. Coarse pointers get at least a 44px hit area. Leave the resting surface clear |
+| Icon action | Close, overflow, back, Undo | `--radius-control` at `--icon-button` (32px), a message's at `--icon-button-quiet` (24px); coarse pointers get 44px. Leave the resting surface clear ([buttons](buttons.md)) |
 | Navigation | Menu destinations | Text at rest with a subtle hover surface |
 | View tabs | Management groups, album books | Short labels, one selected state, fixed navigation above the selected body; do not wrap tab labels |
-| Filter | Pet kind and similar multi-choice filters | `--radius-pill`, selected with `--control-selected` and a visible border |
+| Filter | Pet kind and similar multi-choice filters | `--radius-pill`, selected with `--control-selected` and `--chosen-ring` |
 | Field | Search, selects, text entry | `--field-surface`, `--radius-control`, a visible label and keyboard focus |
 
 ## Exceptions

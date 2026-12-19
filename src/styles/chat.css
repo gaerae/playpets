@@ -137,10 +137,6 @@
   gap: 6px;
   margin: 4px 0 0;
 }
-.chat-starters .button.chip {
-  font-size: var(--font-sm);
-  min-height: 32px;
-}
 /* The composer: the message, then a bar with the AI the friend talks with, who joins in, and send. */
 .composer {
   flex: none;
@@ -277,8 +273,8 @@
 .send-button,
 .cancel-button {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: var(--icon-button);
+  height: var(--icon-button);
   padding: 0;
   border-radius: var(--radius-control);
   display: grid;

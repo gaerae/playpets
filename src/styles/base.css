@@ -168,6 +168,12 @@
      transitions for every control, so each one moves alike. */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duration-quick: 150ms;
+  /* Button sizes (docs/standards/buttons.md). */
+  --button-md: 36px;
+  --button-sm: 32px;
+  --button-xs: 28px;
+  --icon-button: 32px;
+  --icon-button-quiet: 24px;
   --control-transition:
     background-color var(--duration-quick) ease, border-color var(--duration-quick) ease,
     box-shadow var(--duration-quick) ease, color var(--duration-quick) ease, opacity var(--duration-quick) ease,
@@ -492,7 +498,7 @@ button:active:not(:disabled) {
   gap: 8px;
   border-radius: var(--radius-control);
   font-weight: 650;
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 8px 12px;
   font-size: var(--font-md);
   white-space: nowrap;
@@ -521,37 +527,25 @@ button:active:not(:disabled) {
   color: var(--ink);
 }
 .button.small {
-  min-height: 32px;
+  min-height: var(--button-sm);
+  padding-block: 6px;
   font-size: var(--font-sm);
 }
-/* No padding: the engine's own (uneven, and wider than a small button's room) would push the icon
-   off the middle of a round Close. Nor does it shrink in a row short of room, which would make it
-   an oval. */
-.icon-button {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  flex: none;
-  place-items: center;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: transparent;
-  transition: var(--control-transition);
+.button.small svg {
+  width: 16px;
+  height: 16px;
 }
-.icon-button:hover {
-  background: var(--control-hover);
-}
-/* Close: one component for every panel, dialog and message. A bare × in its surface's own ink with a
-   soft round tint under the pointer, at one size and weight. A message's is the quiet one, smaller
-   and faint until the pointer is on its message (a plain notice and a card also close on a press
-   anywhere and go by themselves). */
+/* An icon button: a bare picture in its surface's own ink, with a soft tint under the pointer, at one
+   size. Close is one (a bare ×), as are Undo, ⋯ and Send. No padding: the engine's own (uneven) would
+   push the icon off the middle; nor does it shrink in a row short of room. A message's is the quiet
+   one, smaller and faint until the pointer is on its message. */
+.icon-button,
 .close-button {
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: var(--icon-button);
+  height: var(--icon-button);
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);
@@ -560,6 +554,7 @@ button:active:not(:disabled) {
   cursor: pointer;
   transition: var(--control-transition);
 }
+.icon-button:hover,
 .close-button:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
@@ -568,17 +563,18 @@ button:active:not(:disabled) {
   height: 18px;
   stroke-width: 2px;
 }
+.icon-button.quiet,
 .close-button.quiet {
-  width: 24px;
-  height: 24px;
+  width: var(--icon-button-quiet);
+  height: var(--icon-button-quiet);
   opacity: 0.6;
 }
-.close-button.quiet [data-icon] svg {
+:is(.icon-button, .close-button).quiet [data-icon] svg {
   width: 14px;
   height: 14px;
   stroke-width: 2.2px;
 }
-:is(:hover, :focus-within) > .close-button.quiet {
+:is(:hover, :focus-within) > :is(.icon-button, .close-button).quiet {
   opacity: 1;
 }
 /* A touch screen has no hover: there a Close is at full strength and the touch size. */
@@ -587,7 +583,7 @@ button:active:not(:disabled) {
     width: 44px;
     height: 44px;
   }
-  .close-button.quiet {
+  :is(.icon-button, .close-button).quiet {
     width: 44px;
     height: 44px;
     opacity: 1;
@@ -700,7 +696,7 @@ select:focus {
 .button.remove {
   margin-top: 16px;
   font-size: var(--font-xs);
-  min-height: 30px;
+  min-height: var(--button-sm);
   width: 100%;
   color: var(--muted);
   border: 1px dashed var(--line);
@@ -890,7 +886,7 @@ select {
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   padding: 4px 12px;
-  min-height: 28px;
+  min-height: var(--button-xs);
   font-size: var(--font-xs);
   background: var(--white);
   color: var(--ink);

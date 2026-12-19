@@ -134,7 +134,7 @@ test("a dialog's notes and the size label are at least the small step", async ()
 test('a quiet Close is the touch size on a touch screen', () => {
   assert.match(
     css.replace(/\s+/g, ' '),
-    /@media \(pointer: coarse\) \{ \.close-button \{[^}]*\} \.close-button\.quiet \{[^}]*width: 44px; height: 44px/,
+    /@media \(pointer: coarse\) \{ \.close-button \{[^}]*\} :is\(\.icon-button, \.close-button\)\.quiet \{[^}]*width: 44px; height: 44px/,
   );
 });
 
@@ -173,20 +173,33 @@ test('every chosen thing wears the one chosen ring', async () => {
   for (const file of await readdir(dir))
     if (file.endsWith('.css')) all[file] = (await readFile(new URL(file, dir), 'utf8')).replace(/\s+/g, ' ');
   assert.match(all['base.css'], /--chosen-ring: inset 0 0 0 2px var\(--chosen-rim\);/);
-  const chosen = {
-    'play.css': '.play-action.active',
-    'garden.css': '.discovery-target [aria-pressed="true"]',
-    'chat.css': '.companion-chips > .detect-chip[aria-pressed="true"]',
-    'caption.css': '.atmosphere-segments input:checked + span',
-    'base.css': '.choice-card:has(input:checked)',
-  };
-  for (const [file, selector] of Object.entries(chosen)) {
+  // One "this one" for everything chosen or on: a game being played, a worn part, an album find out,
+  // a chosen ornament and a checked menu row too, with no pink, gold or bolder words of their own.
+  const chosen = [
+    ['play.css', '.play-action.active'],
+    ['tools.css', '.play-action.game.playing'],
+    ['garden.css', '.discovery-target [aria-pressed="true"]'],
+    ['garden.css', '.dress-toggle[aria-pressed="true"]'],
+    ['dialog.css', '.album-to-desktop[aria-pressed="true"]'],
+    ['dialog.css', '.ornament-chip[aria-pressed="true"]'],
+    ['shell.css', '.tree-menu [role="menuitemradio"][aria-checked="true"]'],
+    ['chat.css', '.companion-chips > .detect-chip[aria-pressed="true"]'],
+    ['caption.css', '.atmosphere-segments input:checked + span'],
+    ['base.css', '.choice-card:has(input:checked)'],
+  ];
+  for (const [file, selector] of chosen) {
     const at = all[file].indexOf(`${selector} {`);
     assert.ok(at >= 0, selector);
     const body = all[file].slice(at, all[file].indexOf('}', at));
     assert.match(body, /box-shadow: var\(--chosen-ring\)/, selector);
-    assert.match(body, /background: var\(--control-selected\)/, selector);
+    // A yard menu sits on garden paper, where the chosen fill is the garden's own (base.css).
+    assert.match(body, /background: var\(--(?:control|garden)-selected\)/, selector);
     assert.doesNotMatch(body, /border-color/, `${selector} keeps its own edge`);
+    assert.doesNotMatch(
+      body,
+      /font-weight|color: var\(--pink|rare-gold|amber/,
+      `${selector} says it with the ring alone`,
+    );
   }
   // A place's picture covers an inset ring, so its ring goes around the outside, in the same colour.
   assert.match(

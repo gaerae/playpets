@@ -17,7 +17,7 @@
   [repository layout](docs/repository-layout.md).
 
 1. Read the standards for the area you change ([list of standards](docs/README.md#area-map)).
-   - Page: [page code structure](docs/standards/page-modules.md) and [multilingual strings](docs/standards/i18n.md) almost always apply.
+   - Page: [page code structure](docs/standards/page-modules.md) and [multilingual strings](docs/standards/i18n.md) almost always apply; a button follows [buttons](docs/standards/buttons.md).
    - Backend: [backend locks and threads](docs/standards/backend-locks.md).
 2. When a rule changes, change the test first, watch it fail, then change the code ([testing standard](docs/standards/testing.md)).
 3. `pnpm test` — Rust unit tests and page-side tests

@@ -1128,12 +1128,11 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   width: 15px;
   height: 15px;
 }
-/* In the yard, or on the desktop: the button is filled in, in both themes. */
+/* In the yard, or on the desktop: the button is chosen, as everything chosen is. */
 .album-toggle[aria-pressed="true"],
 .album-to-desktop[aria-pressed="true"] {
-  border-color: var(--rare-gold-ink);
-  background: var(--rare-gold-ink);
-  color: var(--album-paper);
+  background: var(--control-selected);
+  box-shadow: var(--chosen-ring);
 }
 /* Fewer and more around how many are out, within what the album found. */
 .album-step {
@@ -1681,13 +1680,12 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   width: 8px;
   height: 8px;
 }
-.ornament-chip:hover:not(:disabled) {
+.ornament-chip:hover:not(:disabled, [aria-pressed="true"]) {
   background: var(--control-hover);
 }
 .ornament-chip[aria-pressed="true"] {
-  border-color: var(--gold);
-  background: var(--amber-soft);
-  box-shadow: 0 0 0 1px var(--gold);
+  background: var(--control-selected);
+  box-shadow: var(--chosen-ring);
 }
 .ornament-chip:disabled {
   opacity: 0.4;

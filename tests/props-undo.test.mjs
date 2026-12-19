@@ -151,6 +151,9 @@ test('Undo is an icon that says its name', async t => {
   assert.equal(undo.textContent.trim(), '');
   assert.equal(undo.getAttribute('aria-label'), undo.title);
   assert.ok(undo.title, 'it has a name');
-  assert.ok(undo.classList.contains('icon'), 'drawn as an icon');
+  assert.ok(
+    undo.classList.contains('icon-button') && undo.classList.contains('quiet'),
+    'a quiet icon button, as a Close',
+  );
   assert.equal(undo.children[0]?.dataset?.icon, 'undo');
 });

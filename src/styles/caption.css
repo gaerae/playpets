@@ -88,6 +88,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
+  font-size: var(--font-md);
   font-weight: 650;
   cursor: pointer;
   min-width: 0;
@@ -174,8 +175,8 @@
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--ink);
-  font-size: var(--font-sm);
-  font-weight: 650;
+  font-size: var(--font-md);
+  font-weight: 600;
   cursor: pointer;
   justify-content: center;
 }
@@ -204,8 +205,6 @@
   padding: 0 10px;
   justify-content: flex-start;
   gap: 8px;
-  font-size: var(--font-md);
-  font-weight: 600;
 }
 .view-wander {
   display: flex;

@@ -16,14 +16,13 @@
 .tool-count:empty {
   display: none;
 }
-/* The games join the other Together tiles; the one on is the tile that ends it. */
+/* The games join the other Together tiles; the one on is chosen, as a tool in hand is, and ends it. */
 .games-menu {
   display: contents;
 }
-.play-action.game.playing,
-.play-action.game.playing:hover:not(:disabled) {
-  background: var(--pink-soft);
-  color: var(--pink-ink);
+.play-action.game.playing {
+  background: var(--control-selected);
+  box-shadow: var(--chosen-ring);
 }
 .treat {
   position: absolute;

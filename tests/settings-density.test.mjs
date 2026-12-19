@@ -42,9 +42,9 @@ test('a wide window lays the list of sections beside the open one, the open one 
 test('panel and Settings actions use compact mouse targets and larger touch targets', async () => {
   const panel = await readCss('panel');
   const settings = await readCss('settings');
-  assert.match(panel, /\.panel-head \.icon-button\{width:36px;height:36px/);
+  // The panel's ⋯ and Close are icon buttons at the one size, 44px on a touch screen (buttons.test.mjs).
+  assert.doesNotMatch(panel, /\.panel-head \.icon-button\{width/);
   assert.match(settings, /\.settings-index button\{min-height:54px/);
-  assert.match(panel, /@media\(pointer:coarse\)[\s\S]*?\.panel-head \.icon-button\{width:44px;height:44px/);
   assert.match(settings, /@media\(pointer:coarse\)[\s\S]*?min-height:44px/);
 });
 

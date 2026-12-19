@@ -161,7 +161,7 @@ export function toast(message, { error = false, action = null, ms = 0, onClose =
     notice.append(line);
   }
   if (action) {
-    const button = newButton(action.icon ? 'toast-action icon' : 'toast-action');
+    const button = newButton(action.icon ? 'icon-button quiet toast-action' : 'toast-action');
     // A well-known act (Undo) is its picture, named aloud and under the pointer as a Close is.
     if (action.icon) {
       button.append(icon(action.icon));

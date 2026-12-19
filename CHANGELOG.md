@@ -54,6 +54,9 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The day's wish card closes when you press a friend, a gift or a plant, as it does for any other press outside it; the snowman's **In the yard** keeps its tooltip and can be reached with the keyboard.
 - The AI kind, relationship and look cards share one edge, corner and hover, and the controls that still moved at their own pace (the yard switch, a window button, a chevron, the message box) now move at the same one.
 - Every × is a rounded square under the pointer instead of a circle, the Play button's rim is as thin as the other buttons', **Undo** on a message is the ↶ icon, and pointing at the chosen row of a menu (one bloom or the patch) no longer hides which is chosen.
+- **Undo** is a plain ↶ beside the message's ×, the same size and as faint until you point at it. The ⋯ beside a panel's × is the same size as it, the window's own buttons match the messages' ×, Send is as large as the other icon buttons, and **Add an AI** is as tall as the buttons beside it.
+- Everything chosen or on is marked one way, a soft fill with a ring: a game being played and a worn snowman part (no longer pink), an album find out in the yard (no longer solid gold), a chosen ornament (no longer amber) and a checked menu row (no longer in bolder words).
+- The dock's buttons, the window and desktop switches and the Controls rows use one text size.
 - **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
 ### Website and docs
 

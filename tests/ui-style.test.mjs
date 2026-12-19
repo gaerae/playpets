@@ -105,23 +105,23 @@ test('the AI kind, relation and appearance cards are one choice card, chosen and
 
 test('icon actions share the desktop control shape and a compact target', async () => {
   const css = await styles();
-  const rule = css.match(/\.menu-anchor>\.icon-button[^{]*\{([^}]*)\}/);
-  assert.ok(rule, "the friend panel's menu button has its own rule");
-  assert.match(rule[1], /border-radius:var\(--radius-control\)/);
-  assert.match(rule[1], /width:36px;height:36px/);
+  // The friend panel's ⋯ is an icon button at the one size, as the Close beside it.
+  assert.doesNotMatch(css, /\.menu-anchor>\.icon-button(?:,[^{]*)?\{[^}]*width/);
+  assert.match(css, /(?:^|\})\.icon-button,\.close-button\{[^}]*border-radius:var\(--radius-control\)/);
 });
 
 test("an icon button keeps none of the engine's button padding and never shrinks, so its icon sits in the middle of a round one", async () => {
   // WebKit and Chromium pad a button unevenly (1px 6px, more below in WebKit): a 20px icon in a 32px
   // round Close with a 2px rim overflowed its 16px and sat 2px right, and half a pixel high in WebKit.
   const css = await styles();
-  const rule = css.match(/(?:^|[{}; ])\.icon-button\{([^}]*)\}/);
+  const rule = css.match(/(?:^|[{}; ])\.icon-button,\.close-button\{([^}]*)\}/);
   assert.ok(rule, 'icon buttons have a base rule');
   assert.match(rule[1], /(?:^|;)padding:0(?:;|$)/);
   // With no padding to hold it, a row short of room would squeeze a round Close into an oval.
   assert.match(rule[1], /(?:^|;)flex:none(?:;|$)/);
   for (const [, selector, body] of css.matchAll(/([^{}]*\.icon-button[^{}]*)\{([^}]*)\}/g))
-    assert.doesNotMatch(body, /(?:^|;)padding(?:-\w+)?:(?!0(?:;|$))/, `${selector.trim()} pads an icon button`);
+    if (!selector.includes(':not(.icon-button)'))
+      assert.doesNotMatch(body, /(?:^|;)padding(?:-\w+)?:(?!0(?:;|$))/, `${selector.trim()} pads an icon button`);
 });
 
 test('select boxes are fully custom-styled so every engine renders them identically', async () => {
@@ -414,17 +414,20 @@ test('every Close is one component: a bare × at one size', async () => {
     assert.match(tag, /class="close-button quiet"/, id);
   }
   assert.doesNotMatch(html + css, /corner-close/, 'no second design of Close is left');
-  const rule = css.match(/(?:^|\})\.close-button\{([^}]*)\}/)?.[1] || '';
+  const rule = css.match(/(?:^|\})\.icon-button,\.close-button\{([^}]*)\}/)?.[1] || '';
   for (const part of [
-    /width:32px/,
-    /height:32px/,
+    /width:var\(--icon-button\)/,
+    /height:var\(--icon-button\)/,
     /border:0/,
     /border-radius:var\(--radius-control\)/,
     /background:transparent/,
     /color:inherit/,
   ])
     assert.match(rule, part);
-  assert.match(css, /\.close-button:hover\{background:color-mix\(in srgb,currentColor 12%,transparent\);?\}/);
+  assert.match(
+    css,
+    /\.icon-button:hover,\.close-button:hover\{background:color-mix\(in srgb,currentColor 12%,transparent\);?\}/,
+  );
   assert.match(css, /\.close-button \[data-icon\] svg\{width:18px;height:18px;stroke-width:2px;?\}/);
   // No surface sizes or paints its own Close.
   for (const own of [/#close-panel\{/, /#close-album\{/, /\.panel-head \.icon-button:not\(#close-panel\)/])
@@ -485,12 +488,16 @@ test('every message and dropdown on the yard takes its frame from one rule', asy
 // on a press anywhere and go by themselves. On a touch screen it is full strength at the touch size.
 test("every message's Close is a quiet bare × in its line", async () => {
   const css = await styles();
-  const quiet = css.match(/(?:^|\})\.close-button\.quiet\{([^}]*)\}/)?.[1];
+  const quiet = css.match(/(?:^|\})\.icon-button\.quiet,\.close-button\.quiet\{([^}]*)\}/)?.[1];
   assert.ok(quiet, 'one rule for every message');
-  for (const part of [/width:24px/, /height:24px/, /opacity:0\.6/]) assert.match(quiet, part);
+  for (const part of [/width:var\(--icon-button-quiet\)/, /height:var\(--icon-button-quiet\)/, /opacity:0\.6/])
+    assert.match(quiet, part);
   assert.doesNotMatch(quiet, /position:absolute|pointer-events/, 'a quiet × still takes a press');
-  assert.match(css, /\.close-button\.quiet \[data-icon\] svg\{width:14px;height:14px;stroke-width:2\.2px;?\}/);
-  assert.match(css, /:is\(:hover,:focus-within\)>\.close-button\.quiet\{opacity:1;?\}/);
+  assert.match(
+    css,
+    /:is\(\.icon-button,\.close-button\)\.quiet \[data-icon\] svg\{width:14px;height:14px;stroke-width:2\.2px;?\}/,
+  );
+  assert.match(css, /:is\(:hover,:focus-within\)>:is\(\.icon-button,\.close-button\)\.quiet\{opacity:1;?\}/);
   assert.doesNotMatch(
     css,
     /\.toast-close,\.catch-dismiss|\.startup-notice>\.icon-button\{/,
@@ -505,7 +512,8 @@ test("every message's Close is a quiet bare × in its line", async () => {
 // leads to the album, card.js newestFind), so no rule styles one.
 test("a message's one button is Undo's paper chip, and a card has none", async () => {
   const css = await styles();
-  const chip = css.match(/(?:^|\})\.toast-action\{([^}]*)\}/)[1];
+  // Undo is an icon button like a Close (buttons.test.mjs); the words of another act are the chip.
+  const chip = css.match(/(?:^|\})\.toast-action:not\(\.icon-button\)\{([^}]*)\}/)[1];
   assert.match(chip, /background:var\(--soft\)/);
   // A long one (Reset window size in Japanese, in a 300 px window) wraps inside the chip instead of
   // running past it.
@@ -575,7 +583,7 @@ test("a notice's Close is large enough to touch", async () => {
   const css = await styles();
   assert.match(
     css,
-    /@media ?\(pointer:coarse\)\{\.close-button\{width:44px;height:44px;?\}\.close-button\.quiet\{width:44px;height:44px;opacity:1;?\}/,
+    /@media ?\(pointer:coarse\)\{\.close-button\{width:44px;height:44px;?\}:is\(\.icon-button,\.close-button\)\.quiet\{width:44px;height:44px;opacity:1;?\}/,
   );
 });
 
@@ -1729,7 +1737,8 @@ test('the tool in hand wears a rim a hovered one never has', async () => {
   const css = await styles();
   const pressed = css.match(/\.discovery-target \[aria-pressed="true"\]\{([^}]*)\}/)?.[1] || '';
   assert.match(pressed, /box-shadow:var\(--chosen-ring\)/);
-  assert.match(pressed, /font-weight:800/);
+  // The ring says it; the words keep their weight, as every chosen thing's do.
+  assert.doesNotMatch(pressed, /font-weight/);
   assert.doesNotMatch(css.match(/\.discovery-tool:hover\{([^}]*)\}/)?.[1] || '', /box-shadow/);
   assert.doesNotMatch(css, /\.discovery-target \[aria-pressed="true"\] \.tool-count/);
 });
@@ -2051,7 +2060,10 @@ test('every pressable control gives the same springy press', async () => {
   for (const selector of PRESSED) {
     const body =
       css.match(
-        new RegExp(`(?:^|\\})${selector.replace(/[.>]/g, m => `\\${m}`).replace(/ /g, '')}\\{([^}]*)\\}`),
+        // its own rule, or one it shares with another kind (an icon button and a Close)
+        new RegExp(
+          `(?:^|\\})(?:[^{}]*,)?${selector.replace(/[.>]/g, m => `\\${m}`).replace(/ /g, '')}(?:,[^{}]*)?\\{([^}]*)\\}`,
+        ),
       )?.[1] || '';
     assert.match(body, /transition:var\(--control-transition\)/, selector);
   }
@@ -2153,7 +2165,7 @@ test('a dark rule does not repeat what base.css already gives', async () => {
 // the keyboard, like the other icon buttons, not a circle; the dock's Play has a 1px rim, as a control.
 test('a Close is no circle and the Play button wears the 1px rim of a control', async () => {
   const css = await styles();
-  const close = css.match(/(?:^|\})\.close-button\{([^}]*)\}/)[1];
+  const close = css.match(/(?:^|\})\.icon-button,\.close-button\{([^}]*)\}/)[1];
   assert.match(close, /border-radius:var\(--radius-control\)/);
   assert.doesNotMatch(close, /50%/);
   assert.match(css, /(?:^|\})\.yard-play-toggle\{[^}]*border:1px solid var\(--garden-rim-edge\)/);
