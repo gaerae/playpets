@@ -22,6 +22,8 @@ import { bubble } from './views.js';
 import { scene } from './world.js';
 
 const shown = new Map();
+/** The button the yard draws for the planted tree `id`, or null. */
+export const treeButton = id => shown.get(id)?.button ?? null;
 // A tree stands as low as a gift may, below the friends' field (groundAllows).
 const PLANTING = { planting: true };
 const stageKeys = ['tree.growth', 'tree.young', 'tree.mature'];

@@ -409,6 +409,7 @@
   line-height: 1.4;
   color: var(--scene-ink);
   text-align: center;
+  text-wrap: pretty;
   white-space: normal;
   overflow-wrap: anywhere;
   pointer-events: none;

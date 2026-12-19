@@ -34,6 +34,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Fixed
 
+- A friend's speech bubble no longer leaves its last word, or a short ending such as 「な。」, alone on a second line.
 - On the desktop, a flower in bloom no longer takes clicks in a see-through strip above its head: its window is as tall as its drawing.
 - Escape on the day's wish card closes only the card and puts the keyboard back on its tag; in full screen it also left full screen. Escape while typing Korean, Japanese or Chinese no longer folds the AI form or closes a menu or the side panel.
 - A notice with Undo stays while the keyboard is on it, as long as that lasts; it went away after a few seconds even with Undo focused.

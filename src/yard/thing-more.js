@@ -15,6 +15,50 @@ const OUT = 8,
 // see-through gap, which takes no pointer.
 const LINGER = 400;
 
+// A box is often bigger than its drawing (a tree's crown, a friend's sprite cell), so the ⋯ goes by
+// what is drawn: a tree's or a flower's painted shape (hit-shape.js), or a friend's opaque pixels,
+// read once as it shows. A gift fills its box.
+function drawnRect(to) {
+  const hits = [...(to.querySelectorAll?.('.hit') || [])]
+    .map(hit => hit.getBoundingClientRect())
+    .filter(r => r.width > 0 && r.height > 0);
+  if (hits.length)
+    return {
+      left: Math.min(...hits.map(r => r.left)),
+      top: Math.min(...hits.map(r => r.top)),
+      right: Math.max(...hits.map(r => r.right)),
+    };
+  const canvas = to.querySelector?.('canvas');
+  return (canvas && inkOf(canvas)) || to.getBoundingClientRect();
+}
+
+/** Where `canvas` has opaque pixels, on screen; null when it has none or cannot be read. */
+function inkOf(canvas) {
+  const { width, height } = canvas;
+  if (!(width > 0) || !(height > 0)) return null;
+  let data;
+  try {
+    data = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+  } catch {
+    return null;
+  }
+  let left = width,
+    top = height,
+    right = -1;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if (data[(y * width + x) * 4 + 3] >= 128) {
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x);
+      }
+  if (right < 0) return null;
+  const r = canvas.getBoundingClientRect(),
+    sx = r.width / width,
+    sy = r.height / height;
+  return { left: r.left + left * sx, top: r.top + top * sy, right: r.left + (right + 1) * sx };
+}
+
 let hide = () => {},
   follow = () => {};
 
@@ -54,7 +98,7 @@ export function setupThingMore({ busy = () => aiming || game } = {}) {
     clearTimeout(linger);
     thing = to;
     more.hidden = false;
-    const r = to.getBoundingClientRect(),
+    const r = drawnRect(to),
       { width, height } = more.getBoundingClientRect();
     more.style.left = `${Math.round(clamp(r.right - width + OUT, 4, innerWidth - width - 4))}px`;
     more.style.top = `${Math.round(clamp(r.top - UP, 4, innerHeight - height - 4))}px`;

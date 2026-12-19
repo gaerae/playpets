@@ -45,6 +45,8 @@ import { scene } from './world.js';
 import { worldHasSoil } from './worlds.js';
 
 const shown = new Map();
+/** The button the yard draws for the flower `id`, or null. */
+export const plantButton = id => shown.get(id)?.button ?? null;
 const RETRY_MS = 15 * 1000;
 
 function wait(ms) {

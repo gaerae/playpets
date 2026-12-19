@@ -135,3 +135,50 @@ test('a friend’s step tells the ⋯ how far it went', async () => {
   const views = await readFile('src/yard/views.js', 'utf8');
   assert.match(views, /followThingMore\(v\.button, v\.px - was\[0\], v\.py - was\[1\], ms\)/);
 });
+
+// A box is often bigger than its drawing: a tree's crown, a friend's sprite cell. The ⋯ sits at the
+// corner of what is drawn, not out in the box's empty corner.
+test('the ⋯ sits at the corner of a tree’s painted shape, not of its box', async t => {
+  const { setupThingMore } = await import('../src/yard/thing-more.js');
+  const { yard, more, gift } = fixture(t);
+  const hit = element('path', { rect: { left: 310, top: 240, width: 30, height: 40 } });
+  gift.querySelectorAll = selector => (selector === '.hit' ? [hit] : []);
+  setupThingMore();
+  yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
+  assert.equal(more.style.left, '324px', 'by the shape’s right edge (340 − 24 + 8)');
+  assert.equal(more.style.top, '236px', 'just over the shape’s top');
+});
+
+test('the ⋯ on a friend sits by the pixels it is drawn with', async t => {
+  const { setupThingMore } = await import('../src/yard/thing-more.js');
+  const { yard, more, gift } = fixture(t);
+  // A 20 × 20 canvas drawn at 60 × 80 on screen (3 × 4), opaque from (5, 4) to (14, 15).
+  const data = new Uint8ClampedArray(20 * 20 * 4);
+  for (let y = 4; y <= 15; y++) for (let x = 5; x <= 14; x++) data[(y * 20 + x) * 4 + 3] = 255;
+  const canvas = element('canvas', { rect: { left: 300, top: 200, width: 60, height: 80 } });
+  Object.assign(canvas, { width: 20, height: 20, getContext: () => ({ getImageData: () => ({ data }) }) });
+  gift.querySelector = selector => (selector === 'canvas' ? canvas : null);
+  setupThingMore();
+  yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
+  assert.equal(more.style.left, '329px', 'right of the pixels at 345, less 24, plus 8');
+  assert.equal(more.style.top, '212px', 'top of the pixels at 216, less 4');
+});
+
+test('a friend whose pixels cannot be read keeps the ⋯ at its box', async t => {
+  const { setupThingMore } = await import('../src/yard/thing-more.js');
+  const { yard, more, gift } = fixture(t);
+  const canvas = element('canvas', { rect: { left: 300, top: 200, width: 60, height: 80 } });
+  Object.assign(canvas, {
+    width: 20,
+    height: 20,
+    getContext: () => ({
+      getImageData: () => {
+        throw new Error('tainted');
+      },
+    }),
+  });
+  gift.querySelector = selector => (selector === 'canvas' ? canvas : null);
+  setupThingMore();
+  yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
+  assert.equal(more.style.left, '344px');
+});

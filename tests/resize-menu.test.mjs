@@ -107,3 +107,68 @@ test('on a thing’s bar the Size row takes its own line under the choices', asy
   // No width of its own, so the bar is measured by its choices; then as wide as the bar.
   assert.match(css, /\.thing-bar > \.context-size \{[^}]*width: 0;[^}]*min-width: 100%;[^}]*justify-content: center;/);
 });
+
+// A new size is not a jump cut: the thing starts at the size it was and settles to the new one,
+// about its feet, in the frame the new size is drawn.
+test('a resized thing grows from the size it was, about its feet, once it is drawn at the new one', async () => {
+  const { growFrom } = await import('../src/yard/resize.js');
+  const heights = [80, 80, 120],
+    frames = [],
+    played = [];
+  const button = {
+    style: {},
+    getBoundingClientRect: () => ({ width: 100, height: heights.shift() ?? 120 }),
+    animate: (keys, options) => played.push({ keys, options }),
+  };
+  const keep = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = () => ({ scale: '0.9' });
+  try {
+    growFrom(button, { width: 100, height: 80 }, { frame: f => frames.push(f), still: false });
+    while (frames.length) frames.shift()();
+  } finally {
+    globalThis.getComputedStyle = keep;
+  }
+  assert.equal(played.length, 1, 'once, when the new size shows');
+  const [from, to] = played[0].keys;
+  assert.equal(Number(from.scale).toFixed(2), '0.60', 'its own depth (0.9) times 80 / 120');
+  assert.equal(to.scale, '0.9');
+  assert.equal(from.transformOrigin, '50% 100%');
+  assert.ok(played[0].options.duration > 0 && played[0].options.duration <= 300);
+});
+
+// A gift, a flower or a tree is placed by its transform (props.js setDown): the size goes inside it,
+// after the move, or the move itself would be scaled and the thing would leave its spot.
+test('a thing placed by its transform grows inside that transform and keeps its spot', async () => {
+  const { growFrom } = await import('../src/yard/resize.js');
+  const frames = [],
+    played = [];
+  const button = {
+    style: { transform: 'translate(200px,300px)' },
+    getBoundingClientRect: () => ({ width: 150, height: 120 }),
+    animate: keys => played.push(keys),
+  };
+  growFrom(button, { width: 100, height: 80 }, { frame: f => frames.push(f), still: false });
+  while (frames.length) frames.shift()();
+  const [from, to] = played[0];
+  assert.match(from.transform, /^translate\(200px,300px\) scale\(0\.66/);
+  assert.equal(to.transform, 'translate(200px,300px)');
+  assert.equal(from.scale, undefined, 'its own scale is not touched');
+});
+
+test('with reduced motion, or a size that never changes, nothing plays', async () => {
+  const { growFrom } = await import('../src/yard/resize.js');
+  const frames = [],
+    played = [];
+  const button = { getBoundingClientRect: () => ({ width: 100, height: 80 }), animate: () => played.push(1) };
+  growFrom(button, { width: 100, height: 60 }, { frame: f => frames.push(f), still: true });
+  growFrom(button, { width: 100, height: 80 }, { frame: f => frames.push(f), still: false });
+  for (let i = 0; frames.length && i < 100; i++) frames.shift()();
+  assert.equal(played.length, 0);
+  assert.equal(frames.length, 0, 'it stops looking after a few frames');
+});
+
+test('a size saved from the menu grows the thing’s own button', async () => {
+  const code = await readFile('src/yard/resize.js', 'utf8');
+  assert.match(code, /const button = thingButton\(forWhat, id\),\s*before = button\?\.getBoundingClientRect\(\);/);
+  assert.match(code, /growFrom\(button, before\);/);
+});

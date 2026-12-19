@@ -228,3 +228,10 @@ test('a chat answer is a named bubble, an everyday line is not', t => {
   bubble(daisy, 'Nice weather.');
   assert.equal(daisy.bubble.classList.contains('named'), false);
 });
+
+// A narrow bubble should not leave its last word, or a lone 「な。」, on a line of its own.
+test('a speech bubble does not leave a short last line on its own', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile('src/styles/friends.css', 'utf8')).replace(/\s+/g, ' ');
+  assert.match(css, /\.yard-bubble \{[^}]*text-wrap: pretty;/);
+});
