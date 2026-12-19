@@ -755,6 +755,11 @@ test('the next steps stay clear of the corner button in a small window, and Hide
   assert.match(aside, /max-height:calc\(100% - 60px\)/);
   assert.match(aside, /overflow-y:auto/);
   assert.match(css, /\.empty-yard \.tiny-dismiss\{[^}]*min-height:28px/);
+  // In the smallest window the card scrolls; Hide this stays at its foot instead of past the edge.
+  const hide = css.match(/body\.compact \.empty-yard\.aside \.tiny-dismiss\{([^}]*)\}/)?.[1] || '';
+  assert.match(hide, /position:sticky/);
+  assert.match(hide, /bottom:0/);
+  assert.match(hide, /background:var\(--garden-paper\)/);
 });
 
 // On the desktop a long line showed half of its fourth line under the ellipsis: a clamped box clips

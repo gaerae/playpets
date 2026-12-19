@@ -263,6 +263,12 @@ body.compact .empty-yard.aside {
   max-height: calc(100% - 60px);
   overflow-y: auto;
 }
+/* Where the steps scroll, Hide this rides at the card's foot on its paper, reachable without scrolling. */
+body.compact .empty-yard.aside .tiny-dismiss {
+  position: sticky;
+  bottom: 0;
+  background: var(--garden-paper);
+}
 /* The starters are drawn smaller, so the card shows them whole instead of a row cut at its
    bottom; four in one row where the window is wide enough, or too short for two rows. */
 body.compact .starter {
