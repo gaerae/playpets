@@ -103,12 +103,15 @@ export function setOutRow({ book, item, name, most, room, why = '', unseen = '',
     toggle.setAttribute('aria-pressed', String(!!out));
     row.append(off(toggle, !out && why));
   } else {
-    const fewer = press(button('−', t('album.put_back_one', { kind: name }), 'fewer', 'album-step'), last),
+    // The same − and + as Size in a thing's menu (index.html context-size).
+    const fewer = press(button('', t('album.put_back_one', { kind: name }), 'fewer', 'album-step'), last),
       count = document.createElement('span'),
       plus = press(
-        button('+', more || t(out ? 'album.set_out_more' : 'album.set_out', { kind: name }), 'more', 'album-step'),
+        button('', more || t(out ? 'album.set_out_more' : 'album.set_out', { kind: name }), 'more', 'album-step'),
         () => oneMore(onDesktop),
       );
+    fewer.append(icon('minus'));
+    plus.append(icon('plus'));
     count.className = 'album-count';
     // Kept from before the album's count held them, more may be out than it allows now.
     const shown = Math.max(cap, out);

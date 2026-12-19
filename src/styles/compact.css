@@ -318,7 +318,7 @@ body.compact .starter canvas {
 }
 /* Five desktop pointer actions fit the minimum height without a hidden last row. */
 body.compact .yard-context-menu > button {
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 6px 8px;
   font-size: var(--font-sm);
   line-height: 1.25;

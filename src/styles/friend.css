@@ -12,7 +12,7 @@
 .relation-chip {
   flex: none;
   padding: 3px 9px;
-  min-height: 28px;
+  min-height: var(--button-xs);
   border: 1px solid var(--pink-line);
   border-radius: var(--radius-pill);
   background: var(--pink-soft);
@@ -256,7 +256,7 @@
   height: 16px;
 }
 .menu-anchor > .icon-button[aria-expanded="true"] {
-  background: var(--control-selected);
+  background: var(--control-hover);
 }
 /* A menu opened from a control is the yard menu's paper in its honey-wood frame (shell.css). */
 .pop-menu {

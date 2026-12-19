@@ -129,7 +129,7 @@
 .side-panel:has(#panel-invite:not([hidden])) .panel-head > #import {
   display: inline-flex;
   flex: none;
-  min-height: 32px;
+  min-height: var(--button-sm);
   padding: 4px 6px;
   gap: 4px;
   font-size: var(--font-sm);

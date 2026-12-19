@@ -64,7 +64,7 @@
   font-weight: 650;
   cursor: pointer;
   min-width: 0;
-  min-height: 36px;
+  min-height: var(--button-md);
   width: 100%;
 }
 .scene-button:hover,
@@ -117,7 +117,7 @@
   background-position: right 7px center;
   background-size: 9px 7px;
   border-radius: var(--radius-panel);
-  min-height: 36px;
+  min-height: var(--button-md);
 }
 .view-controls {
   display: grid;
@@ -162,7 +162,7 @@
   background: var(--control-hover);
 }
 .view-button:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: default;
 }
 .view-button:focus-visible {
@@ -172,7 +172,7 @@
 /* Stable labels and right-aligned switches make desktop modes easy to scan. */
 .view-toggle,
 .view-wander {
-  min-height: 36px;
+  min-height: var(--button-md);
   border-radius: var(--radius-control);
   padding: 0 10px;
   justify-content: flex-start;
@@ -196,7 +196,7 @@
   background: var(--control-hover);
 }
 .view-wander:has(input:disabled) {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 .view-wander input {
@@ -395,7 +395,7 @@
   border: 0;
 }
 .atmosphere-segments:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
 }
 .atmosphere-segments label {
   position: relative;
@@ -632,7 +632,7 @@ body:not(.compact) .atmosphere-choice summary {
 }
 .scene-page .weather-select {
   width: 100%;
-  min-height: 36px;
+  min-height: var(--button-md);
 }
 /* Importing and the creation room sit beside the Places label, so the gallery starts at once. Both
    are plain actions with an icon, so the pair never reads as tabs with one chosen. A narrow dock, or
@@ -646,7 +646,7 @@ body:not(.compact) .atmosphere-choice summary {
   gap: 2px;
 }
 .dock-section-head .background-actions .button {
-  min-height: 28px;
+  min-height: var(--button-xs);
   padding: 0 8px;
   gap: 4px;
   font-size: var(--font-sm);

@@ -40,23 +40,23 @@ dialog::backdrop {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-dialog label {
+:where(dialog, .ai-editor) label {
   display: block;
   font-size: var(--font-sm);
   margin: 12px 0 5px;
 }
-dialog input,
-dialog select {
+:where(dialog, .ai-editor) input,
+:where(dialog, .ai-editor) select {
   font-size: var(--font-md);
-  min-height: 36px;
+  min-height: var(--button-md);
 }
-dialog small {
+:where(dialog, .ai-editor) small {
   display: block;
   font-size: var(--font-sm);
   color: var(--muted);
   margin-top: 7px;
 }
-dialog .tiny {
+:where(dialog, .ai-editor) .tiny {
   margin-top: 16px;
 }
 .dialog-actions {
@@ -272,7 +272,7 @@ body.compact .update-compact {
   justify-content: center;
   width: 32px;
   height: 32px;
-  min-height: 32px;
+  min-height: var(--button-sm);
   padding: 6px;
 }
 .update-compact::after {
@@ -991,7 +991,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 /* A card's presses: set out, bring back, and the desktop's screen. Each is at least 28 px tall, so
    a quick second press lands, and the row keeps its shape as things go out and come back. */
 .album-take-out {
-  min-height: 28px;
+  min-height: var(--button-xs);
   margin-top: 4px;
   padding: 3px 10px;
   border: 1px solid var(--album-edge);
@@ -1044,11 +1044,17 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   background: var(--control-selected);
   box-shadow: var(--chosen-ring);
 }
-/* Fewer and more around how many are out, within what the album found. */
+/* Fewer and more around how many are out, within what the album found: the − and + icons of Size
+   in a thing's menu, at the desktop button's size beside them. */
 .album-step {
-  width: 28px;
+  display: inline-grid;
+  place-items: center;
+  width: var(--button-xs);
   padding: 0;
-  font-size: var(--font-sm);
+}
+.album-step svg {
+  width: 15px;
+  height: 15px;
 }
 .album-count {
   min-width: 30px;
@@ -1068,9 +1074,10 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 .album-card {
   cursor: pointer;
 }
+/* Marked as anything chosen is; a picture would cover an inset ring, so it goes outside. */
 .album-card[aria-current="true"] {
-  border-color: var(--rare-gold);
-  box-shadow: inset 0 0 0 1px var(--rare-gold);
+  border-color: var(--chosen-rim);
+  box-shadow: 0 0 0 1px var(--chosen-rim);
 }
 /* The picture is the card's button (album.js card): it keeps the picture's own look, and the
    keyboard's ring goes round the whole card, inside its edge so the scrolling page cannot cut it. */
@@ -1179,7 +1186,8 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   font-weight: 700;
   line-height: 18px;
 }
-.album-card.rare:not(.unknown) {
+/* No more specific than the open card's mark, which it must not wipe out. */
+.album-card:where(.rare:not(.unknown)) {
   border-color: color-mix(in srgb, var(--rare-gold) 60%, var(--album-edge));
   box-shadow:
     0 1px 0 color-mix(in srgb, var(--rare-gold) 50%, var(--album-edge)),
@@ -1472,7 +1480,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   overflow-wrap: anywhere;
 }
 .ornament-card .ornament-take-down {
-  min-height: 28px;
+  min-height: var(--button-xs);
   margin-top: 6px;
   padding: 3px 12px;
   border-color: var(--ornament-button-line);
@@ -1533,7 +1541,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
+  min-height: var(--button-xs);
   padding: 4px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
@@ -1547,8 +1555,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 /* Chosen as every filter chip is (invite.css .kind-filter). */
 .decorating-kind[aria-pressed="true"] {
   background: var(--control-selected);
-  border-color: var(--green-ink);
-  color: var(--ink);
+  box-shadow: var(--chosen-ring);
 }
 .decorating-kind .swatch {
   width: 11px;
@@ -1598,7 +1605,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   box-shadow: var(--chosen-ring);
 }
 .ornament-chip:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
 }
 .ornament-chip-art {
   display: grid;
@@ -1638,7 +1645,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   color: var(--ink);
   line-height: 1.6;
 }
-:is(#pet-dialog, #import-dialog, #connection-dialog) label:not(.choice-card, .wander-toggle) {
+:is(#pet-dialog, #import-dialog, #connection-dialog, .ai-editor) label:not(.choice-card, .wander-toggle) {
   font-weight: 650;
 }
 :is(#pet-dialog, #import-dialog, #connection-dialog) .dialog-description {
