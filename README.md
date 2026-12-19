@@ -4,36 +4,36 @@ Downloads of PlayPets from its GitHub releases and the Microsoft Store, counted 
 
 ![PlayPets downloads over time from GitHub releases and the Microsoft Store](downloads.svg)
 
-Latest snapshot: 2026-12-18 (UTC).
+Latest snapshot: 2026-12-19 (UTC).
 
 ## What the numbers say
 
 - **Where from:** 91.3% from GitHub releases, 8.7% from the Microsoft Store.
 - **Fastest release:** v1.10.2, 12.3 app downloads a day while it was the newest.
-- **Store listing:** 0 acquisitions from 102 page views, 0% of Store page views.
-- **Store rating:** 1 from 1 ratings.
+- **Store listing:** 103 Store page views, 22 installs and 11 people using it, by the Store's funnel report.
+- **Store rating:** 1 from 1 rating. Low: read the review in Partner Center and answer it there.
 - **Stars:** 4; homebrew/cask takes a cask at 75, so 71 more stars.
 - The Store reports about two days late; its numbers run through 2026-12-16.
 
 | | Downloads | Note |
 | --- | ---: | --- |
-| Total | 610 | GitHub on 2026-12-18, the Store through 2026-12-16 |
-| GitHub releases | 557 | on 2026-12-18 |
+| Total | 611 | GitHub on 2026-12-19, the Store through 2026-12-16 |
+| GitHub releases | 558 | on 2026-12-19 |
 | Microsoft Store | 53 | through 2026-12-16 |
 
 | | Downloads | Counted from |
 | --- | ---: | --- |
-| Last 7 days | — | no earlier snapshot yet |
-| Last 30 days | — | no earlier snapshot yet |
+| Last 7 days | 1 | 2026-12-18, the first snapshot |
+| Last 30 days | 1 | 2026-12-18, the first snapshot |
 
 | System | Downloads |
 | --- | ---: |
-| macOS | 140 |
+| macOS | 141 |
 | Windows | 204 |
 | Linux | 213 |
 | Microsoft Store (Windows) | 53 |
 | macOS in-app updates (not in the total) | 79 |
-| Update checks by the GitHub builds (not in the total) | 654 |
+| Update checks by the GitHub builds (not in the total) | 660 |
 
 ## Recent days
 
@@ -41,6 +41,7 @@ A day with no GitHub snapshot shows the one before it.
 
 | Date | Total | GitHub | Store | GitHub added | Store added |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| 2026-12-19 | 611 | 558 | 53 | 1 | 0 |
 | 2026-12-18 | 610 | 557 | 53 | — | 0 |
 | 2026-12-16 | — | — | 53 | — | 2 |
 | 2026-12-15 | — | — | 51 | — | 1 |
@@ -54,7 +55,6 @@ A day with no GitHub snapshot shows the one before it.
 | 2026-11-29 | — | — | 38 | — | 1 |
 | 2026-11-28 | — | — | 37 | — | 1 |
 | 2026-11-27 | — | — | 36 | — | 1 |
-| 2026-11-26 | — | — | 35 | — | 1 |
 
 ## Releases
 
@@ -62,7 +62,7 @@ App downloads of each release, and how many a day while it was the newest.
 
 | Release | Published | App downloads | Days as the newest | A day |
 | --- | --- | ---: | ---: | ---: |
-| v1.10.3 | 2026-12-07 | 73 | 11 | 6.6 |
+| v1.10.3 | 2026-12-07 | 74 | 12 | 6.2 |
 | v1.10.2 | 2026-12-01 | 74 | 6 | 12.3 |
 | v1.10.1 | 2026-11-29 | 32 | 2 | 16 |
 | v1.10.0 | 2026-11-27 | 19 | 2 | 9.5 |
@@ -107,7 +107,7 @@ Acquisitions by market since the listing went up. A language reaching 5% that th
 
 | Page views | Acquisitions | Installs | Used |
 | ---: | ---: | ---: | ---: |
-| 102 | 0 | 22 | 11 |
+| 103 | 0 | 22 | 11 |
 
 ## What counts
 
