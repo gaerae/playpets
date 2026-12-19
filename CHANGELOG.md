@@ -21,6 +21,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Changed
 
+- The campfire is drawn anew, one fire rising between its crossed logs, and its flames sway while the yard is shown. On the desktop it burns for a few seconds after a click; with reduced motion it stays still.
 - The tray menu is shorter: it opens the yard, holds the desktop and window switches, and keeps settings and quitting. Friends, inviting, play and places open from the yard; checking for updates and About PlayPets are in Settings, and an update item appears in the tray only once a new version is ready.
 - On a snowy winter evening or night, a ribbon tree or a pastel retro tree out grows with the Christmas tree, the same way, into the big ribbon tree or the big pastel retro tree, and goes back when the snow stops. The sleigh still comes with the Christmas tree.
 - The big ribbon tree and the big pastel retro tree stand in larger versions of their small trees' pots instead of on a mound of snow, so every Christmas tree in the album is potted alike.

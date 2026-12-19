@@ -1,0 +1,13 @@
+{
+  "generated": "2026-12-20",
+  "tool": "Built-in image_gen imagegen, through the Codex CLI, with the old campfire (the crop of assets/art/decor/props.png at 1040,535 470x460) as the reference image",
+  "sources": [
+    {
+      "name": "campfire",
+      "file": "campfire.png",
+      "prompt": "A cozy game prop, a stone-ring campfire, in exactly the same soft rounded 3D style, colours, lighting and gently elevated front view as the attached reference image (same grey rounded stones in a ring, same honey-brown crossed logs with cream cut ends). Change only the fire so it looks natural: one fire rising from the gap in the middle where the logs cross, its base hidden behind the front logs, glowing from inside, narrowing upward into two or three soft licking tongues of orange and yellow, a little taller than the logs pile, with a soft warm glow on the inner faces of the logs and a few small embers at the base. No flames sitting on top of logs, no separate teardrop flames. Single object centered, transparent background, no ground, no shadow plane, no text.",
+      "picked": "The first of three drafts: the fullest fire and the stones closest to the other props. The old drawing's three teardrop flames sat on the logs instead of rising between them.",
+      "export": "assets/art/decor/campfire.png, made by flicker.py: ten frames of 192 x 207 side by side, the flames bent at their tips; then lifted with the album by ../album-tone-2026-12-08/tone.py"
+    }
+  ]
+}

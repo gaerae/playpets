@@ -20,13 +20,21 @@ const share = ([x, y]) => `${x * 100}% ${y * 100}%`;
 /** A gift's drawing as the yard and the desktop lay it: its effects' layers (a lit gift's halo and pool, a
  * firefly's, by what a find out `holds`) under its drawing, and a moving part as a second copy
  * of the drawing over the rest. */
+/** A burning gift's frames over its still drawing (the first of them), the sheet slid one frame a
+ * step (worn.css .flicker): in the yard all the while it is shown, on the desktop after a poke. */
+function flickerLayer(flicker) {
+  if (!flicker) return '';
+  const { sheet, frames } = flicker;
+  return `<span class="flicker"><span class="strip" style="width: ${frames * 100}%; animation-timing-function: steps(${frames})"><img src="art/${sheet}" alt=""></span></span>`;
+}
+
 export function giftLayers(kind, holds = []) {
   const gift = giftKind(kind);
   if (!gift) return '';
   const under = effectLayers([...(gift.effects || []), ...findOutEffects(kind, holds)], gift.light);
   // A find out has no drawing of its own: only its effects (a firefly's glow) under the find.
   if (!gift.art) return under;
-  const drawing = artSvg(gift.art);
+  const drawing = artSvg(gift.art) + flickerLayer(gift.flicker);
   const part = gift.part;
   if (!part?.points?.length) return under + drawing;
   const points = part.points.map(share).join(','),
@@ -73,7 +81,7 @@ export function poke(view, { period, reduced, ring }) {
   // A find out is its own moving part.
   const part = answer
     ? view.button.querySelector('.held')
-    : gift.part && (view.part ??= view.button.querySelector('.part'));
+    : (gift.part || gift.flicker) && (view.part ??= view.button.querySelector(gift.part ? '.part' : '.flicker'));
   if (part && !reduced) {
     if (answer) part.dataset.motion = answer.motion;
     // From the start again when poked while it still moves.

@@ -47,6 +47,33 @@
   will-change: transform;
 }
 
+/* A burning gift's frames (yard/poke.js flickerLayer) lie over its still drawing, which keeps its
+   shape for clicks (hit-shape.js). They wait hidden until the yard or a poke on the desktop burns
+   them (garden.css, overlay.css), sliding the sheet one frame a step. */
+.decor .flicker {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.decor .flicker .strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+}
+.decor .flicker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes flicker {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 /* A gift with a moving part is laid twice (yard/poke.js), in the yard and on the desktop alike: the
    rest of it, and the part alone over it, which a poke turns once about its pivot (answer.css). */
 .decor .part-still,

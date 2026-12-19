@@ -165,9 +165,9 @@
     "webp": "a1d8623106733c5d30f9dd3657aeca310bfe06485eb9e05986329038e0b625f9"
   },
   "album/decor/campfire.webp": {
-    "png": "76ea2dbab8149b93938ccc252c6cfa5e133b920b77ce3b1abb31578295c2b63a",
-    "svg": "42a5a410d24737143d356e857079f86ab8643e9155dcbf3332c4f99930645ae7",
-    "webp": "15fac4a8963864ab36afffe801f15ee9196d35f1f32428bf345b61ddbad4b937"
+    "png": "f2e192950c5f4742ddd3b78abf3c512a0a43dba8e9796941287d2681a161f19c",
+    "svg": "d05eaf7d64eb13a5721ab4db899c43c0e4eb2cdf66f257ddbfb0178fefcc5a5b",
+    "webp": "22067b796ce5b0ca9bf7a0d0b757b40e83d427f798e9547ef1d3d891740b2ce0"
   },
   "album/decor/candle_table.webp": {
     "png": "82b7d9143386f0a693639b80138c4817bbe90f11db245e2fda749f97913a5e36",
@@ -1475,6 +1475,10 @@
   "collection-extension/winter-tails.png": {
     "png": "7230ec38d6a7e61cc5487f7936088657557bbd08f93075e9bf234299fced1db1",
     "webp": "58d9ca4355f610e1aabdd1165de3cf6906b199484c035163f168017858de4029"
+  },
+  "decor/campfire.png": {
+    "png": "f2e192950c5f4742ddd3b78abf3c512a0a43dba8e9796941287d2681a161f19c",
+    "webp": "db1cd2429cb3e5d25062e96ccde1efe030cf28a1cec95854c7c9c019a3acd26e"
   },
   "decor/collection.png": {
     "png": "1fe4a07144a7ec9aa940574c8e70425df8ca1302fa7c81163cb135964291ecad",
