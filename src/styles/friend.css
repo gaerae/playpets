@@ -46,7 +46,7 @@
   word-break: break-all;
 }
 #pet-dialog .pet-id {
-  margin-top: 6px;
+  margin-top: 12px;
 }
 /* ---- the Friend panel, laid out like a messenger: who you are talking to at the top, the
    conversation filling the panel, and the composer at the bottom with the AI and who joins in.
@@ -90,38 +90,21 @@
 .appearance-picker {
   border: 0;
   padding: 0;
-  margin: 16px 0;
+  margin: 10px 0 0;
   min-width: 0;
-}
-.appearance-picker legend {
-  padding: 0;
-  font-weight: 700;
-  margin-bottom: 8px;
 }
 .appearance-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
-/* A choice card (base.css) with a picture above its name, and its radio left in sight beside it. */
+/* A choice card (base.css) with a picture above its name; its ring is the choice, as on the
+   relationship and size cards beside it. */
 .appearance-picker .appearance-card {
-  grid-template-columns: 18px minmax(0, 1fr);
-  align-items: center;
   gap: 8px;
   padding: 10px;
 }
-.appearance-card input {
-  position: static;
-  opacity: 1;
-  width: 16px;
-  height: 16px;
-  min-height: 16px;
-  margin: 0;
-  accent-color: var(--green-ink);
-}
 .appearance-preview {
-  grid-column: 1 / -1;
-  grid-row: 1;
   display: grid;
   place-items: center;
   height: 120px;

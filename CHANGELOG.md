@@ -24,6 +24,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Changed
 
+- In a friend's settings, the look cards lose their radio dots like the other choice cards, and the relationship and look titles match the other field names.
 - The campfire is drawn anew, one fire rising between its crossed logs, and its flames sway while the yard is shown. On the desktop it burns for a few seconds after a click; with reduced motion it stays still.
 - The year-end letter comes as a message at the top of the writer's conversation, and its name tag shows an envelope until you read it. **Write back** under the letter answers it, with or without an AI connection; the dock's Letter chip, the letter card and the yard menu's Letter row are gone. A letter stays with the conversation instead of losing its text after January 15, and **Clear chat** clears it.
 - The tray menu is shorter: it opens the yard, holds the desktop and window switches, and keeps settings and quitting. Friends, inviting, play and places open from the yard; checking for updates and About PlayPets are in Settings, and an update item appears in the tray only once a new version is ready.

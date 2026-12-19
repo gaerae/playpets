@@ -97,6 +97,8 @@ test('the AI kind, relation and appearance cards are one choice card, chosen and
     for (const [, classes] of labels) assert.match(classes, /\bchoice-card\b/, kind);
     // The chosen state, the focus ring and the hidden radio are the shared rule's alone.
     assert.doesNotMatch(css, new RegExp(`\\.${kind}(\\.on|:has\\()`), kind);
+    // No kind brings its radio back into sight: the card's ring is the choice, in the same dialog too.
+    assert.doesNotMatch(css, new RegExp(`\\.${kind} input\\{`), kind);
   }
   assert.match(css, /\.choice-card:has\(input:checked\)\{[^}]*background:var\(--control-selected\)/);
   assert.match(css, /\.choice-card:has\(input:focus-visible\)\{outline:var\(--focus-ring\)/);

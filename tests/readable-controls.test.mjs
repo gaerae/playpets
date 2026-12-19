@@ -129,6 +129,11 @@ test("a dialog's notes and the size label are at least the small step", async ()
   const dialog = await flat('dialog');
   assert.match(dialog, /dialog small \{[^}]*font-size: var\(--font-sm\)/);
   assert.match(dialog, /\.size-row output \{[^}]*font-size: var\(--font-sm\)/);
+  // The choice groups (relationship, look) title themselves alike, as the fields' labels do.
+  assert.match(
+    dialog,
+    /\.relation-picker legend,\s*\.appearance-picker legend \{[^}]*font-size: var\(--font-sm\);[^}]*font-weight: 650/,
+  );
 });
 
 // On a touch screen the quiet Close (a notice's, the dig strip's) is the touch size too; the more

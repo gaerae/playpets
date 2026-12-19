@@ -174,10 +174,13 @@ input[type="range"] {
   margin: 10px 0 0;
   padding: 0;
   border: 0;
+  min-width: 0;
 }
-.relation-picker legend {
+/* The friend dialog's choice groups title themselves as its fields' labels do. */
+.relation-picker legend,
+.appearance-picker legend {
   padding: 0;
-  margin-bottom: 7px;
+  margin-bottom: 5px;
   font-size: var(--font-sm);
   font-weight: 650;
 }
