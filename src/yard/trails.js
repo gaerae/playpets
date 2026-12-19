@@ -13,6 +13,7 @@
 // - A follow is recorded when the tail shows, not when the friend sets off: taking the friend away
 //   before that leaves the trail to follow again. The dig at the end is discovery.js's, handed in
 //   through setupTrails so this module never imports it (discovery.js asks atTrailEnd).
+import { newButton } from '../core/dom.js';
 import { list, t } from '../core/i18n.js';
 import { clamp, pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
@@ -265,9 +266,7 @@ function draw(n, track, path, followed) {
     hit.classList.add('trail-hit');
     svg.append(hit);
     const middle = marks[Math.floor(marks.length / 2)];
-    button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'trail-follow';
+    button = newButton('trail-follow');
     button.dataset.trail = String(n);
     button.setAttribute('aria-label', t('trail.follow'));
     Object.assign(button.style, { left: px(middle.x), top: px(middle.y) });

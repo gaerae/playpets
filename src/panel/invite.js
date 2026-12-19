@@ -2,12 +2,25 @@
 // taking those back off.
 
 import { confirmAction, keepEdits, showFormError } from '../core/confirm.js';
-import { put, putAttribute } from '../core/dom.js';
+import { newButton, pressOnly, put, putAttribute } from '../core/dom.js';
 import { joinList, language, t } from '../core/i18n.js';
-import { icons } from '../core/icons.js';
+import { icon } from '../core/icons.js';
 import { limit } from '../core/limits.js';
 import { canvas, drawSprite } from '../core/sprites.js';
-import { $, call, data, guard, name, recall, remember, selected, setSelected, toast, views } from '../core/state.js';
+import {
+  $,
+  call,
+  data,
+  guard,
+  name,
+  recall,
+  remember,
+  selected,
+  setSelected,
+  showError,
+  toast,
+  views,
+} from '../core/state.js';
 import { spoken } from '../core/text.js';
 import { bubble, pose } from '../yard/views.js';
 import { swapDraft } from './chat.js';
@@ -76,8 +89,7 @@ const folderName = a =>
 // Who made a downloaded pet, as the page it came from said: "Petdex, hongtao, CC BY-NC 4.0".
 const creditLine = credit => joinList([credit.site, credit.creator, credit.license].filter(Boolean));
 function card(a) {
-  const card = document.createElement('button');
-  card.className = 'asset-card';
+  const card = newButton('asset-card');
   // The asset id is the card's key: each catalog asset is one card, a package's optional seasonal
   // sheets included.
   card.dataset.assetId = a.id;
@@ -127,17 +139,13 @@ function entry(a) {
   const c = card(a);
   if (!REMOVABLE.has(a.place)) return c;
   const slot = document.createElement('div'),
-    remove = document.createElement('button'),
-    icon = document.createElement('span'),
+    remove = newButton('icon-button asset-remove'),
     label = t('invite.remove_aria', { name: a.displayName });
   slot.className = 'asset-slot';
-  remove.type = 'button';
-  remove.className = 'icon-button asset-remove';
   remove.dataset.assetId = a.id;
   remove.setAttribute('aria-label', label);
   remove.title = label;
-  icon.dataset.icon = 'trash';
-  remove.append(icon);
+  remove.append(icon('trash'));
   remove.onclick = guard(() => removeAsset(a));
   slot.append(c, remove);
   return slot;
@@ -173,12 +181,8 @@ function group({ place, title, folder }, assets) {
   name.textContent = t(title);
   head.append(name);
   if (folder) {
-    const open = document.createElement('button');
-    open.type = 'button';
-    open.className = 'button text shelf-open';
-    const icon = document.createElement('span');
-    icon.dataset.icon = 'folder';
-    open.append(icon, t('invite.open_folder'));
+    const open = newButton('button text shelf-open');
+    open.append(icon('folder'), t('invite.open_folder'));
     open.title = data.petFolders?.[folder] || '';
     open.setAttribute('aria-label', t('invite.open_aria', { title: t(title) }));
     open.onclick = guard(() => call('openFolder', folder));
@@ -232,7 +236,6 @@ export function renderShelf() {
     previews.clear();
     const groups = PLACES.map(p => [p, shown.filter(a => a.place === p.place)]).filter(([, list]) => list.length);
     $('shelf').replaceChildren(...groups.map(([p, list]) => group(p, list)));
-    icons($('shelf'));
   }
   const most = limit(data, 'pets'),
     full = data.pets.length >= most;
@@ -270,9 +273,7 @@ function openImportDialog() {
     $('community-count').textContent = t('invite.discovery_count', { count: (data.communities || []).length });
   }
   for (const c of data.communities || []) {
-    const link = document.createElement('button');
-    link.type = 'button';
-    link.className = 'button chip';
+    const link = newButton('button chip');
     link.textContent = c.importable ? c.name : t('invite.look_only', { name: c.name });
     link.title = !c.importable
       ? t('invite.not_importable')
@@ -333,7 +334,7 @@ export async function importLink(url) {
     const named = data.assets.find(a => a.id === asset)?.displayName;
     toast(t('invite.linked', { name: named || host }));
   } catch (e) {
-    toast(t('invite.link_failed', { error: spoken(e, t('error.generic')) }), { error: true });
+    showError(e, 'error.generic', 'invite.link_failed');
   } finally {
     setImporting(false);
   }
@@ -343,7 +344,7 @@ export async function importLink(url) {
 export function setupInvite(hooks) {
   const chooseKind = chip => {
     kind = chip.dataset.kind;
-    for (const c of document.querySelectorAll('#kind-filter .chip')) c.setAttribute('aria-pressed', String(c === chip));
+    pressOnly(document.querySelectorAll('#kind-filter .chip'), c => c === chip);
     renderShelf();
   };
   for (const chip of document.querySelectorAll('#kind-filter .chip')) chip.onclick = () => chooseKind(chip);

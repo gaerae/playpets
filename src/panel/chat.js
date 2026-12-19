@@ -2,7 +2,7 @@
 
 import { logEntries } from '../core/chatlog.js';
 import { confirmAction } from '../core/confirm.js';
-import { put, putAttribute } from '../core/dom.js';
+import { newButton, put, putAttribute } from '../core/dom.js';
 import { joinList, t } from '../core/i18n.js';
 import { composing } from '../core/keys.js';
 import { dropdown } from '../core/menu.js';
@@ -187,9 +187,7 @@ export function renderChat(p) {
     chipsKey = chips;
     $('companion-chips').replaceChildren();
     for (const q of others) {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'detect-chip';
+      const chip = newButton('detect-chip');
       chip.setAttribute('aria-pressed', String(companions.has(q.id)));
       chip.textContent = name(q);
       chip.onclick = () => {
@@ -322,9 +320,7 @@ function placeholder(p) {
     starters.setAttribute('role', 'group');
     starters.setAttribute('aria-label', t('chat.starters'));
     for (const key of ['chat.starter_1', 'chat.starter_2', 'chat.starter_3']) {
-      const line = document.createElement('button');
-      line.type = 'button';
-      line.className = 'button chip';
+      const line = newButton('button chip');
       line.textContent = t(key);
       line.onclick = () => {
         $('message').value = t(key);
@@ -337,9 +333,7 @@ function placeholder(p) {
   } else {
     // A CLI found and signed in connects in one press; otherwise the dialog lets the person choose.
     const ready = !!cliChoice()?.signedIn;
-    const cta = document.createElement('button');
-    cta.type = 'button';
-    cta.className = 'button secondary connect-cta';
+    const cta = newButton('button secondary connect-cta');
     cta.textContent = ready ? t('steps.go_connect') : t('connection.title_new');
     cta.onclick = ready ? guard(quickConnect) : () => $('configure').click();
     cta.hidden = !!signInFor(p);
@@ -554,7 +548,7 @@ export function setupChat() {
       const provider = data.providers.find(c => c.id === data.pets.find(q => q.id === id)?.providerId);
       if (Object.hasOwn(CLI_LABELS, provider?.type || '')) recheckSignIn();
       // Nobody is looking at the log that says so.
-      if (selected !== id || $('panel-pet').hidden) toast(error.message, { error: true });
+      if (selected !== id || $('panel-pet').hidden) showError(error);
       if (!round.answered) {
         if (selected !== id) drafts.set(id, drafts.get(id)?.trim() ? drafts.get(id) : text);
         else if (!$('message').value.trim()) $('message').value = text;

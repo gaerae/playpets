@@ -156,7 +156,7 @@
 }
 .link-row code {
   display: block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--font-sm);
   overflow-wrap: anywhere;
   color: var(--ink);
@@ -174,14 +174,6 @@
   gap: 6px;
 }
 /* Connected (or connected with an older setting) beside the agent's name. */
-.link-state {
-  font-size: var(--font-xs);
-  font-weight: 600;
-  color: var(--green-ink);
-  background: var(--green-soft);
-  border-radius: var(--radius-card);
-  padding: 1px 6px;
-}
 .link-state.outdated {
   color: var(--ink);
   background: var(--soft);
@@ -232,14 +224,6 @@
   font-size: var(--font-sm);
   font-weight: 600;
   color: var(--muted);
-}
-/* The dock's sprig before every group label: Settings is the same paper as Play. */
-.settings-group::before {
-  content: "";
-  width: 22px;
-  height: 14px;
-  flex: none;
-  background: url("../art/ui/sprig.webp") center / contain no-repeat;
 }
 /* The project's pages (the site, releases, the code, privacy, the license) are looked up rarely:
    one row of small links at the foot of About, so the section fits a usual window unscrolled. */
@@ -363,10 +347,6 @@
   gap: 3px;
   padding: 10px;
   min-height: 68px;
-  border-width: 1.5px;
-}
-.ai-type:hover {
-  border-color: var(--green-ink);
 }
 .ai-type-name {
   font-size: var(--font-md);
@@ -378,12 +358,6 @@
 }
 .ai-found {
   justify-self: start;
-  font-size: var(--font-xs);
-  font-weight: 700;
-  color: var(--green-ink);
-  background: var(--green-soft);
-  border-radius: var(--radius-card);
-  padding: 1px 6px;
 }
 .ai-found[hidden] {
   display: none;
@@ -507,9 +481,6 @@ body:not(.compact) .settings-index button[aria-current="page"] {
   font-weight: 600;
 }
 @media (prefers-color-scheme: dark) {
-  #panel-settings .button.secondary:hover {
-    background: var(--soft);
-  }
   #panel-settings .button.quit:hover {
     border-color: var(--danger);
     background: var(--danger-soft);

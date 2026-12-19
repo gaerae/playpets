@@ -5,9 +5,9 @@
 // its `game.<kind>` strings; setupPlay makes its button. This file moves the friends and keeps the
 // Play panel's buttons in step.
 
-import { put, replay } from '../core/dom.js';
+import { newButton, put, replay } from '../core/dom.js';
 import { joinList, t } from '../core/i18n.js';
-import { icons } from '../core/icons.js';
+import { icon } from '../core/icons.js';
 import { shuffle } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
 import { $, aiming, data, game, name, selected, setGame, toast, views } from '../core/state.js';
@@ -401,21 +401,17 @@ export function setupPlay() {
   // The menu has one row per game in RULES, with its icon, name and what it is (the tooltip).
   $('games-menu').replaceChildren(
     ...Object.entries(RULES).map(([kind, rules]) => {
-      const row = document.createElement('button'),
-        mark = document.createElement('span'),
+      const row = newButton('play-action game'),
+        mark = icon(rules.icon),
         label = document.createElement('span');
-      row.type = 'button';
-      row.className = 'play-action game';
       row.dataset.game = kind;
       row.title = t(`game.${kind}_title`);
-      mark.dataset.icon = rules.icon;
       label.className = 'game-name';
       label.textContent = GAMES[kind];
       row.append(mark, label);
       return row;
     }),
   );
-  icons($('games-menu'));
   gameButtons = [...$('games-menu').querySelectorAll('[data-game]')];
   for (const b of gameButtons)
     b.onclick = () => {

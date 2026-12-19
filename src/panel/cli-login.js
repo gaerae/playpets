@@ -3,7 +3,7 @@
 // and says how it ended. The card lives in the chat (above the message box) and in the connection
 // dialog, and the same sign-in is shown in both.
 
-import { put } from '../core/dom.js';
+import { newButton, put } from '../core/dom.js';
 import { language, t } from '../core/i18n.js';
 import { call, data, showError, toast } from '../core/state.js';
 
@@ -78,9 +78,7 @@ export function renderSignIn(host, kind) {
 }
 
 function button(key, kind, onclick) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = `button ${kind}`;
+  const b = newButton(`button ${kind}`);
   b.textContent = t(key);
   b.onclick = onclick;
   return b;
@@ -98,8 +96,8 @@ function codeForm(stop) {
   input.autocomplete = 'off';
   input.spellcheck = false;
   input.placeholder = t('signin.code_placeholder');
-  const send = document.createElement('button');
-  send.className = 'button secondary';
+  // It sends the code its form holds.
+  const send = newButton('button secondary', 'submit');
   send.textContent = t('signin.code_send');
   form.append(label, input, send, stop);
   form.onsubmit = async e => {

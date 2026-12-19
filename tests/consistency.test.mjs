@@ -30,13 +30,14 @@ test('every Escape goes through onEscape', async () => {
 });
 
 // A failure is said one way (state.js showError): the backend's sentence or the general one, and a
-// page's own error also goes into the problem report, as guard() does. The copies skipped the report.
+// page's own error also goes into the problem report, as guard() does. The copies skipped the report,
+// including one that set the backend's sentence inside its own (Invite's "could not link").
 test('a failure is shown through showError', async () => {
   const state = await readFile('src/core/state.js', 'utf8');
-  assert.match(state, /export function showError\(e, fallback = 'error\.generic'\)/);
+  assert.match(state, /export function showError\(e, fallback = 'error\.generic', say = ''\)/);
   const copies = (await sources())
     .filter(([file]) => file !== path.join('src', 'core', 'state.js'))
-    .flatMap(([file, code]) => [...code.matchAll(/toast\(spoken\([^)]*\), \{ error: true \}\)/g)].map(() => file));
+    .flatMap(([file, code]) => [...code.matchAll(/toast\([^;]*\bspoken\([^;]*\{ error: true \}\)/g)].map(() => file));
   assert.deepEqual(copies, []);
 });
 
@@ -85,7 +86,7 @@ test('the small window is asked through isCompact', async () => {
 // Talk say; it was a sparkle.
 test("a friend's tag shows a speech mark", async () => {
   const views = await readFile('src/yard/views.js', 'utf8');
-  assert.match(views, /talkMark\.innerHTML = '<span data-icon="chat"><\/span>'/);
+  assert.match(views, /talkMark\.append\(icon\('chat'\)\)/);
 });
 
 // A notice line stays while it is read: with the keyboard on it (Undo) as long as that lasts, as the
@@ -139,9 +140,160 @@ test('a dialog does not repeat its title in a line above it', async () => {
     assert.doesNotMatch(await readFile(`src/core/strings/${lang}.js`, 'utf8'), /'connection\.eyebrow'/);
 });
 
-// Every group label inside a sheet wears the sprig the dock's sections do, so Settings reads as the
-// same paper as Play and Place & atmosphere.
+// Every group label inside a sheet wears the sprig the dock's sections do, so Settings and Invite
+// read as the same paper as Play and Place & atmosphere. The sprig is drawn by one rule.
 test("Settings' group labels wear the dock's sprig", async () => {
-  const css = (await readFile('src/styles/settings.css', 'utf8')).replace(/\s+/g, ' ');
-  assert.match(css, /\.settings-group::before \{[^}]*sprig\.webp/);
+  const all = [];
+  for (const file of await readdir('src/styles'))
+    all.push([file, (await readFile(`src/styles/${file}`, 'utf8')).replace(/\s+/g, ' ')]);
+  const rules = all.flatMap(([file, css]) =>
+    [...css.matchAll(/([^{}]+)\{[^}]*sprig\.webp[^}]*\}/g)].map(m => [file, m[1].trim()]),
+  );
+  assert.equal(rules.length, 1, JSON.stringify(rules));
+  const [[, selectors]] = rules;
+  for (const label of [
+    '.dock-panel .dock-section-label::before',
+    '.settings-group::before',
+    '.shelf-group-head h4::before',
+  ])
+    assert.ok(selectors.includes(label), label);
+  const invite = all.find(([file]) => file === 'invite.css')[1];
+  assert.doesNotMatch(
+    invite.match(/\.shelf-group-head h4 \{([^}]*)\}/)?.[1] || '',
+    /font-weight: 700/,
+    'a group label is 600, as the others',
+  );
+});
+
+// A press away closes a card, a tray or a menu on its way down (capture), because a friend, a gift
+// or a plant keeps its own press from going on up; the wish card listened on the way up and stayed
+// open when a friend was pressed. Only core/menu.js listens for a press away.
+test('a press away is heard on its way down, in one place', async () => {
+  const files = await sources();
+  // interactions.js only notes that a pointer is in use, and sound.js waits for the first press.
+  const own = [];
+  for (const [file, code] of files)
+    if (
+      file !== 'src/core/menu.js' &&
+      /document\??\.addEventListener\(\s*'pointerdown',(?!\s*(?:\(\) => document\.documentElement|first\b))/.test(code)
+    )
+      own.push(file);
+  assert.deepEqual(own, []);
+  const { onPressOutside } = await import('../src/core/menu.js');
+  const calls = [];
+  const saved = globalThis.document;
+  globalThis.document = {
+    addEventListener: (...a) => calls.push(['add', ...a]),
+    removeEventListener: (...a) => calls.push(['remove', ...a]),
+  };
+  try {
+    let closed = 0;
+    const stop = onPressOutside(
+      target => target === 'inside',
+      () => closed++,
+    );
+    const [[, type, run, capture]] = calls;
+    assert.equal(type, 'pointerdown');
+    assert.equal(capture, true);
+    run({ target: 'inside' });
+    run({ target: 'elsewhere' });
+    assert.equal(closed, 1);
+    stop();
+    assert.equal(calls[1][0], 'remove');
+  } finally {
+    globalThis.document = saved;
+  }
+});
+
+// The menu key and Shift+F10 open an item's menu everywhere; the check lives in core/keys.js as
+// Escape does, and every caller keeps the browser from opening a second one.
+test('the menu key is read in one place', async () => {
+  const { isMenuKey } = await import('../src/core/keys.js');
+  assert.equal(isMenuKey({ key: 'ContextMenu' }), true);
+  assert.equal(isMenuKey({ key: 'F10', shiftKey: true }), true);
+  assert.equal(isMenuKey({ key: 'F10', shiftKey: false }), false);
+  const copies = [];
+  for (const [file, code] of await sources())
+    if (file !== 'src/core/keys.js' && /'ContextMenu'|'F10'/.test(code)) copies.push(file);
+  assert.deepEqual(copies, []);
+  const overlay = await readFile('src/overlay/overlay.js', 'utf8');
+  for (const [, body] of overlay.matchAll(/if \(isMenuKey\(e\)\) \{([^}]*)\}/g)) assert.match(body, /preventDefault/);
+  assert.ok(/isMenuKey\(e\)/.test(overlay));
+});
+
+// A sentence around the failure ("The link did not bring a pet in: …") still goes through
+// showError, so a page's own error still reaches the problem report.
+test('showError can set the failure inside a sentence', async t => {
+  const { installDom } = await import('./support/dom.mjs');
+  const { window } = installDom(t, { anyId: true });
+  // The notice hides itself later; that later never comes in a test.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const sent = [];
+  window.playPets = { noteProblem: text => sent.push(text) };
+  t.after(() => delete window.playPets);
+  const { showError } = await import('../src/core/state.js');
+  showError(new Error('page broke'), 'error.generic', 'invite.link_failed');
+  assert.equal(sent.length, 1);
+  const shown = document.getElementById('toast').textContent;
+  assert.ok(shown.includes('invite.link_failed') || /link/i.test(shown), shown);
+});
+
+// A button made in code is made by dom.js newButton, which always says its type, as every button in
+// index.html does: six had none (in a form one would submit), and the type was written 28 times over.
+test('a button made in code says its type', async t => {
+  const makers = (await sources()).filter(
+    ([file, code]) => file !== path.join('src', 'core', 'dom.js') && code.includes("createElement('button')"),
+  );
+  assert.deepEqual(
+    makers.map(([file]) => file),
+    [],
+  );
+  const { installDom } = await import('./support/dom.mjs');
+  installDom(t);
+  const { newButton } = await import('../src/core/dom.js');
+  const plain = newButton('chip');
+  assert.equal(plain.type, 'button');
+  assert.equal(plain.className, 'chip');
+  assert.equal(newButton('', 'submit').type, 'submit');
+});
+
+// An icon made in code is icons.js icon(name), drawn as it is made: it was a data-icon string in
+// innerHTML, or a span drawn by a later icons() pass over its whole container, in ten places.
+test('an icon made in code is drawn as it is made', async t => {
+  const own = [];
+  for (const [file, code] of await sources()) {
+    if (file === path.join('src', 'core', 'icons.js')) continue;
+    if (/innerHTML = [^;]*data-icon|\.dataset\.icon = /.test(code)) own.push(file);
+    if (/\bicons\(/.test(code) && !['src/app.js', 'src/overlay/overlay.js'].includes(file.split(path.sep).join('/')))
+      own.push(`${file} (an icons() pass)`);
+  }
+  assert.deepEqual(own, []);
+  const { installDom } = await import('./support/dom.mjs');
+  installDom(t);
+  const { icon, setIcon } = await import('../src/core/icons.js');
+  const mark = icon('chat');
+  assert.equal(mark.dataset.icon, 'chat');
+  assert.match(mark.innerHTML, /^<svg [^>]*aria-hidden="true">.+<\/svg>$/);
+  setIcon(mark, 'plug');
+  assert.equal(mark.dataset.icon, 'plug');
+  assert.match(mark.innerHTML, /<svg /);
+});
+
+// A group's pressed buttons are set through dom.js pressOnly, which writes only what changed (putAttribute):
+// six groups looped over their buttons by hand and wrote every attribute on every sync.
+test('a group shows its pressed one through pressOnly', async t => {
+  const loops = [];
+  for (const [file, code] of await sources())
+    for (const m of code.matchAll(/for \(const [^)]*\)[^;{]*\{?\s*[^;]*setAttribute\('aria-pressed'/g))
+      loops.push(`${file}: ${m[0].slice(0, 60)}`);
+  assert.deepEqual(loops, []);
+  const { installDom } = await import('./support/dom.mjs');
+  const { element } = installDom(t);
+  const { pressOnly } = await import('../src/core/dom.js');
+  const [a, b] = [element('button'), element('button')];
+  a.dataset.kind = 'cat';
+  b.dataset.kind = 'dog';
+  pressOnly([a, b], button => button.dataset.kind === 'dog');
+  assert.equal(a.getAttribute('aria-pressed'), 'false');
+  assert.equal(b.getAttribute('aria-pressed'), 'true');
 });

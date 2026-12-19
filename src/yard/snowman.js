@@ -10,6 +10,7 @@
 // - Its timers are the round's (play.js after, given to setupSnowman), so they end with it.
 // - It runs only inside the game's own frame; the trail behind the ball is snow-trail.js's.
 
+import { newButton } from '../core/dom.js';
 import { list, t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
 import { between, clamp, pick } from '../core/math.js';
@@ -198,11 +199,9 @@ function draw(b) {
 
 function newBall(target) {
   const [lo, hi] = rollRange(game.spot.x);
-  const button = document.createElement('button'),
+  const button = newButton('snowball'),
     art = document.createElement('span'),
     turn = document.createElement('span');
-  button.type = 'button';
-  button.className = 'snowball';
   button.setAttribute('aria-label', t('snowman.ball'));
   // The squash and the settle play on the art, the turning on the drawing inside it: the button's
   // own transform is where it stands (props.js setDown).

@@ -105,7 +105,7 @@
   width: 12px;
   height: 12px;
   opacity: 0.6;
-  transition: transform 0.15s;
+  transition: transform var(--duration-quick);
 }
 .scene-button[aria-expanded="true"] .scene-chevron svg {
   transform: rotate(180deg);
@@ -373,9 +373,13 @@
 .background-card:hover {
   border-color: var(--muted);
 }
+/* Chosen, as every chosen thing is; the picture would cover an inset ring, so it goes outside. */
 .background-card[aria-pressed="true"] {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 1px var(--ink);
+  border-color: var(--chosen-rim);
+  box-shadow: 0 0 0 1px var(--chosen-rim);
+}
+.background-card[aria-pressed="true"] span {
+  background: var(--control-selected);
 }
 .scene-climate {
   display: grid;
@@ -541,9 +545,8 @@
 }
 /* Chosen: filled and rimmed, as the tool in hand is (garden.css). */
 .atmosphere-segments input:checked + span {
-  background: var(--garden-selected);
-  border-color: var(--garden-rim);
-  box-shadow: inset 0 0 0 2px var(--garden-rim);
+  background: var(--control-selected);
+  box-shadow: var(--chosen-ring);
   color: var(--ink);
 }
 .atmosphere-segments input:focus-visible + span {

@@ -122,23 +122,6 @@
   font-size: var(--font-md);
   line-height: 1.5;
 }
-.version {
-  margin-left: 8px;
-  font-size: var(--font-xs);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  padding: 2px 4px;
-}
-/* A badge is good news (Recommended): the accent's red read as a warning beside a name. */
-.badge {
-  font-size: var(--font-xs);
-  font-weight: 700;
-  color: var(--green-ink);
-  background: var(--green-soft);
-  border-radius: var(--radius-card);
-  padding: 1px 5px;
-}
-
 #panel-expand {
   display: none;
 }

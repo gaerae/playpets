@@ -11,6 +11,7 @@
 import { list, t } from '../core/i18n.js';
 import { onEscape } from '../core/keys.js';
 import { pick } from '../core/math.js';
+import { onPressOutside } from '../core/menu.js';
 import { inTurn, unseen } from '../core/seen.js';
 import { $, aiming, call, data, game, name, toast, views } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
@@ -388,9 +389,11 @@ export function setupWishCard({ talk: chat, hint: how }) {
   talk = chat;
   hint = how;
   const card = $('wish-card');
-  globalThis.document?.addEventListener('pointerdown', event => {
-    if (!card?.hidden && !card.contains?.(event.target) && !event.target?.closest?.('.wish-mark')) closeWishCard();
-  });
+  if (globalThis.document)
+    onPressOutside(
+      target => !card || card.hidden || card.contains?.(target) || !!target?.closest?.('.wish-mark'),
+      closeWishCard,
+    );
   // Escape is taken, so it does not go on to leave fullscreen too, and focus goes back to the tag.
   if (globalThis.document)
     onEscape(event => {

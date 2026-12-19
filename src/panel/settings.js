@@ -5,7 +5,7 @@ import { agentFile } from '../core/agent-files.js';
 import { agentLabel, agentOf, agentsInUse, linkView } from '../core/agents.js';
 import { confirmAction } from '../core/confirm.js';
 import { desktopTip } from '../core/controls.js';
-import { put, putAttribute } from '../core/dom.js';
+import { newButton, put, putAttribute } from '../core/dom.js';
 import { joinList, language, t } from '../core/i18n.js';
 import { onShortcut } from '../core/keys.js';
 import { projectLinks } from '../core/project.js';
@@ -160,7 +160,7 @@ export function renderConnections() {
         copy = document.createElement('div'),
         title = document.createElement('strong'),
         note = document.createElement('small'),
-        edit = document.createElement('button');
+        edit = newButton();
       row.className = 'link-row';
       title.id = `ai-name-${c.id}`;
       title.textContent = providerLabel(c);

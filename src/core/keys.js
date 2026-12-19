@@ -26,6 +26,11 @@ export function onEscape(run, target = document) {
 }
 
 /** `mod` is Cmd on a Mac and Ctrl elsewhere (either is taken, as the menu bar's CmdOrCtrl). */
+/** The menu key, or Shift+F10 (a Mac keyboard has no menu key): every platform's key for an item's
+ * menu. `menuKey: false` for an item that already opens its menu from the browser's contextmenu,
+ * which the menu key also fires, so it would open twice. */
+export const isMenuKey = (event, { menuKey = true } = {}) =>
+  (menuKey && event.key === 'ContextMenu') || (event.key === 'F10' && !!event.shiftKey);
 export const SHORTCUTS = {
   controls: { keys: 'mod+shift+p', menu: true },
   friends: { keys: 'mod+1' },

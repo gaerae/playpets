@@ -197,9 +197,6 @@ input[type="range"] {
 .relation-card small {
   font-size: var(--font-sm);
 }
-.relation-card:hover {
-  border-color: var(--line-strong);
-}
 #pet-dialog .size-row {
   margin: 0;
 }
@@ -353,6 +350,7 @@ input[type="range"] {
 }
 .update-compact {
   display: none;
+  transition: var(--control-transition);
 }
 body.compact .update-compact {
   position: fixed;
@@ -366,7 +364,6 @@ body.compact .update-compact {
   height: 32px;
   min-height: 32px;
   padding: 6px;
-  transition: opacity 0.2s;
 }
 .update-compact::after {
   content: "";
@@ -790,7 +787,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   color: var(--ink);
   text-align: center;
   cursor: pointer;
-  transition: transform 140ms ease-out;
+  transition: transform var(--duration-quick) ease-out;
 }
 /* Each ribbon wears its book's painted picture (art/ui/book-*.webp) and its own colour. */
 .album-tabs button::before {
@@ -1627,7 +1624,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 30px;
+  min-height: 28px;
   padding: 4px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
@@ -1638,10 +1635,11 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 .decorating-kind:hover {
   background: var(--control-hover);
 }
+/* Chosen as every filter chip is (invite.css .kind-filter). */
 .decorating-kind[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--panel-surface);
+  background: var(--control-selected);
+  border-color: var(--green-ink);
+  color: var(--ink);
 }
 .decorating-kind .swatch {
   width: 11px;
@@ -1651,7 +1649,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 .ornament-chip::before {
   border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, var(--c1), var(--c) 55%, var(--c2));
-  box-shadow: inset 0 0 0 1px #d9b25e;
+  box-shadow: inset 0 0 0 1px var(--gold);
 }
 .decorating-tray {
   display: grid;
@@ -1801,13 +1799,6 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   gap: 10px;
 }
 @media (prefers-color-scheme: dark) {
-  :is(#pet-dialog, #import-dialog, #connection-dialog) .button.secondary:hover,
-  :is(#pet-dialog, #import-dialog, #connection-dialog) .button.chip:hover {
-    background: var(--soft);
-  }
-  .relation-card:hover {
-    border-color: var(--green-line);
-  }
   .album-dialog {
     --album-paper: var(--garden-paper);
     --album-page: #332a21;

@@ -48,6 +48,12 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - After a click, Enter, Escape or a shortcut brings the focus ring back, so the place the focus lands on shows; before, only Tab or an arrow did. A menu row under the keyboard is outlined, not only tinted.
 - The AI connection and friend dialogs' notes (where a key is kept, where a conversation goes) are a size larger; **Send away** keeps its word in a small window, down to the narrowest; a notice's quiet × is the touch size on a touch screen.
 - In a small window **Place & atmosphere** ends where its controls end instead of covering the whole yard it changes.
+- Something chosen looks the same everywhere: a Play tile, the tool in hand, a friend joining the chat, a season or weather, an AI or relationship card and a place all take the selected fill and one darker honey ring you can make out against it (3:1 in light and dark). A place's picture had a dark outline, and a chosen card a thin green one.
+- The yard's right-click menu, a friend's ⋯ menu and a tree's menu have the same rows: the same height, weight and icon size, and a ring under the keyboard in all three.
+- Recommended, Connected, Found and a friend's status are one round green stamp; Invite's shelf names wear the same sprig as the other group labels; the decorating kinds are chosen like Invite's pet kinds instead of turning solid dark.
+- The day's wish card closes when you press a friend, a gift or a plant, as it does for any other press outside it; the snowman's **In the yard** keeps its tooltip and can be reached with the keyboard.
+- The AI kind, relationship and look cards share one edge, corner and hover, and the controls that still moved at their own pace (the yard switch, a window button, a chevron, the message box) now move at the same one.
+- **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
 ### Website and docs
 
 - The guide's Christmas night says the ribbon and pastel retro trees grow too.

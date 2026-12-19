@@ -189,7 +189,14 @@ test('Settings wiring leaves Invite chips functional and still copies actual age
   const nodes = page(context);
   copies.length = 0;
   globalThis.Option = class {};
-  const chips = ['', 'person', 'animal', 'other'].map(kind => ({ dataset: { kind }, setAttribute() {} }));
+  const chips = ['', 'person', 'animal', 'other'].map(kind => {
+    const attributes = {};
+    return {
+      dataset: { kind },
+      setAttribute: (name, value) => (attributes[name] = value),
+      getAttribute: name => attributes[name] ?? null,
+    };
+  });
   const agent = { dataset: { kind: 'codex' } };
   document.querySelectorAll = selector =>
     selector === '#kind-filter .chip'

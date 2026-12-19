@@ -109,7 +109,6 @@
   align-items: center;
   gap: 8px;
   padding: 10px;
-  border-radius: var(--radius-card);
 }
 .appearance-card input {
   position: static;
@@ -199,11 +198,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--green-soft);
-  color: var(--green-ink);
-  font-weight: 650;
 }
 .bond-row {
   display: flex;
@@ -298,38 +292,6 @@
 }
 .pop-menu[hidden] {
   display: none;
-}
-.pop-menu [role="menuitem"] {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: var(--radius-card);
-  background: none;
-  color: var(--ink);
-  font-size: var(--font-md);
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-.pop-menu [role="menuitem"] svg {
-  width: 15px;
-  height: 15px;
-  color: var(--muted);
-}
-.pop-menu [role="menuitem"]:hover:not(:disabled) {
-  background: var(--garden-hover);
-}
-/* The keyboard's row is outlined, not only tinted: the tint alone is 1.2:1 on the paper. */
-.pop-menu [role="menuitem"]:focus-visible {
-  background: var(--garden-hover);
-  outline: var(--focus-ring);
-  outline-offset: -3px;
-}
-.pop-menu [role="menuitem"]:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 .pop-menu [role="menuitem"].danger,
 .pop-menu [role="menuitem"].danger svg {

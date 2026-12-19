@@ -3,7 +3,7 @@
 // and change them only through the setters.
 
 import { styledAsset } from './appearance.js';
-import { closeButton, clue, isCompact } from './dom.js';
+import { closeButton, clue, isCompact, newButton } from './dom.js';
 import { t } from './i18n.js';
 import { displayName } from './names.js';
 import { noteProblem } from './problems.js';
@@ -160,9 +160,7 @@ export function toast(message, { error = false, action = null, ms = 0, onClose =
     notice.append(line);
   }
   if (action) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'toast-action';
+    const button = newButton('toast-action');
     button.textContent = action.label;
     button.onclick = event => {
       // The press is the action's, not a close of the line it sits on.
@@ -211,9 +209,11 @@ export const guard =
 /** Says a failure along the bottom of the yard: the backend's own sentence, or `fallback`'s. A
  * page's own error also goes into the problem report; the backend's are there already
  * (problems.rs). */
-export function showError(e, fallback = 'error.generic') {
+export function showError(e, fallback = 'error.generic', say = '') {
   if (!e?.spoken) noteProblem(e);
-  toast(spoken(e, t(fallback)), { error: true });
+  const error = spoken(e, t(fallback));
+  // `say` sets it inside a sentence of its own ({error} in the string).
+  toast(say ? t(say, { error }) : error, { error: true });
 }
 export const remember = (key, value) => {
   try {

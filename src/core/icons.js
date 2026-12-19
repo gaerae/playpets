@@ -63,8 +63,17 @@ const paths = {
   mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13"/>',
 };
+/** Draws the icon named on every `[data-icon]` under `root` (the page's own markup, at start). */
 export function icons(root = document) {
-  for (const el of root.querySelectorAll('[data-icon]')) {
-    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[el.dataset.icon] || ''}</svg>`;
-  }
+  for (const el of root.querySelectorAll('[data-icon]')) setIcon(el, el.dataset.icon);
 }
+
+/** Names `el`'s icon and draws it. */
+export function setIcon(el, name) {
+  el.dataset.icon = name;
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+  return el;
+}
+
+/** A span with the icon `name` already drawn, for a piece made in code. */
+export const icon = name => setIcon(document.createElement('span'), name);

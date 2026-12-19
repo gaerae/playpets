@@ -4,9 +4,10 @@ import { agentsOf } from '../core/agents.js';
 import { lookAt, renewsClock } from '../core/animation.js';
 import { loadCompanionActionsFor } from '../core/companion-actions.js';
 import { DOCK_PANELS } from '../core/controls.js';
-import { put, putAttribute } from '../core/dom.js';
+import { newButton, put, putAttribute } from '../core/dom.js';
 import { joinList, list, t } from '../core/i18n.js';
-import { icons } from '../core/icons.js';
+import { icon } from '../core/icons.js';
+import { isMenuKey } from '../core/keys.js';
 import { clamp, percent, pick } from '../core/math.js';
 import { fallMs } from '../core/physics.js';
 import { canvas, reduced } from '../core/sprites.js';
@@ -451,8 +452,7 @@ function mirror(v) {
   if (v.z !== undefined) stackLabel(v);
 }
 function createView(p) {
-  const button = document.createElement('button');
-  button.className = 'yard-pet';
+  const button = newButton('yard-pet');
   button.dataset.id = p.id;
   const c = canvas(),
     tag = document.createElement('span'),
@@ -464,12 +464,10 @@ function createView(p) {
     tagName = document.createElement('span'),
     agents = document.createElement('small');
   talkMark.className = 'tag-talk';
-  talkMark.innerHTML = '<span data-icon="chat"></span>';
-  icons(talkMark);
+  talkMark.append(icon('chat'));
   tagName.className = 'tag-name';
   // A friend's coding agents are a small plug after its name, not a tool's name on a pet's tag.
-  agents.innerHTML = '<span data-icon="plug"></span>';
-  icons(agents);
+  agents.append(icon('plug'));
   agents.hidden = true;
   tag.append(talkMark, tagName, dot, agents);
   dot.className = 'pet-state-dot';
@@ -651,8 +649,9 @@ function createView(p) {
         on.select(p.id);
         await pat();
       }
-      // A Mac keyboard has no menu key, and this is every platform's other way to the same menu.
-      if (e.key === 'F10' && e.shiftKey && on.friendMenu) {
+      // A Mac keyboard has no menu key; Shift+F10 is every platform's other way to the same menu (the
+      // menu key itself arrives as the contextmenu event above).
+      if (isMenuKey(e, { menuKey: false }) && on.friendMenu) {
         e.preventDefault();
         on.select(p.id);
         const { left, bottom } = button.getBoundingClientRect();

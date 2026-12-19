@@ -4,7 +4,7 @@
 // The ones found show how many (and the biggest fish); the others are silhouettes with when and
 // where to look, so there is always a next one. What there is to find is the catalogue's.
 import { closeOnBackdrop } from '../core/confirm.js';
-import { isCompact } from '../core/dom.js';
+import { isCompact, newButton } from '../core/dom.js';
 import { joinList, joinSentences, language, t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
 import { systemSouth } from '../core/season.js';
@@ -40,7 +40,15 @@ import { learn } from '../yard/show-how.js';
 import { printSpecimen, SEEN_WHOLE, tailPeek, wholeAnimal } from '../yard/trail-art.js';
 import { scene } from '../yard/world.js';
 import { worldAllows, worldFor, worldHasSoil } from '../yard/worlds.js';
-import { findButtons, landing, restoreRowFocus, rowFocus, setOutRow } from './album-actions.js';
+import {
+  button as albumButton,
+  findButtons,
+  landing,
+  off,
+  restoreRowFocus,
+  rowFocus,
+  setOutRow,
+} from './album-actions.js';
 import { clueRow, clues } from './album-clues.js';
 
 // When and where a fish or a bug is found: "Summer, Evening, Night, at the lake".
@@ -364,13 +372,8 @@ function takeOutButton(kind) {
   const out = (garden.decor || []).some(d => d.kind === kind);
   if (giftKind(kind)?.built) {
     if (!out) return null;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'album-take-out';
-    button.textContent = button.title = t('album.in_yard');
-    button.disabled = true;
-    button.setAttribute('aria-label', button.title);
-    return button;
+    const said = t('album.in_yard');
+    return off(albumButton(said, said, 'in-yard'), said);
   }
   const room = limit(data, 'decor'),
     unseen = showsNow(kind) ? '' : whenShown(kind),
@@ -732,10 +735,9 @@ export function setupAlbum() {
   });
   $('album-tabs').replaceChildren(
     ...Object.entries(BOOKS).map(([id, b]) => {
-      const tab = document.createElement('button'),
+      const tab = newButton(),
         name = document.createElement('span'),
         count = document.createElement('small');
-      tab.type = 'button';
       tab.id = `album-tab-${id}`;
       tab.setAttribute('role', 'tab');
       tab.setAttribute('aria-controls', 'album-grid');

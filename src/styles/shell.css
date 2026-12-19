@@ -37,7 +37,7 @@ body {
   background: var(--line);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 60%, transparent);
   position: relative;
-  transition: background 0.18s;
+  transition: background var(--duration-quick);
   flex: none;
 }
 .wander-switch::after {
@@ -50,7 +50,7 @@ body {
   border-radius: 50%;
   background: var(--knob);
   box-shadow: 0 1px 2px var(--ink-20);
-  transition: transform 0.18s;
+  transition: transform var(--duration-quick);
 }
 .wander-toggle input:checked ~ .wander-switch {
   background: var(--accent);
@@ -120,7 +120,7 @@ body {
   transform: translateX(-50%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s;
+  transition: opacity var(--duration-quick);
 }
 body.window-top .window-buttons,
 .window-buttons:has(:focus-visible) {
@@ -549,12 +549,16 @@ body.compact .toast > span {
 .panel-head > #panel-menu {
   order: -1;
 }
-.dock-panel .dock-section-label {
+/* A group label inside a sheet wears a sprig: the dock's panels, Settings' groups, Invite's shelves. */
+.dock-panel .dock-section-label,
+.shelf-group-head h4 {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.dock-panel .dock-section-label::before {
+.dock-panel .dock-section-label::before,
+.settings-group::before,
+.shelf-group-head h4::before {
   content: "";
   width: 22px;
   height: 14px;
@@ -736,30 +740,68 @@ body.compact .toast > span {
 .yard-context-menu[hidden] {
   display: none;
 }
-.yard-context-menu > button {
+/* A menu's row, one thing in every menu: the yard's, a friend's and a tree's. The keyboard's row is
+   outlined as well as tinted: the tint alone is 1.2:1 on the paper and beside a chosen row's fill. */
+.yard-context-menu > button,
+.pop-menu [role="menuitem"],
+.tree-menu [role="menuitemradio"] {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
   min-height: 36px;
-  padding: 8px;
-  text-align: left;
-  white-space: nowrap;
+  padding: 8px 10px;
+  border: 0;
   border-radius: var(--radius-card);
-  background: transparent;
+  background: none;
   color: var(--ink);
+  font: inherit;
   font-size: var(--font-md);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
-.yard-context-menu > button:hover,
-.yard-context-menu > button:focus-visible {
-  background: var(--control-hover);
+/* The yard's menu and a tree's are as wide as their longest choice; a friend's menu is fixed. */
+.yard-context-menu > button,
+.tree-menu [role="menuitemradio"] {
+  white-space: nowrap;
+}
+.yard-context-menu > button:hover:not(:disabled),
+.pop-menu [role="menuitem"]:hover:not(:disabled),
+.tree-menu [role="menuitemradio"]:hover:not(:disabled) {
+  background: var(--garden-hover);
+}
+.yard-context-menu > button:focus-visible,
+.pop-menu [role="menuitem"]:focus-visible,
+.tree-menu [role="menuitemradio"]:focus-visible {
+  background: var(--garden-hover);
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+.yard-context-menu > [role="menuitemradio"][aria-checked="true"],
+.tree-menu [role="menuitemradio"][aria-checked="true"] {
+  background: var(--garden-selected);
+  font-weight: 650;
+}
+.yard-context-menu > button:disabled,
+.pop-menu [role="menuitem"]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .yard-context-menu > button,
+  .pop-menu [role="menuitem"],
+  .tree-menu [role="menuitemradio"] {
+    min-height: 44px;
+  }
 }
 .yard-context-menu > [data-context-action="pin"] {
   border-top: 1px solid var(--line);
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
-.yard-context-menu svg {
+.yard-context-menu svg,
+.pop-menu [role="menuitem"] svg {
   width: 16px;
   height: 16px;
   flex: none;
@@ -1008,9 +1050,6 @@ body.compact .toast > span {
   width: 28px;
   height: 28px;
   color: inherit;
-}
-.yard-context-menu > [role="menuitemradio"][aria-checked="true"] {
-  background: var(--control-selected);
 }
 /* A list keeps an unticked check's slot so its rows line up; a bar has no column to keep, and the
    slot left a wider gap after Show on desktop than between any other two choices. */

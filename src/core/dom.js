@@ -2,7 +2,7 @@
 // that imports them still imports in Node.
 
 import { t } from './i18n.js';
-import { icons } from './icons.js';
+import { icon } from './icons.js';
 
 /** Whether the window is small (window.js marks body `compact`: 640px wide or 480px tall and under). */
 export const isCompact = () => document.body.classList.contains('compact');
@@ -10,13 +10,19 @@ export const isCompact = () => document.body.classList.contains('compact');
 /** A Close (base.css .close-button): a bare × that says Close aloud and under the pointer; a
  * `quiet` one ends a message. The caller decides what it closes. */
 export function closeButton({ quiet = false, className = '', label = 'common.close' } = {}) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = ['close-button', quiet && 'quiet', className].filter(Boolean).join(' ');
+  const button = newButton(['close-button', quiet && 'quiet', className].filter(Boolean).join(' '));
   button.title = t(label);
   button.setAttribute('aria-label', button.title);
-  button.innerHTML = '<span data-icon="close"></span>';
-  icons(button);
+  button.append(icon('close'));
+  return button;
+}
+
+/** A button with `className` that says its `type`, as every button in index.html does: one with no
+ * type inside a form would submit it. */
+export function newButton(className = '', type = 'button') {
+  const button = document.createElement('button');
+  button.type = type;
+  if (className) button.className = className;
   return button;
 }
 
@@ -54,6 +60,10 @@ export function clue({ icon, svg, image, text }) {
  * observer hears of it. The backend pushes its whole state often with little changed. */
 export function put(node, key, value) {
   if (node[key] !== value) node[key] = value;
+}
+/** Marks pressed each of `buttons` that `isOn` picks, and the rest not, writing only what changed. */
+export function pressOnly(buttons, isOn) {
+  for (const button of buttons) putAttribute(button, 'aria-pressed', String(!!isOn(button)));
 }
 /** Sets an attribute only when it differs, for the same reason as put. */
 export function putAttribute(node, name, value) {

@@ -103,7 +103,7 @@
   | Thin rim | `--garden-message-border` (2px wood), in one rule in `shell.css` | every bar, message and dropdown on the yard: the dock, the window buttons, notices, cards, menus |
   | Round edge | `--garden-border` (2px wood) | a round button or picture over the scenery: the small window's corner buttons, a place picture |
   | Line | `1px solid var(--line)` | a control, a field, a card, a row, a chip |
-  | Chosen | `inset 0 0 0 2px var(--garden-rim)` | the tool in hand, a pressed tile, a chosen place or friend |
+  | Chosen | `var(--chosen-ring)` on `--control-selected` (a picture card: a 1px ring outside, in `--chosen-rim`) | the tool in hand, a pressed tile, a chosen place, card or friend |
 
 - Every Close is `base.css .close-button`, a bare × at one size; a message's is `.close-button quiet`. It says Close aloud and under the pointer (`data-i18n-aria-label` and `data-i18n-title` of `common.close`); one made in code is `dom.js closeButton()`.
 - Every `<button>` in `index.html` says its `type`.
@@ -112,10 +112,17 @@
   | What | Use | Why |
   |---|---|---|
   | Escape | `keys.js onEscape(run, target)` | skips a key that ends a composition and one already answered; call `preventDefault()` when it closes something, so the window does not leave fullscreen too |
-  | A failure | `state.js showError(e, fallback)` | says the backend's sentence or the fallback, and puts a page's own error in the problem report |
+  | A failure | `state.js showError(e, fallback, say)` | says the backend's sentence or the fallback (inside `say`'s sentence when given), and puts a page's own error in the problem report |
+  | A press outside closes it | `menu.js onPressOutside(inside, close)` | listens in the capture phase, so a friend, a gift or a plant that stops its own press still closes it |
+  | The menu key | `keys.js isMenuKey(event)` | the ContextMenu key and Shift+F10, alike everywhere |
+  | A button made in code | `dom.js newButton(className, type)` | always says its `type`, like the ones in `index.html` |
+  | An icon made in code | `icons.js icon(name)` or `setIcon(el, name)` | one drawing per name; `icons()` runs once per entry point |
+  | Which of a group is pressed | `dom.js pressOnly(buttons, isOn)` | writes `aria-pressed` only where it changed |
   | The small window | `dom.js isCompact()` | one reading of body's `compact` |
   | A notice line kept while read | `state.js` `keepLine` | held while the keyboard is on it; under the pointer, a few times over |
-- Every control moves alike: `transition: var(--control-transition)`, one spring (`--ease-spring`), and one press in `base.css` (it gives to 0.96 and springs back; rows and menu items keep a 1px nudge). A new control joins that rule instead of a press of its own.
+- Every control moves alike: `transition: var(--control-transition)` at one quick pace (`--duration-quick`), one spring (`--ease-spring`), and one press in `base.css` (it gives to 0.96 and springs back; rows and menu items keep a 1px nudge). A new control joins that rule instead of a press of its own.
+- An AI kind, a relationship and a look are one `.choice-card`: the same line, corner and hover; a kind keeps only its size and spacing.
+- Code text is `--font-mono`; a Play tile's shadow is `--shadow-tile`, lifted `--shadow-tile-hover`.
 - A weight is 400, 500, 600, 650, 700 or 800; a corner is a `--radius-*` token, except drawn marks.
 - A Settings section names a group only when it has two or more: Friends & AI and About PlayPets do, Language & startup and Coding tools open on their rows or a lead line.
 
@@ -258,7 +265,7 @@ All of these run with `pnpm test` and `pnpm run lint`, and CI runs the same comm
 - 2026-10-30 Oxfmt formats and sorts imports in place of Biome, and Oxlint takes over Biome's JavaScript checks; Biome keeps linting CSS alone, and JSON has no linter beyond the repository's tests
 - 2026-11-11 A type scale, one width and shadow per kind of surface, named window-size tiers and colours from light and dark tokens, each checked by `ui-style.test.mjs`; contrast pairs checked by `contrast.test.mjs`
 - 2026-12-04 Yard pixels follow a new frame through one `refit()`, checked by `reframe.test.mjs`
-- 2026-12-19 Borders come in five kinds and every Close is one component, both checked by `ui-style.test.mjs`
+- 2026-12-19 Borders come in five kinds and every Close is one component, both checked by `ui-style.test.mjs`; one chosen look, one menu row, one stamp, one choice card, one pace; shared helpers for a press outside, the menu key, buttons, icons and pressed groups (`consistency.test.mjs`)
 
 ## Quiet yard controls
 

@@ -45,6 +45,9 @@
   --garden-hover: #f0deb8;
   --garden-selected: #ead3a2;
   --garden-rim: #c9995a;
+  /* Chosen's ring: a darker honey than the rim, so it stands out from the chosen fill and the paper */
+  --chosen-rim: #9a6a30;
+  --chosen-ring: inset 0 0 0 2px var(--chosen-rim);
   --garden-rim-light: #fff9ec;
   --garden-line: #e3cfa6;
   --garden-ink: #4a3523;
@@ -89,6 +92,10 @@
   --garden-crease: #9a6a3466;
   --garden-glow: #ead4a666;
   --garden-frame: linear-gradient(var(--garden-paper), var(--garden-paper)) padding-box, var(--garden-wood) border-box;
+  /* a Play tile on the paper, and lifted under the pointer */
+  --shadow-tile: 0 1px 0 var(--garden-rim-light) inset, 0 1px 2px #5a3d1f1f;
+  --shadow-tile-hover: 0 1px 0 var(--garden-rim-light) inset, 0 3px 8px #5a3d1f29;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --shadow-garden:
     0 0 0 1px var(--garden-rim-edge), 0 8px 20px #5a3d1f33, 0 2px 4px #5a3d1f26, inset 0 0 0 1px var(--garden-crease),
     inset 0 1px 0 1px var(--garden-rim-light), inset 0 0 22px var(--garden-glow);
@@ -160,8 +167,10 @@
   /* One spring for everything that answers a press or arrives with a bounce, and one list of
      transitions for every control, so each one moves alike. */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-quick: 150ms;
   --control-transition:
-    background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, color 150ms ease, opacity 150ms ease,
+    background-color var(--duration-quick) ease, border-color var(--duration-quick) ease,
+    box-shadow var(--duration-quick) ease, color var(--duration-quick) ease, opacity var(--duration-quick) ease,
     transform 200ms var(--ease-spring), scale 200ms var(--ease-spring);
   /* a line someone says, and a name: a chat message, a friend's bubble, a name tag */
   --radius-bubble: 12px;
@@ -256,6 +265,7 @@
     --garden-hover: #524331;
     --garden-selected: #5e4c36;
     --garden-rim: #9a7442;
+    --chosen-rim: #c99a5e;
     --garden-rim-light: #ffffff14;
     --garden-line: #5c4a36;
     --garden-ink: #f6ead4;
@@ -440,8 +450,8 @@ button {
   border: 0;
   background: none;
   transition:
-    background 0.18s,
-    transform 0.18s;
+    background var(--duration-quick),
+    transform var(--duration-quick);
 }
 button:active:not(:disabled) {
   transform: translateY(1px);
@@ -464,7 +474,8 @@ button:active:not(:disabled) {
       .album-take-out,
       .discovery-tool,
       .dress-toggle,
-      .background-card
+      .background-card,
+      .update-compact
     ):active:not(:disabled, [aria-disabled="true"]) {
     scale: 0.96;
     transition-duration: 60ms;
@@ -512,10 +523,6 @@ button:active:not(:disabled) {
 .button.small {
   min-height: 32px;
   font-size: var(--font-sm);
-}
-.button.tiny {
-  min-height: 28px;
-  font-size: var(--font-xs);
 }
 /* No padding: the engine's own (uneven, and wider than a small button's room) would push the icon
    off the middle of a round Close. Nor does it shrink in a row short of room, which would make it
@@ -594,16 +601,19 @@ button:active:not(:disabled) {
   display: grid;
   margin: 0;
   border: 1px solid var(--field-line);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
   /* the fields' surface, so on the paper a card is the same cream as the box beside it */
   background: var(--field-surface);
   cursor: pointer;
   transition: var(--control-transition);
 }
+/* Every kind answers the pointer alike: its edge darkens. */
+.choice-card:hover {
+  border-color: var(--line-strong);
+}
 .choice-card:has(input:checked) {
-  border-color: var(--green-ink);
   background: var(--control-selected);
-  box-shadow: inset 0 0 0 1px var(--green-ink);
+  box-shadow: var(--chosen-ring);
 }
 .choice-card:has(input:focus-visible) {
   outline: var(--focus-ring);
@@ -633,6 +643,19 @@ button:active:not(:disabled) {
 /* On the chosen card's tint the muted line falls under 4.5:1; it takes the ink. */
 .choice-card:has(input:checked) small {
   color: var(--ink);
+}
+/* Good news, one green stamp: Recommended, Connected, Found, a friend's status (the accent's red
+   read as a warning beside a name). */
+.badge,
+.link-state,
+.ai-found,
+.status-pill {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--green-soft);
+  color: var(--green-ink);
+  font-size: var(--font-xs);
+  font-weight: 650;
 }
 .eyebrow {
   font-size: var(--font-xs);

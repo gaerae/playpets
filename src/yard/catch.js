@@ -12,7 +12,7 @@ import {
   playCompanionAction,
   prepareCompanionAction,
 } from '../core/companion-actions.js';
-import { put, replay } from '../core/dom.js';
+import { newButton, put, replay } from '../core/dom.js';
 import { list, t } from '../core/i18n.js';
 import { between, pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
@@ -130,7 +130,7 @@ function fishArrived(v) {
   } else fishingAction(v, 'wait');
   bubble(v, pick(list('catch.casting')), 2600);
   const layer = $('garden-layer'),
-    float = document.createElement('button'),
+    float = newButton(),
     rod = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
     line = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
     water = lakeNow();

@@ -1,6 +1,6 @@
 // Looking after friends: treats they walk over to, and the pats, waves and jumps they answer.
 
-import { put, putAttribute } from '../core/dom.js';
+import { pressOnly, put, putAttribute } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { onEscape } from '../core/keys.js';
 import { between, clamp } from '../core/math.js';
@@ -78,13 +78,9 @@ export function onAimingChange(fn) {
 }
 export function setAimingMode(kind) {
   setAiming(kind || false);
-  for (const [id, what] of [
-    ['feed', 'treat'],
-    ['plant-tool', 'seed'],
-  ]) {
-    $(id).classList.toggle('active', kind === what);
-    $(id).setAttribute('aria-pressed', String(kind === what));
-  }
+  const tools = { feed: 'treat', 'plant-tool': 'seed' };
+  for (const [id, what] of Object.entries(tools)) $(id).classList.toggle('active', kind === what);
+  pressOnly(Object.keys(tools).map($), button => kind === tools[button.id]);
   $('yard').classList.toggle('aiming', !!kind);
   hint();
   for (const fn of aimingWatchers) fn(kind || false);

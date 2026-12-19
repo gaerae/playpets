@@ -6,7 +6,6 @@
 import { OVER_YARD, onPanelToggle } from '../core/controls.js';
 import { closeButton } from '../core/dom.js';
 import { t } from '../core/i18n.js';
-import { icons } from '../core/icons.js';
 import { $, readingTime, recall, remember } from '../core/state.js';
 import { cue } from './sound.js';
 
@@ -187,7 +186,6 @@ function draw(args) {
   card.innerHTML = `<div class="catch-specimen">${svg}</div><div class="catch-copy">${title}<small></small>${news}</div>`;
   // The card's own click (setupCard) puts it away, Close included.
   card.append(closeButton({ quiet: true, className: 'catch-dismiss' }));
-  icons(card);
   card.querySelector('strong').textContent = name;
   card.querySelector('small').textContent = detail;
   if (first) {

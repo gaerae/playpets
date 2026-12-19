@@ -23,13 +23,9 @@ export function dropdown(
       e.stopPropagation();
       show(panel.hidden);
     });
-  // On the way down: a friend keeps its press to itself, and a press there is still a press away.
-  document.addEventListener(
-    'pointerdown',
-    e => {
-      if (!panel.hidden && !panel.contains(e.target) && !(!dismissOnTrigger && button.contains(e.target))) show(false);
-    },
-    true,
+  onPressOutside(
+    target => panel.hidden || panel.contains(target) || (!dismissOnTrigger && button.contains(target)),
+    () => show(false),
   );
   // Esc closes it from inside, or from the button that opened it (focus can stay there).
   const close = e => {
@@ -45,6 +41,16 @@ export function dropdown(
 }
 
 /** Where a panel of `size` starts at `point`, measured from `bounds` and kept whole inside them. */
+/** Runs `close` on a press whose target `inside(target)` does not claim. It listens on the way down,
+ * because a friend, a gift or a plant keeps its own press from going on up and a press there is
+ * still a press away. Returns the way to stop listening. */
+export function onPressOutside(inside, close) {
+  const run = event => {
+    if (!inside(event.target)) close(event);
+  };
+  document.addEventListener('pointerdown', run, true);
+  return () => document.removeEventListener('pointerdown', run, true);
+}
 export function panelSpot(point, size, bounds) {
   const inside = (at, room, own) => Math.max(8, Math.min(at, room - own - 8));
   return {

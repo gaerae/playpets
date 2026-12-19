@@ -3,7 +3,9 @@
 // yard as the friends are, set down by their foot, dragged about (friends too, views.js), and taken
 // away gently, with a moment to undo it. Each is drawn smaller farther back, about its foot, as a
 // friend standing there is.
+import { newButton } from '../core/dom.js';
 import { t } from '../core/i18n.js';
+import { isMenuKey } from '../core/keys.js';
 import { clamp } from '../core/math.js';
 import { $, aiming, dropLine, game, showError, toast } from '../core/state.js';
 import { artHref, artSize } from './art.js';
@@ -59,8 +61,7 @@ export function swayDelay(id) {
 }
 /** A new button for a prop in the garden layer; with an `id`, it sways to its own beat. */
 export function propButton(className, kind, id) {
-  const button = document.createElement('button');
-  button.type = 'button';
+  const button = newButton();
   button.className = className;
   button.dataset.kind = kind;
   if (id !== undefined) button.style.setProperty('--sway', swayDelay(id));
@@ -253,7 +254,7 @@ export function movable(view, { current, show, save, menu, remove, settle, allow
         x = clamp(from.x + step[0]);
       return save({ x, y: clamp(from.y + step[1], 0, decorFloor(fieldToYard({ x, y: 0 }).x)) });
     }
-    if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+    if (isMenuKey(event)) {
       event.preventDefault();
       const r = button.getBoundingClientRect();
       return menu({ x: r.left, y: r.bottom, from: button });

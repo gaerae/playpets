@@ -8,7 +8,7 @@
 
 import { put, putAttribute } from '../core/dom.js';
 import { t } from '../core/i18n.js';
-import { icons } from '../core/icons.js';
+import { setIcon } from '../core/icons.js';
 import { onShortcut } from '../core/keys.js';
 import { between } from '../core/math.js';
 import { $, call, data, guard } from '../core/state.js';
@@ -140,12 +140,9 @@ export function renderSound() {
     playing = on();
   putAttribute(button, 'aria-pressed', String(playing));
   put(button, 'title', t(playing ? 'sound.turn_off' : 'sound.turn_on'));
-  const icon = button.querySelector('[data-icon]'),
+  const mark = button.querySelector('[data-icon]'),
     name = playing ? 'sound' : 'sound-off';
-  if (icon.dataset.icon !== name) {
-    icon.dataset.icon = name;
-    icons(button);
-  }
+  if (mark.dataset.icon !== name) setIcon(mark, name);
   if (document.activeElement !== $('sound-volume')) $('sound-volume').value = String(volume());
   put($('sound-volume'), 'disabled', !playing);
   update();

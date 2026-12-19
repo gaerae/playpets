@@ -39,7 +39,7 @@
 .shelf-group-head h4 {
   margin: 0;
   font-size: var(--font-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 .button.text.shelf-open {
@@ -169,9 +169,6 @@
   }
   #panel-invite .notice {
     background: var(--paper);
-  }
-  #panel-invite .button.chip:hover:not([aria-pressed="true"]) {
-    background: var(--soft);
   }
 }
 

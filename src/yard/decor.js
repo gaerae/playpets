@@ -10,6 +10,7 @@
 import { openDecorMenu } from '../core/controls.js';
 import { put, putAttribute } from '../core/dom.js';
 import { t } from '../core/i18n.js';
+import { isMenuKey } from '../core/keys.js';
 import { limit } from '../core/limits.js';
 import { between, clamp, pick } from '../core/math.js';
 import { systemSouth } from '../core/season.js';
@@ -227,7 +228,7 @@ function create(d) {
   button.addEventListener('keydown', e => {
     if (aiming || game) return;
     if ((e.key === 'Enter' || e.key === ' ') && took(v)) return e.preventDefault();
-    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+    if (isMenuKey(e)) {
       e.preventDefault();
       const r = button.getBoundingClientRect();
       return openDecorMenu(v.id, { x: r.left, y: r.bottom, from: button });

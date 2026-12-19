@@ -81,7 +81,8 @@ test('the dock and its panels are pressed, never selected', async () => {
 test('panels, controls and cards share restrained corner tokens while switches stay round', async () => {
   const css = await styles();
   for (const token of ['panel', 'control', 'card']) assert.match(css, new RegExp(`--radius-${token}:\\d+px`));
-  for (const selector of ['\\.asset-card', '\\.appearance-picker \\.appearance-card', '\\.album-card'])
+  // A look card is a choice card, whose corner is the cards' (readable-controls.test.mjs).
+  for (const selector of ['\\.asset-card', '\\.choice-card', '\\.album-card'])
     assert.match(css, new RegExp(`${selector}\\{[^}]*border-radius:var\\(--radius-card\\)`));
   // Round: a corner at least half the switch's height.
   assert.match(css, /\.wander-switch\{[^}]*border-radius:var\(--radius-pill\)/);
@@ -738,7 +739,7 @@ test('the next steps stay clear of the corner button in a small window, and Hide
   assert.match(aside, /top:8px/);
   assert.match(aside, /max-height:calc\(100% - 60px\)/);
   assert.match(aside, /overflow-y:auto/);
-  assert.match(css, /\.empty-yard \.tiny-dismiss\{[^}]*min-height:24px/);
+  assert.match(css, /\.empty-yard \.tiny-dismiss\{[^}]*min-height:28px/);
 });
 
 // On the desktop a long line showed half of its fourth line under the ellipsis: a clamped box clips
@@ -1199,7 +1200,7 @@ test('a name tag marks its agents with a small icon and names them in the toolti
   const [css, views] = await Promise.all([styles(), readFile('src/yard/views.js', 'utf8')]);
   assert.match(css, /\.pet-tag small svg\{width:12px;height:12px;?\}/);
   assert.doesNotMatch(css, /\.pet-tag:has\(small:not\(\[hidden\]\)\)/);
-  assert.match(views, /agents\.innerHTML = '<span data-icon="plug"><\/span>'/);
+  assert.match(views, /agents\.append\(icon\('plug'\)\)/);
   assert.match(views, /put\(v\.agents, 'title', t\('friend\.agent_chip', \{ agents: joinList\(agents\) \}\)\)/);
   assert.doesNotMatch(views, /put\(v\.agents, 'textContent'/);
 });
@@ -1727,7 +1728,7 @@ test('a news card in a large window shows its picture and name, its sentence on 
 test('the tool in hand wears a rim a hovered one never has', async () => {
   const css = await styles();
   const pressed = css.match(/\.discovery-target \[aria-pressed="true"\]\{([^}]*)\}/)?.[1] || '';
-  assert.match(pressed, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
+  assert.match(pressed, /box-shadow:var\(--chosen-ring\)/);
   assert.match(pressed, /font-weight:800/);
   assert.doesNotMatch(css.match(/\.discovery-tool:hover\{([^}]*)\}/)?.[1] || '', /box-shadow/);
   assert.doesNotMatch(css, /\.discovery-target \[aria-pressed="true"\] \.tool-count/);
@@ -1755,7 +1756,7 @@ test("the yard's menu is as wide as its longest choice, and the AI cards break J
   assert.match(menu, /width:max-content/);
   assert.match(menu, /min-width:\d+px/);
   assert.match(menu, /max-width:calc\(100vw - 16px\)/);
-  assert.match(css, /\.yard-context-menu>button\{[^}]*white-space:nowrap/);
+  assert.match(css, /\.yard-context-menu>button,\.tree-menu \[role="menuitemradio"\]\{white-space:nowrap;?\}/);
   assert.match(css, /:lang\(ja\) ?\.choice-card strong\{word-break:keep-all;overflow-wrap:anywhere;?\}/);
 });
 
@@ -1787,8 +1788,9 @@ test('Place & atmosphere fits four places and shows the atmosphere as pictures',
   ])
     assert.match(css, new RegExp(`url\\("\\.\\./art/ui/${art}\\.webp"\\)`), art);
   const chosen = css.match(/\.atmosphere-segments input:checked \+ span\{([^}]*)\}/)?.[1] || '';
-  assert.match(chosen, /background:var\(--garden-selected\)/);
-  assert.match(chosen, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
+  // Inside the dock panel --control-selected is the garden's (shell.css, the yard's surfaces).
+  assert.match(chosen, /background:var\(--control-selected\)/);
+  assert.match(chosen, /box-shadow:var\(--chosen-ring\)/);
   assert.match(css, /body:not\(\.compact\)\.atmosphere-choice\{[^}]*padding-left:/, 'the name beside its row');
 });
 
@@ -1819,13 +1821,10 @@ test("a menu opened from a control is the yard menu's paper in wood", async () =
     const rule = css.match(new RegExp(`(?:^|})${menu}\\{([^}]*)\\}`))?.[1] || '';
     assert.doesNotMatch(rule, /border:|background:|box-shadow:/, menu);
   }
-  for (const item of [
-    /(?:^|\})\.pop-menu \[role="menuitem"\]\{([^}]*)\}/,
-    /(?:^|\})\.tree-menu \[role="menuitemradio"\]\{([^}]*)\}/,
-    /(?:^|\})\.yard-context-menu>button\{([^}]*)\}/,
-  ])
-    assert.match(css.match(item)?.[1] || '', /border-radius:var\(--radius-card\)/, String(item));
-  assert.match(css, /\.pop-menu \[role="menuitem"\]:hover:not\(:disabled\)\{[^}]*background:var\(--garden-hover\)/);
+  // Every menu's row is one rule (readable-controls.test.mjs, every menu row is one row).
+  const row =
+    /(?:^|\})\.yard-context-menu>button,\.pop-menu \[role="menuitem"\],\.tree-menu \[role="menuitemradio"\]\{([^}]*)\}/;
+  assert.match(css.match(row)?.[1] || '', /border-radius:var\(--radius-card\)/);
 });
 
 test('the yard takes focus for its keys without the browser ring around the field', async () => {
@@ -1871,14 +1870,14 @@ test('a friend to bring into the talk is a pill large enough to press, filled wh
   assert.match(chip, /border:1px solid var\(--garden-line\)/);
   assert.match(css.match(/(?:^|\})\.fact-chip\{([^}]*)\}/)?.[1] || '', /border-radius:var\(--radius-pill\)/);
   const on = css.match(/\.companion-chips>\.detect-chip\[aria-pressed="true"\]\{([^}]*)\}/)?.[1] || '';
-  assert.match(on, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
+  assert.match(on, /box-shadow:var\(--chosen-ring\)/);
 });
 
 // The pressed play action looked like the one under the pointer; it wears the rim the tool in hand wears.
 test('a pressed play action wears the rim of the tool in hand', async () => {
   const css = await styles();
   const active = css.match(/\.play-action\.active\{([^}]*)\}/)?.[1] || '';
-  assert.match(active, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
+  assert.match(active, /box-shadow:var\(--chosen-ring\)/);
 });
 
 // Now wore the album's green-soft, which on the album's paper came out the tan of a find's record.
@@ -1998,18 +1997,33 @@ test('every border is one of the few kinds', async () => {
   assert.match(css, /\.yard-play-toggle\{[^}]*border:2px solid var\(--garden-rim-edge\)/);
   assert.match(css, /\.steps-list \.step-mark\{[^}]*border:1px solid var\(--line\)/);
   assert.doesNotMatch(css, /\.button\.tool\b/, 'a tool button nothing uses');
-  assert.equal(
-    (css.match(/inset 0 0 0 2px var\(--garden-rim\)/g) || []).length >= 4,
-    true,
-    'one ring for a chosen thing',
-  );
+  assert.equal((css.match(/box-shadow:var\(--chosen-ring\)/g) || []).length >= 5, true, 'one ring for a chosen thing');
 });
 
 // "Recommended" beside an agent is good news; on the accent's red it read as a warning. Settings'
 // notes (privacy, the license) were the smallest size on a page people read closely.
+// Good news is one green stamp (base.css): Recommended, Connected, Found and a friend's status were
+// drawn four ways, in three weights and two corners. Each keeps only where it sits.
+const STAMPS = ['.badge', '.link-state', '.ai-found', '.status-pill'];
 test("a badge says good news in green, and Settings' notes are a step up from the smallest", async () => {
   const css = await styles();
-  assert.match(css, /(?:^|\})\.badge\{[^}]*color:var\(--green-ink\);[^}]*background:var\(--green-soft\)/);
+  const stamp = css.match(/(?:^|\})\.badge,\.link-state,\.ai-found,\.status-pill\{([^}]*)\}/)?.[1] || '';
+  for (const part of [
+    'color:var(--green-ink)',
+    'background:var(--green-soft)',
+    'border-radius:var(--radius-pill)',
+    'font-size:var(--font-xs)',
+    'font-weight:650',
+    'padding:1px 7px',
+  ])
+    assert.ok(stamp.includes(part), part);
+  for (const selector of STAMPS)
+    for (const [, body] of css.matchAll(new RegExp(`(?:^|\\})${selector.replace('.', '\\.')}\\{([^}]*)\\}`, 'g')))
+      assert.doesNotMatch(
+        body,
+        /(?:^|;)(?:color|background|border-radius|font-size|font-weight|padding):/,
+        `${selector} draws only through the stamp`,
+      );
   assert.match(css, /(?:^|\})\.settings-content \.tiny\{font-size:var\(--font-sm\)/);
 });
 
@@ -2032,7 +2046,7 @@ test('every pressable control gives the same springy press', async () => {
   assert.match(css, /--control-transition:[^;]*transform 200ms var\(--ease-spring\),scale 200ms var\(--ease-spring\)/);
   assert.match(
     css,
-    /@media\(prefers-reduced-motion:no-preference\)\{:is\(\.button,\.close-button,\.icon-button,\.play-action,\.yard-play-toggle,\.thing-bar>button,\.starter,\.choice-card,\.chip,\.detect-chip,\.toast-action,\.album-take-out,\.discovery-tool,\.dress-toggle,\.background-card\):active:not\(:disabled,\[aria-disabled="true"\]\)\{scale:0\.96;transition-duration:60ms;?\}\}/,
+    /@media\(prefers-reduced-motion:no-preference\)\{:is\(\.button,\.close-button,\.icon-button,\.play-action,\.yard-play-toggle,\.thing-bar>button,\.starter,\.choice-card,\.chip,\.detect-chip,\.toast-action,\.album-take-out,\.discovery-tool,\.dress-toggle,\.background-card,\.update-compact\):active:not\(:disabled,\[aria-disabled="true"\]\)\{scale:0\.96;transition-duration:60ms;?\}\}/,
   );
   for (const selector of PRESSED) {
     const body =
@@ -2076,4 +2090,61 @@ test("every Play game wears a painted picture, the snowman's too", async () => {
   const [, hidden] = css.match(/\[data-icon\]:is\(([^)]*\[data-icon="monitor"\][^)]*)\)>svg\{visibility:hidden/) || [];
   assert.match(hidden || '', /\[data-icon="snow"\]/);
   assert.match(css, /\[data-icon="snow"\]\{background-image:url\("\.\.\/art\/album\/decor\/sculpted\/snowman\.webp"\)/);
+});
+
+// A small control is at least a chip's 28px tall (a Next steps button was 26, its Hide 24), and a
+// rule nothing in the page uses is gone (.version, .button.tiny).
+test('no small control is shorter than a chip, and no rule is left for nothing', async () => {
+  const css = await styles();
+  for (const selector of [
+    '\\.empty-yard \\.steps-list \\.button',
+    '\\.empty-yard \\.tiny-dismiss',
+    '\\.welcome #welcome-more',
+  ]) {
+    const height = Number(css.match(new RegExp(`(?:^|\\})${selector}\\{[^}]*min-height:(\\d+)px`))?.[1]);
+    assert.ok(height >= 28, `${selector}: ${height}`);
+  }
+  assert.doesNotMatch(css, /(?:^|\})\.version\{/);
+  assert.doesNotMatch(css, /\.button\.tiny\b/);
+});
+
+// The small window's two corner buttons are twins (shell.css): both give when pressed, with the
+// controls' one transition. One set its own (opacity only, so its tint snapped); the other never gave.
+test("the small window's corner buttons press alike", async () => {
+  const css = await styles();
+  for (const selector of ['body\\.compact \\.compact-launcher', 'body\\.compact \\.update-compact'])
+    for (const [, body] of css.matchAll(new RegExp(`(?:^|\\})${selector}\\{([^}]*)\\}`, 'g')))
+      assert.doesNotMatch(body, /transition:/, selector);
+  assert.match(css, /\.update-compact\{[^}]*transition:var\(--control-transition\)/);
+});
+
+// A control moves at one quick pace (--duration-quick, the controls' 150ms): a bare button, the
+// switch, the window buttons, a chevron and an album tab had 0.18s, 0.15s and 140ms of their own.
+// The code font and the tile's two shadows are written once, as tokens.
+test('a control moves at one pace, and the code font and tile shadows are tokens', async () => {
+  const css = await styles();
+  assert.match(css, /--duration-quick:150ms/);
+  for (const file of ['base.css', 'shell.css', 'caption.css', 'chat.css', 'settings.css']) {
+    const text = (await readFile(`src/styles/${file}`, 'utf8')).replace(/\s+/g, '');
+    assert.doesNotMatch(text, /transition:[^;]*(?:0\.1[58]s|140ms|0\.2s)/, file);
+  }
+  assert.equal((css.match(/ui-monospace/g) || []).length, 1, 'the code font is written once');
+  for (const shade of ['#5a3d1f1f', '#5a3d1f29'])
+    assert.equal(css.split(shade).length - 1, 1, `${shade} only in its token`);
+  assert.match(css, /\.play-action\{[^}]*var\(--shadow-tile\)/);
+});
+
+// A dark-mode rule says something the light one does not: four sheets repeated base.css's hover
+// (--soft) for their own buttons, and the chat repeated the fields' placeholder colour.
+test('a dark rule does not repeat what base.css already gives', async () => {
+  const css = await styles();
+  const dark = [...css.matchAll(/@media\(prefers-color-scheme:dark\)\{((?:[^{}]*\{[^}]*\})*)\}/g)]
+    .map(m => m[1])
+    .join('');
+  for (const [, selectors, body] of dark.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    if (/\.button\.(?:secondary|chip):hover/.test(selectors))
+      assert.notEqual(body.replace(/;$/, ''), 'background:var(--soft)', selectors);
+    if (/textarea::placeholder/.test(selectors))
+      assert.notEqual(body.replace(/;$/, ''), 'color:var(--muted)', selectors);
+  }
 });
