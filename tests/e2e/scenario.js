@@ -184,11 +184,9 @@
       'trayEmpty=' +
         (!tray0.items.some(i => /^(mini|desktop|wander)/.test(i)) &&
         tray0.items.includes('alwaysOnTop:off') &&
-        tray0.items.includes('invite') &&
         tray0.items.some(i => i.startsWith('sound:')) &&
-        !tray0.items.includes('friends') &&
-        !tray0.items.includes('play') &&
-        tray0.items.includes('scene') &&
+        !['friends', 'invite', 'play', 'scene', 'about'].some(i => tray0.items.includes(i)) &&
+        tray0.items.includes('settings') &&
         !tray0.items.some((x, i) => x === '-' && tray0.items[i + 1] === '-') &&
         tray0.items[0] === 'open' &&
         tray0.items.at(-1) === 'quit'
@@ -3465,8 +3463,7 @@
     await L(
       'traySwitches=' +
         (trayDesk &&
-        trayDesk.items.includes('friends') &&
-        trayDesk.items.includes('play') &&
+        trayDesk.items[0] === 'open' &&
         trayDesk.items.some(i => i.startsWith('grass:')) &&
         trayDesk.items.some(i => i.startsWith('sound:')) &&
         trayDesk.items.includes('desktop:on') &&

@@ -167,7 +167,6 @@ chmod +x PlayPets_*.AppImage
 点下面任何一个，都会打开**设置 → 关于 PlayPets**，检查结果和更新操作都显示在这里：
 
 - **设置 → 关于 PlayPets** 里的**检查更新**
-- 托盘菜单的**检查更新…**
 - macOS 菜单栏的 **PlayPets → 检查更新…**
 
 ### 安装新版本

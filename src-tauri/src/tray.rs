@@ -114,24 +114,18 @@ enum Line {
     Separator,
 }
 
-/// The friend whose agent needs the person, if one does (it opens that friend), then the yard, then where to go in it, then the desktop's switches, then this window and its sound,
-/// then settings, updates and about, then quitting. A group with nothing in it leaves no line.
-fn lines(snap: &Snapshot) -> Vec<Line> {
+/// The friend whose agent needs the person, if one does (it opens that friend), then the yard, then
+/// the desktop's switches, then this window and its sound, then a found update, settings and
+/// quitting. The tray opens the yard rather than every place in it: friends, inviting, play and the
+/// place live in the yard's dock and menus, checking for updates and about in Settings (and the
+/// macOS menu bar). A group with nothing in it leaves no line.
+fn lines(snap: &Snapshot, found: Option<&crate::update::Waiting>) -> Vec<Line> {
     use Line::{Item, Separator};
     let mut lines = Vec::new();
     if snap.attention.is_some() {
         lines.extend([Line::Attention, Separator]);
     }
     lines.extend([Item("open", None), Separator]);
-    // Windows and Linux have no menu bar, so the tray is where every place opens from.
-    if snap.friends {
-        lines.push(Item("friends", None));
-    }
-    lines.push(Item("invite", None));
-    if snap.friends {
-        lines.push(Item("play", None));
-    }
-    lines.extend([Item("scene", None), Separator]);
     if snap.friends {
         lines.push(Item("desktop", Some(snap.desktop)));
         if snap.desktop {
@@ -145,19 +139,16 @@ fn lines(snap: &Snapshot) -> Vec<Line> {
         Item("alwaysOnTop", Some(snap.always_on_top)),
         Item("fit", None),
         Separator,
-        Item("settings", None),
-        Item("update", None),
-        Item("about", None),
-        Separator,
-        Item("quit", None),
     ]);
+    if found.is_some() {
+        lines.push(Item("update", None));
+    }
+    lines.extend([Item("settings", None), Item("quit", None)]);
     lines
 }
 
 /// The items the macOS menu bar has as well, said in its words so one sentence has one key.
-const SHARED: [&str; 9] = [
-    "friends", "invite", "play", "scene", "sound", "settings", "update", "about", "quit",
-];
+const SHARED: [&str; 4] = ["sound", "settings", "update", "quit"];
 
 fn key(id: &str) -> String {
     if SHARED.contains(&id) {
@@ -194,7 +185,7 @@ fn attention_text(lang: i18n::Lang, a: &Attention) -> String {
 
 fn menu(app: &AppHandle, (snap, found, _): &Shown) -> tauri::Result<Menu<tauri::Wry>> {
     let menu = Menu::new(app)?;
-    for line in lines(snap) {
+    for line in lines(snap, found.as_ref()) {
         if line == Line::Attention {
             if let Some(a) = &snap.attention {
                 let text = attention_text(i18n::current(), a);
@@ -222,10 +213,10 @@ fn menu(app: &AppHandle, (snap, found, _): &Shown) -> tauri::Result<Menu<tauri::
 /// and the tooltip.
 pub fn e2e_state() -> serde_json::Value {
     let shown = crate::app::hold(&SHOWN);
-    let Some((snap, _, _)) = shown.as_ref() else {
+    let Some((snap, found, _)) = shown.as_ref() else {
         return serde_json::Value::Null;
     };
-    let items: Vec<String> = lines(snap)
+    let items: Vec<String> = lines(snap, found.as_ref())
         .into_iter()
         .map(|line| match line {
             Line::Item(id, None) => id.to_string(),
@@ -366,8 +357,8 @@ pub fn build(app: &tauri::App) -> tauri::Result<()> {
 mod tests {
     use super::{Attention, Line, SHARED, Snapshot, attention_text, i18n, item_id, key, lines, update_text, with_mark};
 
-    fn ids(snap: &Snapshot) -> Vec<String> {
-        lines(snap)
+    fn ids(snap: &Snapshot, found: Option<&crate::update::Waiting>) -> Vec<String> {
+        lines(snap, found)
             .into_iter()
             .map(|l| match l {
                 Line::Item(id, None) => id.into(),
@@ -378,28 +369,24 @@ mod tests {
             .collect()
     }
 
+    // The tray is not a launcher (Windows notification area guidelines): it opens the yard, holds
+    // the switches that work without it and leaves the rest to the yard and settings.
     #[test]
-    fn switches_show_their_state_and_only_when_they_apply() {
+    fn the_tray_opens_the_yard_holds_the_switches_and_quits() {
         let none = Snapshot::default();
         assert_eq!(
-            ids(&none),
+            ids(&none, None),
             [
                 "open",
-                "-",
-                "invite",
-                "scene",
                 "-",
                 "sound:false",
                 "alwaysOnTop:false",
                 "fit",
                 "-",
                 "settings",
-                "update",
-                "about",
-                "-",
                 "quit"
             ],
-            "inviting, the place and sound remain available without a friend, with no empty group"
+            "sound and the window remain available without a friend, with no empty group"
         );
         let friends = Snapshot {
             friends: true,
@@ -407,14 +394,9 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            ids(&friends),
+            ids(&friends, None),
             [
                 "open",
-                "-",
-                "friends",
-                "invite",
-                "play",
-                "scene",
                 "-",
                 "desktop:false",
                 "-",
@@ -423,9 +405,6 @@ mod tests {
                 "fit",
                 "-",
                 "settings",
-                "update",
-                "about",
-                "-",
                 "quit"
             ],
             "strolling and the grass wait for desktop mode"
@@ -438,17 +417,25 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            ids(&desk)[6..10],
-            ["-", "desktop:true", "wander:true", "grass:true"],
+            ids(&desk, None)[2..5],
+            ["desktop:true", "wander:true", "grass:true"],
             "the desktop's switches stand together, strolling and the grass under it"
         );
-        let audible = Snapshot {
-            sound: true,
-            ..Default::default()
-        };
-        assert!(ids(&audible).contains(&"sound:true".to_string()));
-        assert!(!ids(&audible).contains(&"friends".to_string()));
-        assert!(!ids(&audible).contains(&"play".to_string()), "a game needs a friend");
+        for gone in ["friends", "invite", "play", "scene", "about"] {
+            assert!(
+                !ids(&desk, None).contains(&gone.to_string()),
+                "{gone} lives in the yard"
+            );
+        }
+    }
+
+    // Checking for an update is in Settings; the tray says so only once one is found.
+    #[test]
+    fn an_update_shows_only_once_one_is_found() {
+        let found = crate::update::Waiting::Version("1.2.3".into());
+        let with = ids(&Snapshot::default(), Some(&found));
+        assert_eq!(with[with.len() - 3..], ["update", "settings", "quit"]);
+        assert!(!ids(&Snapshot::default(), None).contains(&"update".to_string()));
     }
 
     // The icon's mark says a friend's agent needs the person; the menu, which a click opens on
@@ -464,7 +451,7 @@ mod tests {
             }),
             ..Default::default()
         };
-        assert_eq!(ids(&waiting)[..3], ["attention", "-", "open"]);
+        assert_eq!(ids(&waiting, None)[..3], ["attention", "-", "open"]);
         assert_eq!(item_id(&Line::Attention, &waiting), "attention:p1");
         let lang = i18n::Lang::default();
         assert_eq!(
@@ -472,7 +459,7 @@ mod tests {
             format!("Daisy · {}", i18n::t_in(lang, "tray.state_waiting"))
         );
         assert_eq!(
-            ids(&Snapshot::default())[0],
+            ids(&Snapshot::default(), None)[0],
             "open",
             "nothing is said when nobody needs the person"
         );
@@ -488,7 +475,8 @@ mod tests {
             ..Default::default()
         };
         for lang in i18n::Lang::all() {
-            for line in lines(&desk) {
+            let found = crate::update::Waiting::InStore;
+            for line in lines(&desk, Some(&found)) {
                 if let Line::Item(id, _) = line {
                     let key = key(id);
                     assert_ne!(i18n::t_in(lang, &key), key, "{key}");

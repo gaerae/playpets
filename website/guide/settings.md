@@ -27,7 +27,7 @@ Open **Friends & settings → Settings**. It has four sections: **Language & sta
 | Opens on | The section you last had open | The list |
 | Back | Returns to Friends & settings | From a section: to the list. From the list: to Friends & settings |
 
-- **About PlayPets** and **Check for updates…** in the tray and the macOS menu bar, and an update notice, open **About PlayPets** directly. In a small window, Back still returns to the list.
+- **About PlayPets** and **Check for updates…** in the macOS menu bar, the tray's update item and an update notice open **About PlayPets** directly. In a small window, Back still returns to the list.
 - Close returns to the scenery.
 - When an update is available, a dot shows on Settings in the menu.
 
@@ -121,16 +121,14 @@ The first group of **About PlayPets**. How PlayPets updates depends on where you
 It opens from the cat in the menu bar or taskbar. Its items, in order:
 
 1. **Open the yard**
-2. Places: **Friends**, **Invite a friend…**, **Play**, **Place & atmosphere**
-3. The desktop: **Show on desktop**, and while it is on, **Stroll on desktop** and **Grass on desktop**
-4. This window: **Yard sounds**, **Always on top**, **Reset window size** (puts the yard back at its usual size in the middle of the screen)
-5. **Settings…**, **Check for updates…**, **About PlayPets**
-6. **Quit PlayPets**
+2. The desktop: **Show on desktop**, and while it is on, **Stroll on desktop** and **Grass on desktop**
+3. This window: **Yard sounds**, **Always on top**, **Reset window size** (puts the yard back at its usual size in the middle of the screen)
+4. **Settings…** and **Quit PlayPets**
 
-- Windows and Linux have no menu bar, so every place opens from here.
-- Without friends, **Friends**, **Play** and the desktop switches are left out; the rest stays.
+- The menu stays short: friends, inviting, play and places open from the yard, and checking for updates and About PlayPets are in **Settings**.
+- Without friends, the desktop switches are left out; the rest stays.
 - Sound shows a check mark when on.
-- An available update changes the update label to **Update to v…**.
+- When a new version is ready, **Update to v…** appears above **Settings…**.
 - On Windows, left-click opens the yard; right-click opens the menu.
 - A small blue or red mark signals an agent waiting for you or reporting trouble. The tooltip and the menu's first line name its friend; choose that line to go to the friend.
 

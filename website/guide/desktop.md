@@ -36,7 +36,7 @@ Every friend at once:
 - The grass thins while the pointer is over it, and turns to snow when the yard shows winter.
 - Turning off **Show on desktop** brings everything back to the yard: friends, gifts, finds, flowers and trees.
 - Desktop mode is unavailable with no friends.
-- The tray icon's menu has the same items, so you don't need to open the yard window.
+- The tray icon's menu has the same switches, so you don't need to open the yard window.
 
 ## Things to do on the desktop <Since v="0.1.0" /> {#things-to-do-on-the-desktop}
 

@@ -168,7 +168,6 @@ chmod +x PlayPets_*.AppImage
 Any of these opens **Settings → About PlayPets**, where the result and the update actions stay together:
 
 - **Check for updates** in **Settings → About PlayPets**
-- **Check for updates…** in the tray menu
 - **PlayPets → Check for updates…** in the macOS menu bar
 
 ### Install a new version
