@@ -70,16 +70,29 @@ test('About groups its pages and keeps the license note last', async () => {
     'id="update-button"',
     'about.help',
     'data-link="guide"',
+    // Reporting a problem and copying its record, which the report asks for, sit together.
+    'data-link="report"',
+    'id="copy-problems"',
+    'data-link="aiReport"',
     'id="open-data"',
-    'about.project',
+    'class="about-links"',
+    'data-link="site"',
     'data-link="releases"',
+    'data-link="github"',
     'data-link="privacy"',
     'data-link="license"',
     'about.lead',
   ].map(s => about.indexOf(s));
-  // Three groups: the app's updates, help and the project. The version is said once, on the updates'
-  // row, not again beside the name.
-  assert.equal(about.match(/class="settings-group"/g).length, 3);
+  // Two groups, the app's updates and help; the project's pages are one row of small links at the
+  // foot, so the section fits a usual window without scrolling. The version is said once, on the
+  // updates' row, not again beside the name.
+  assert.equal(about.match(/class="settings-group"/g).length, 2);
+  const links = about.slice(
+    about.indexOf('class="about-links"'),
+    about.indexOf('</nav>', about.indexOf('class="about-links"')),
+  );
+  assert.match(links, /^class="about-links" data-i18n-aria-label="about\.project"/);
+  assert.equal(links.match(/class="text-link"/g)?.length, 5, 'the five project pages are plain links');
   assert.ok(!about.includes('about.policies'));
   const head = about.slice(about.indexOf('class="about-head"'), about.indexOf('settings.update'));
   assert.ok(head.includes('class="brand"') && !head.includes('class="version"'), 'the version is said once');

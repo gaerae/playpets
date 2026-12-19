@@ -71,13 +71,13 @@ The section has two groups. **AI connections** lists every connection, with how 
 
 ## About PlayPets <Since v="0.1.0" /> {#about}
 
-Under the name come three groups. Links open in your browser.
+Under the name come two groups, then a row of links to the project's pages. Links open in your browser.
 
 | Group | Holds |
 |---|---|
 | **App updates** | Your version, when PlayPets checks, **Check for updates** and what changed in this version; see [App updates](#app-updates) |
-| **Help** | The user guide, reporting a problem, reporting an AI reply, **Open the data folder** (friends, settings and backups; see [Data folder](#data-folder)) |
-| **Project** | The website, release notes, GitHub, the privacy policy, the license |
+| **Help** | The user guide, **Report a problem** with **Copy problem report** under it (the errors since PlayPets opened, to paste into the report), reporting an AI reply, **Open the data folder** (friends, settings and backups; see [Data folder](#data-folder)) |
+| The row of links | The website, release notes, GitHub, the privacy policy, the license |
 
 ## App updates <Since v="0.1.0" /> {#app-updates}
 
@@ -132,7 +132,7 @@ It opens from the cat in the menu bar or taskbar. Its items, in order:
 - Sound shows a check mark when on.
 - An available update changes the update label to **Update to v…**.
 - On Windows, left-click opens the yard; right-click opens the menu.
-- A small blue or red mark signals an agent waiting for you or reporting trouble. The tooltip names its friend.
+- A small blue or red mark signals an agent waiting for you or reporting trouble. The tooltip and the menu's first line name its friend; choose that line to go to the friend.
 
 ### macOS menu bar
 
