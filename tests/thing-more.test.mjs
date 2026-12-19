@@ -1,0 +1,103 @@
+// The ⋯ on a thing (docs/design/2026-12-19-resize-things.md): pointing at or focusing a friend, a gift,
+// a flower or a tree shows one small button at its corner, and pressing it opens the menu a
+// right-click opens, so nobody has to know about right-click.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { element, installDom, keepGlobals } from './support/dom.mjs';
+
+function fixture(t) {
+  keepGlobals(t, 'innerWidth', 'innerHeight', 'MouseEvent');
+  globalThis.innerWidth = 800;
+  globalThis.innerHeight = 600;
+  globalThis.MouseEvent = class {
+    constructor(type, init) {
+      Object.assign(this, { type, ...init });
+    }
+  };
+  const { nodes } = installDom(t, { ids: ['yard', 'thing-more'] });
+  const yard = nodes.get('yard'),
+    more = nodes.get('thing-more');
+  more.hidden = true;
+  more.getBoundingClientRect = () => ({ width: 24, height: 24 });
+  const gift = element('button', { rect: { left: 300, top: 200, width: 60, height: 80 } });
+  gift.className = 'decor';
+  gift.isConnected = true;
+  const sent = [];
+  gift.dispatchEvent = event => {
+    sent.push(event);
+    return true;
+  };
+  const grass = element('div');
+  return { yard, more, gift, sent, grass };
+}
+
+test('pointing at a thing shows the ⋯ at its top corner, and pointing away hides it', async t => {
+  const { setupThingMore } = await import('../src/yard/thing-more.js');
+  const { yard, more, gift, grass } = fixture(t);
+  setupThingMore();
+  yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
+  assert.equal(more.hidden, false);
+  assert.equal(more.style.left, '344px', 'inside the right edge');
+  assert.equal(more.style.top, '196px', 'just over the top');
+  yard.dispatch('pointerover', { target: more, pointerType: 'mouse' });
+  assert.equal(more.hidden, false, 'reaching for it keeps it');
+  yard.dispatch('pointerover', { target: grass, pointerType: 'mouse' });
+  assert.equal(more.hidden, true);
+});
+
+test('pressing the ⋯ opens the thing’s own menu, as a right-click there would', async t => {
+  const { setupThingMore } = await import('../src/yard/thing-more.js');
+  const { yard, more, gift, sent } = fixture(t);
+  setupThingMore();
+  yard.dispatch('focusin', { target: gift });
+  assert.equal(more.hidden, false, 'focus shows it too');
+  more.dispatch('click');
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].type, 'contextmenu');
+  assert.equal(sent[0].bubbles, true);
+  assert.deepEqual([sent[0].clientX, sent[0].clientY], [330, 240], 'at the thing’s middle');
+  assert.equal(more.hidden, true, 'the menu takes its place');
+});
+
+test('a touch keeps the ⋯ until something else is touched; a press on the thing hides it for a mouse', async t => {
+  const { setupThingMore } = await import('../src/yard/thing-more.js');
+  const { yard, more, gift, grass } = fixture(t);
+  setupThingMore();
+  yard.dispatch('pointerover', { target: gift, pointerType: 'touch' });
+  yard.dispatch('pointerdown', { target: gift, pointerType: 'touch' });
+  assert.equal(more.hidden, false, 'a tap shows it and leaves it');
+  yard.dispatch('pointerover', { target: grass, pointerType: 'touch' });
+  yard.dispatch('pointerdown', { target: grass, pointerType: 'touch' });
+  assert.equal(more.hidden, true);
+  yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
+  yard.dispatch('pointerdown', { target: gift, pointerType: 'mouse' });
+  assert.equal(more.hidden, true, 'a drag or a pat starts');
+});
+
+test('nothing shows while aiming or in a game, or for a thing that is gone', async t => {
+  const { setupThingMore } = await import('../src/yard/thing-more.js');
+  const { yard, more, gift, sent } = fixture(t);
+  let busy = true;
+  setupThingMore({ busy: () => busy });
+  yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
+  assert.equal(more.hidden, true);
+  busy = false;
+  yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
+  gift.isConnected = false;
+  more.dispatch('click');
+  assert.equal(sent.length, 0);
+  assert.equal(more.hidden, true);
+});
+
+test('the ⋯ is one quiet icon button with its name in every language', async () => {
+  const html = await readFile('src/index.html', 'utf8');
+  assert.match(
+    html,
+    /<button id="thing-more" type="button" class="icon-button quiet thing-more" tabindex="-1" aria-haspopup="menu" data-i18n-aria-label="thing.more" data-i18n-title="thing.more" hidden><span data-icon="more"><\/span><\/button>/,
+  );
+  for (const lang of ['ko', 'en', 'ja', 'zh-hans'])
+    assert.match(await readFile(`src/core/strings/${lang}.js`, 'utf8'), /'thing\.more':/, lang);
+  const app = await readFile('src/app.js', 'utf8');
+  assert.match(app, /setupThingMore\(/);
+});

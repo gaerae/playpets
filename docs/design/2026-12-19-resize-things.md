@@ -48,3 +48,9 @@ Each person likes some things in the yard larger or smaller. A friend, a gift, a
 - The exact shares and the order of the clamps, checked at the small, compact and full window sizes.
 - Where the ⋯ sits on each kind of item, clear of the name tag and a flower's head.
 - Whether the friend's settings slider becomes the same row (the step words are the same either way).
+
+## Follow-up (2026-12-19, building it)
+
+- The Size row ends the menu instead of opening it: a menu gives its first row the focus, and a thing's own choices (Talk, Show on desktop) stay first.
+- The ⋯ is one button that comes to the corner of the thing under the pointer or the focus (`yard/thing-more.js`). On a touch screen a tap leaves it there until the next tap lands elsewhere, instead of one on every thing. It takes no Tab stop: the menu key and Shift+F10 already open the menu.
+- The 28 px reach covers gifts and finds (`props.js` `MIN_REACH`), which get the smallest. A flower's pot and shade are placed by shares of its box, and a tree takes the pointer only on what it draws, so both keep their drawn box.

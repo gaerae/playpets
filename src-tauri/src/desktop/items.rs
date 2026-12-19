@@ -35,11 +35,16 @@ fn patch_now(kind: &str, planted: u64, single: bool, now: u64) -> Option<((f64, 
 /// pointer over the whole box, so it is no bigger than what is drawn; main.rs looks again each
 /// minute while a flower is out.
 fn plant_box(kind: &str, planted: u64, single: bool, now: u64) -> (f64, f64) {
+    plant_box_at(kind, planted, single, now, 1.0)
+}
+
+/// `plant_box` at `step` of its size (pets/mod.rs SCALES), scaled before it is rounded.
+fn plant_box_at(kind: &str, planted: u64, single: bool, now: u64, step: f64) -> (f64, f64) {
     if let Some(((w, h), _)) = patch_now(kind, planted, single, now) {
-        return ((w * UNIT).round(), (h * UNIT).round());
+        return ((w * UNIT * step).round(), (h * UNIT * step).round());
     }
     let tall = catalog().stature_at(kind, now.saturating_sub(planted));
-    ((PLANT_BOX.0 * tall).round(), (PLANT_BOX.1 * tall).round())
+    ((PLANT_BOX.0 * tall * step).round(), (PLANT_BOX.1 * tall * step).round())
 }
 
 /// Where a flower's drawing ends on the desktop at `now`, as a share of its box from the top: a cut
@@ -138,12 +143,17 @@ fn from_kept(d: &crate::pets::garden::Decor) -> (i64, i64) {
     } else {
         1.0
     };
-    let ((kw, kh), (w, h), foot) = (decor_box(d, kept), decor_box(d, scale), catalog().gift_foot(&d.kind));
+    // The size chosen for it is drawn on the same foot, so the kept spot does not change with it.
+    let ((kw, kh), (w, h), foot) = (
+        decor_box(d, kept),
+        decor_box(d, scale * d.scale.0),
+        catalog().gift_foot(&d.kind),
+    );
     (((kw - w) / 2.0).round() as i64, (kh * foot - h * foot).round() as i64)
 }
 
 fn decoration(d: &crate::pets::garden::Decor) -> Item {
-    let (w, h) = decor_box(d, catalog().find_scale(&d.kind, &d.holds));
+    let (w, h) = decor_box(d, catalog().find_scale(&d.kind, &d.holds) * d.scale.0);
     let (dx, dy) = from_kept(d);
     Item {
         id: d.id.clone(),
@@ -162,7 +172,7 @@ fn decoration(d: &crate::pets::garden::Decor) -> Item {
 /// stands where it was left. One that 1.10.0 kept as a sprout comes back a few pixels off, once.
 /// In whole pixels, so a spot kept and read back is the same spot.
 fn from_bloom(p: &crate::pets::garden::Plant, now: u64) -> (i64, i64) {
-    let (w, h) = plant_box(&p.kind, p.planted, p.single, now);
+    let (w, h) = plant_box_at(&p.kind, p.planted, p.single, now, p.scale.0);
     from_bloom_of(&p.kind, (w, h, plant_foot(&p.kind, p.planted, p.single, now)))
 }
 
@@ -189,7 +199,7 @@ fn kept(p: &crate::pets::garden::Plant, x: i64, y: i64, now: u64) -> crate::pets
 }
 
 fn plant(p: &crate::pets::garden::Plant, now: u64) -> Item {
-    let (w, h) = plant_box(&p.kind, p.planted, p.single, now);
+    let (w, h) = plant_box_at(&p.kind, p.planted, p.single, now, p.scale.0);
     let (dx, dy) = from_bloom(p, now);
     Item {
         id: p.id.clone(),
@@ -201,13 +211,21 @@ fn plant(p: &crate::pets::garden::Plant, now: u64) -> Item {
     }
 }
 
-/// A tree's box is its stage's, as the backend last grew it (discovery.rs grow_trees).
+/// A tree's box at the size chosen for it, and how far its top left is from that of its stage's
+/// own box standing on the same foot, where its spot is kept. Its stage is the backend's
+/// (discovery.rs grow_trees).
+fn tree_box(t: &crate::pets::discovery::Tree) -> Option<((f64, f64), (i64, i64))> {
+    let (kw, kh) = catalog().tree_size(&t.kind, usize::from(t.stage.min(2)))?;
+    let (w, h) = ((kw * t.scale.0).round(), (kh * t.scale.0).round());
+    Some(((w, h), (((kw - w) / 2.0).round() as i64, (kh - h).round() as i64)))
+}
+
 fn tree(t: &crate::pets::discovery::Tree) -> Option<Item> {
-    let (w, h) = catalog().tree_size(&t.kind, usize::from(t.stage.min(2)))?;
+    let ((w, h), (dx, dy)) = tree_box(t)?;
     Some(Item {
         id: t.id.clone(),
         size: 0.0,
-        saved: spot(t.desktop_position),
+        saved: t.desktop_position.map(|q| ((q.x + dx) as f64, (q.y + dy) as f64)),
         decor: Some((t.kind.clone(), w, h)),
         foot: 1.0,
         hangs: false,
@@ -270,7 +288,8 @@ pub fn place(pets: &mut [Pet], garden: &mut Garden, id: &str, x: i64, y: i64, dr
             None => kept(p, x, y, crate::app::now_ms()),
         });
     } else if let Some(t) = garden.trees.iter_mut().find(|t| t.id == id) {
-        t.desktop_position = at;
+        let (dx, dy) = tree_box(t).map_or((0, 0), |(_, offset)| offset);
+        t.desktop_position = Some(crate::pets::model::Pos { x: x - dx, y: y - dy });
     }
 }
 
@@ -569,6 +588,51 @@ mod tests {
             scale: crate::pets::Scale::default(),
         });
         (pets, garden)
+    }
+
+    // docs/design/2026-12-19-resize-things.md: a size chosen in the yard goes out with the thing,
+    // scaled before it is rounded (src/overlay/growing.js does the same), and a thing set down on the
+    // desktop keeps its foot when its size changes after.
+    #[test]
+    fn a_thing_goes_out_at_the_size_chosen_for_it_and_keeps_its_foot() {
+        let (mut pets, mut garden) = garden_with_growing();
+        for id in ["bench", "sun", "cherry"] {
+            set(&mut pets, &mut garden, id, true).unwrap();
+        }
+        garden.plants[0].single = true;
+        place(&mut pets, &mut garden, "bench", 40, 700, None);
+        place(&mut pets, &mut garden, "sun", 400, 700, None);
+        place(&mut pets, &mut garden, "cherry", 800, 700, None);
+        let before: Vec<_> = items(&pets, &garden, Some(&[])).iter().map(foot_of).collect();
+        let big = crate::pets::Scale::of(1.5).unwrap();
+        garden.decor[0].scale = big;
+        garden.plants[0].scale = big;
+        garden.trees[0].scale = crate::pets::Scale::of(0.5).unwrap();
+        let out = items(&pets, &garden, Some(&[]));
+        assert_eq!(
+            out[0].decor,
+            Some(("bench".into(), 227.0, 181.0)),
+            "about 151 x 121 at 1.5"
+        );
+        assert_eq!(
+            out[1].decor,
+            Some(("sunflower".into(), 105.0, 158.0)),
+            "70 x 105 at 1.5"
+        );
+        assert_eq!(out[2].decor, Some(("cherry".into(), 18.0, 20.0)), "35 x 40 at 0.5");
+        for (i, (was, now)) in before.iter().zip(out.iter().map(foot_of)).enumerate() {
+            assert!(
+                (was.0 - now.0).abs() <= 1.0 && (was.1 - now.1).abs() <= 1.0,
+                "{i}: {was:?} -> {now:?}"
+            );
+        }
+        // Set down again at its new size, it is kept where it was left.
+        let (x, y) = out[2].saved.unwrap();
+        place(&mut pets, &mut garden, "cherry", x as i64, y as i64, None);
+        assert_eq!(items(&pets, &garden, Some(&[]))[2].saved, Some((x, y)));
+        let (x, y) = out[0].saved.unwrap();
+        place(&mut pets, &mut garden, "bench", x as i64, y as i64, None);
+        assert_eq!(items(&pets, &garden, Some(&[]))[0].saved, Some((x, y)));
     }
 
     // Everything the yard shows can go out: a flower and a planted tree too, drawn at the yard's size.

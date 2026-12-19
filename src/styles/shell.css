@@ -726,6 +726,14 @@ body.compact .toast > span {
   line-height: 1.35;
 }
 /* As wide as its longest choice, so no language leaves a word's last letter on a line of its own. */
+/* The ⋯ at a thing's corner (yard/thing-more.js): the quiet icon button on a paper chip, so it reads
+   on grass and water alike; under the menu it opens. */
+.thing-more {
+  position: fixed;
+  z-index: 39;
+  background: var(--garden-paper);
+  box-shadow: var(--shadow-garden);
+}
 .yard-context-menu {
   position: fixed;
   z-index: 40;
@@ -1035,6 +1043,28 @@ body.compact .toast > span {
 .thing-bar .context-check {
   margin-left: 2px;
   color: var(--garden-honey-deep);
+}
+/* The Size row (controls.js showSize): − the word +, the same in a list and on a thing's bar. The
+   word keeps the width of the longest, so the buttons stay put as it changes. */
+.yard-context-menu .context-size {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+}
+.context-size-word {
+  min-width: 6.5em;
+  text-align: center;
+  font-size: var(--font-md);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.context-size .icon-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.context-size .icon-button:disabled:hover {
+  background: none;
 }
 /* A flower's one bloom and its patch are shown as themselves (controls.js showBloomChoice), drawn in
    their own colours; the one it blooms as now is picked out as a selected tab is. */

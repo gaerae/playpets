@@ -75,3 +75,20 @@ test('a friend visiting a flower or a tree on the desktop says what it says in t
   assert.equal(visitKey('cherry'), 'tree.visit');
   assert.equal(visitKey('bench'), 'decor.visit_bench');
 });
+
+// docs/design/2026-12-19-resize-things.md: a size chosen in the yard goes out with the thing, scaled
+// before it is rounded, as items.rs scales the box it gives it.
+test('a flower or a tree out on the desktop is drawn at the size chosen for it', () => {
+  const big = { ...garden, plants: garden.plants.map(p => ({ ...p, scale: 1.5 })) };
+  const bloom = growingLook(growing(big, 'p'), 'summer', STAGES.at(-1).at + MIN, size);
+  assert.deepEqual([bloom.width, bloom.height], [105, 158], 'items.rs: 70 × 105 at 1.5');
+  const patch = flowerKind('sunflower').patch;
+  const field = growingLook(growing(big, 'q'), 'summer', STAGES.at(-1).at + MIN, () => patch.size);
+  assert.deepEqual(
+    [field.width, field.height],
+    patch.size.map(n => Math.round(n * 1.25 * 1.5)),
+  );
+  const small = { ...garden, trees: [{ ...garden.trees[0], stage: 0, scale: 0.5 }] };
+  const young = growingLook(growing(small, 't'), 'autumn', Date.now());
+  assert.deepEqual([young.width, young.height], [18, 20], '35 × 40 at 0.5');
+});

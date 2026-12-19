@@ -53,4 +53,24 @@ test('every drawing of a sized thing reads its saved step', async () => {
     2,
     'its foot and its drawing',
   );
+  // What falls from a tree and what happens at it start where its leaves are drawn.
+  for (const f of ['fallen-fruit', 'tree-moments'])
+    assert.match(await readFile(`src/yard/${f}.js`, 'utf8'), /treeBox\(tree\.kind, foot, 2, tree\.scale\)/, f);
+});
+
+// A Tiny wind chime in a small window is drawn 14 px wide: its button reaches 28 px around the same
+// drawing, padded evenly, so it stays easy to press and its picture stays where it was.
+test('a small gift is pressed over at least 28 px without its drawing moving', async () => {
+  const { setDown, MIN_REACH } = await import('../src/yard/props.js');
+  const { element } = await import('./support/dom.mjs');
+  assert.equal(MIN_REACH, 28);
+  const thing = element('button');
+  setDown(thing, 100, 200, 14, 14, 3, 1, null, MIN_REACH);
+  assert.deepEqual([thing.style.width, thing.style.height, thing.style.padding], ['28px', '28px', '7px 7px']);
+  assert.equal(thing.style.transform, 'translate(86px,179px)', 'the drawing still spans 93–107 and ends at 200');
+  setDown(thing, 100, 200, 40, 60, 3, 1, null, MIN_REACH);
+  assert.deepEqual([thing.style.width, thing.style.height, thing.style.padding], ['40px', '60px', '']);
+  assert.equal(thing.style.transform, 'translate(80px,140px)');
+  const decor = await readFile('src/yard/decor.js', 'utf8');
+  assert.match(decor, /setDown\(v\.button,[^;]*, MIN_REACH\);/);
 });

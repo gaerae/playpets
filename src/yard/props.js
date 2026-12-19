@@ -51,10 +51,15 @@ export const propScale = at => propZoom() * (at ? depthScaleAt(at.x, at.y) : 1);
  * `foot` is the share of the box's height at which its drawing ends, when that is above its edge.
  * `drawn` ({ w, h, foot }) is what it draws, on the same foot, when that is larger than its box: the
  * grand tree inside the little one's button (grand-tree.js), which covers friends by its own size. */
-export function setDown(button, x, y, w, h, z, foot = 1, drawn = null) {
-  button.style.width = `${w}px`;
-  button.style.height = `${h}px`;
-  button.style.transform = `translate(${x - w / 2}px,${y - h * foot}px)`;
+export function setDown(button, x, y, w, h, z, foot = 1, drawn = null, reach = 0) {
+  // Smaller than `reach`, the box is padded around its drawing to reach it, so a Tiny thing
+  // (resize.js) is still easy to press and is drawn where it was.
+  const padX = Math.max(0, (reach - w) / 2),
+    padY = Math.max(0, (reach - h) / 2);
+  button.style.width = `${w + padX * 2}px`;
+  button.style.height = `${h + padY * 2}px`;
+  button.style.padding = padX || padY ? `${padY}px ${padX}px` : '';
+  button.style.transform = `translate(${x - w / 2 - padX}px,${y - h * foot - padY}px)`;
   button.style.zIndex = String(z);
   // What it draws ends at its foot: the box below it is empty.
   const art = drawn ?? { w, h, foot };
@@ -69,6 +74,8 @@ export function swayDelay(id) {
   for (const ch of String(id)) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
   return `-${((hash % (SWAY_SPAN * 10)) / 10).toFixed(1)}s`;
 }
+/** The least a gift is pressed over, in pixels each way (docs/design/2026-12-19-resize-things.md). */
+export const MIN_REACH = 28;
 /** A new button for a prop in the garden layer; with an `id`, it sways to its own beat. */
 export function propButton(className, kind, id) {
   const button = newButton();

@@ -51,7 +51,7 @@ export function setupTreeMoments() {
 // pixels, as planted-trees.js draws it.
 function crownOf(tree) {
   const foot = treeFoot(tree),
-    { width, zoom } = treeBox(tree.kind, foot);
+    { width, zoom } = treeBox(tree.kind, foot, 2, tree.scale);
   return { x: foot.x, width: width * crownOfKind(tree.kind).wide, foot: foot.y, zoom };
 }
 

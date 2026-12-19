@@ -29,20 +29,27 @@ export function growingArt(kind) {
 }
 
 /** How `thing` (from growing) looks at `now` in `season`: its drawing (a flower's planted patch
- * too: the desktop is outdoors), its stage and its size in pixels. `size` gives a drawing's own size (art.js artSize, once loaded). */
+ * too: the desktop is outdoors), its stage and its size in pixels, at the size chosen for it in the
+ * yard. `size` gives a drawing's own size (art.js artSize, once loaded). */
 export function growingLook(thing, season, now = Date.now(), size = artSize) {
+  // Scaled, then rounded to whole pixels, as the backend rounds the box it gives the thing (items.rs).
+  const step = thing.item.scale ?? 1;
   if (thing.what === 'plant') {
     const plant = thing.item,
       stage = stageOf(plant.planted, now).name,
       { art, tall } = plantLook(plant, stage),
       [w, h] = size(art);
-    // In whole pixels, as the backend rounds the box it gives the flower.
-    return { art, stage, width: Math.round(w * UNIT * tall), height: Math.round(h * UNIT * tall) };
+    return { art, stage, width: Math.round(w * UNIT * tall * step), height: Math.round(h * UNIT * tall * step) };
   }
   const tree = thing.item,
     stage = Math.min(2, tree.stage || 0),
     [width, height] = treeSize(tree.kind, stage);
-  return { art: treeArt(tree.kind, stage, season) || '', stage, width, height };
+  return {
+    art: treeArt(tree.kind, stage, season) || '',
+    stage,
+    width: Math.round(width * step),
+    height: Math.round(height * step),
+  };
 }
 
 /** Its name, as the yard's label says it: a flower is a young plant until its bud shows. */

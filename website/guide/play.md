@@ -462,7 +462,8 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 | A friend's name tag | Talk to it (tooltip: **Talk to** and its name) |
 | Right-click a friend | A bar over it with its name and closeness hearts: **Talk**, **Play** (the Play panel for it), **Ask to dig** (picks up the dig tool, that friend first), **Show on desktop**, **Edit** (Friend settings). In a small window it is a list named after the friend, like **Talk to Clover** |
 | Right-click empty scenery, or the corner button | The short action menu beside the pointer. It stays inside the window and scrolls when needed |
-| Friends, plants and gifts | Their own right-click actions |
+| Friends, plants and gifts | Their own right-click actions. Pointing at one shows a small **⋯** at its corner that opens the same menu, for anyone who doesn't right-click |
+| **Size** at the end of the menu | **−** and **+** make a friend, gift, find, flower or tree smaller or larger in five steps, from **Tiny** to **Huge**, and the menu stays open to keep going. In a small window something very large is drawn smaller to fit, and grows back in a larger one. On the desktop it keeps the size you chose |
 | Close, **Esc** or a click outside | Back to the scenery |
 | Place & atmosphere, Play | Closing returns straight to the scenery |
 | Friends, Invite a friend | **Back** to Friends & settings; **×** to the yard. Invite keeps Import in its header |

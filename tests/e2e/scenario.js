@@ -3188,7 +3188,8 @@
         '/' +
         (labelsOver ? 'labels-over' : 'err-labels'),
     );
-    // The name tag says "Talk to …" and opens the conversation; play is on the friend's right-click.
+    // The name tag says "Talk to …" and opens the conversation; play is on the friend's right-click,
+    // and its size last (docs/design/2026-12-19-resize-things.md).
     $('close-panel').click();
     await until(() => $('side-panel').hidden);
     await nativeWindow(fullAt);
@@ -3212,7 +3213,7 @@
     $('yard-context-menu').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await L(
       'playTag=' +
-        (tagChat && friendItems === 'talk,play-friend,dig-friend,desktop-friend,settings-friend'
+        (tagChat && friendItems === 'talk,play-friend,dig-friend,desktop-friend,settings-friend,size'
           ? 'tag-talks-right-click-offers-play'
           : 'err:' + friendItems),
     );

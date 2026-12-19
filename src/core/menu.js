@@ -63,7 +63,7 @@ export function panelSpot(point, size, bounds) {
 export function menuNavigation(menu) {
   const items = () =>
     [...menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]')].filter(
-      item => !item.disabled && !item.hidden,
+      item => !item.disabled && !item.hidden && !item.closest('[hidden]'),
     );
   menu.addEventListener('keydown', e => {
     // A menu laid out as a row (a thing's bar, controls.js) is walked along with the side arrows.

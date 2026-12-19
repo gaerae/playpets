@@ -49,6 +49,7 @@ import {
   endDrag,
   KEY_STEPS,
   letGo,
+  MIN_REACH,
   moveSaved,
   propButton,
   reconcile,
@@ -128,7 +129,7 @@ function position(v, x, y) {
   const at = placement(v.kind, { x, y, scale: v.scale }, v.holds),
     // Standing grand on Christmas night, a tree covers friends by its grand drawing.
     drawn = v.button.classList.contains('xmas-grand') ? grandBox(at.w, at.h, at.foot, v.kind) : null;
-  setDown(v.button, at.x, at.y, at.w, at.h, flat(v.kind) ? 0 : depthAt(at.y), at.foot, drawn);
+  setDown(v.button, at.x, at.y, at.w, at.h, flat(v.kind) ? 0 : depthAt(at.y), at.foot, drawn, MIN_REACH);
   return at;
 }
 

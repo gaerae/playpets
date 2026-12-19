@@ -5,7 +5,7 @@ import { giftKind, treeKind, treeSize } from './catalog.js';
 import { decorShown, grandKinds, yardSeason } from './decor-shown.js';
 import { projectFootprint, treeStage } from './discovery-rules.js';
 import { environmentLake } from './environment.js';
-import { decorFloor, depthScaleAt, EDGE, field, hasEdge, propZoom, topAt } from './field.js';
+import { decorFloor, depthScaleAt, EDGE, field, fitStep, hasEdge, propZoom, topAt } from './field.js';
 import { grandBox } from './grand-tree.js';
 import { plantBreadth, stageOf } from './growth.js';
 import { giftSize } from './props.js';
@@ -35,8 +35,9 @@ export function buildGroundProfile({
   garden = {},
   lake = null,
   scale = 1,
-  // A gift's box and foot share before its depth (props.js giftSize), by what a find out holds.
-  giftDimensions = (kind, holds) => giftSize(kind, undefined, holds),
+  // A gift's box and foot share before its depth (props.js giftSize), by what a find out holds and
+  // the size chosen for it.
+  giftDimensions = (kind, holds, step) => giftSize(kind, undefined, holds, step),
   // How big a thing whose foot is at a yard point is drawn for its depth (field.js depthScaleAt), so
   // what friends walk around is the size drawn; 1 everywhere leaves depth out.
   depthScaleAt = () => 1,
@@ -135,13 +136,16 @@ export function buildGroundProfile({
     // Drawn whole inside the yard, as planted-trees.js treeFoot keeps it: its width there decides
     // how far in it stands, so it is measured again where it is moved to.
     let depth = depthScaleAt(at.x, at.y);
+    // At the size chosen for it, held to the yard's height as planted-trees.js treeBox holds it.
+    const own = fitStep(tree.scale, h * scale * depth),
+      wide = w * scale * own;
     for (let pass = 0; pass < 2; pass++) {
-      at.x = clamp(at.x, left + (w * scale * depth) / 2 + 4, right - (w * scale * depth) / 2 - 4);
+      at.x = clamp(at.x, left + (wide * depth) / 2 + 4, right - (wide * depth) / 2 - 4);
       depth = depthScaleAt(at.x, at.y);
     }
-    const zoom = scale * depth * (treeScale[stage] ?? treeScale[0]);
+    const zoom = scale * own * depth * (treeScale[stage] ?? treeScale[0]);
     add(profile.obstacles, { ...at, rx: rx * zoom, ry: ry * zoom });
-    body(at, w * scale * depth, h * scale * depth);
+    body(at, wide * depth, h * scale * own * depth);
   }
   const date = new Date(now);
   for (const item of garden.decor || []) {
@@ -149,7 +153,7 @@ export function buildGroundProfile({
     const gift = giftKind(item.kind),
       // Drawn as decor.js places it: one friends stand on stays on the field.
       at = foot({ x: item.x, y: Math.min(item.y, gift?.stand === 'on' ? 1 : floorAt(item.x)) }),
-      small = giftDimensions(item.kind, item.holds),
+      small = giftDimensions(item.kind, item.holds, item.scale),
       size = grand.includes(item.kind) ? grandBox(small.w, small.h, small.foot, item.kind) : small,
       depth = depthScaleAt(at.x, at.y),
       w = size.w * depth,
@@ -173,7 +177,7 @@ export function buildGroundProfile({
     // As wide as it is drawn: a patch takes the ground of its patch.
     const at = foot({ x: plant.x, y: Math.min(plant.y, floorAt(plant.x)) }),
       breadth = plantBreadth(plant, stageOf(plant.planted ?? now, now).name, { outdoors: profile.soil }),
-      zoom = scale * depthScaleAt(at.x, at.y) * breadth;
+      zoom = scale * depthScaleAt(at.x, at.y) * breadth * fitStep(plant.scale);
     add(profile.obstacles, { ...at, rx: 10 * zoom, ry: 5 * zoom });
   }
   return profile;
