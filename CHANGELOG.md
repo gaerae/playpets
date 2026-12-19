@@ -58,6 +58,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Everything chosen or on is marked one way, a soft fill with a ring: a game being played and a worn snowman part (no longer pink), an album find out in the yard (no longer solid gold), a chosen ornament (no longer amber) and a checked menu row (no longer in bolder words).
 - The dock's buttons, the window and desktop switches and the Controls rows use one text size.
 - Every panel, dialog and card has the same thin wooden rim as the messages and the dock: Play, Settings, a friend's panel and the first-run steps no longer wear a thick frame.
+- A snowman out on the desktop has **Dress up** in its right-click menu, which opens its dressing tray in the yard, as the yard's own right-click menu does.
 - **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
 ### Website and docs
 

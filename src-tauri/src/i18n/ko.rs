@@ -21,6 +21,7 @@ const TABLE: &[(&str, &str)] = &[
     ("desktop.grass_full", "잔디를 바닥 전체에 깔기"),
     ("desktop.grass_off", "잔디 걷기"),
     ("desktop.talk", "{name}에게 말 걸기"),
+    ("desktop.dress", "꾸미기"),
     ("desktop.take_in", "바탕화면에서 빼기"),
     ("desktop.one_bloom", "한 송이"),
     ("desktop.patch", "꽃무리"),

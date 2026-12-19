@@ -508,6 +508,8 @@ const ON_EVENT = {
   'update-status': updateStatus,
   'open-panel': e => showSection(e.panel, e.section),
   select: e => openChat(e.petId),
+  // Dress up from a snowman's menu on the desktop: its tray, as after a build.
+  dress: e => openDress(e.id),
   'import-request': e => importLink(e.url),
   // A friend's saved place changed; the view already stands there, the record follows.
   'pet-moved': e => {
