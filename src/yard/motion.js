@@ -24,6 +24,7 @@ import { stateOf } from '../core/status.js';
 import { decorTarget } from './decor.js';
 import { keepDuty } from './duty.js';
 import { bodiesApart, bodyInField, depthScaleAt, feetAt, footTarget, petHeight, sizeOf, yardToField } from './field.js';
+import { fireTarget } from './fireside.js';
 import { GAME_PACE } from './games.js';
 import { visitTarget } from './garden.js';
 import { loungeTarget, sitOut } from './lounge.js';
@@ -293,9 +294,11 @@ export function moveFriends(now, dt) {
       now >= v.nextWander
     ) {
       const quiet = isCompact();
-      // A friend's own pastime (pastimes.js), else a seat, a flower, a decoration or a stroll; each
-      // friend waits its own while before the next (Miso long, Pip short).
+      // From evening on a seat by the campfire (fireside.js), else a friend's own pastime
+      // (pastimes.js), a seat, a flower, a decoration or a stroll; each friend waits its own while
+      // before the next (Miso long, Pip short).
       if (
+        !fireTarget(v, now, { clear: dryStroll }) &&
         !pastime(v, now, { quiet, clear: dryStroll }) &&
         !loungeTarget(v, now) &&
         !visitTarget(v) &&

@@ -92,7 +92,7 @@ test('the menu has one Settings entry, and right-click offers the same places as
   // A gift has its own: out to the desktop, dressed up (a snowman only), or put away.
   assert.deepEqual(
     [...context.matchAll(/data-context-for="decor" data-context-action="([^"]+)"/g)].map(match => match[1]),
-    ['desktop-decor', 'dress-decor', 'put-away'],
+    ['desktop-decor', 'decorate-decor', 'put-away'],
   );
   // A flower and a planted tree too: out to the desktop, or pulled up; a flower in bloom with a
   // planted patch also blooms as one flower or as that patch.

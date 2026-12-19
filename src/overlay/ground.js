@@ -30,8 +30,9 @@ function stored(key) {
  * `see(over)` thins it while the pointer is over the bare grass, `season(name)` dresses it, and
  * `fall(x)` lets the season's petals, leaves or flakes fall around a friend standing at `x`, and
  * `piles` lays an event's leaf piles on it and finds the one a friend stands in (piles.js).
+ * `wind()` and `gust(wind)` give the flurry the day's wind and a breeze over the plants.
  */
-export function setupGround({ api, displayId, reduced }) {
+export function setupGround({ api, displayId, reduced, wind, gust }) {
   const ground = document.createElement('div');
   ground.className = 'ground';
   ground.hidden = true;
@@ -67,7 +68,7 @@ export function setupGround({ api, displayId, reduced }) {
     }
     sending = false;
   }
-  const flurry = setupFlurry({ host: ground, reduced });
+  const flurry = setupFlurry({ host: ground, reduced, wind, gust });
   const heaps = setupDeskPiles({ host: ground, reduced });
   // The event and day the piles were laid for, laid again when the strip's width changes.
   let laidFor = null;

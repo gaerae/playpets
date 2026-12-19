@@ -1,5 +1,5 @@
 // Decorating the Christmas tree (docs/design/2026-11-09-a-winter-to-share.md, "Decorating the
-// tree"): a press on the tree in the yard opens this view, where a person picks a find from the
+// tree"): Decorate in the tree's menu opens this view, in the yard or from the desktop, where a person picks a find from the
 // album, lights the free hooks, and hangs it on one as a bauble holding the item's drawing. A card
 // says what each bauble is and takes it down again. The friend standing nearest the tree says a
 // line after each hang.

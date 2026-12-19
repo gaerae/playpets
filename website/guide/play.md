@@ -292,7 +292,7 @@ In Hill garden, Wild garden or Lakeside cottage, with the little Christmas tree 
 
 ### Decorating the Christmas tree
 
-Press the Christmas tree to decorate it. In a small window it asks for more room first: press **Reset window size** and it opens.
+Right-click the Christmas tree and choose **Decorate**. In a small window it asks for more room first: press **Reset window size** and it opens.
 
 - Hang things you've found in the album on the tree's free spots, as many as there are: flowers, trees, gifts and keepsakes. Aquatic life and bugs stay in the water and the grass.
 - Each becomes a small ornament tinted by kind; point at one to see what it is.
@@ -324,6 +324,10 @@ On the first day you open PlayPets from December 15 to 31, the friend you're clo
 - On the first day you open PlayPets from January 1 to 15, the friend cheers you on and quotes your answer in its conversation, and next December's letter looks back on it.
 - A friend with an AI connection writes in its own words, and that AI reads your answer when it writes next year's letter.
 - Letters and answers are kept on this computer and stay in the conversation; **Clear chat** clears them.
+
+### Notes on days together
+
+On the 100th, 200th, 300th, 500th and 1,000th day since you and a friend first did something together, and on that date every year, the friend leaves you a short note. It comes as a message at the top of its conversation, like the year-end letter: the friend tells you, its name tag shows an envelope until you read it, and **Clear chat** clears it. A note needs no answer and no AI connection.
 
 ## Closeness <Since v="0.1.0" /> {#closeness}
 
@@ -431,7 +435,7 @@ Everything the yard tells you (a game, a find, a notice) shows in that same line
 1. While the yard shows winter, choose **Play → Group games → Snowman**. Now and then a friend suggests one and starts rolling on its own.
 2. Two friends roll a snowball that grows as it goes. Press it to help push, or drag it (or use the arrow keys) to roll it yourself. A soft blue trail fades behind it.
 3. Three balls stack into a snowman, with a few sparkles.
-4. Choose its hat, scarf and carrot nose. To change them later, press the snowman or choose **Dress up** in its menu.
+4. Choose its hat, scarf and carrot nose. To change them later, right-click the snowman and choose **Dress up**.
 
 - Build one as often as you like.
 - A new snowman replaces the old one, which melts away; with company, a friend says goodbye to it.

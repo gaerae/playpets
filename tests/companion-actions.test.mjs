@@ -329,3 +329,18 @@ test('pose atlases are fetched with CORS so the friend canvas stays readable', (
     globalThis.Image = previous;
   }
 });
+test('a held action stays on its longest frame until the time asked, and only ever grows', () => {
+  seed();
+  const v = view();
+  const held = beginCompanionAction(v, 'dig', 0, { hold: 5000 });
+  assert.equal(held.duration, 5000);
+  assert.deepEqual(
+    held.clip.frames.map(f => f.duration),
+    [300, 4700],
+    'the longest frame holds, the way in and out keep their pace',
+  );
+  assert.deepEqual(companionAction(v, 4000).frame.rect, [256, 0, 256, 288]);
+  assert.equal(companionAction(v, 5001), null);
+  assert.equal(clip.frames[1].duration, 450, "the pet's own clip is left as it was");
+  assert.equal(beginCompanionAction(view(), 'dig', 0, { hold: 100 }).duration, 750, 'never shorter than drawn');
+});

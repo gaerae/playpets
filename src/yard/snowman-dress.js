@@ -1,6 +1,6 @@
 // What a built snowman wears: a hat, a scarf and a carrot nose, drawn over it from the catalogue's
-// anchors (dress-layers.js), and the small tray that puts each on or takes it off. The tray opens from the snowman's menu (Dress up) or a press on it, stands above it inside
-// the yard, and saves every change at once (the dressDecor command, garden.rs dress); a refused one comes off again.
+// anchors (dress-layers.js), and the small tray that puts each on or takes it off. The tray opens from the snowman's menu (Dress up), as everything in the yard is handled from its
+// menu, and after a build; it stands above it inside the yard, and saves every change at once (the dressDecor command, garden.rs dress); a refused one comes off again.
 // It closes with Done, Escape, a press elsewhere, a change of place, or the snowman going. While it
 // is open the friends' labels paint above it (garden.css), so a line said then is read whole.
 

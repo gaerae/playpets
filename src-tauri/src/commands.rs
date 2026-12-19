@@ -264,6 +264,19 @@ static COMMANDS: &[Command] = &[
         let year = c.parse::<u32>(0)?;
         commit(c.app, &c.state, |d| d.letters.bring_back(year).map(|()| Value::Null))
     }),
+    // (friend, day): the note the friend leaves on the person's local `day` when its days together
+    // bring one (pets/notes.rs): the note, or null when there is none or it was left already.
+    main("keepNote", |c| {
+        let (friend, day, now) = (c.text(0), c.text(1), crate::app::now_ms());
+        if !crate::pets::has_come(day, now) {
+            return Err(i18n::t("error.bad_request"));
+        }
+        commit(c.app, &c.state, |d| {
+            crate::app::require_pet(d, friend)?;
+            let met = d.bonds.get(friend).map(|b| b.met.clone()).unwrap_or_default();
+            Ok(d.notes.keep(friend, &met, day, now).map_or(Value::Null, |n| json!(n)))
+        })
+    }),
     // Imported backgrounds, a file each in the data folder; read and written outside the lock.
     main("listBackgrounds", |c| {
         let dir = lock(&c.state).store.dir.clone();
@@ -1086,6 +1099,7 @@ mod tests {
         assert!(may_call("main", "writeLetter") && !may_call("overlay0", "writeLetter"));
         assert!(!may_call("main", "clearLetters"), "no date clears a letter");
         assert!(may_call("main", "letterBack") && !may_call("overlay0", "letterBack"));
+        assert!(may_call("main", "keepNote") && !may_call("overlay0", "keepNote"));
         assert!(may_call("main", "markViewed") && !may_call("overlay0", "markViewed"));
         assert!(may_call("main", "markWished") && !may_call("overlay0", "markWished"));
         // A friend's wish is made and granted from the yard, where things are caught and grown.

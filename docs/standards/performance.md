@@ -159,7 +159,8 @@
   - The clouds alone, measured 2026-11-15 in Chrome with software compositing (as WebView2 with no GPU), the frame loop resting, three runs: 600 frames and 1.9 s of CPU in 10 s smoothly, 115–119 frames and 0.7 s in steps of 1500.
   - Not in WebKit, which moves steps on the page's own thread: the yard with one friend took 7.6–7.7% of a core with steps against 5.9–6.3% without (macOS, e2e build, three alternating runs of 40 s).
 - A short burst that is not a loop may run on the desktop when a person does something there, never on a timer or for an agent's news:
-  - the flurry over the desktop grass (`overlay/flurry.js`): seven bits for about five seconds, at most once every four minutes, on four fixed paths (`flurry-fall-0…3`).
+  - the flurry over the desktop grass (`overlay/flurry.js`): five to ten bits by the yard's wind of the day (`yard/days.js`) for about five seconds, at most once every four minutes, on four fixed paths (`flurry-fall-0…3`); its layer drifts sideways on fixed keyframes (`flurry-drift-*`).
+  - with it, on a day with wind, the desktop's flowers and trees sway two to four times on fixed keyframes (`gust-*`, about five seconds), then the mark goes; a still day sways nothing.
   - Measured 2026-11-24, Apple M-series, e2e build, four friends on the desktop, the yard hidden, a pat every 6.5 s with no gap between flurries, 56 s per run, alternating runs: summer (nothing falls) 6.0–6.3%, spring 8.2–9.1%, winter 8.3–9.2%.
   - So a flurry costs about 2.5 points of a core while it falls; once every four minutes that averages under 0.1 point.
   - Keyframes that read variables cost about the same there (spring 8.0–9.5%, winter 8.5–9.6%): the cost is the window composited every frame, not the keyframes.

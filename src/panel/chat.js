@@ -26,7 +26,9 @@ import {
 import { blocks, plain, waitingLine } from '../core/text.js';
 import { befriendAll } from '../yard/bond.js';
 import { localDay } from '../yard/growth.js';
-import { answered, letterEntries, markLetterRead } from '../yard/letter.js';
+import { answered, letterEntries } from '../yard/letter.js';
+import { markRead } from '../yard/messages.js';
+import { noteEntries } from '../yard/notes.js';
 import {
   CLI_LABELS,
   cliChoice,
@@ -320,14 +322,14 @@ function refreshAvatars(log) {
     if (frame.dataset.appearance !== appearanceKey(art)) paintAvatar(frame, art);
   }
 }
-// The letter on paper: whose it is, its words as text, and while it is not answered a button that
-// turns the message box to its answer.
+// A letter or a note on paper: whose it is, its words as text, and while a letter is not answered
+// a button that turns the message box to its answer.
 function letterNode(m) {
   const node = document.createElement('div');
-  node.className = 'message assistant letter';
+  node.className = `message assistant letter${m.note ? ' note' : ''}`;
   const from = document.createElement('b'),
     words = document.createElement('p');
-  from.textContent = t('letter.title', { name: name(pet()) });
+  from.textContent = t(m.note ? 'note.title' : 'letter.title', { name: name(pet()) });
   // An AI's letter may carry Markdown marks; it shows plain words, as a bubble does.
   words.textContent = plain(m.content);
   node.append(from, words);
@@ -345,8 +347,8 @@ function letterNode(m) {
   return node;
 }
 function messageNode(m, prev) {
-  const node = m.letter ? letterNode(m) : document.createElement('div');
-  if (m.letter) {
+  const node = m.letter || m.note ? letterNode(m) : document.createElement('div');
+  if (m.letter || m.note) {
     // The letter's own class and button are set; its turn and picture follow below.
   } else if (m.plain) {
     node.className = `message ${m.role}`;
@@ -415,10 +417,12 @@ export async function refreshChat() {
     const history = await call('getChat', p.id);
     if (selected !== p.id || epoch !== chatEpoch) return;
     const pendingMessage = temporaryMessages.get(p.id);
-    // The friend's year-end letters open its conversation, kept apart from the session's lines
-    // (which live in memory only) and cleared with them.
-    const letters = letterEntries(data.letters || [], p.id);
-    const entries = [...letters, ...logEntries(history, pendingMessage)];
+    // The friend's year-end letters and notes open its conversation in the order they came, kept
+    // apart from the session's lines (which live in memory only) and cleared with them.
+    const messages = [...letterEntries(data.letters || [], p.id), ...noteEntries(data.notes || [], p.id)].sort(
+      (x, y) => x.at - y.at,
+    );
+    const entries = [...messages, ...logEntries(history, pendingMessage)];
     hasHistory = entries.length > 0;
     $('clear-chat').disabled = data.busy.includes(p.id) || !hasHistory;
     syncNote(p);
@@ -455,7 +459,7 @@ export async function refreshChat() {
       log.scrollTop = log.scrollHeight;
       endUnseen = !log.clientHeight;
     }
-    if (letters.length && !$('panel-pet').hidden) markLetterRead(p.id);
+    if (messages.length && !$('panel-pet').hidden) markRead(p.id);
   } catch (e) {
     showError(e, 'error.history');
   }
@@ -481,7 +485,7 @@ export function showEarlier() {
 /** The panel just opened: a log filled while hidden could not scroll, so it goes to its end now. */
 export function chatShown() {
   if (unmeasured) syncSend();
-  if (pet()) markLetterRead(pet().id);
+  if (pet()) markRead(pet().id);
   if (!endUnseen) return;
   endUnseen = false;
   const log = $('chat-log');

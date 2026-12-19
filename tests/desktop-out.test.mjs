@@ -47,7 +47,7 @@ function menu(t, { pets = [], decor = [], plants = [], trees = [] } = {}) {
     item('friend', 'play-friend'),
     item('friend', 'desktop-friend', 'menuitemcheckbox'),
     item('decor', 'desktop-decor', 'menuitemcheckbox'),
-    item('decor', 'dress-decor'),
+    item('decor', 'decorate-decor'),
     item('decor', 'put-away'),
     item('plant', 'one-bloom', 'menuitemradio'),
     item('plant', 'patch', 'menuitemradio'),
@@ -109,22 +109,31 @@ test("a gift's menu sends it out to the desktop or puts it away", async t => {
 });
 
 // Everything the yard shows can go out on the desktop, a snowman too (the overlay draws what it
-// wears); only a snowman has things to wear.
-test("a snowman's menu dresses it and sends it out as any gift's does; a bench's has nothing to wear", async t => {
+// wears). A snowman is dressed and the Christmas tree decorated from their menus, as every other
+// thing is handled from its menu; a bench has neither.
+test("a snowman's and a Christmas tree's menus open their own views; a bench's has none", async t => {
+  const { t: say } = await import('../src/core/i18n.js');
   const { context, shown, find } = menu(t, {
     decor: [
       { id: 's', kind: 'snowman', x: 0.5, y: 0.7 },
+      { id: 'x', kind: 'xmas_tree', x: 0.4, y: 0.6 },
       { id: 'g1', kind: 'bench', x: 0.5, y: 0.5 },
     ],
   });
-  const dressed = [];
-  setupControls({ dress: id => dressed.push(id), canDress: id => id === 's' });
+  const opened = [];
+  const words = { s: 'decor.dress', x: 'decor.decorate' };
+  setupControls({ decorate: id => opened.push(id), decorateWord: id => words[id] ?? null });
   openDecorMenu('s', { x: 40, y: 40 });
-  assert.deepEqual(shown(), ['desktop-decor', 'dress-decor', 'put-away']);
-  await context.dispatch('click', { target: find('dress-decor') });
-  assert.deepEqual(dressed, ['s']);
+  assert.deepEqual(shown(), ['desktop-decor', 'decorate-decor', 'put-away']);
+  assert.equal(find('decorate-decor').children[0].textContent, say('decor.dress'));
+  await context.dispatch('click', { target: find('decorate-decor') });
+  assert.deepEqual(opened, ['s']);
   assert.equal(context.hidden, true);
-  setupControls();
+  openDecorMenu('x', { x: 40, y: 40 });
+  assert.deepEqual(shown(), ['desktop-decor', 'decorate-decor', 'put-away']);
+  assert.equal(find('decorate-decor').children[0].textContent, say('decor.decorate'));
+  await context.dispatch('click', { target: find('decorate-decor') });
+  assert.deepEqual(opened, ['s', 'x']);
   openDecorMenu('g1', { x: 40, y: 40 });
   assert.deepEqual(shown(), ['desktop-decor', 'put-away']);
 });

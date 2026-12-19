@@ -47,7 +47,7 @@ async function yard(ctx, decor, { pets = [] } = {}) {
     art: ART,
     garden: { decor, received: ['snowman', 'bench'] },
     setup: () => {
-      setupDecor({ drawn: renderDress, press: { snowman: openDress } });
+      setupDecor({ drawn: renderDress });
       setupDress({ redraw: renderDecor, button: decorButton });
     },
     before: () => {
@@ -225,14 +225,18 @@ test('putting a snowman away says it melted', async ctx => {
   assert.equal(y.tray(), null, 'the tray goes with it');
 });
 
-test('a press on the snowman opens its tray', async ctx => {
+// The snowman is dressed from its menu (core/controls.js), as the Christmas tree is decorated: a
+// press on it opens nothing.
+test('a press on the snowman opens nothing; its menu dresses it', async ctx => {
   const y = await yard(ctx, [SNOWMAN()]);
   const button = y.snowman();
   button.setPointerCapture = () => {};
   await button.dispatch('pointerdown', { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
   await button.dispatch('pointerup', { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
+  assert.ok(!y.tray());
+  assert.equal(button.title, t('decor.title', { kind: t('decor.kind_snowman') }));
+  openDress('s');
   assert.ok(y.tray());
-  assert.equal(button.title, t('decor.title_decorate', { kind: t('decor.kind_snowman') }));
 });
 
 // The tray's own surface is not the yard's: a click there places no treat, fishes, catches or digs,

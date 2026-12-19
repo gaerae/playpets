@@ -18,6 +18,9 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Each day in the yard looks a little different: the clouds in a clear sky stand in another place, the breeze leans the trees, flowers and grass a little less on a still day and a little more on a breezy one, and one of the birds sits the day out. The day changes in the morning, at five, so nothing shifts while you watch.
 - On a later day, a friend may bring up what the sky did last time you saw the yard: a rainbow, shooting stars, glittering snow, a sunshower, mist, snow or rain. Each memory is said once, the same one not again within a week, and only what you saw counts.
 - Friends also remember what happened in the yard: a friend who joined, a kind of gift you had not had before, or a new kind in the album. On a later day one of them is brought up once, like the sky's memories; a new friend comes first, and a find comes before everyday rain or snow.
+- On the 100th, 200th, 300th, 500th and 1,000th day since you and a friend first did something together, and on that date every year, the friend leaves a short note at the top of its conversation, with an envelope on its name tag until you read it. It needs no answer and no AI connection, and **Clear chat** clears it.
+- On an evening or a night with a campfire in the yard, friends sometimes come and sit by it for a while, and two by the fire say a word to each other.
+- The yard's wind of the day reaches the desktop: the petals, leaves or snow that fall after you pet a friend on the grass fall straight on a still day and blow aside on a windy one, a few more of them, and flowers and trees on the desktop sway with them for a moment.
 
 ### Changed
 
@@ -34,6 +37,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Friends walk down nearly to the bottom of the yard. Where there is no room for a name tag under a friend's feet, at the bottom or above the dock, the tag shows over its head, and a speech bubble with it goes above the tag. Gifts, flowers, trees and seeds can be set down nearly as low, except right above the dock; nothing already in the yard moves.
 - A name tag now comes with a chat answer, but not with a friend's everyday lines, and in a game only the friend who is "it" shows its tag.
 - Notices, find cards, the wish card, the tool strip, the game line and the dropdown menus (right-click, tree picker, a friend's ⋯ menu, chat companions) wear the thin wooden rim of the window's own buttons instead of a thick one, and every menu's choices have the same corners. Their × is one small mark at the end of the line, the startup notice's included, faint until you point at the message, and the tool strip's loses its ring. Every panel's and dialog's Close is the same plain × in place of a round wooden disc. The dock wears the same thin rim as the window's buttons and the messages, and Play's edge, the welcome card's friends and the step numbers keep to the same few borders. Undo is a quiet paper button, and the wish card takes the brown ink and buttons of the other messages.
+- The Christmas tree's **Decorate** and the snowman's **Dress up** are in their right-click menus, in the yard and on the desktop, like everything else's choices; a click on them sends a friend over instead of opening them.
 - A find's card no longer has **See in album**: **Album**, which carries a dot when something new is there, now opens on the newest find.
 
 ### Fixed

@@ -13,6 +13,7 @@ pub mod garden;
 pub mod importer;
 pub mod letters;
 pub mod model;
+pub mod notes;
 pub mod wish;
 
 /// A field added to state.json in a later version, read leniently: a value of the wrong type

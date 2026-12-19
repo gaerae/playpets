@@ -76,6 +76,8 @@ export function drawGrowing(view, thing, season, now = Date.now()) {
   view.look = key;
   const colors = thing.what === 'plant' ? colorStyle(flowerKind(thing.item.kind)?.colors) : '';
   view.button.dataset.stage = String(look.stage);
+  // A gust sways a flower more than a tree (overlay.css).
+  view.button.dataset.grows = thing.what === 'plant' ? 'flower' : 'tree';
   view.button.innerHTML = artSvg(
     look.art,
     `class="growing" style="width:${look.width}px;height:${look.height}px;${colors}"`,

@@ -34,6 +34,7 @@ Every friend at once:
 - Each switch shows its current state, and the menu stays open while you change them.
 - **Grass on desktop** lays a strip of grass along the bottom of the screen, and friends stroll on it. Drag the pebble at either end to make it narrower or wider. Double-click a pebble to spread the grass across the screen again, or right-click one for **Spread the grass across the floor** and **Roll up the grass**.
 - The grass thins while the pointer is over it, and turns to snow when the yard shows winter.
+- Now and then, after you pet a friend on the grass, a few petals, leaves or snowflakes drift down around it. On a still day in the yard they fall straight; on a windy one they blow aside, and the flowers and trees out on the desktop sway with them for a moment.
 - Turning off **Show on desktop** brings everything back to the yard: friends, gifts, finds, flowers and trees.
 - Desktop mode is unavailable with no friends.
 - The tray icon's menu has the same switches, so you don't need to open the yard window.
@@ -45,7 +46,7 @@ Every friend at once:
 | Pat | Left-click a friend once. It counts toward [closeness](./play.md#closeness) as a pat in the yard does, and a friend that reaches a new level hops, lets out hearts and says so |
 | Move | Drag a friend and drop it, onto another monitor too |
 | Chat | Point at a friend: its name shows below it with a speech mark. Click the name and the yard opens on that friend's chat |
-| Menu | Right-click a friend for **Talk to** or **Take off the desktop**. A gift, a flower, a tree and a fish, bug or keepsake from the album have **Take off the desktop**; a flower in bloom with a patch also has **One bloom** and **A patch**, and a snowman has **Dress up**, which opens the yard on its outfits. Every menu has **Size** with the same five steps as in the yard, from **Tiny** to **Huge**, and **Take off the desktop** is always last |
+| Menu | Right-click a friend for **Talk to** or **Take off the desktop**. A gift, a flower, a tree and a fish, bug or keepsake from the album have **Take off the desktop**; a flower in bloom with a patch also has **One bloom** and **A patch**, a snowman has **Dress up**, which opens the yard on its outfits, and the Christmas tree has **Decorate**, which opens the yard on its ornaments. Every menu has **Size** with the same five steps as in the yard, from **Tiny** to **Huge**, and **Take off the desktop** is always last |
 | Eye contact | Move the mouse over a resting friend's face and its eyes follow. Only v2 pets with 16-direction gaze artwork can do this |
 
 - Send something out while PlayPets runs and it arrives: a friend drops in from above, lands in a puff of dust and waves; a gift, a flower or a tree pops up, and the nearest friend hops over to greet it. With reduced motion it is just there.

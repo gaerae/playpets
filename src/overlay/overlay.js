@@ -29,6 +29,7 @@ import { applyStatus, fadedBetween, stateOf } from '../core/status.js';
 import { plain } from '../core/text.js';
 import { every, everyMinute, halt, moveTo } from '../core/ticker.js';
 import { useCatalog } from '../yard/catalog.js';
+import { dayLook, yardDay } from '../yard/days.js';
 import { eventOn, useEvents } from '../yard/events.js';
 import { findOutKind, visitLines } from '../yard/find-out.js';
 import { localDay, packetLine } from '../yard/growth.js';
@@ -56,7 +57,19 @@ const api = window.playPets,
   // is drawn again when it grows, and what a gift wears changes with the garden.
   decorations = new Map();
 // The grass along the floor, on the screen friends first come out on.
-const lawn = setupGround({ api, displayId, reduced });
+// A breeze over the desktop's flowers and trees as a flurry falls on a day with wind in the yard
+// (yard/days.js): a few sways of fixed keyframes (overlay.css gust-*), then still again. How long
+// each wind's sways last there.
+const GUST_MS = { light: 4800, breezy: 5400 };
+let gustTimer = 0;
+function gust(wind) {
+  const box = document.getElementById('friends');
+  if (!box || !GUST_MS[wind]) return;
+  clearTimeout(gustTimer);
+  box.dataset.gust = wind;
+  gustTimer = setTimeout(() => delete box.dataset.gust, GUST_MS[wind]);
+}
+const lawn = setupGround({ api, displayId, reduced, wind: () => dayLook(yardDay(Date.now())).wind, gust });
 // The catalogue the yard draws gifts, flowers and trees by, and what gifts wear.
 const catalogue = fetch('content/catalog.json')
   .then(r => r.json())

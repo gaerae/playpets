@@ -118,7 +118,6 @@ async function decorating(
           // Mirrors app.js's `drawn` wiring; the view closing tests rely on it.
           renderDecorating();
         },
-        press: { xmas_tree: openDecorating },
       });
       setupDecorating();
     },
@@ -162,11 +161,13 @@ const hung = (garden, ...ornaments) => ({
   ornamentYear: 2026,
 });
 
-test('pressing the Christmas tree opens the decorating view; dragging it does not', async ctx => {
+// The tree is decorated from its menu (core/controls.js, app.js), as everything in the yard is
+// handled from its menu: a press on it sends a friend over as a press on any gift does, and a drag
+// moves it.
+test('a press on the Christmas tree sends a friend over and a drag moves it; neither opens the view', async ctx => {
   const v = await decorating(ctx);
-  assert.equal(v.tree().title, t('decor.title_decorate', { kind: t('decor.kind_xmas_tree') }));
+  assert.equal(v.tree().title, t('decor.title', { kind: t('decor.kind_xmas_tree') }));
   assert.equal(v.tree().getAttribute('aria-label'), v.tree().title);
-  assert.equal(v.bench().title, t('decor.title', { kind: t('decor.kind_bench') }), 'a bench still says drag');
 
   await v.tree().dispatch('pointerdown', { button: 0, clientX: 400, clientY: 300, pointerId: 1 });
   await v.tree().dispatch('pointermove', { clientX: 430, clientY: 300, pointerId: 1 });
@@ -176,21 +177,15 @@ test('pressing the Christmas tree opens the decorating view; dragging it does no
   assert.ok(calls.some(([name, id]) => name === 'moveDecor' && id === 'tree'));
 
   await v.press();
-  assert.ok(v.dialog.open, 'a press opens it');
+  assert.ok(!v.dialog.open, 'a press does not open it');
+  assert.ok(v.near.target || v.far.target, 'a friend walks to the tree');
+  await v.tree().dispatch('keydown', { key: 'Enter', defaultPrevented: false });
+  assert.ok(!v.dialog.open, 'nor does Enter: the menu key opens its menu');
+
+  openDecorating();
+  assert.ok(v.dialog.open, 'its menu opens it');
   assert.ok(has(v.$('decorating-tree'), 'small'));
   v.dialog.close();
-
-  const enter = { key: 'Enter', defaultPrevented: false };
-  await v.tree().dispatch('keydown', enter);
-  assert.ok(v.dialog.open, 'Enter opens it');
-  v.dialog.close();
-  await v.tree().dispatch('keydown', { key: ' ' });
-  assert.ok(v.dialog.open, 'Space opens it');
-  v.dialog.close();
-
-  await v.press(v.bench());
-  assert.ok(!v.dialog.open, 'a bench is not decorated');
-  assert.ok(v.near.target || v.far.target, 'a friend walks to the bench');
 });
 
 // No count a day (it was three until 1.10.1): the status says how many hooks are free, whatever
@@ -752,7 +747,7 @@ test('the view closes when the tree leaves the yard', async ctx => {
 
 test('closing gives focus back to the tree', async ctx => {
   const v = await decorating(ctx);
-  await v.press();
+  openDecorating();
   assert.ok(v.dialog.open);
   await v.$('close-decorating').dispatch('click');
   assert.ok(!v.dialog.open);
@@ -770,7 +765,7 @@ test('the grand tree opens the view with its own drawing and hooks', async ctx =
     before: ({ storage }) => storage.setItem('xmas-night', '2026-12-20'),
   });
   assert.ok(has(v.tree(), 'xmas-grand'));
-  await v.press();
+  openDecorating();
   assert.ok(v.dialog.open);
   const drawing = v.$('decorating-tree');
   assert.ok(has(drawing, 'grand'));
@@ -786,7 +781,7 @@ test('the grand tree opens the view with its own drawing and hooks', async ctx =
 test('in the Garden workshop the tree is decorated in December too', async ctx => {
   const v = await decorating(ctx, { scene: { ...DAY, world: 'workshop' } });
   assert.ok(v.tree(), 'the tree shows');
-  await v.press();
+  openDecorating();
   assert.ok(v.dialog.open);
   await v.chipFor('camellia').dispatch('click');
   await v.spots()[0].dispatch('click');
@@ -1002,7 +997,7 @@ test('every part of a hang is over before its classes come off', async () => {
 
 // A small window has no room for the tree, the tray and the card together: the view would scroll
 // inside a scrolling dialog, and at the smallest size no find shows at all.
-test('in a small window a press on the tree asks for a bigger window and opens once it is', async ctx => {
+test('in a small window decorating the tree asks for a bigger window and opens once it is', async ctx => {
   const v = await decorating(ctx);
   const fits = [];
   globalThis.playPets.windowFit = async () => {
@@ -1011,7 +1006,7 @@ test('in a small window a press on the tree asks for a bigger window and opens o
   };
   ctx.after(() => delete globalThis.playPets.windowFit);
   document.body.classList.add('compact');
-  await v.press();
+  openDecorating();
   await flush();
   assert.ok(!v.dialog.open, 'not opened in a small window');
   const line = kids(v.$('toast')).find(l => l.dataset.words === t('decorating.bigger'));
