@@ -652,10 +652,12 @@ test('holding Enter on a bauble opens its card and never goes on to take it down
 
 test('a refused take-down says why and leaves the bauble where it was', async ctx => {
   const v = await decorating(ctx, { garden: hung({}, camellia(4)) });
-  const takes = globalThis.playPets.takeDownOrnament;
+  const takes = globalThis.playPets.takeDownOrnament,
+    // The backend's own words (its error keys live in src-tauri/src/i18n), shown as they come.
+    said = 'refused by the backend';
   globalThis.playPets.takeDownOrnament = async (...args) => {
     calls.push(['takeDownOrnament', ...args]);
-    return { ok: false, error: t('error.bad_request') };
+    return { ok: false, error: said };
   };
   ctx.after(() => {
     globalThis.playPets.takeDownOrnament = takes;
@@ -665,7 +667,7 @@ test('a refused take-down says why and leaves the bauble where it was', async ct
   const down = find(v.$('ornament-card'), 'ornament-take-down');
   await down.dispatch('click');
   await flush();
-  assert.ok(kids(v.$('toast')).some(line => line.textContent === t('error.bad_request') && has(line, 'error')));
+  assert.ok(kids(v.$('toast')).some(line => line.textContent === said && has(line, 'error')));
   assert.equal(v.baubles().length, 1);
   assert.equal(v.chipFor('camellia'), undefined);
   assert.equal(down.disabled, false, 'it can be tried again');

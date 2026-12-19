@@ -189,3 +189,8 @@ Follow-up (2026-11-10): the letter has its own chip (`#letter-chip`) beside the 
 | Gone | `#letter-chip`, `#letter-dialog` and `letter-card.js`, the yard menu's Letter row, the letter's own Delete, `deleteLetter` and `clearLetters` with the January date rule |
 
 - Left to the builder: the paper look of the letter message within the chat's message styles, and the wording of the new lines within the voice rules.
+
+## Follow-up: decorating from the menus (2026-12-20)
+
+- Decorating the Christmas tree and dressing the snowman open from their right-click menus (**Decorate**, **Dress up**; also the menu key and Shift+F10), as every other thing's choices do. A press on either no longer opens them: it calls a friend over, like a press on any gift.
+- In a small window the same menus open them; the views themselves are unchanged.

@@ -451,7 +451,7 @@ function mirror(v) {
   // A friend picked from the Friend tab's list stands still: its label comes first here, not in place().
   if (v.z !== undefined) stackLabel(v);
 }
-// The friend whose year-end letter waits to be read (letter.js syncLetter): its tag shows, with an
+// The friend whose letter or note waits to be read (messages.js syncMessages): its tag shows, with an
 // envelope, until its conversation opens.
 let lettered = null;
 /** Marks `id`'s tag with the envelope, and no other; null marks none. */

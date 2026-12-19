@@ -42,6 +42,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Fixed
 
+- In the smallest window, **Hide this** on the next steps stays inside the card instead of past its bottom edge.
 - On a first start in December, the question about showing the winter yard waits until you have picked a friend, instead of opening over the friends to pick.
 - The menu bar and the tray menu show “&” again: in English, “Friends & settings” and “Place & atmosphere” read “Friends  settings” and “Place  atmosphere”.
 - A friend's speech bubble no longer leaves its last word, or a short ending such as 「な。」, alone on a second line.
@@ -55,7 +56,6 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The × on an error notice, grey on dark, can be seen again.
 - Clicked, the wreath stand's wreath swings whole, its ring and leaves included, instead of leaving its top and edges behind, and the pinwheel's blades spin without their tips staying put.
 - At either side of the yard, friends walk round a grown Christmas tree where it is drawn instead of through it, and no longer step round an empty patch of grass beside it.
-
 - Every fold opens with the app's chevron after its words; Invite's search and the community list still showed the browser's triangle. **Connect an AI** opens on its first choice instead of putting a ring on its Close, and no longer says "AI connection" above its own title.
 - Fields, choice cards and the chat box have an edge you can see (3:1 against the paper, in light and dark), and a field's hint text is the muted ink instead of the browser's pale grey. Small red words (the update pill, New on a catch card, the album's stamp) are a deeper red that reads on the cream.
 - After a click, Enter, Escape or a shortcut brings the focus ring back, so the place the focus lands on shows; before, only Tab or an arrow did. A menu row under the keyboard is outlined, not only tinted.
@@ -73,6 +73,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Every panel, dialog and card has the same thin wooden rim as the messages and the dock: Play, Settings, a friend's panel and the first-run steps no longer wear a thick frame.
 - A snowman out on the desktop has **Dress up** in its right-click menu, which opens its dressing tray in the yard, as the yard's own right-click menu does.
 - **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
+
 ### Website and docs
 
 - The guide explains the **Size** row and how to find a thing's menu, and the desktop snowman's **Dress up**, in every language.
@@ -80,6 +81,9 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The guide's weather section says each day looks a little different and that friends remember last time's sky, a new friend, a gift and a new find.
 - The guide says when a friend's name tag shows and that it moves over the friend's head at the bottom of the yard.
 - The README lists what each system needs, says an AI is optional, and says what a chat sends to the AI you picked.
+- The guide covers the shorter tray menu, the year-end letter and notes on days together in a friend's conversation, evenings by the campfire, and the wind on the desktop, in every language.
+- The landing says the Christmas tree is decorated from its right-click menu, and the album guide gives the current gift pace: seed packets and saplings once every gift has come, and one event gift each day of play during its event.
+- The desktop guide has the same grass section in every language: Korean gains the grass row and its winter snow, Chinese loses a heading the others lacked.
 
 ## [1.10.3] - 2026-12-07
 

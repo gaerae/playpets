@@ -262,7 +262,7 @@
 }
 /* The yard shows friends, not labels: the tag comes under the pointer or the keyboard, while it
    answers in a chat (views.js bubble `named`) or thinks, when its agent waits for the person or
-   failed (views.js `calling`), while its year-end letter waits to be read (`lettered`), and on the
+   failed (views.js `calling`), while its letter or note waits to be read (`lettered`), and on the
    tagger in a game, where it says who is it. An everyday
    line (chatter, the weather, a memory) leaves it hidden: its bubble is over the friend. */
 .pet-label.pointing .pet-tag,

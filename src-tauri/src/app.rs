@@ -50,7 +50,7 @@ fn known(key: &str) -> bool {
 }
 
 /// Everything the app knows. Saved to state.json: pets (with the parked ones), prefs, imports,
-/// providers (with the parked ones), agent_pets, secret_ids, garden, album, bonds, letters and extra. The
+/// providers (with the parked ones), agent_pets, secret_ids, garden, album, bonds, letters, notes and extra. The
 /// rest lasts until the app quits.
 pub struct AppData {
     pub store: store::Store,

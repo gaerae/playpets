@@ -33,6 +33,7 @@ Every friend at once:
 
 - Each switch shows its current state, and the menu stays open while you change them.
 - **Grass on desktop** lays a strip of grass along the bottom of the screen, and friends stroll on it. Drag the pebble at either end to make it narrower or wider. Double-click a pebble to spread the grass across the screen again, or right-click one for **Spread the grass across the floor** and **Roll up the grass**.
+- A pebble answers only once the pointer rests on it, so a quick click in the screen's corner still reaches the window behind. The first few times the grass comes, a hand shows how to drag a pebble.
 - The grass thins while the pointer is over it, and turns to snow when the yard shows winter.
 - Now and then, after you pet a friend on the grass, a few petals, leaves or snowflakes drift down around it. On a still day in the yard they fall straight; on a windy one they blow aside, and the flowers and trees out on the desktop sway with them for a moment.
 - Turning off **Show on desktop** brings everything back to the yard: friends, gifts, finds, flowers and trees.

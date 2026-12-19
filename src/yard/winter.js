@@ -34,7 +34,7 @@ const BUSY_PANELS = [...OVER_YARD, 'discovery-target'];
 /** Whether the person is busy with something else: typing in a field, in another dialog, in a
  * panel or tool, or picking a first friend in an empty yard. The question waits for a later minute,
  * so a key meant for that field never answers it and it never lands on Settings half done. */
-export function occupied(doc = globalThis.document) {
+function occupied(doc = globalThis.document) {
   const at = doc?.activeElement;
   // The empty yard's card shows the friends to pick, then steps aside as the next steps.
   const empty = doc?.getElementById?.('empty-yard'),

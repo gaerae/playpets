@@ -278,7 +278,7 @@ All of these run with `pnpm test` and `pnpm run lint`, and CI runs the same comm
 
 ### Small windows and the pointer menu
 - At 640 pixels wide or less, or 480 pixels tall or less, hide the dock.
-- Right-click empty scenery for four actions: Place & atmosphere, Play, Friends & settings and Always on top.
+- Right-click empty scenery for Place & atmosphere, Play, Friends & settings, Reset window size and Always on top; on bare ground, Dig here comes first.
 - Cmd/Ctrl+Shift+P opens management.
 - The pointer menu stays inside the window and scrolls when needed.
 - It supports the arrow keys, Home, End and checked pinning.

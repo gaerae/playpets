@@ -9,7 +9,7 @@ import { $, call, data, guard, recall, remember, toast } from '../core/state.js'
 import { openPanel } from './tabs.js';
 
 // A version as people see it, "v1.6.0"; nothing when it is not known yet.
-export const versionLabel = version => (version ? `v${version}` : '');
+const versionLabel = version => (version ? `v${version}` : '');
 // Whether the backend found an update: a version of the app's own, or Microsoft Store's word that
 // one waits. The Store does not say which version: its update names the package installed now.
 const isUpdate = update => !!update?.version || !!update?.waiting;

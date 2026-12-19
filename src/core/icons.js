@@ -14,7 +14,6 @@ const paths = {
   fit: '<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><rect x="8.5" y="9" width="7" height="6" rx="1"/>',
   treat:
     '<path d="M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5Z"/><path d="M8.5 9.5h.01M8 14.5h.01M12.5 12.5h.01M15 16.5h.01" stroke-width="2.2"/>',
-  square: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
   // Pinning the window keeps it above other apps.
   pin: '<path d="m16 3 5 5-4 1-3 5 1 3-2 2-8-8 2-2 3 1 5-3 1-4Z"/><path d="m8 16-5 5"/>',
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
@@ -61,7 +60,6 @@ const paths = {
   more: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
   archive:
     '<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M10 5h1M10 8h1M10 11h1"/><rect x="9" y="13" width="3" height="3" rx=".5"/>',
-  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13"/>',
 };
 /** Draws the icon named on every `[data-icon]` under `root` (the page's own markup, at start). */

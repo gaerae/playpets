@@ -26,7 +26,7 @@ pub struct Letter {
     pub answer: Option<String>,
     #[serde(default, deserialize_with = "super::or_default")]
     pub at: u64,
-    /// Whether the New Year card has shown it; older files have none.
+    /// Whether the friend has brought the answer back (January 1 to 15, yard/letter.js); older files have none.
     #[serde(default, deserialize_with = "super::or_default")]
     pub back: bool,
 }

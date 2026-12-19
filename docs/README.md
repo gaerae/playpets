@@ -105,6 +105,7 @@ Procedures for outages and incidents.
 
 ## Deep dives and reference
 **Decision records**: why the structure is the way it is. The standards cite them as their basis.
+- [Keep the real-app e2e on all five platforms in every pull request](decisions/2026-12-07-e2e-on-every-platform.md)
 - [Bring an event's gifts while it is on, and packets once every gift has come](decisions/2026-12-07-gifts-pace-and-packets.md)
 - [Hold twelve of every kind in the yard](decisions/2026-11-20-twelve-of-each.md)
 - [Let the scene, not the date, call up the yard's moments](decisions/2026-11-12-scenes-before-dates.md)
@@ -135,6 +136,7 @@ Procedures for outages and incidents.
 
 Records are dated and never rewritten. When two disagree, the later one holds. The five records of 2026-10-11 and 2026-10-12 consolidate that period's design work ([decision](decisions/2026-10-13-design-records.md)).
 
+- [Resizing friends and things](design/2026-12-19-resize-things.md) (2026-12-19): five sizes from Tiny to Huge in each thing's right-click menu and the desktop's Size submenu, drawn within a share of the yard.
 - [Natural walking](design/2026-11-26-natural-walking.md) (2026-11-26): legs that pass and arms that swing, front and back walks, runs in games, and walking where the person points.
 - [The yard plays like a game](design/2026-11-24-the-yard-plays-like-a-game.md) (2026-11-24): the game look across panels, dock, album and tags, a living yard, and follow-ups on a friend's wish.
 - [Game poses for every pet](design/2026-11-23-game-poses-for-every-pet.md) (2026-11-23): digging, planting, a find and fishing poses as an optional part of the pet format, used by the four friends too.
