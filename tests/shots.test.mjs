@@ -313,3 +313,40 @@ test('captures start in a yard whose first lessons are learned, so no painted ha
     assert.ok(learn >= 0 && learn < first, 'learned before any friend is added');
   }
 });
+
+// Cards come on their own, one after another and at any moment (in December: the winter lights,
+// Santa's sack): pictures had the sleigh's card over the spring yard and the lights' over the garden,
+// and waiting them out let the friends' lines fade. Both still passes keep the card out of sight
+// from their start and close an open one before each picture.
+test('the still captures never show a card', () => {
+  const source = readFileSync(new URL('../scripts/shots.mjs', import.meta.url), 'utf8');
+  // The first pass hides it outright; the play pass too, unless it films the reel, which shows a find's card.
+  assert.match(source, /const shot=async\(name,rect\)[^\n]*\n {2}hideCards\(\);\n {2}try\{/);
+  assert.match(source, /const scene=async[^\n]*\n {2}if\(!\$\{reelOnly\}\)hideCards\(\);\n {2}try\{/);
+  assert.equal(source.match(/#catch-card\{visibility:hidden!important\}/g)?.length, 2);
+  for (const pass of source.match(/const shot=async[^\n]*/g)) assert.match(pass, /await settleCards\(\);clearFocus/);
+});
+
+// The pictures show the yard as someone who knows it sees it: every hand or picture hint the app
+// remembers as learned (show-how.js learn) is learned before capturing. The right-click hint was not,
+// and its mouse stood beside Daisy in every small window picture.
+test('captures start with every hint the yard teaches already learned', () => {
+  const store = new Map();
+  shots.learnYard({ setItem: (key, value) => store.set(key, value) });
+  const source = ['src/yard/hint.js', 'src/yard/show-how.js']
+    .map(file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'))
+    .join('\n');
+  const keys = [...source.matchAll(/learned\('([a-z-]+)'\)/g)].map(([, key]) => `shown-${key}`);
+  assert.ok(keys.length >= 4);
+  for (const key of keys) assert.equal(store.get(key), '1', key);
+});
+
+// Santa's sack brings its card at any moment in December, and it stays until closed: the films had
+// it over the garden, the walk and the lake, where a find's card was meant to be filmed. The reel
+// closes the sleigh's card whenever it shows and waits for a card that is not it.
+test('the reel closes the sleigh card on sight and films only a find card', () => {
+  const source = readFileSync(new URL('../scripts/shots.mjs', import.meta.url), 'utf8');
+  assert.match(source, /t\('decor\.sack_title'\)/);
+  assert.match(source, /setInterval\(\(\)=>\{if\(sleighCard\(\)\)\$\('catch-card'\)\.click\(\);\},100\)/);
+  assert.match(source, /const card=async name=>\{if\(!await until\(\(\)=>!\$\('catch-card'\)\.hidden&&!sleighCard\(\)/);
+});
