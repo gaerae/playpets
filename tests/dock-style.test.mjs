@@ -18,7 +18,7 @@ test('the dock wears the thin rim every bar on the yard wears, and its panels ke
   const dock = rule('.yard-dock');
   assert.doesNotMatch(dock, /border:|box-shadow:|background:/, 'no frame of its own');
   assert.doesNotMatch(base + css, /--dock-bar-border|--shadow-dock-bar/);
-  assert.match(css, /\.yard-dock,\s*\.yard-context-menu,[^{]*\{\s*border: var\(--garden-message-border\);/);
+  assert.match(css, /\.yard-dock,\s*\.yard-context-menu,[^{]*\{\s*border: var\(--garden-frame-border\);/);
   assert.match(rule('.yard-controls-panel'), /border:\s*var\(--garden-frame-border\);/);
 });
 

@@ -448,12 +448,21 @@ test("a message's Close is the component's quiet one, from the page and from cod
   assert.match(state, /closeButton\(\{ quiet: true, className: 'toast-close' \}\)/);
 });
 
-// A message on the yard (a notice, a card, a banner, the tool strip) wears the same thin wooden rim
-// as the window's own buttons: a panel or a dialog, a room of its own, keeps the thicker frame.
-test("a message on the yard has the window buttons' thin rim, a panel the thick frame", async () => {
+// Every wooden frame is one thin rim (docs/standards/buttons.md, Edges): a message on the yard, the
+// dock, the first-run steps, Play, a panel and a dialog alike. The 6px frame of a panel read heavy
+// beside the 2px of the messages next to it.
+test('every framed surface wears the same thin wooden rim', async () => {
   const css = await styles();
-  assert.match(css, /--garden-message-border:2px solid transparent/);
-  assert.match(css, /--garden-rim-width:6px/);
+  assert.match(css, /--garden-rim-width:2px/);
+  assert.doesNotMatch(css, /--garden-message-border/, 'no second width for messages');
+  // A scrollbar's thumb keeps its clear inset, which is no frame.
+  const thick = [...css.matchAll(/([^{}]+)\{[^{}]*border(?:-width)?:[3-9]px solid transparent/g)].filter(
+    ([, selector]) => !selector.includes('scrollbar'),
+  );
+  assert.deepEqual(
+    thick.map(([, selector]) => selector.trim()),
+    [],
+  );
 });
 
 // Every message wears that frame from one rule, so a new message joins the list instead of copying
@@ -476,11 +485,10 @@ test('every message and dropdown on the yard takes its frame from one rule', asy
     '.wish-card',
   ];
   const frame = css.match(
-    /(?:^|\})([^{}]*)\{border:var\(--garden-message-border\);border-radius:var\(--radius-garden\);background:var\(--garden-frame\);box-shadow:var\(--message-shadow\);color:var\(--ink\);?\}/,
+    /(?:^|\})([^{}]*)\{border:var\(--garden-frame-border\);border-radius:var\(--radius-garden\);background:var\(--garden-frame\);box-shadow:var\(--message-shadow\);color:var\(--ink\);?\}/,
   );
   assert.ok(frame, 'one rule holds the frame');
   assert.deepEqual(frame[1].split(',').sort(), [...messages].sort());
-  assert.equal(css.match(/border:var\(--garden-message-border\)/g).length, 1, 'no message sets its own');
 });
 
 // A message's × is a bare mark in its own line, as the tool strip's always was: no ring, no disc at a
@@ -1990,8 +1998,8 @@ test('the AI connections end on one line', async () => {
   assert.doesNotMatch(css.match(/(?:^|\})\.app-row\{([^}]*)\}/)?.[1] || '', /border-top/);
 });
 
-// Borders come in a few kinds (base.css): a panel's or a dialog's 6px wooden frame, the 2px thin rim
-// of every bar and message on the yard, a 2px wooden edge on a round button over the scenery, and a
+// Borders come in a few kinds (base.css): the 2px wooden rim of every panel, dialog, bar and message
+// on the yard, a 2px wooden edge on a round button over the scenery, and a
 // control's 1px line. A chosen thing wears a 2px rim inside. Odd 1.5px edges had grown on the welcome
 // starters, the step numbers and Play; only a drawn chevron keeps its 1.5px stroke.
 test('every border is one of the few kinds', async () => {

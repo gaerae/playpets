@@ -43,6 +43,18 @@ Every pressable thing in the page is one of a few kinds. A new button takes a ki
 | Off | `:disabled` fades to 0.45 and takes no hover; one that says why stays focusable with `aria-disabled` |
 | Keyboard | `--focus-ring` outside the button |
 
+## Edges
+
+| Edge | Token | On |
+|---|---|---|
+| Frame | `--garden-frame-border`: 2px wood (`--garden-rim-width`) | every panel, dialog, Play, the first-run steps, the dock, menus, notices and cards |
+| Round edge | `--garden-border`: 2px wood | a round button or picture over the scenery |
+| Line | `1px solid var(--line)` | a Second button, a chip, a field, a card, a row |
+| Chosen | `var(--chosen-ring)`: 2px inside | anything chosen or on (States) |
+
+- One width for every frame: a 6px panel beside a 2px message read as two designs.
+- A frame is never thicker for being larger; depth comes from the shadow (`--shadow-garden`).
+
 ## Words and pictures
 
 - An icon alone only for an act everyone knows: Close ×, Undo ↶, ⋯ for more, the window buttons, Send. It says its name aloud and under the pointer (`data-i18n-aria-label` and `data-i18n-title`, or `aria-label` and `title` from the string tables).

@@ -849,9 +849,8 @@ body.compact .toast > span {
   --done-mark: var(--garden-check);
   --done-line: var(--garden-check);
 }
-/* Every bar, message and dropdown on the yard (the dock too) wears the window buttons' thin wooden
-   rim (base.css --garden-message-border) in the paper's ink; a panel, a room of its own, keeps the
-   thick frame. */
+/* Every bar, message and dropdown on the yard (the dock too) wears the one thin wooden rim
+   (base.css --garden-frame-border) in the paper's ink, from this one rule. */
 .yard-dock,
 .yard-context-menu,
 .tree-menu,
@@ -865,7 +864,7 @@ body.compact .toast > span {
 .game-banner,
 .catch-card,
 .wish-card {
-  border: var(--garden-message-border);
+  border: var(--garden-frame-border);
   border-radius: var(--radius-garden);
   background: var(--garden-frame);
   box-shadow: var(--message-shadow);

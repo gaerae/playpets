@@ -99,8 +99,7 @@
 
   | Kind | Border | Used for |
   |---|---|---|
-  | Frame | `--garden-frame-border` (6px wood) | a panel or a dialog, a room of its own |
-  | Thin rim | `--garden-message-border` (2px wood), in one rule in `shell.css` | every bar, message and dropdown on the yard: the dock, the window buttons, notices, cards, menus |
+  | Frame | `--garden-frame-border` (2px wood); the bars, messages and dropdowns on the yard take it from one rule in `shell.css` | every panel, dialog, Play, the first-run steps, the dock, the window buttons, notices, cards, menus |
   | Round edge | `--garden-border` (2px wood) | a round button or picture over the scenery: the small window's corner buttons, a place picture |
   | Line | `1px solid var(--line)` | a control, a field, a card, a row, a chip |
   | Chosen | `var(--chosen-ring)` on `--control-selected` (a picture card: its own edge in `--chosen-rim` and 1px outside it, two pixels like the ring) | the tool in hand, a pressed tile, a chosen place, card or friend |

@@ -57,6 +57,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - **Undo** is a plain ↶ beside the message's ×, the same size and as faint until you point at it. The ⋯ beside a panel's × is the same size as it, the window's own buttons match the messages' ×, Send is as large as the other icon buttons, and **Add an AI** is as tall as the buttons beside it.
 - Everything chosen or on is marked one way, a soft fill with a ring: a game being played and a worn snowman part (no longer pink), an album find out in the yard (no longer solid gold), a chosen ornament (no longer amber) and a checked menu row (no longer in bolder words).
 - The dock's buttons, the window and desktop switches and the Controls rows use one text size.
+- Every panel, dialog and card has the same thin wooden rim as the messages and the dock: Play, Settings, a friend's panel and the first-run steps no longer wear a thick frame.
 - **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
 ### Website and docs
 

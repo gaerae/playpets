@@ -79,11 +79,10 @@
      a dark outer edge, a crease where it meets the paper and the paper warming toward its edges.
      A framed surface takes all three: `border: var(--garden-frame-border)`,
      `background: var(--garden-frame)` and `box-shadow: var(--shadow-garden)`. */
-  --garden-rim-width: 6px;
+  /* One thin rim for every frame, a panel's and a dialog's as a message's on the yard
+     (docs/standards/buttons.md, Edges). */
+  --garden-rim-width: 2px;
   --garden-frame-border: var(--garden-rim-width) solid transparent;
-  /* A message on the yard (a notice, a card, a banner, a tool strip) has the thin rim of the window's
-     own buttons; a panel or a dialog, a room of its own, keeps the thick frame. */
-  --garden-message-border: 2px solid transparent;
   /* The wood's two ends, named so a piece set against a rim (a bar's notch) takes the rim's colour. */
   --garden-wood-head: #efc887;
   --garden-wood-foot: #a97338;

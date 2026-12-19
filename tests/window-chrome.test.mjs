@@ -41,8 +41,8 @@ test('the window buttons are small', async () => {
     /\.window-buttons \.icon-button \{ width: var\(--icon-button-quiet\); height: var\(--icon-button-quiet\);/,
   );
   assert.match(shell, /\.window-buttons svg \{ width: 14px; height: 14px; \}/);
-  // Its frame is the thin wood every message on the yard wears (base.css --garden-message-border).
-  assert.match(shell, /\.window-buttons,[^{]*\{ border: var\(--garden-message-border\);/);
+  // Its frame is the thin wood every frame on the yard wears (base.css --garden-frame-border).
+  assert.match(shell, /\.window-buttons,[^{]*\{ border: var\(--garden-frame-border\);/);
 });
 
 test('the top of the yard counts as near only while the pointer is there', () => {
