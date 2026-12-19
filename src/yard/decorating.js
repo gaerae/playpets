@@ -15,13 +15,13 @@
 // answer only confirms it and sets it moving (hangMotion).
 
 import { closeOnBackdrop } from '../core/confirm.js';
-import { span } from '../core/dom.js';
+import { newButton, pressOnly, span } from '../core/dom.js';
 import { joinSentences, list, t } from '../core/i18n.js';
+import { onEscape } from '../core/keys.js';
 import { limit } from '../core/limits.js';
 import { clamp, percent, pick } from '../core/math.js';
 import { canvas, drawStill, reduced } from '../core/sprites.js';
-import { $, call, data, toast, views } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { $, call, data, showError, views } from '../core/state.js';
 import { closeWhenSmall, needsRoom } from '../core/window-size.js';
 import { artSize, artSvg } from './art.js';
 import { giftKind } from './catalog.js';
@@ -293,10 +293,8 @@ function drawSpots(free) {
   view.spotsKey = key;
   for (const spot of view.spots) spot.remove();
   view.spots = free.map(hook => {
-    const spot = document.createElement('button'),
+    const spot = newButton('ornament-hook'),
       [x, y] = view.hooks[hook];
-    spot.type = 'button';
-    spot.className = 'ornament-hook';
     spot.dataset.hook = String(hook);
     spot.style.left = percent(x);
     spot.style.top = percent(y);
@@ -332,9 +330,7 @@ function drawKinds(items) {
     view.kindsKey = key;
     kinds.replaceChildren(
       ...(items.length ? ['all', ...books] : []).map(book => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = `decorating-kind ${book}`;
+        const chip = newButton(`decorating-kind ${book}`);
         chip.dataset.book = book;
         if (book !== 'all') {
           const swatch = document.createElement('span');
@@ -351,7 +347,7 @@ function drawKinds(items) {
       }),
     );
   }
-  for (const chip of kinds.children) chip.setAttribute('aria-pressed', String(chip.dataset.book === view.chosen));
+  pressOnly(kinds.children, chip => chip.dataset.book === view.chosen);
 }
 
 // One chip per item of the chosen book that can hang, its node kept between renders.
@@ -365,18 +361,15 @@ function drawTray(items, open) {
     view.chips = chips;
     $('decorating-tray').replaceChildren(...chips.values());
   }
-  for (const [key, chip] of view.chips) {
-    chip.disabled = !open;
-    chip.setAttribute('aria-pressed', String(!!view.picked && keyOf(view.picked) === key));
-  }
+  for (const chip of view.chips.values()) chip.disabled = !open;
+  const picked = view.picked && keyOf(view.picked);
+  pressOnly(view.chips.values(), chip => !!picked && view.chips.get(picked) === chip);
 }
 function makeChip(item) {
   const look = ornamentLook(item.book, item.id),
-    chip = document.createElement('button'),
+    chip = newButton(`ornament-chip ${item.book}`),
     art = document.createElement('span'),
     label = document.createElement('span');
-  chip.type = 'button';
-  chip.className = `ornament-chip ${item.book}`;
   chip.dataset.key = keyOf(item);
   chip.title = look.name;
   art.className = 'ornament-chip-art';
@@ -429,7 +422,7 @@ function hang(hook) {
     })
     .catch(error => {
       v.busy = false;
-      toast(spoken(error, t('error.generic')), { error: true });
+      showError(error);
       if (view !== v) return;
       v.hanging = null;
       renderDecorating();
@@ -456,7 +449,7 @@ function takeDown(o) {
     })
     .catch(error => {
       v.busy = false;
-      toast(spoken(error, t('error.generic')), { error: true });
+      showError(error);
       if (view === v) syncTakeDown();
     });
 }
@@ -570,7 +563,7 @@ function showCard(node, o) {
     const art = document.createElement('div'),
       title = document.createElement('strong'),
       book = document.createElement('small'),
-      down = document.createElement('button');
+      down = newButton();
     art.className = 'ornament-card-art';
     art.setAttribute('aria-hidden', 'true');
     art.innerHTML = look.art;
@@ -667,11 +660,11 @@ export function setupDecorating() {
   closeOnBackdrop(dialog);
   // Escape is read as a key: Chromium (WebView2) lets a page hold back only the first of repeated
   // `cancel` events, so the second Escape would close the view instead of putting a pick back.
-  dialog.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || !view) return;
+  onEscape(e => {
+    if (!view) return;
     e.preventDefault();
     escape(dialog);
-  });
+  }, dialog);
   // A cancel that still comes (another way to dismiss the dialog) closes it.
   dialog.addEventListener('cancel', e => {
     e.preventDefault();

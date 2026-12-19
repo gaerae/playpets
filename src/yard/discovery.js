@@ -1,9 +1,9 @@
 // Brief, friend-led tasks: choose ground, walk there, then commit one discovery.
 
 import { closeControls, closeScene } from '../core/controls.js';
-import { put } from '../core/dom.js';
+import { newButton, pressOnly, put } from '../core/dom.js';
 import { t } from '../core/i18n.js';
-import { icons } from '../core/icons.js';
+import { icon } from '../core/icons.js';
 import { onEscape, typing } from '../core/keys.js';
 import { limit } from '../core/limits.js';
 import { dropdown, menuNavigation } from '../core/menu.js';
@@ -89,10 +89,9 @@ function treeChoices() {
   if (choices.children.length !== TREES.length)
     choices.replaceChildren(
       ...TREES.map(tree => {
-        const button = document.createElement('button'),
+        const button = newButton(),
           picture = document.createElement('span'),
           name = document.createElement('span');
-        button.type = 'button';
         button.setAttribute('role', 'menuitemradio');
         button.dataset.treeKind = tree.id;
         picture.className = 'hand-picture';
@@ -129,6 +128,8 @@ export function cancelDiscovery() {
   treeMenu?.close();
   if ($('discovery-target')) $('discovery-target').hidden = true;
   if ($('discovery-marker')) $('discovery-marker').hidden = true;
+  // The dock is back in the strip's place: tags beside it stand under their friends again.
+  clearAllOfDock();
 }
 
 export function cancelDiscoveryWork() {
@@ -477,7 +478,7 @@ export function digAt(clientX, clientY) {
 function syncTools(kind = aiming) {
   const strip = $('discovery-tools');
   if (!strip) return;
-  for (const button of strip.children) button.setAttribute('aria-pressed', String(button.dataset.tool === kind));
+  pressOnly(strip.children, button => button.dataset.tool === kind);
   if (kind !== 'seed') $('discovery-seed-hand').hidden = true;
   if (kind === 'seed' || kind === 'treat') {
     treeMenu?.close();
@@ -519,22 +520,18 @@ export function setupDiscovery() {
     cancelDiscovery();
   };
   $('discovery-tools')?.replaceChildren(
-    ...TOOLS.map(([tool, icon, key]) => {
-      const button = document.createElement('button'),
-        mark = document.createElement('span'),
+    ...TOOLS.map(([tool, name, key]) => {
+      const button = newButton('discovery-tool'),
+        mark = icon(name),
         label = document.createElement('span');
-      button.type = 'button';
-      button.className = 'discovery-tool';
       button.dataset.tool = tool;
       button.setAttribute('aria-keyshortcuts', String(TOOLS.findIndex(([name]) => name === tool) + 1));
-      mark.dataset.icon = icon;
       label.textContent = t(key);
       button.append(mark, label);
       button.onclick = () => useTool(tool);
       return button;
     }),
   );
-  if ($('discovery-tools')) icons($('discovery-tools'));
   onAimingChange(syncTools);
   // Only while a tool is in hand (not the menu bar's shortcuts): 1, 2 and 3 pick a tool from the strip.
   document.addEventListener('keydown', event => {

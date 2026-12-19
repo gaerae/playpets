@@ -36,7 +36,8 @@ struct Kind {
     weight: u32,
     #[serde(default)]
     affinity: Affinity,
-    /// A gift's footprint, [width, height] in catalogue units.
+    /// A gift's footprint, [width, height] in catalogue units; a flower's bloom drawing, when it is
+    /// not the 40 × 54 most are drawn at.
     #[serde(default)]
     size: Option<[f64; 2]>,
     /// A planted tree's stages, each with the size it is drawn at when its own differs.
@@ -508,6 +509,14 @@ impl Catalog {
     pub fn patch(&self, id: &str) -> Option<((f64, f64), f64)> {
         let patch = self.flowers.iter().find(|k| k.id == id)?.patch.as_ref()?;
         Some(((patch.size[0], patch.size[1]), patch.foot.unwrap_or(1.0)))
+    }
+    /// A flower's bloom drawing, [width, height] in catalogue units, when it is not the usual 40 × 54.
+    pub fn bloom_size(&self, id: &str) -> Option<(f64, f64)> {
+        self.flowers
+            .iter()
+            .find(|k| k.id == id)
+            .and_then(|k| k.size)
+            .map(|[w, h]| (w, h))
     }
     /// Where a flower's stem ends in its bloom's drawing, as a share of its height from the top.
     pub fn bloom_foot(&self, id: &str) -> f64 {

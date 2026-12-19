@@ -21,6 +21,9 @@ test('Settings stays a compact desktop sheet with readable rows and its existing
   assert.match(css, /\.settings-lead\{[^}]*font-size:var\(--font-md\)/);
   assert.match(css, /\.settings-content\{[^}]*min-height:0;[^}]*overflow-y:auto/);
   assert.match(css, /\.settings-index\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  // Five sections two a row left About alone on a third; where three fit they are three and two.
+  // Four sections make two even rows; a fifth once left one alone.
+  assert.doesNotMatch(css, /settings-index\{grid-template-columns:repeat\(3/);
 });
 
 test('a wide window lays the list of sections beside the open one, the open one marked', async () => {
@@ -39,9 +42,9 @@ test('a wide window lays the list of sections beside the open one, the open one 
 test('panel and Settings actions use compact mouse targets and larger touch targets', async () => {
   const panel = await readCss('panel');
   const settings = await readCss('settings');
-  assert.match(panel, /\.panel-head \.icon-button\{width:36px;height:36px/);
+  // The panel's ⋯ and Close are icon buttons at the one size, 44px on a touch screen (buttons.test.mjs).
+  assert.doesNotMatch(panel, /\.panel-head \.icon-button\{width/);
   assert.match(settings, /\.settings-index button\{min-height:54px/);
-  assert.match(panel, /@media\(pointer:coarse\)[\s\S]*?\.panel-head \.icon-button\{width:44px;height:44px/);
   assert.match(settings, /@media\(pointer:coarse\)[\s\S]*?min-height:44px/);
 });
 
@@ -120,4 +123,12 @@ test("a small window keeps the friend's status line while there is height for it
   const css = await readCss('friend');
   assert.doesNotMatch(css, /body\.compact \.friend-sub \.status-pill[,{]/);
   assert.match(css, /@media\(max-height:280px\)\{body\.compact \.friend-sub\{display:none/);
+});
+
+// In a small window Place & atmosphere is as tall as what it holds, from the bottom up, as the
+// other dock panels are; filling the window hid the scenery it changes under empty paper.
+test('a small window lets Place & atmosphere end where its controls end', async () => {
+  const css = await readCss('caption');
+  assert.match(css, /body\.compact \.scene-menu\{[^}]*top:auto;[^}]*height:auto/);
+  assert.doesNotMatch(css, /body\.compact \.scene-menu\{[^}]*height:min\(400px/);
 });

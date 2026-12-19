@@ -21,6 +21,7 @@ const TABLE: &[(&str, &str)] = &[
     ("desktop.grass_full", "草地铺满底部"),
     ("desktop.grass_off", "收起草地"),
     ("desktop.talk", "和{name}聊天"),
+    ("desktop.dress", "打扮"),
     ("desktop.take_in", "从桌面移走"),
     ("desktop.one_bloom", "一朵"),
     ("desktop.patch", "一丛"),

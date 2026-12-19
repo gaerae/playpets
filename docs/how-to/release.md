@@ -63,7 +63,7 @@ Update checks:
 | Microsoft Store installations | The same schedule asks the Store, which downloads and installs the update from the app (`src-tauri/src/update.rs`); its page opens where it cannot |
 
 - A background check shows a quiet version entry without opening Settings or starting an installation.
-- **Settings → App updates** holds the result, release notes, download progress, Cancel, errors and Try again.
+- **Settings → About PlayPets** holds the result, release notes, download progress, Cancel, errors and Try again.
 - Only **Install and restart** starts the signed download and installation.
 - Closing Settings leaves that operation running.
 - Reopening Settings does not start a second download.
@@ -225,7 +225,7 @@ wingetcreate submit <folder where you unpacked the artifact>\winget\manifests\g\
 - The notes match the `## [x.y.z]` section of `CHANGELOG.md`.
 - In an app with the previous version installed (when the updater signing secrets exist):
   1. Confirm that an automatic check shows a quiet version entry without opening Settings or starting the installation.
-  2. Run a manual check: it opens **Settings → App updates**. Verify its result, release notes, progress, errors and Retry in that section.
+  2. Run a manual check: it opens **Settings → About PlayPets**. Verify its result, release notes, progress, errors and Retry in its App updates group.
   3. Close Settings during the download and reopen it. Check that no second download starts.
   4. Complete the installation and restart. Confirm the running version and the brief completion notice.
   5. Restart again and check that the notice does not repeat.

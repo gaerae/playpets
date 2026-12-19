@@ -50,6 +50,7 @@ const FOLLOWS = {
   'background-ui.js': { own: 'column counts, not positions' },
   'album.js': { own: 'a panel, not the yard' },
   'bond.js': { refit: 'placeCloser' },
+  'thing-more.js': { refit: 'hideThingMore' },
   'sky.js': { own: 'the sun and moon in percentages of the yard; its scenery is scenery.js' },
 };
 // Measures the yard: its size, the field and the picture's frame, or a box on the screen.

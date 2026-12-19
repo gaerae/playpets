@@ -248,6 +248,8 @@ async function pushHandler() {
     data: { n: 0, pets: [{ id: 'a', providerId: '' }] },
     api: { onChange: fn => (context.handler = fn) },
     setData: value => (context.data = value),
+    // app.js takeState: what changed is noted for the friends' memories (remarks.js), then kept.
+    takeState: value => (context.data = value),
     pet: () => context.data?.pets?.find(p => p.id === context.selected),
     render: () => drawn.push(['render', context.data.n]),
     booksDone: () => drawn.push(['booksDone']),

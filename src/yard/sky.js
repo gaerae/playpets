@@ -1,7 +1,7 @@
 // Start with a sunny spring day; Auto follows the clock and the sky when selected.
 // A change of weather is remarked on by a friend or two (remarks.js).
 
-import { onDensityChange } from '../core/dom.js';
+import { isCompact, onDensityChange } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { dropdown } from '../core/menu.js';
 import { isSeason, selectedSeason, systemSouth } from '../core/season.js';
@@ -332,7 +332,7 @@ export function setupSky(options = {}) {
   $('weather').value = weatherChoice;
   $('period').value = periodChoice;
   // The caption is the button for the time of day and the weather: a small panel under it.
-  const sceneFocus = () => (document.body.classList.contains('compact') ? $('yard') : $('scene-button'));
+  const sceneFocus = () => (isCompact() ? $('yard') : $('scene-button'));
   const chooser = dropdown(
     $('scene-button'),
     $('scene-menu'),

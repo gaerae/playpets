@@ -42,3 +42,7 @@ The update controls shipped in their own Settings section, **App updates**, besi
 ## Follow-up (2026-11-20)
 
 Twelve trees may now grow, and a saved yard still keeps up to 24: [Hold twelve of every kind in the yard](../decisions/2026-11-20-twelve-of-each.md).
+
+## Follow-up: updates inside About (2026-12-19)
+
+App updates are About PlayPets' first group again, under the app's name, and Settings has four sections. The section on its own repeated About's version and left one section alone on a small window's list. The quiet update entry, the tray and the macOS menu open About with the details shown.

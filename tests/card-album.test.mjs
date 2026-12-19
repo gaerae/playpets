@@ -2,24 +2,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { element, installDom, installStorage } from './support/dom.mjs';
 
-const { albumSeen, bookSeen, newBooks, setupCard, showCard } = await import('../src/yard/card.js');
+const { albumSeen, bookSeen, newBooks, newestFind, setupCard, showCard } = await import('../src/yard/card.js');
 
-// A new find offers one press to its own page in the album; a find met before, or news outside the
-// album, offers none: the card stays short, and Album's dot says something new waits.
-test('a new find offers one press to its own page and marks Play until the album is opened', async t => {
+// A card only says what came; the way to it is Album, whose dot says something new waits and which
+// opens on the newest find. A button on the card would repeat it, and a press anywhere puts the card
+// away.
+test('a new find marks Album and Play, and Album opens on it; the card offers no button of its own', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { nodes } = installDom(t, { anyId: true });
   installStorage(t);
   Object.assign(document.getElementById('catch-card'), { hidden: true, querySelector: () => element() });
-  const opened = [];
-  setupCard({ openAlbum: (book, kind) => opened.push([book, kind]) });
+  setupCard();
+  const card = nodes.get('catch-card');
+  const buttons = () =>
+    card.children.filter(child => child.type === 'button' && !String(child.className).includes('catch-dismiss'));
   showCard('<svg></svg>', 'Pond snail', 'A new one', true, 'fish', null, { kind: 'pond_snail' });
-  const link = nodes.get('catch-card').children.find(child => child.className === 'catch-album');
-  assert.ok(link, 'the card offers its album book');
-  assert.equal(link.textContent, 'See in album');
-  await link.onclick({ stopPropagation() {} });
-  assert.deepEqual(opened, [['fish', 'pond_snail']], 'the book, open at that find');
-  assert.equal(nodes.get('catch-card').hidden, true, 'the card makes way for the album');
+  assert.deepEqual(buttons(), [], 'only its Close');
+  assert.deepEqual(newestFind(), { book: 'fish', kind: 'pond_snail' }, 'Album opens on it');
   assert.equal(nodes.get('album-button').classList.contains('has-new'), true, 'Album carries a dot');
   assert.equal(nodes.get('play-button').classList.contains('has-new'), true, 'and so does Play in the dock');
   // A small window hides the dock: its corner button, which opens the same tools, carries the dot.
@@ -28,28 +27,18 @@ test('a new find offers one press to its own page and marks Play until the album
   assert.equal(nodes.get('compact-launcher').classList.contains('has-new'), false);
   assert.equal(nodes.get('album-button').classList.contains('has-new'), false);
   assert.equal(nodes.get('play-button').classList.contains('has-new'), false);
-  const links = () => nodes.get('catch-card').children.filter(child => child.className === 'catch-album').length;
-  const before = links();
+  card.hidden = true;
   showCard('<svg></svg>', 'Event', 'Started', false);
-  assert.equal(links(), before, 'cards about something outside the album add no link');
-  const card = nodes.get('catch-card');
+  assert.deepEqual(newestFind(), { book: 'fish', kind: 'pond_snail' }, 'news outside the album leaves it');
   card.hidden = true;
   showCard('<svg></svg>', 'Ladybug', 'Caught 10 times', false, 'bug', null, { kind: 'ladybug', keep: true });
-  assert.equal(links(), before, 'a find met before offers no link');
+  assert.deepEqual(newestFind(), { book: 'fish', kind: 'pond_snail' }, 'and so does a find met before');
   card.hidden = true;
-  showCard('<svg></svg>', 'Bugs', 'Every one found', false, 'bug', null, { done: true, keep: true });
-  assert.equal(links(), before + 1, 'a book just filled still leads to it');
-  card.hidden = true;
-  opened.length = 0;
-  const old = new Set(card.children);
-  // Santa's sack: no single find, but new gifts just went into the book, so the card leads there.
+  // Santa's sack: no single find, but new gifts just went into the book, so Album opens there.
   showCard('<svg></svg>', "Santa's sack", '3 gifts came', false, 'gift', null, { added: true, kind: 'santa' });
-  assert.equal(links(), before + 2, 'gifts just added lead to their book');
-  await card.children
-    .find(child => child.className === 'catch-album' && !old.has(child))
-    .onclick({ stopPropagation() {} });
-  assert.deepEqual(opened, [['gift', 'santa']], 'open at the first of them');
+  assert.deepEqual(newestFind(), { book: 'gift', kind: 'santa' });
   assert.equal(card.classList.contains('first'), false, 'without the New tag of a single find');
+  assert.deepEqual(buttons(), []);
 });
 
 test('each find marks its own book, the latest last, until that book is opened', async t => {

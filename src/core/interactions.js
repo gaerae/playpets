@@ -7,7 +7,10 @@ export function setupInteractions() {
   document.addEventListener(
     'keydown',
     event => {
-      if (['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key))
+      // Any key that moves or acts (Tab, an arrow, Enter, Escape, Space, a shortcut's key) is the
+      // keyboard taking over; a letter typed into a field and a modifier alone are not.
+      const modifier = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Fn'].includes(event.key);
+      if ((event.key.length > 1 || event.key === ' ') && !modifier)
         document.documentElement.classList.remove('pointer-input');
     },
     true,

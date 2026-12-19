@@ -344,8 +344,36 @@
     );
     // While an answer is on its way the conversation says so, and stops saying so when it arrives.
     // The turn says so in busy events alone: no whole state is pushed for it.
+    // Earlier steps' saves (a friend added, chatter, a letter) may still be arriving on a slow
+    // runner: the turn is watched once the yard has been quiet for a moment. A whole state that
+    // comes all the same names the parts that differ, so a failure says where it came from.
+    let lastChange = performance.now();
+    const stopQuiet = playPets.onChange(() => (lastChange = performance.now()));
+    await until(() => performance.now() - lastChange > 1000, 8000);
+    stopQuiet();
+    const quietState = (await playPets.bootstrap()).data;
+    // windowShown is the starting state's alone (commands.rs bootstrap); within the garden, the
+    // list and the ids that changed.
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+      differs = next =>
+        Object.keys({ ...quietState, ...next })
+          .filter(key => key !== 'windowShown' && !same(quietState[key], next[key]))
+          .map(key =>
+            key !== 'garden'
+              ? key
+              : 'garden:' +
+                Object.keys({ ...quietState.garden, ...next.garden })
+                  .filter(list => !same(quietState.garden?.[list], next.garden?.[list]))
+                  .map(list => {
+                    const was = new Map((quietState.garden?.[list] || []).map(i => [i?.id, i]));
+                    const ids = (next.garden?.[list] || []).filter(i => !same(was.get(i?.id), i)).map(i => i?.id);
+                    return `${list}[${ids.join('/')}]`;
+                  })
+                  .join(','),
+          )
+          .join('+');
     const pushes = [],
-      stopChanges = playPets.onChange(() => pushes.push('change')),
+      stopChanges = playPets.onChange(next => pushes.push('change(' + differs(next) + ')')),
       stopBusy = playPets.onEvent(e => {
         if (e.type === 'busy') pushes.push('busy:' + e.busy.join('+'));
       });
@@ -1203,7 +1231,7 @@
     // A new version stays in the yard dock before Place, with the Settings dot as a secondary cue.
     // The button opens the dialog, and Later puts it away while the dot stays. Nothing is installed.
     const sections = [...document.querySelectorAll('#panel-settings .settings-section > h3')].map(h => h.id).join(',');
-    const inAbout = !!document.querySelector('#settings-updates #update-button');
+    const inAbout = !!document.querySelector('#settings-about #settings-updates #update-button');
     $('close-panel').click();
     window.__pp('event', { type: 'update', update: { version: '9.9.9', notes: '' } });
     await until(() => !$('update-pill').hidden);
@@ -2900,16 +2928,17 @@
     $('menu-settings').click();
     await wait(60);
     panelFlow &&= !$('settings-home').hidden;
-    document.querySelector('.settings-index [data-section="updates-title"]').click();
+    // The app's updates are About's first group; with a version waiting, About opens on its details.
+    document.querySelector('.settings-index [data-section="about-title"]').click();
     await wait(60);
-    panelFlow &&= !$('update-dialog').hidden && !$('settings-updates').hidden && $('settings-home').hidden;
+    panelFlow &&= !$('update-dialog').hidden && !$('settings-about').hidden && $('settings-home').hidden;
     markFlow('direct-update');
     if (!panelFlow)
       flowTrace.push([
         'direct-update-state',
         {
           detailsHidden: $('update-dialog').hidden,
-          sectionHidden: $('settings-updates').hidden,
+          sectionHidden: $('settings-about').hidden,
           homeHidden: $('settings-home').hidden,
           title: $('panel-title').textContent,
           note: $('update-note').textContent,
@@ -3175,7 +3204,8 @@
         '/' +
         (labelsOver ? 'labels-over' : 'err-labels'),
     );
-    // The name tag says "Talk to …" and opens the conversation; play is on the friend's right-click.
+    // The name tag says "Talk to …" and opens the conversation; play is on the friend's right-click,
+    // and its size last (docs/design/2026-12-19-resize-things.md).
     $('close-panel').click();
     await until(() => $('side-panel').hidden);
     await nativeWindow(fullAt);
@@ -3199,7 +3229,7 @@
     $('yard-context-menu').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await L(
       'playTag=' +
-        (tagChat && friendItems === 'talk,play-friend,dig-friend,desktop-friend,settings-friend'
+        (tagChat && friendItems === 'talk,play-friend,dig-friend,desktop-friend,settings-friend,size'
           ? 'tag-talks-right-click-offers-play'
           : 'err:' + friendItems),
     );
@@ -3345,7 +3375,9 @@
     }, 5000);
     await L(
       'trayWaiting=' +
-        (trayWait && trayWait.tooltip.includes(E2E.trayWaiting) ? 'tooltip' : 'err:' + JSON.stringify(await trayAt())),
+        (trayWait && trayWait.tooltip.includes(E2E.trayWaiting) && trayWait.items[0] === 'attention'
+          ? 'tooltip'
+          : 'err:' + JSON.stringify(await trayAt())),
     );
     await must('removePet2', playPets.removePet(p2.data.id));
     const snippet = await playPets.copyConnection('claude');

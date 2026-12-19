@@ -84,12 +84,15 @@ test('discovery sounds belong only to the current visible card', async t => {
 
 test('a discovery waits while it is being read and offers a named keyboard close action', async t => {
   const { card } = setup(t);
-  const close = element('button');
-  card.querySelector = selector => (selector === '.catch-dismiss' ? close : element());
+  card.querySelector = () => element();
   let reading = true;
   card.matches = () => reading;
   showCard('', 'Fish', 'A discovery', false);
+  // The card's Close is the shared one (dom.js closeButton): a button that says Close.
+  const close = card.children.find(child => child.classList.contains('catch-dismiss'));
+  assert.equal(close?.type, 'button');
   assert.ok(close.getAttribute('aria-label'));
+  assert.equal(close.title, close.getAttribute('aria-label'));
   // Close has no handler of its own: its click (or Enter) reaches the card's, so one press closes one card.
   assert.equal(close.onclick ?? null, null);
   t.mock.timers.tick(6000);

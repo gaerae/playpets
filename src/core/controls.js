@@ -1,11 +1,13 @@
 // Frequent yard actions have their own surface; the pointer menu delegates to the same handlers.
 
 import { prepareCompanionAction } from './companion-actions.js';
+import { isCompact } from './dom.js';
 import { t } from './i18n.js';
 import { clamp } from './math.js';
 import { dropdown, menuNavigation } from './menu.js';
 import { canvas, drawStill } from './sprites.js';
 import { $, aiming, call, data, game, guard, name, recall, remember, selected, toast, views } from './state.js';
+import { balanceTiles } from './tile-rows.js';
 
 let surfaces = [];
 let showControls = null;
@@ -17,7 +19,7 @@ let showGrowingMenu = null;
 // the bar's ends.
 const BAR_GAP = 12,
   BAR_NOTCH = 18;
-const yardFocus = button => (document.body.classList.contains('compact') ? $('yard') : button);
+const yardFocus = button => (isCompact() ? $('yard') : button);
 
 // The panels that open over the yard, by what each is for, so a panel added here is known to every
 // module that has to keep clear of it.
@@ -90,7 +92,7 @@ export function closeUpdateDetails(focus = false) {
   if (!panel || panel.hidden) return;
   panel.hidden = true;
   for (const id of ['update-pill', 'update-compact']) $(id)?.setAttribute('aria-expanded', 'false');
-  const trigger = $(document.body.classList.contains('compact') ? 'update-compact' : 'update-pill');
+  const trigger = $(isCompact() ? 'update-compact' : 'update-pill');
   const target = trigger && !trigger.hidden ? trigger : $('yard');
   if (focus) target?.focus();
   return target;
@@ -117,6 +119,9 @@ export function closeScene() {
   $('scene-button').setAttribute('aria-expanded', 'false');
 }
 
+/** A size's five words, Tiny to Huge, as a friend's size is named (yard/resize.js). */
+export const SIZE_WORDS = ['size.xs', 'size.s', 'size.m', 'size.l', 'size.xl'];
+
 export function setupControls({
   beforeOpen = () => {},
   openChat = () => {},
@@ -131,6 +136,8 @@ export function setupControls({
   canDress = () => false,
   bloomChoice = () => null,
   setSingleBloom = async () => true,
+  sizeIndex = () => null,
+  resizeThing = async () => true,
   closeness = () => 0,
   letterReadable = () => false,
   openLetter = () => {},
@@ -200,7 +207,22 @@ export function setupControls({
     $('play-sections').hidden = !pet;
     // Dig and Plant a tree also need soil; syncDiscovery (discovery.js) keeps those.
     for (const id of ['plant-tool', 'feed']) $(id).disabled = !pet || !!game;
+    balancePlay();
   };
+  // A small window's tiles are shared evenly over their rows (compact.css), from the names' widths now.
+  const balancePlay = () => {
+    const groups = [...$('play-panel').querySelectorAll('.play-actions')];
+    if (isCompact()) balanceTiles(groups);
+    else for (const group of groups) group.style.removeProperty('--tile-cols');
+  };
+  let balancing = 0;
+  globalThis.window?.addEventListener('resize', () => {
+    if ($('play-panel')?.hidden !== false || balancing) return;
+    balancing = requestAnimationFrame(() => {
+      balancing = 0;
+      balancePlay();
+    });
+  });
   showControls = () => menu?.open();
   showPlay = () => play?.open();
   $('play-button')?.addEventListener('click', () => {
@@ -231,11 +253,11 @@ export function setupControls({
     const show = (forWhat, id = null) => {
       friend = id;
       for (const item of context.querySelectorAll('[data-context-for]'))
-        item.hidden = item.dataset.contextFor !== forWhat;
+        item.hidden = !item.dataset.contextFor.split(' ').includes(forWhat);
       const pet = id && data.pets.find(p => p.id === id);
       // A thing's menu is a bar over it with its name on a plate; the scenery's stays a list at the
       // pointer, and so does every menu in a small window, where a row would not fit.
-      const bar = forWhat !== 'yard' && !document.body.classList.contains('compact') && !!point.from;
+      const bar = forWhat !== 'yard' && !isCompact() && !!point.from;
       context.classList.toggle('thing-bar', bar);
       context.setAttribute('aria-orientation', bar ? 'horizontal' : 'vertical');
       const plate = [...context.children].find(child => child.classList?.contains('thing-plate'));
@@ -278,10 +300,25 @@ export function setupControls({
           if (item.dataset.contextAction === 'dress-decor') item.hidden = !canDress(id);
       // A flower in bloom with a planted patch blooms as one flower or as that patch, each shown.
       if (forWhat === 'plant') showBloomChoice(id);
+      showSize(forWhat, id);
       // Its choices come in one after another (shell.css).
       let order = 0;
       for (const item of context.querySelectorAll('[data-context-for]'))
         if (!item.hidden) item.style.setProperty('--order', String(order++));
+    };
+    // The Size row (yard/resize.js): the word for the size it is, and no step past Tiny or Huge.
+    let sizeFor = null;
+    const showSize = (forWhat, id, at = sizeIndex(forWhat, id)) => {
+      const size = row('size');
+      if (!size) return;
+      sizeFor = forWhat;
+      if (at === null) return void (size.hidden = true);
+      size.querySelector('.context-size-word').textContent = t(SIZE_WORDS[at]);
+      size.dataset.index = String(at);
+      for (const button of size.querySelectorAll('[data-size-step]')) {
+        const to = at + Number(button.dataset.sizeStep);
+        button.disabled = to < 0 || to >= SIZE_WORDS.length;
+      }
     };
     const showBloomChoice = id => {
       const choice = bloomChoice(id);
@@ -418,6 +455,22 @@ export function setupControls({
     context.addEventListener('click', event => {
       const action = event.target.closest('[data-context-action]')?.dataset.contextAction;
       if (!action) return;
+      // A size step: the menu stays for the next, and follows the thing's new size. Not saved, the
+      // word goes back to what it still is.
+      if (action === 'size') {
+        const step = event.target.closest('[data-size-step]');
+        if (!step || step.disabled) return;
+        const id = friend,
+          forWhat = sizeFor,
+          to = Number(row('size').dataset.index) + Number(step.dataset.sizeStep);
+        showSize(forWhat, id, to);
+        if (step.disabled) row('size').querySelector('[data-size-step]:not(:disabled)')?.focus();
+        resizeThing(forWhat, id, to).then(saved => {
+          if (saved === false && friend === id && !context.hidden) showSize(forWhat, id);
+          requestAnimationFrame(place);
+        });
+        return;
+      }
       // One bloom or the patch: the menu stays to compare the two, and follows the flower's new size.
       if (action === 'one-bloom' || action === 'patch') {
         const id = friend,

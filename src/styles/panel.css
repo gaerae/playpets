@@ -55,10 +55,6 @@
   min-width: 0;
   font-size: var(--font-lg);
 }
-.panel-head .icon-button {
-  width: 36px;
-  height: 36px;
-}
 .panel-head .icon-button svg {
   width: 16px;
   height: 16px;
@@ -122,31 +118,8 @@
   font-size: var(--font-md);
   line-height: 1.5;
 }
-.version {
-  margin-left: 8px;
-  font-size: var(--font-xs);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  padding: 2px 4px;
-}
-.badge {
-  font-size: var(--font-xs);
-  font-weight: 700;
-  color: var(--white);
-  background: var(--accent);
-  border-radius: var(--radius-card);
-  padding: 1px 5px;
-}
-
 #panel-expand {
   display: none;
-}
-
-@media (pointer: coarse) {
-  .panel-head .icon-button {
-    width: 44px;
-    height: 44px;
-  }
 }
 
 /* Invite exposes importing beside its title, independently of the optional search filters. */

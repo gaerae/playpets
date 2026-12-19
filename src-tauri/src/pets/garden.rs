@@ -213,6 +213,9 @@ pub struct Decor {
         skip_serializing_if = "Vec::is_empty"
     )]
     pub holds: Vec<String>,
+    /// Its own size (super::Scale), left out at Medium.
+    #[serde(default, skip_serializing_if = "super::Scale::is_medium")]
+    pub scale: super::Scale,
 }
 
 fn is_zero(n: &u64) -> bool {
@@ -273,6 +276,9 @@ pub struct Plant {
         skip_serializing_if = "Option::is_none"
     )]
     pub desktop_position: Option<super::model::Pos>,
+    /// Its own size (super::Scale), left out at Medium.
+    #[serde(default, skip_serializing_if = "super::Scale::is_medium")]
+    pub scale: super::Scale,
 }
 
 /// Things kept on the field (plants, decorations) as state.json has them: the ones of a kind there
@@ -580,6 +586,7 @@ impl Garden {
             single: false,
             on_desktop: false,
             desktop_position: None,
+            scale: crate::pets::Scale::default(),
         };
         self.seeds -= 1;
         self.plants.push(plant.clone());
@@ -651,6 +658,7 @@ impl Garden {
             single: false,
             on_desktop: false,
             desktop_position: None,
+            scale: crate::pets::Scale::default(),
         };
         self.plants.push(plant.clone());
         Ok(plant)
@@ -677,6 +685,29 @@ impl Garden {
             return Err(i18n::t("error.bad_request"));
         }
         plant.single = single;
+        Ok(())
+    }
+
+    /// Sizes a gift (or a find out), a flower or a tree, by `what` ("decor", "plant", "tree"), to one
+    /// of the five steps; any other number or kind is a bad request.
+    pub fn set_scale(&mut self, what: &str, id: &str, scale: f64) -> Result<(), String> {
+        let scale = super::Scale::of(scale).ok_or_else(|| i18n::t("error.bad_request"))?;
+        let (slot, missing) = match what {
+            "decor" => (
+                self.decor.iter_mut().find(|d| d.id == id).map(|d| &mut d.scale),
+                "error.decor_missing",
+            ),
+            "plant" => (
+                self.plants.iter_mut().find(|p| p.id == id).map(|p| &mut p.scale),
+                "error.plant_missing",
+            ),
+            "tree" => (
+                self.trees.iter_mut().find(|t| t.id == id).map(|t| &mut t.scale),
+                "error.tree_missing",
+            ),
+            _ => return Err(i18n::t("error.bad_request")),
+        };
+        *slot.ok_or_else(|| i18n::t(missing))? = scale;
         Ok(())
     }
 
@@ -1221,6 +1252,7 @@ pub fn memento_kind(from: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pets::Scale;
     use serde_json::json;
 
     #[test]
@@ -1550,6 +1582,64 @@ mod tests {
     }
 
     #[test]
+    // A size is one of five steps, saved without a number at Medium, and a save from before sizes
+    // (or with a size that is not a step) loads as Medium (docs/design/2026-12-19-resize-things.md).
+    fn an_item_saved_without_a_size_loads_as_medium_and_is_saved_without_one() {
+        let d: Decor = serde_json::from_value(json!({"id": "a", "kind": "pinwheel", "x": 0.5, "y": 0.5})).unwrap();
+        assert_eq!(d.scale, Scale::default());
+        assert_eq!(d.scale.0, 1.0);
+        assert!(serde_json::to_value(&d).unwrap().get("scale").is_none());
+        let odd: Plant =
+            serde_json::from_value(json!({"id": "p", "kind": "tulip", "x": 0.5, "y": 0.5, "planted": 1, "scale": 0.6}))
+                .unwrap();
+        assert_eq!(odd.scale.0, 1.0);
+        let big = Decor { scale: Scale(1.5), ..d };
+        assert_eq!(serde_json::to_value(&big).unwrap()["scale"], json!(1.5));
+    }
+
+    #[test]
+    fn a_size_is_one_of_five_steps() {
+        for v in [0.5, 0.75, 1.0, 1.25, 1.5] {
+            assert_eq!(Scale::of(v), Some(Scale(v)));
+        }
+        for v in [0.0, 0.6, 2.0, f64::NAN, f64::INFINITY, -1.0] {
+            assert_eq!(Scale::of(v), None, "{v}");
+        }
+    }
+
+    #[test]
+    fn a_gift_a_flower_and_a_tree_each_take_a_size_and_a_missing_one_is_refused() {
+        let mut g = Garden {
+            seeds: 1,
+            ..Default::default()
+        };
+        g.decor.push(Decor {
+            id: "gift".into(),
+            kind: "pinwheel".into(),
+            ..Default::default()
+        });
+        let plant = g.plant("tulip", 0.5, 0.5, 7).unwrap().id;
+        let tree: Tree = serde_json::from_value(
+            json!({"id": "oak1", "world": "green", "kind": "oak", "x": 0.5, "y": 0.5, "planted": 1, "stage": 2}),
+        )
+        .unwrap();
+        g.trees.push(tree);
+        assert_eq!(g.set_scale("decor", "gift", 1.5), Ok(()));
+        assert_eq!(g.set_scale("plant", &plant, 0.5), Ok(()));
+        assert_eq!(g.set_scale("tree", "oak1", 1.25), Ok(()));
+        assert_eq!(
+            (g.decor[0].scale.0, g.plants[0].scale.0, g.trees[0].scale.0),
+            (1.5, 0.5, 1.25)
+        );
+        assert_eq!(g.set_scale("decor", "gift", 0.6), Err(i18n::t("error.bad_request")));
+        assert_eq!(g.set_scale("friend", "gift", 1.0), Err(i18n::t("error.bad_request")));
+        assert_eq!(g.set_scale("decor", "gone", 1.0), Err(i18n::t("error.decor_missing")));
+        assert_eq!(g.set_scale("plant", "gone", 1.0), Err(i18n::t("error.plant_missing")));
+        assert_eq!(g.set_scale("tree", "gone", 1.0), Err(i18n::t("error.tree_missing")));
+        assert_eq!(g.decor[0].scale.0, 1.5, "a refused size leaves the last one");
+    }
+
+    #[test]
     fn a_plant_moves_to_another_spot_on_the_field_and_keeps_its_growth() {
         let mut g = Garden {
             seeds: 1,
@@ -1651,6 +1741,7 @@ mod tests {
             single: false,
             on_desktop: false,
             desktop_position: None,
+            scale: crate::pets::Scale::default(),
         });
         let p = g.take_out_flower(&album, "cosmos", 0.5, 0.8, now).unwrap();
         assert_eq!((p.kind.as_str(), p.x, p.y), ("cosmos", 0.5, 0.8));

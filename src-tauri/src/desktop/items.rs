@@ -12,9 +12,14 @@ use crate::pets::model::Pet;
 /// friend (src/yard/props.js giftSize): a friend's sprite is its size in pixels on the desktop.
 pub const DECOR_SCALE: f64 = crate::pets::content::GIFT_SCALE;
 
-/// A flower's drawing on the desktop (40 × 60 at every stage) at the yard's 1.25 pixels a unit
+/// A flower's drawing on the desktop until it blooms (40 × 60) at the yard's 1.25 pixels a unit
 /// (src/yard/catalog.js UNIT).
 const PLANT_BOX: (f64, f64) = (50.0, 75.0);
+
+/// One bloom's drawing in catalogue units (src/art/flowers), unless its kind names its own
+/// (catalog.json "size"): shorter than the bud, so a box of the bud's height would leave a strip
+/// above it that takes the desktop's clicks.
+const BLOOM_ART: (f64, f64) = (40.0, 54.0);
 
 /// Yard pixels a catalogue unit at full size (src/yard/catalog.js UNIT).
 const UNIT: f64 = 1.25;
@@ -30,16 +35,23 @@ fn patch_now(kind: &str, planted: u64, single: bool, now: u64) -> Option<((f64, 
     }
 }
 
-/// A flower's box on the desktop at `now`: its drawing, taller once a tall kind buds, or its patch
-/// once it blooms as one, as the overlay draws it (src/overlay/growing.js). The overlay takes the
-/// pointer over the whole box, so it is no bigger than what is drawn; main.rs looks again each
-/// minute while a flower is out.
-fn plant_box(kind: &str, planted: u64, single: bool, now: u64) -> (f64, f64) {
+/// A flower's box on the desktop at `now`, at `step` of its size (pets/mod.rs SCALES), scaled before
+/// it is rounded: its drawing, taller once a tall kind buds, or its patch once it blooms as one, as
+/// the overlay draws it (src/overlay/growing.js). The overlay takes the pointer over the whole box,
+/// so it is no bigger than what is drawn; main.rs looks again each minute while a flower is out.
+fn plant_box_at(kind: &str, planted: u64, single: bool, now: u64, step: f64) -> (f64, f64) {
     if let Some(((w, h), _)) = patch_now(kind, planted, single, now) {
-        return ((w * UNIT).round(), (h * UNIT).round());
+        return ((w * UNIT * step).round(), (h * UNIT * step).round());
     }
-    let tall = catalog().stature_at(kind, now.saturating_sub(planted));
-    ((PLANT_BOX.0 * tall).round(), (PLANT_BOX.1 * tall).round())
+    let age = now.saturating_sub(planted);
+    let tall = catalog().stature_at(kind, age);
+    let (w, h) = if age >= catalog().bloom_after_ms() {
+        let (w, h) = catalog().bloom_size(kind).unwrap_or(BLOOM_ART);
+        (w * UNIT, h * UNIT)
+    } else {
+        PLANT_BOX
+    };
+    ((w * tall * step).round(), (h * tall * step).round())
 }
 
 /// Where a flower's drawing ends on the desktop at `now`, as a share of its box from the top: a cut
@@ -138,12 +150,17 @@ fn from_kept(d: &crate::pets::garden::Decor) -> (i64, i64) {
     } else {
         1.0
     };
-    let ((kw, kh), (w, h), foot) = (decor_box(d, kept), decor_box(d, scale), catalog().gift_foot(&d.kind));
+    // The size chosen for it is drawn on the same foot, so the kept spot does not change with it.
+    let ((kw, kh), (w, h), foot) = (
+        decor_box(d, kept),
+        decor_box(d, scale * d.scale.0),
+        catalog().gift_foot(&d.kind),
+    );
     (((kw - w) / 2.0).round() as i64, (kh * foot - h * foot).round() as i64)
 }
 
 fn decoration(d: &crate::pets::garden::Decor) -> Item {
-    let (w, h) = decor_box(d, catalog().find_scale(&d.kind, &d.holds));
+    let (w, h) = decor_box(d, catalog().find_scale(&d.kind, &d.holds) * d.scale.0);
     let (dx, dy) = from_kept(d);
     Item {
         id: d.id.clone(),
@@ -162,13 +179,17 @@ fn decoration(d: &crate::pets::garden::Decor) -> Item {
 /// stands where it was left. One that 1.10.0 kept as a sprout comes back a few pixels off, once.
 /// In whole pixels, so a spot kept and read back is the same spot.
 fn from_bloom(p: &crate::pets::garden::Plant, now: u64) -> (i64, i64) {
-    let (w, h) = plant_box(&p.kind, p.planted, p.single, now);
+    let (w, h) = plant_box_at(&p.kind, p.planted, p.single, now, p.scale.0);
     from_bloom_of(&p.kind, (w, h, plant_foot(&p.kind, p.planted, p.single, now)))
 }
 
-/// `from_bloom` for a box (width, height, foot) of a flower of `kind`.
+/// `from_bloom` for a box (width, height, foot) of a flower of `kind`. The one bloom it is measured
+/// from is the box 1.10.0 gave it, the bud's height with the drawing standing on its bottom, so a
+/// spot kept then stays where it was; its foot is where that box put it, within a pixel of the
+/// drawing's own.
 fn from_bloom_of(kind: &str, (w, h, foot): (f64, f64, f64)) -> (i64, i64) {
-    let (bw, bh) = plant_box(kind, 0, true, u64::MAX);
+    let tall = catalog().stature(kind);
+    let (bw, bh) = ((PLANT_BOX.0 * tall).round(), (PLANT_BOX.1 * tall).round());
     let bloom_foot = catalog().bloom_foot(kind);
     (
         ((bw - w) / 2.0).round() as i64,
@@ -189,7 +210,7 @@ fn kept(p: &crate::pets::garden::Plant, x: i64, y: i64, now: u64) -> crate::pets
 }
 
 fn plant(p: &crate::pets::garden::Plant, now: u64) -> Item {
-    let (w, h) = plant_box(&p.kind, p.planted, p.single, now);
+    let (w, h) = plant_box_at(&p.kind, p.planted, p.single, now, p.scale.0);
     let (dx, dy) = from_bloom(p, now);
     Item {
         id: p.id.clone(),
@@ -201,13 +222,21 @@ fn plant(p: &crate::pets::garden::Plant, now: u64) -> Item {
     }
 }
 
-/// A tree's box is its stage's, as the backend last grew it (discovery.rs grow_trees).
+/// A tree's box at the size chosen for it, and how far its top left is from that of its stage's
+/// own box standing on the same foot, where its spot is kept. Its stage is the backend's
+/// (discovery.rs grow_trees).
+fn tree_box(t: &crate::pets::discovery::Tree) -> Option<((f64, f64), (i64, i64))> {
+    let (kw, kh) = catalog().tree_size(&t.kind, usize::from(t.stage.min(2)))?;
+    let (w, h) = ((kw * t.scale.0).round(), (kh * t.scale.0).round());
+    Some(((w, h), (((kw - w) / 2.0).round() as i64, (kh - h).round() as i64)))
+}
+
 fn tree(t: &crate::pets::discovery::Tree) -> Option<Item> {
-    let (w, h) = catalog().tree_size(&t.kind, usize::from(t.stage.min(2)))?;
+    let ((w, h), (dx, dy)) = tree_box(t)?;
     Some(Item {
         id: t.id.clone(),
         size: 0.0,
-        saved: spot(t.desktop_position),
+        saved: t.desktop_position.map(|q| ((q.x + dx) as f64, (q.y + dy) as f64)),
         decor: Some((t.kind.clone(), w, h)),
         foot: 1.0,
         hangs: false,
@@ -270,7 +299,8 @@ pub fn place(pets: &mut [Pet], garden: &mut Garden, id: &str, x: i64, y: i64, dr
             None => kept(p, x, y, crate::app::now_ms()),
         });
     } else if let Some(t) = garden.trees.iter_mut().find(|t| t.id == id) {
-        t.desktop_position = at;
+        let (dx, dy) = tree_box(t).map_or((0, 0), |(_, offset)| offset);
+        t.desktop_position = Some(crate::pets::model::Pos { x: x - dx, y: y - dy });
     }
 }
 
@@ -279,6 +309,11 @@ mod tests {
     use super::*;
     use crate::pets::garden::Decor;
     use crate::pets::model::create_pet;
+
+    // A flower's box at its own size.
+    fn plant_box(kind: &str, planted: u64, single: bool, now: u64) -> (f64, f64) {
+        plant_box_at(kind, planted, single, now, 1.0)
+    }
 
     fn yard() -> (Vec<Pet>, Garden) {
         let mut pets = Vec::new();
@@ -343,7 +378,7 @@ mod tests {
         assert_eq!(plant_box("sunflower", 1000, false, 1000), (50.0, 75.0));
         assert_eq!(plant_box("sunflower", 1000, false, 1000 + bud - 1), (50.0, 75.0));
         assert_eq!(plant_box("sunflower", 1000, false, 1000 + bud), (70.0, 105.0));
-        assert_eq!(plant_box("tulip", 0, true, 10 * bud), (50.0, 75.0));
+        assert_eq!(plant_box("tulip", 0, true, 10 * bud), (50.0, 68.0));
         // A clock set back reads as just planted.
         assert_eq!(plant_box("sunflower", 5000, false, 1000), (50.0, 75.0));
     }
@@ -355,8 +390,11 @@ mod tests {
         let bloom = catalog().bloom_after_ms();
         assert_eq!(plant_box("tulip", 0, false, bloom), (95.0, 93.0));
         assert_eq!(plant_box("sunflower", 0, false, bloom), (83.0, 128.0));
-        assert_eq!(plant_box("sunflower", 0, true, bloom), (70.0, 105.0));
-        assert_eq!(plant_box("daffodil", 0, true, bloom), (50.0, 75.0));
+        // One bloom is drawn 40 x 54 (src/art/flowers), shorter than its bud's 40 x 60.
+        assert_eq!(plant_box("sunflower", 0, true, bloom), (70.0, 95.0));
+        assert_eq!(plant_box("daffodil", 0, true, bloom), (50.0, 68.0));
+        // One drawn shorter names its own size (catalog.json "size": 40 x 45.9).
+        assert_eq!(plant_box("lacecap_hydrangea", 0, true, bloom), (50.0, 57.0));
         assert_eq!(plant_foot("tulip", 0, false, bloom), 0.96);
         assert_eq!(plant_foot("tulip", 0, true, bloom), 0.932);
         assert_eq!(plant_foot("tulip", 0, false, bloom - 1), 1.0);
@@ -566,8 +604,54 @@ mod tests {
             matured: false,
             on_desktop: false,
             desktop_position: None,
+            scale: crate::pets::Scale::default(),
         });
         (pets, garden)
+    }
+
+    // docs/design/2026-12-19-resize-things.md: a size chosen in the yard goes out with the thing,
+    // scaled before it is rounded (src/overlay/growing.js does the same), and a thing set down on the
+    // desktop keeps its foot when its size changes after.
+    #[test]
+    fn a_thing_goes_out_at_the_size_chosen_for_it_and_keeps_its_foot() {
+        let (mut pets, mut garden) = garden_with_growing();
+        for id in ["bench", "sun", "cherry"] {
+            set(&mut pets, &mut garden, id, true).unwrap();
+        }
+        garden.plants[0].single = true;
+        place(&mut pets, &mut garden, "bench", 40, 700, None);
+        place(&mut pets, &mut garden, "sun", 400, 700, None);
+        place(&mut pets, &mut garden, "cherry", 800, 700, None);
+        let before: Vec<_> = items(&pets, &garden, Some(&[])).iter().map(foot_of).collect();
+        let big = crate::pets::Scale::of(1.5).unwrap();
+        garden.decor[0].scale = big;
+        garden.plants[0].scale = big;
+        garden.trees[0].scale = crate::pets::Scale::of(0.5).unwrap();
+        let out = items(&pets, &garden, Some(&[]));
+        assert_eq!(
+            out[0].decor,
+            Some(("bench".into(), 227.0, 181.0)),
+            "about 151 x 121 at 1.5"
+        );
+        assert_eq!(
+            out[1].decor,
+            Some(("sunflower".into(), 105.0, 142.0)),
+            "70 x 94.5 at 1.5"
+        );
+        assert_eq!(out[2].decor, Some(("cherry".into(), 18.0, 20.0)), "35 x 40 at 0.5");
+        for (i, (was, now)) in before.iter().zip(out.iter().map(foot_of)).enumerate() {
+            assert!(
+                (was.0 - now.0).abs() <= 1.0 && (was.1 - now.1).abs() <= 1.0,
+                "{i}: {was:?} -> {now:?}"
+            );
+        }
+        // Set down again at its new size, it is kept where it was left.
+        let (x, y) = out[2].saved.unwrap();
+        place(&mut pets, &mut garden, "cherry", x as i64, y as i64, None);
+        assert_eq!(items(&pets, &garden, Some(&[]))[2].saved, Some((x, y)));
+        let (x, y) = out[0].saved.unwrap();
+        place(&mut pets, &mut garden, "bench", x as i64, y as i64, None);
+        assert_eq!(items(&pets, &garden, Some(&[]))[0].saved, Some((x, y)));
     }
 
     // Everything the yard shows can go out: a flower and a planted tree too, drawn at the yard's size.
@@ -586,7 +670,7 @@ mod tests {
         garden.plants[0].single = true;
         assert_eq!(
             items(&pets, &garden, Some(&[]))[0].decor,
-            Some(("sunflower".into(), 70.0, 105.0))
+            Some(("sunflower".into(), 70.0, 95.0))
         );
         assert_eq!(out[1].decor, Some(("cherry".into(), 35.0, 40.0)));
         garden.trees[0].stage = 2;
@@ -678,8 +762,9 @@ mod tests {
         let bloom = plant_box("sunflower", 0, true, u64::MAX);
         let drawn = (bloom.0, bloom.1, catalog().bloom_foot("sunflower"));
         place(&mut pets, &mut garden, "sun", 300, 500, Some(drawn));
-        let kept = garden.plants[0].desktop_position.unwrap();
-        assert_eq!((kept.x, kept.y), (300, 500), "drawn in bloom: kept as its bloom");
+        let p = &garden.plants[0];
+        let bloomed = plant(p, p.planted + catalog().bloom_after_ms());
+        assert_eq!(bloomed.saved, Some((300.0, 500.0)), "drawn in bloom: kept as its bloom");
     }
 
     // The yard opens a thing's menu before it goes out: the overlay readies the screen it will land on,

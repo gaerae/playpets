@@ -1,16 +1,15 @@
 // The card that shows something new for a few seconds in the lane above the dock: a fish or a bug
 // caught, a flower in bloom, a gift that came. Each says what it is, a detail, and whether it is
-// new in the album; one kept in the album offers its book, and a new one marks Album and Play. A
+// new in the album; a new one marks Album and Play, and Album opens on it (newestFind). A
 // first find pops onto the card, a rare one wears the album's Rare tag in a gold frame, and a fish
 // bigger than any of its kind before wears a record tag (play.css).
 import { OVER_YARD, onPanelToggle } from '../core/controls.js';
+import { closeButton } from '../core/dom.js';
 import { t } from '../core/i18n.js';
-import { icons } from '../core/icons.js';
 import { $, readingTime, recall, remember } from '../core/state.js';
 import { cue } from './sound.js';
 
 let timer, soundTimer;
-let openAlbum = () => {};
 // A dot on Album and on Play in the dock while something new waits there, kept across restarts.
 function syncNew() {
   const waiting = recall('album-new') === '1';
@@ -37,6 +36,18 @@ export function markNew(book) {
   remember('album-new', '1');
   syncNew();
 }
+// The newest find the album holds, as { book, kind }: Album's own button opens on it while its book
+// is still new (album.js openAlbum). The card itself offers no way there; Album's dot already does.
+const NEWEST = 'album-newest';
+/** The newest find kept in the album, `{ book, kind }`, or null. */
+export function newestFind() {
+  try {
+    const newest = JSON.parse(recall(NEWEST) || 'null');
+    return typeof newest?.book === 'string' ? { book: newest.book, kind: newest.kind ?? null } : null;
+  } catch {
+    return null;
+  }
+}
 /** A book was opened: what is new in it has been seen. */
 export function bookSeen(book) {
   const books = newBooks();
@@ -61,13 +72,14 @@ function dismiss() {
  * in the queue; it runs at once, perhaps inside a click or a timer, so it must not throw. `marks`
  * says a find is `rare` (rareKind) or a `record` (the biggest of its kind yet), and `keep` that the
  * detail is what the card is about, so a large window keeps it in view. `added` says new things went
- * into `book` without a single find to show. `kind` names the find, so its card's album link opens
- * on it. */
+ * into `book` without a single find to show. `kind` names the find, so Album opens on it. */
 export function showCard(svg, name, detail, first, book = null, shown = null, marks = {}) {
   // `heard` is set once the card has been on show (reveal).
   const next = { svg, name, detail, first, book, shown, heard: false, marks };
   // Kept in the album now, even if its card waits behind another and gives way.
   if (first && book) markNew(book);
+  if (book && (first || marks.done || marks.added))
+    remember(NEWEST, JSON.stringify({ book, kind: typeof marks.kind === 'string' ? marks.kind : null }));
   if (!$('catch-card').hidden) return wait(next);
   // A card held under a panel lets a newer one show if that one is in view, and goes next after it.
   if (held) {
@@ -152,8 +164,7 @@ function draw(args) {
     name,
     detail,
     first,
-    book,
-    marks: { rare = false, record = false, keep = false, done = false, added = false, kind = null },
+    marks: { rare = false, record = false, keep = false },
   } = args;
   const card = $('catch-card');
   // A new find wears the short New as a paper tag beside its name, its sentence read aloud only;
@@ -172,11 +183,9 @@ function draw(args) {
   // Words the caller keeps (a fish's size, a bug's count, a letter's quote) are what the card is
   // about; they stay in view in a large window (shell.css).
   card.classList.toggle('keep-detail', keep);
-  card.innerHTML = `<div class="catch-specimen">${svg}</div><div class="catch-copy">${title}<small></small>${news}</div><button class="icon-button catch-dismiss" type="button"><span data-icon="close"></span></button>`;
-  const close = card.querySelector('.catch-dismiss');
+  card.innerHTML = `<div class="catch-specimen">${svg}</div><div class="catch-copy">${title}<small></small>${news}</div>`;
   // The card's own click (setupCard) puts it away, Close included.
-  close.setAttribute('aria-label', t('common.close'));
-  icons(card);
+  card.append(closeButton({ quiet: true, className: 'catch-dismiss' }));
   card.querySelector('strong').textContent = name;
   card.querySelector('small').textContent = detail;
   if (first) {
@@ -185,22 +194,6 @@ function draw(args) {
   }
   if (rare) card.querySelector('.catch-rare').textContent = t('catch.rare');
   if (record) card.querySelector('.catch-record').textContent = t('catch.record');
-  // Only something new in the album leads there: a new find, a book just filled, or new things just
-  // `added` to it (Santa's sack). A find met before is news enough on the card; Album's dot keeps the
-  // rest.
-  if (book && (first === true || done || added)) {
-    const link = document.createElement('button');
-    link.type = 'button';
-    link.className = 'catch-album';
-    link.textContent = t('catch.see_album');
-    link.onclick = event => {
-      event.stopPropagation();
-      dismiss();
-      openAlbum(book, kind);
-    };
-    // Before Close, so the card reads: what it is, where it is kept, then Close.
-    card.insertBefore(link, close);
-  }
 }
 function present(args) {
   clearTimeout(timer);
@@ -239,9 +232,8 @@ function expire() {
   if ($('catch-card').matches(':hover, :focus-within')) timer = setTimeout(expire, 1500);
   else dismiss();
 }
-/** A click puts the card away early. Called once, by app.js, with the album's opener. */
-export function setupCard({ openAlbum: open = () => {} } = {}) {
-  openAlbum = open;
+/** A click puts the card away early. Called once, by app.js. */
+export function setupCard() {
   $('catch-card').addEventListener('click', dismiss);
   // A card already on show when a panel opens over it (the chat box, Settings) waits too.
   onPanelToggle(PANELS, stepAside);

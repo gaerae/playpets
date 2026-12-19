@@ -4,11 +4,9 @@
 // with Reset window size, and opens once the window has its usual size; a window made small closes
 // it. Design: docs/design/2026-11-09-a-winter-to-share.md (follow-up 2026-12-01).
 
+import { isCompact } from './dom.js';
 import { t } from './i18n.js';
 import { call, toast } from './state.js';
-
-/** Whether the window is small (window.js `compact`). */
-const smallWindow = () => document.body.classList.contains('compact');
 
 // How long Reset window size waits for the window it asked for; a resize after that is the
 // person's own and opens nothing.
@@ -25,7 +23,7 @@ function stopWaiting() {
 /** In a small window, says `message` with Reset window size, which opens the view with `open` once
  * the window is no longer small. Returns whether the window was small (and nothing opened). */
 export function needsRoom(message, open) {
-  if (!smallWindow()) return false;
+  if (!isCompact()) return false;
   toast(message, {
     action: {
       label: t('win.fit'),
@@ -33,7 +31,7 @@ export function needsRoom(message, open) {
         stopWaiting();
         // window.js listens first and has already marked the page small or not.
         const resized = () => {
-          if (smallWindow()) return;
+          if (isCompact()) return;
           stopWaiting();
           open();
         };
@@ -49,6 +47,6 @@ export function needsRoom(message, open) {
 /** Closes `dialog` when the window becomes small. Called from the dialog's setup, after window.js's. */
 export function closeWhenSmall(dialog) {
   globalThis.window?.addEventListener('resize', () => {
-    if (dialog.open && smallWindow()) dialog.close();
+    if (dialog.open && isCompact()) dialog.close();
   });
 }

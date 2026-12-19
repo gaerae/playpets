@@ -1,6 +1,7 @@
 // Connecting an AI: one dialog for every kind of provider.
 import { confirmAction, keepEdits, showFormError } from '../core/confirm.js';
 import { joinSentences, t } from '../core/i18n.js';
+import { onEscape } from '../core/keys.js';
 import { $, call, data, guard, providerLabel, recall, remember, selected, toast } from '../core/state.js';
 import { cliChoice, focusSignIn, renderSignIn, signedOut, startSignIn } from './cli-login.js';
 
@@ -178,13 +179,15 @@ export function openConnectionDialog(current, onChange = () => {}, { forFriend =
     inline.append($('connection-form'));
     inline.hidden = false;
     for (const id of ['ai-connections', 'ai-add']) if ($(id)) $(id).hidden = true;
-    // With no kind chosen yet the fields wait; the choice of kind comes first.
-    (aiType() ? $('ai-model') : $('connection-form').querySelector('input[name="ai-type"]'))?.focus?.();
+    firstField()?.focus?.();
     return;
   }
   formHome();
   $('connection-dialog').showModal();
+  firstField()?.focus?.();
 }
+// With no kind chosen yet the fields wait; the choice of kind comes first.
+const firstField = () => (aiType() ? $('ai-model') : $('connection-form').querySelector('input[name="ai-type"]'));
 // What the dialog holds, to tell whether anything was typed since it opened.
 const connectionForm = () =>
   [aiType(), ...['ai-model', 'ai-endpoint', 'ai-key'].map(id => $(id).value), $('ai-share-all').checked].join('\n');
@@ -295,14 +298,14 @@ export function setupConnection({ first = () => {} } = {}) {
     if (!dialogSaving) closeConnectionEditor();
   };
   // In place, Esc folds the editor (or, with unsaved typing, says so) before it would close Settings.
-  $('connection-form').addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !inlineHost) return;
+  onEscape(event => {
+    if (!inlineHost) return;
     event.preventDefault();
     event.stopPropagation?.();
     if (dialogSaving) return;
     if (connectionForm() === connectionStart) closeConnectionEditor();
     else showFormError('connection-error', t('dialog.unsaved'));
-  });
+  }, $('connection-form'));
   // A click beside the dialog or Esc does not throw away an address or a key being typed: only
   // Cancel does, and the dialog says so.
   connectionOpened = keepEdits(

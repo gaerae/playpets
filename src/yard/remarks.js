@@ -1,8 +1,8 @@
 // What friends say on their own, without an AI: a word now and then about the hour and the weather,
-// a remark when the weather changes, once on a later day what the sky did last time (memories.js),
-// and (level 5, bond.js) something for the person. The lines are the string tables' (chatter.*,
-// memory.*, bond.dear and its lines for each relationship), chosen by scene.js chatterFor and
-// voice.js lineFor.
+// a remark when the weather changes, once on a later day what the sky did or what happened in the
+// yard last time (memories.js), and (level 5, bond.js) something for the person. The lines are the
+// string tables' (chatter.*, memory.*, bond.dear and its lines for each relationship), chosen by
+// scene.js chatterFor and voice.js lineFor.
 
 import { list } from '../core/i18n.js';
 import { between, pick, shuffle } from '../core/math.js';
@@ -11,7 +11,7 @@ import { data, game, ownsWebview, recall, remember, views } from '../core/state.
 import { stateOf } from '../core/status.js';
 import { cadence } from '../core/ticker.js';
 import { levelOf } from './bond.js';
-import { createMemories } from './memories.js';
+import { createMemories, newsBetween } from './memories.js';
 import { chatterFor } from './scene.js';
 import { bubble } from './views.js';
 import { lineFor } from './voice.js';
@@ -29,6 +29,11 @@ const memories = createMemories({
  * see it (core/seen.js, which knows a minimized window is not seen). */
 export function noteSeen(thing) {
   if (!(globalThis.document && unseen())) memories.saw(thing, Date.now());
+}
+/** The app pushed the state `after` over `before`: what the person did there (a friend who joined, a
+ * new gift, a new find) is something to remember, as the sky is. */
+export function noteNews(before, after) {
+  for (const thing of newsBetween(before, after)) noteSeen(thing);
 }
 // A moment's line on its way (momentRemark): the weather that brought the moment waits for it.
 let pointing = null;
@@ -107,7 +112,7 @@ export function idleChatter(now) {
   const quiet = [...views.values()].filter(v => v.bubble.hidden && !v.drag && stateOf(data, v.pet.id) === 'idle');
   if (!quiet.length) return;
   const v = pick(quiet);
-  // What the sky did last time, once, on a later day.
+  // What the sky did or what happened last time, once, on a later day.
   const memory = memories.toSay(Date.now());
   if (memory) {
     memories.said(Date.now());

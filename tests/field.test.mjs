@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { views } from '../src/core/state.js';
 import {
   decorFloor,
   DEPTH_FAR,
@@ -15,11 +16,13 @@ import {
   geometry,
   measureYard,
   petHeight,
+  standAt,
+  tagOver,
   underDock,
   yardToDecor,
 } from '../src/yard/field.js';
 import { composition } from '../src/yard/layout.js';
-import { clearOfDock, place } from '../src/yard/views.js';
+import { clearAllOfDock, clearOfDock, place } from '../src/yard/views.js';
 import { scene } from '../src/yard/world.js';
 import { worldFor } from '../src/yard/worlds.js';
 import { attic, withAttic } from './support/attic.mjs';
@@ -66,23 +69,21 @@ test('a room keeps its own floor line when its picture is missing', t => {
   assert.equal(fieldTop(), worldFor(attic.id).geometry.fieldTop);
 });
 
-// Gifts have no name tag under them, so they reach down to just above the dock (or nearly to the
-// foot of a small window, where the dock is hidden), while friends keep room for their names.
-test('a friend walks down to its name tag, past where plants keep to; a stroll does not end under the dock', t => {
+// A friend walks down nearly to the yard's foot: its name tag goes over its head there (views.js),
+// so no room is kept under its feet. A stroll still does not end with the friend behind the dock.
+test('a friend walks down nearly to the foot, past where plants keep to; a stroll does not end under the dock', t => {
   yardIn(t);
   const pet = { size: 96 },
     { h, top } = geometry(pet);
-  // Its feet reach the foot of the yard but for the tag that hangs below them.
-  assert.equal(top + h + petHeight(pet), 700 - 28);
+  assert.equal(top + h + petHeight(pet), 700 - 6);
   assert.equal(field().bottom, 700 - 76, 'plants and gifts keep their places');
   dockAt();
   assert.equal(underDock(800, 660, 48), true);
   assert.equal(underDock(570, 660, 48), true, 'half a body beside it is still behind it');
   assert.equal(underDock(500, 660, 48), false);
-  // The name tag hangs under the feet: feet just above the dock left the tag behind it (Miso's at
-  // 820 by 700), so a friend keeps its tag's room above the dock too.
-  assert.equal(underDock(800, 630, 48), true, 'feet just above it leave the tag behind it');
-  assert.equal(underDock(800, 617, 48), false, 'feet a tag above it leave the friend and its name in view');
+  // Only the friend itself counts: a tag that would hang behind the dock goes over its head.
+  assert.equal(underDock(800, 650, 48), true, 'feet below its top edge are behind it');
+  assert.equal(underDock(800, 640, 48), false, 'feet just above it leave the friend in view');
   // Measured once and asked many times, as a stroll's tries are: the box itself reads no layout.
   const box = dockBox();
   globalThis.document.querySelector = () => assert.fail('the dock is not measured again');
@@ -103,7 +104,8 @@ test('the strip of a tool in hand keeps friends and their names clear as the doc
         ? { getBoundingClientRect: () => ({ width: 0 }) }
         : null;
   assert.deepEqual(dockBox(), { left: 400, top: 600, width: 420 });
-  assert.equal(underDock(600, 590, 48), true, 'its name would hang behind the strip');
+  assert.equal(underDock(600, 610, 48), true, 'feet behind the strip');
+  assert.equal(underDock(600, 590, 48), false, 'its name goes over its head, not behind the strip');
 });
 // A small window hides the dock and keeps a corner button; a name tag at the foot went under it.
 test('in a small window the corner button keeps friends and their names clear as the dock does', t => {
@@ -115,7 +117,8 @@ test('in a small window the corner button keeps friends and their names clear as
         ? { getBoundingClientRect: () => ({ left: 956, top: 656, width: 36, height: 36 }) }
         : null;
   assert.deepEqual(dockBox(), { left: 956, top: 656, width: 36 });
-  assert.equal(underDock(960, 640, 48), true);
+  assert.equal(underDock(960, 670, 48), true);
+  assert.equal(underDock(960, 640, 48), false);
   assert.equal(underDock(500, 690, 48), false);
 });
 // The dock floats over the foot at the right (shell.css .yard-dock), in this test's document.
@@ -138,7 +141,7 @@ test('a friend kept or dropped behind the dock is lifted to stand just above it'
   clearOfDock(v);
   const after = footOf(v);
   assert.equal(after.x, before.x, 'it is lifted, not moved aside');
-  assert.ok(Math.abs(after.y - (646 - 28)) < 1e-6, "its feet stand a tag's room above the dock's top edge");
+  assert.ok(Math.abs(after.y - 646) < 1e-6, "its feet stand at the dock's top edge, its tag over its head");
   assert.equal(underDock(after.x, after.y, 48), false);
   const beside = friendAt(0.1, 1);
   place(beside);
@@ -146,8 +149,8 @@ test('a friend kept or dropped behind the dock is lifted to stand just above it'
   assert.equal(beside.y, 1, 'beside the dock it stays where it is');
 });
 // A name tag is often wider than its friend (みそ♥♥♥♥ at 300 by 210 reached 24px under the corner
-// button while Miso stood clear of it): the wider of the two decides.
-test('a friend whose name tag reaches behind the dock is lifted too', t => {
+// button while Miso stood clear of it): the tag goes over the head there, so the friend stays.
+test('a friend whose name tag would reach behind the dock is not lifted for it', t => {
   yardIn(t);
   dockAt();
   const v = { ...friendAt(0, 1), tag: { offsetWidth: 160 } };
@@ -161,7 +164,7 @@ test('a friend whose name tag reaches behind the dock is lifted too', t => {
   assert.ok(Math.abs(before.x - 542) < 1e-6);
   assert.equal(underDock(before.x, before.y, 48), false, 'the friend itself stands clear');
   clearOfDock(v);
-  assert.ok(Math.abs(footOf(v).y - (646 - 28)) < 1e-6, 'its tag hung behind the dock, so it is lifted');
+  assert.deepEqual(footOf(v), before, 'it stands where it was');
 });
 // A friend farther back is drawn smaller about its feet. What goes with it follows the drawing, not
 // its unshrunk box: the tag under its feet, its line and the agent's dot on its head (--depth), and
@@ -213,17 +216,30 @@ test("gifts stand below the friends' field, drawn in front of every friend above
   const f = field(),
     floor = decorFloor();
   assert.equal(f.bottom, 700 - 76);
-  // Just above the dock: 58px from the foot, as a place past 1 on the friends' field.
-  assert.equal(floor, (700 - 58 - f.top) / (f.bottom - f.top));
-  assert.equal(fieldToYard({ x: 0, y: floor }).y, 700 - 58);
+  // Nearly at the foot, 8px from it, as a place past 1 on the friends' field.
+  assert.equal(floor, (700 - 8 - f.top) / (f.bottom - f.top));
+  assert.equal(fieldToYard({ x: 0, y: floor }).y, 700 - 8);
   assert.deepEqual(yardToDecor(14, 700), { x: 0, y: floor }, 'no lower than the floor');
   assert.deepEqual(yardToDecor(14, f.top - 9), { x: 0, y: 0 });
   // The order friends use: 1 at the top of their field, 101 at its foot, more below it.
   assert.equal(depthAt(f.top), 1);
   assert.equal(depthAt(f.bottom), 101);
-  assert.ok(depthAt(700 - 58) > 101);
-  globalThis.document.body.classList.add('compact');
-  assert.ok(decorFloor() > floor, 'a small window hides the dock');
+  assert.ok(depthAt(700 - 8) > 101);
+});
+// Set down, planted or sown, a thing stops above the dock in its column, so it is not put behind
+// it; one kept lower stays where it was (standAt), so nothing moves when a tool's strip comes.
+test('a gift set down in the dock’s column stops above the dock; elsewhere it reaches the foot', t => {
+  yardIn(t);
+  dockAt();
+  dockBox();
+  const f = field(),
+    under = yardToDecor(800, 700),
+    open = yardToDecor(200, 700);
+  assert.ok(Math.abs(fieldToYard(under).y - (646 - 4)) < 1e-6, `${fieldToYard(under).y}`);
+  assert.ok(Math.abs(fieldToYard(open).y - (700 - 8)) < 1e-6);
+  assert.ok(f.bottom < 646);
+  const kept = { x: under.x, y: open.y };
+  assert.ok(Math.abs(standAt(kept).y - (700 - 8)) < 1e-6, 'a place kept lower is not lifted');
 });
 
 // In a window wider than the picture its sides are the picture's edge out of focus
@@ -251,4 +267,65 @@ test('in a window wider than the picture, the field spans the picture, not its b
   yard.getBoundingClientRect = () => ({ width: 1920, height: 1080 });
   measureYard();
   assert.deepEqual([field().left, field().right], [0, 1920], 'a window the picture covers keeps the whole width');
+});
+
+// With no room for its name tag under its feet (the yard's foot, or the dock under it), a friend's
+// tag goes over its head; it comes back under only well clear of that line, so a friend walking
+// along it does not flicker.
+test('a name tag goes over the head where there is no room under the feet, and back only well clear', () => {
+  assert.equal(tagOver(500, 700, null, false), false, 'in the middle of the yard');
+  assert.equal(tagOver(680, 700, null, false), true, 'at the foot');
+  assert.equal(tagOver(673, 700, null, true), true, 'just above the line it stays over');
+  assert.equal(tagOver(665, 700, null, true), false, 'well clear it comes back under');
+  assert.equal(tagOver(673, 700, null, false), true, 'over the line from under');
+  assert.equal(tagOver(630, 700, 646, false), true, 'its tag would hang behind the dock');
+  assert.equal(tagOver(600, 700, 646, false), false, 'a tag above the dock');
+});
+test('a friend at the foot wears its tag over its head, and under it again further up', t => {
+  yardIn(t);
+  globalThis.document.querySelector = () => null;
+  const v = friendAt(0.2, 1);
+  place(v);
+  assert.equal(v.label.dataset.tag, 'over');
+  v.y = 0.5;
+  place(v);
+  assert.equal(v.label.dataset.tag, undefined);
+});
+test('beside the dock a friend wears its tag over its head when the tag would hang behind it', t => {
+  yardIn(t);
+  dockAt();
+  dockBox();
+  const v = friendAt(0.8, 0);
+  v.y = footTarget(v, 800, 636, 0).y;
+  place(v);
+  assert.equal(v.label.dataset.tag, 'over');
+  const beside = friendAt(0.1, 0);
+  beside.y = footTarget(beside, 100, 636, 0).y;
+  place(beside);
+  assert.equal(beside.label.dataset.tag, undefined, 'away from the dock there is room under it');
+});
+
+// A friend standing still under a tool's strip wears its tag over its head; when the strip goes and
+// the lower dock comes back, the tag stands under its feet again.
+test('a tool put away brings a still friend’s tag back under its feet', t => {
+  yardIn(t);
+  let strip = true;
+  globalThis.document.querySelector = selector =>
+    strip && selector === '.discovery-target:not([hidden])'
+      ? { getBoundingClientRect: () => ({ left: 400, top: 600, width: 420, height: 88 }) }
+      : selector === '.yard-dock'
+        ? { getBoundingClientRect: () => ({ left: 600, top: 646, width: 388, height: 42 }) }
+        : null;
+  views.clear();
+  t.after(() => views.clear());
+  const v = friendAt(0.6, 0);
+  v.pet.id = 'pip';
+  views.set('pip', v);
+  v.y = footTarget(v, 500, 590, 0).y;
+  place(v);
+  clearAllOfDock();
+  assert.equal(v.label.dataset.tag, 'over', 'its tag would hang behind the strip');
+  strip = false;
+  clearAllOfDock();
+  assert.equal(v.label.dataset.tag, undefined, 'beside the dock there is room again');
 });

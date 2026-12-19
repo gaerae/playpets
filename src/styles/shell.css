@@ -28,14 +28,16 @@ body {
   padding: 0;
   border: 0;
 }
-/* One switch everywhere: the dock's rows, Settings, the dialogs. */
+/* One switch everywhere: the dock's rows, Settings, the dialogs. Off, its track is the dividers'
+   colour, so an edge mixed from the ink keeps it 3:1 on any paper; on, it is the accent alone. */
 .wander-switch {
   width: 30px;
   height: 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--line);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 60%, transparent);
   position: relative;
-  transition: background 0.18s;
+  transition: background var(--duration-quick);
   flex: none;
 }
 .wander-switch::after {
@@ -48,10 +50,11 @@ body {
   border-radius: 50%;
   background: var(--knob);
   box-shadow: 0 1px 2px var(--ink-20);
-  transition: transform 0.18s;
+  transition: transform var(--duration-quick);
 }
 .wander-toggle input:checked ~ .wander-switch {
   background: var(--accent);
+  box-shadow: none;
 }
 .wander-toggle input:checked ~ .wander-switch::after {
   transform: translateX(12px);
@@ -114,15 +117,10 @@ body {
   display: flex;
   gap: 1px;
   padding: 2px;
-  border: var(--garden-message-border);
-  border-width: 2px;
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--message-shadow);
   transform: translateX(-50%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s;
+  transition: opacity var(--duration-quick);
 }
 body.window-top .window-buttons,
 .window-buttons:has(:focus-visible) {
@@ -134,8 +132,8 @@ body.window-top .window-buttons,
 }
 /* A small bar, not the size of the yard's controls, so a small window keeps its yard. */
 .window-buttons .icon-button {
-  width: 26px;
-  height: 26px;
+  width: var(--icon-button-quiet);
+  height: var(--icon-button-quiet);
 }
 .window-buttons svg {
   width: 14px;
@@ -278,11 +276,6 @@ body.window-top .window-buttons,
   width: max-content;
   max-width: min(420px, calc(100% - 24px));
   padding: 6px;
-  border: var(--garden-message-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  color: var(--ink);
-  box-shadow: var(--message-shadow);
 }
 .startup-notice details {
   flex: 1;
@@ -312,11 +305,6 @@ body.window-top .window-buttons,
 }
 .startup-notice details[open] summary > span:last-child {
   transform: rotate(180deg);
-}
-.startup-notice > .icon-button {
-  width: 44px;
-  height: 44px;
-  flex: none;
 }
 #warning-messages {
   padding: 8px;
@@ -357,15 +345,10 @@ body.window-top .window-buttons,
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 4px 4px 14px;
+  padding: 6px 4px 6px 16px;
   user-select: none;
   -webkit-user-select: none;
   cursor: pointer;
-  border: var(--garden-message-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  color: var(--ink);
-  box-shadow: var(--message-shadow);
   font-size: var(--font-sm);
   line-height: 1.5;
   text-align: center;
@@ -374,47 +357,21 @@ body.window-top .window-buttons,
 .toast > span:has(.toast-action) {
   cursor: default;
 }
-/* One action on a notice, such as Undo: a quiet text button that still reads as pressable. */
-.toast-action {
-  padding: 2px 8px;
-  border: 1px solid var(--message-line);
+/* Undo, the one button a message offers: a paper chip that still reads as pressable. */
+.toast-action:not(.icon-button) {
+  min-height: var(--button-xs);
+  padding: 2px 10px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-control);
-  background: transparent;
-  color: inherit;
+  background: var(--soft);
+  color: var(--ink);
   font: inherit;
+  font-size: var(--font-sm);
   font-weight: 650;
   cursor: pointer;
 }
-.toast-action:hover {
+.toast-action:not(.icon-button):hover {
   background: var(--control-hover);
-}
-.toast-close {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-.toast-close:hover {
-  background: var(--control-hover);
-  color: var(--ink);
-}
-@media (pointer: coarse) {
-  .toast-close {
-    width: 44px;
-    height: 44px;
-  }
-}
-.toast-close svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2px;
 }
 /* A how-to shown in pictures: each gesture over its one word, side by side. */
 .toast-clues {
@@ -480,10 +437,6 @@ body.compact .toast > span {
   gap: 0;
   padding: 3px;
   max-width: calc(100% - 24px);
-  border: var(--dock-bar-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-paper) padding-box;
-  box-shadow: var(--shadow-dock-bar);
 }
 .yard-dock > .update-pill {
   flex: none;
@@ -494,12 +447,12 @@ body.compact .toast > span {
   /* its tint sets it apart, rounded as the dock's other parts are */
   border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--accent) 12%, var(--dock-surface));
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
 }
 .yard-dock > .update-pill:hover {
-  background: color-mix(in srgb, var(--accent) 21%, var(--dock-surface));
+  background: color-mix(in srgb, var(--accent) 16%, var(--dock-surface));
 }
 .yard-dock > .caption-main {
   min-width: 0;
@@ -522,8 +475,8 @@ body.compact .toast > span {
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--ink);
-  font-size: var(--font-sm);
-  font-weight: 600;
+  font-size: var(--font-md);
+  font-weight: 650;
 }
 .yard-controls-toggle svg {
   width: 16px;
@@ -596,23 +549,26 @@ body.compact .toast > span {
 .panel-head > #panel-menu {
   order: -1;
 }
-.dock-panel .dock-section-label {
+/* A group label inside a sheet wears a sprig: the dock's panels, Settings' groups, Invite's shelves. */
+.dock-panel .dock-section-label,
+.shelf-group-head h4 {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.dock-panel .dock-section-label::before {
+.dock-panel .dock-section-label::before,
+.settings-group::before,
+.shelf-group-head h4::before {
   content: "";
   width: 22px;
   height: 14px;
   flex: none;
   background: url("../art/ui/sprig.webp") center / contain no-repeat;
 }
-/* A Close at a panel's or a dialog's corner is the same round wooden button, and so are a small
-   window's two corner buttons (compact.css, dialog.css). One inside a notice or a card, which has a
-   frame of its own, is the bare × (.toast-close, play.css). */
-:is(.corner-close, #compact-launcher, #update-compact) {
-  border: 2px solid var(--garden-rim);
+/* A small window's two corner buttons stand on the scenery, not on paper, so they are round wooden
+   buttons (compact.css); every Close is the bare × of base.css .close-button. */
+:is(#compact-launcher, #update-compact) {
+  border: var(--garden-border);
   border-radius: 50%;
   background: var(--garden-paper-deep);
   color: var(--garden-ink);
@@ -620,20 +576,8 @@ body.compact .toast > span {
     inset 0 1px 0 var(--garden-rim-light),
     0 1px 2px var(--garden-honey-shadow);
 }
-:is(.corner-close, #compact-launcher, #update-compact):hover {
+:is(#compact-launcher, #update-compact):hover {
   background: var(--garden-hover);
-}
-/* One size and one weight of × at every corner; a touch screen still gets its larger target
-   (base.css). The side panel's Close is named so this outranks the size its head gives every other
-   button (panel.css .panel-head .icon-button). */
-:is(.corner-close, #close-panel) {
-  width: 32px;
-  height: 32px;
-}
-:is(.corner-close, #close-panel) svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 2px;
 }
 /* It scrolls up and down only: overflow-y alone leaves the other axis at auto, and Windows then drew
    a second bar under Play's tiles for the painted hand on Album, a few pixels past the edge. */
@@ -738,7 +682,7 @@ body.compact .toast > span {
   min-height: 36px;
   margin: 0 2px;
   padding: 0 14px 0 8px;
-  border: 1.5px solid var(--garden-rim-edge);
+  border: 1px solid var(--garden-rim-edge);
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, var(--garden-honey), var(--garden-honey-deep));
   color: var(--garden-on-honey);
@@ -747,7 +691,7 @@ body.compact .toast > span {
   box-shadow:
     inset 0 1px 0 var(--garden-honey-shine),
     0 2px 4px var(--garden-honey-shadow);
-  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: var(--control-transition);
 }
 /* Play is the dock's main button: the painted icon is larger than the line icons beside it. */
 .yard-play-toggle > [data-icon] {
@@ -772,9 +716,6 @@ body.compact .toast > span {
     0 2px 4px var(--garden-honey-shadow),
     0 0 0 3px color-mix(in srgb, var(--garden-honey) 28%, transparent);
 }
-.yard-play-toggle:active {
-  transform: scale(0.96);
-}
 @media (prefers-reduced-motion: reduce) {
   .yard-play-toggle:is(:hover, :active) {
     transform: none;
@@ -785,6 +726,14 @@ body.compact .toast > span {
   line-height: 1.35;
 }
 /* As wide as its longest choice, so no language leaves a word's last letter on a line of its own. */
+/* The ⋯ at a thing's corner (yard/thing-more.js): the quiet icon button on a paper chip, so it reads
+   on grass and water alike; under the menu it opens. */
+.thing-more {
+  position: fixed;
+  z-index: 39;
+  background: var(--garden-paper);
+  box-shadow: var(--shadow-garden);
+}
 .yard-context-menu {
   position: fixed;
   z-index: 40;
@@ -795,38 +744,72 @@ body.compact .toast > span {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;
-  border: var(--garden-frame-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--shadow-dock);
 }
 .yard-context-menu[hidden] {
   display: none;
 }
-.yard-context-menu > button {
+/* A menu's row, one thing in every menu: the yard's, a friend's and a tree's. The keyboard's row is
+   outlined as well as tinted: the tint alone is 1.2:1 on the paper and beside a chosen row's fill. */
+.yard-context-menu > button,
+.pop-menu [role="menuitem"],
+.tree-menu [role="menuitemradio"] {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
   min-height: 36px;
-  padding: 8px;
-  text-align: left;
-  white-space: nowrap;
-  border-radius: var(--radius-control);
-  background: transparent;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
   color: var(--ink);
+  font: inherit;
   font-size: var(--font-md);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
-.yard-context-menu > button:hover,
-.yard-context-menu > button:focus-visible {
-  background: var(--control-hover);
+/* The yard's menu and a tree's are as wide as their longest choice; a friend's menu is fixed. */
+.yard-context-menu > button,
+.tree-menu [role="menuitemradio"] {
+  white-space: nowrap;
+}
+.yard-context-menu > button:hover:not(:disabled, [aria-checked="true"]),
+.pop-menu [role="menuitem"]:hover:not(:disabled, [aria-checked="true"]),
+.tree-menu [role="menuitemradio"]:hover:not(:disabled, [aria-checked="true"]) {
+  background: var(--garden-hover);
+}
+.yard-context-menu > button:focus-visible,
+.pop-menu [role="menuitem"]:focus-visible,
+.tree-menu [role="menuitemradio"]:focus-visible {
+  background: var(--garden-hover);
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+.yard-context-menu > [role="menuitemradio"][aria-checked="true"],
+.tree-menu [role="menuitemradio"][aria-checked="true"] {
+  background: var(--garden-selected);
+  box-shadow: var(--chosen-ring);
+}
+.yard-context-menu > button:disabled,
+.pop-menu [role="menuitem"]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .yard-context-menu > button,
+  .pop-menu [role="menuitem"],
+  .tree-menu [role="menuitemradio"] {
+    min-height: 44px;
+  }
 }
 .yard-context-menu > [data-context-action="pin"] {
   border-top: 1px solid var(--line);
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
-.yard-context-menu svg {
+.yard-context-menu svg,
+.pop-menu [role="menuitem"] svg {
   width: 16px;
   height: 16px;
   flex: none;
@@ -854,6 +837,7 @@ body.compact .toast > span {
 .catch-card,
 .dress-tray,
 .discovery-target,
+.wish-card,
 .window-buttons,
 .empty-yard {
   --ink: var(--garden-ink);
@@ -873,12 +857,29 @@ body.compact .toast > span {
   --done-mark: var(--garden-check);
   --done-line: var(--garden-check);
 }
-/* A colour is inherited as it was computed, so the surfaces that set none take the paper's ink too. */
+/* Every bar, message and dropdown on the yard (the dock too) wears the one thin wooden rim
+   (base.css --garden-frame-border) in the paper's ink, from this one rule. */
 .yard-dock,
-.dock-panel,
 .yard-context-menu,
+.tree-menu,
+.pop-menu,
+.companion-chips,
+.window-buttons,
+.startup-notice,
+.toast > span,
+.discovery-target,
+.dress-tray,
+.game-banner,
 .catch-card,
-.window-buttons {
+.wish-card {
+  border: var(--garden-frame-border);
+  border-radius: var(--radius-garden);
+  background: var(--garden-frame);
+  box-shadow: var(--message-shadow);
+  color: var(--ink);
+}
+/* A colour is inherited as it was computed, so the surfaces that set none take the paper's ink too. */
+.dock-panel {
   color: var(--ink);
 }
 /* The dock and its panels are pressed, never read: a drag across a name would select it. */
@@ -908,6 +909,7 @@ body.compact .toast > span {
     [data-icon="dash"],
     [data-icon="chat"],
     [data-icon="spark"],
+    [data-icon="snow"],
     [data-icon="monitor"]
   )
   > svg {
@@ -950,6 +952,10 @@ body.compact .toast > span {
 :is(.play-board, .yard-dock, .discovery-tools, .yard-context-menu > :not([data-context-for="yard"]))
   [data-icon="chat"] {
   background-image: url("../art/ui/chat.webp");
+}
+:is(.play-board, .yard-dock, .discovery-tools, .yard-context-menu > :not([data-context-for="yard"]))
+  [data-icon="snow"] {
+  background-image: url("../art/album/decor/sculpted/snowman.webp");
 }
 :is(.play-board, .yard-dock, .discovery-tools, .yard-context-menu > :not([data-context-for="yard"]))
   [data-icon="spark"] {
@@ -1000,12 +1006,13 @@ body.compact .toast > span {
   align-items: center;
   gap: 2px;
   width: max-content;
+  flex-wrap: wrap;
   max-width: calc(100vw - 16px);
   overflow: visible;
   padding: 5px;
-  border-radius: 24px;
+  border-radius: var(--radius-garden);
   transform-origin: var(--notch, 50%) calc(100% + 12px);
-  animation: thing-bar-in 220ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation: thing-bar-in 220ms var(--ease-spring) backwards;
 }
 .yard-context-menu.thing-bar[data-side="below"] {
   transform-origin: var(--notch, 50%) -12px;
@@ -1015,14 +1022,12 @@ body.compact .toast > span {
   width: auto;
   min-height: 40px;
   padding: 6px 12px 6px 8px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
   font-weight: 600;
   animation: thing-choice-in 180ms ease-out backwards;
   animation-delay: calc(var(--order, 0) * 30ms + 60ms);
-}
-.thing-bar > button:active {
-  transform: scale(0.96);
+  transition: var(--control-transition);
 }
 .thing-bar [data-icon] {
   display: grid;
@@ -1040,6 +1045,38 @@ body.compact .toast > span {
   margin-left: 2px;
   color: var(--garden-honey-deep);
 }
+/* The Size row (controls.js showSize): − the word +, the same in a list and on a thing's bar. The
+   word keeps the width of the longest, so the buttons stay put as it changes. */
+.yard-context-menu .context-size {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+}
+.context-size-word {
+  min-width: 6.5em;
+  text-align: center;
+  font-size: var(--font-md);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.context-size .icon-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.context-size .icon-button:disabled:hover {
+  background: none;
+}
+/* On a thing's bar it is a line of its own under the choices, under a thin rule: it adds no width
+   (width 0), so the bar is as wide as its choices, and then spans it (min-width 100%). */
+.thing-bar > .context-size {
+  width: 0;
+  min-width: 100%;
+  justify-content: center;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--garden-line);
+}
 /* A flower's one bloom and its patch are shown as themselves (controls.js showBloomChoice), drawn in
    their own colours; the one it blooms as now is picked out as a selected tab is. */
 .yard-context-menu .context-picture {
@@ -1053,9 +1090,6 @@ body.compact .toast > span {
   width: 28px;
   height: 28px;
   color: inherit;
-}
-.yard-context-menu > [role="menuitemradio"][aria-checked="true"] {
-  background: var(--control-selected);
 }
 /* A list keeps an unticked check's slot so its rows line up; a bar has no column to keep, and the
    slot left a wider gap after Show on desktop than between any other two choices. */
@@ -1122,7 +1156,7 @@ body.compact .toast > span {
   );
   color: var(--ink);
   font-size: var(--font-md);
-  font-weight: 750;
+  font-weight: 800;
   white-space: nowrap;
 }
 .thing-bar[data-side="below"] > .thing-plate:not([hidden]) {
@@ -1191,7 +1225,7 @@ body.compact .toast > span {
    opened. Reduced motion shows it still (base.css). */
 .dock-panel:not([hidden]) {
   transform-origin: 85% 100%;
-  animation: dock-panel-in 220ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation: dock-panel-in 220ms var(--ease-spring) backwards;
 }
 @keyframes dock-panel-in {
   from {

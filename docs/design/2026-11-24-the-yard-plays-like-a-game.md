@@ -332,3 +332,12 @@ A small loop that comes back every day: a friend wishes for one thing the yard c
 - **Back when wanted.** Like the name tag, it shows under the pointer or the keyboard and while its card is open: one hiding rule in `friends.css`, so the tag still hides while its friend speaks or plays.
 - **Back by itself.** `wakeWish('fish')` when a friend starts fishing (`catch.js`); `lookAgain` once a minute when the wished kind is among `wishChoices` again after a minute without it, and once when `stillPossible` holds now but not `LAST_CALL_MS` (30 min) later, within the same day.
 - **Hide for today.** The card's **Hide for today** calls `hideWish` (`pets/wish.rs hide_wish`): the wish stays open and is still granted, the tag stays off for its day, kept across a restart (`hidden`, saved only when true).
+
+## Follow-up: one Close (2026-12-19)
+
+- **Asked for:** the round disc at a panel's corner looked out of place, and a Close should be one component everywhere.
+- **One component.** `base.css .close-button`: a bare × in the surface's own ink, 32px with an 18px × at one stroke weight, and a soft round tint under the pointer. It replaces the round wooden disc (`.corner-close`) at the 11 panel and dialog corners.
+- **Quiet size.** `.close-button.quiet` is a message's Close (a notice, a find card, the tool strip, the startup notice): 24px with a 14px ×, faint until the pointer or the focus is on its message.
+- **Touch.** Under `pointer: coarse` every Close is 44px and at full strength.
+- **Kept.** A small window's two corner buttons stand on the scenery, not on paper, and keep the wooden disc.
+- **Album.** Its Close stands on the wooden cover, which stays wood in the dark theme, so the cover's corner keeps a dark ink (`--album-cover-ink`, 3:1 or more).

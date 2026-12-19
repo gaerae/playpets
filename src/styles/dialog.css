@@ -52,7 +52,7 @@ dialog select {
 }
 dialog small {
   display: block;
-  font-size: var(--font-xs);
+  font-size: var(--font-sm);
   color: var(--muted);
   margin-top: 7px;
 }
@@ -115,7 +115,7 @@ dialog .tiny {
   text-align: right;
   color: var(--ink);
   font-weight: 650;
-  font-size: var(--font-xs);
+  font-size: var(--font-sm);
 }
 input[type="range"] {
   flex: 1;
@@ -196,9 +196,6 @@ input[type="range"] {
 }
 .relation-card small {
   font-size: var(--font-sm);
-}
-.relation-card:hover {
-  border-color: var(--line-strong);
 }
 #pet-dialog .size-row {
   margin: 0;
@@ -353,6 +350,7 @@ input[type="range"] {
 }
 .update-compact {
   display: none;
+  transition: var(--control-transition);
 }
 body.compact .update-compact {
   position: fixed;
@@ -366,7 +364,6 @@ body.compact .update-compact {
   height: 32px;
   min-height: 32px;
   padding: 6px;
-  transition: opacity 0.2s;
 }
 .update-compact::after {
   content: "";
@@ -423,6 +420,8 @@ body.compact .update-compact {
   --album-ground: #e6efd9;
   --album-ground-hi: #f4f8ec;
   --album-wood: #f3e6d2;
+  /* the wooden cover's own ink, dark in either theme, as the cover stays wood (3:1 or more) */
+  --album-cover-ink: #3d2b1c;
   --album-wood-hi: #fbf5ec;
   /* A card's number, on the ground of its drawing: quieter than the ink, readable on every book's. */
   --album-number: #6b5038;
@@ -509,15 +508,11 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 }
 /* Close is on the wooden cover at the end of the ribbons, off the pages (album.js openAlbum puts
    the focus on the book's tab, not on it). */
-/* On the wooden cover the rim is the cover's own colour, so Close takes the Play button's darker
-   edge to stay a button in either theme. */
-#close-album {
-  border-color: var(--garden-rim-edge);
-}
 .album-heading-actions {
   grid-area: close;
   align-self: center;
   padding: 0 4px 0 2px;
+  color: var(--album-cover-ink);
 }
 .album-dialog > :not(.album-right) {
   flex-shrink: 0;
@@ -622,7 +617,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   padding: 2px 10px;
   border: 2px solid var(--accent);
   border-radius: var(--radius-control);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: var(--font-sm);
   font-weight: 700;
   rotate: -4deg;
@@ -677,7 +672,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 /* A place as the place picker shows it, in a round frame like the times of day. */
 .album-clues .clue > i.clue-place {
   box-sizing: border-box;
-  border: 1.5px solid var(--garden-rim);
+  border: var(--garden-border);
   border-radius: 50%;
   background-size: cover;
 }
@@ -792,7 +787,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   color: var(--ink);
   text-align: center;
   cursor: pointer;
-  transition: transform 140ms ease-out;
+  transition: transform var(--duration-quick) ease-out;
 }
 /* Each ribbon wears its book's painted picture (art/ui/book-*.webp) and its own colour. */
 .album-tabs button::before {
@@ -1133,12 +1128,11 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   width: 15px;
   height: 15px;
 }
-/* In the yard, or on the desktop: the button is filled in, in both themes. */
+/* In the yard, or on the desktop: the button is chosen, as everything chosen is. */
 .album-toggle[aria-pressed="true"],
 .album-to-desktop[aria-pressed="true"] {
-  border-color: var(--rare-gold-ink);
-  background: var(--rare-gold-ink);
-  color: var(--album-paper);
+  background: var(--control-selected);
+  box-shadow: var(--chosen-ring);
 }
 /* Fewer and more around how many are out, within what the album found. */
 .album-step {
@@ -1629,7 +1623,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 30px;
+  min-height: 28px;
   padding: 4px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
@@ -1640,10 +1634,11 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 .decorating-kind:hover {
   background: var(--control-hover);
 }
+/* Chosen as every filter chip is (invite.css .kind-filter). */
 .decorating-kind[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--panel-surface);
+  background: var(--control-selected);
+  border-color: var(--green-ink);
+  color: var(--ink);
 }
 .decorating-kind .swatch {
   width: 11px;
@@ -1653,7 +1648,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
 .ornament-chip::before {
   border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, var(--c1), var(--c) 55%, var(--c2));
-  box-shadow: inset 0 0 0 1px #d9b25e;
+  box-shadow: inset 0 0 0 1px var(--gold);
 }
 .decorating-tray {
   display: grid;
@@ -1672,7 +1667,7 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   min-width: 0;
   padding: 6px 4px 5px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--field-surface);
   font-size: var(--font-xs);
 }
@@ -1685,13 +1680,12 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   width: 8px;
   height: 8px;
 }
-.ornament-chip:hover:not(:disabled) {
+.ornament-chip:hover:not(:disabled, [aria-pressed="true"]) {
   background: var(--control-hover);
 }
 .ornament-chip[aria-pressed="true"] {
-  border-color: var(--gold);
-  background: var(--amber-soft);
-  box-shadow: 0 0 0 1px var(--gold);
+  background: var(--control-selected);
+  box-shadow: var(--chosen-ring);
 }
 .ornament-chip:disabled {
   opacity: 0.4;
@@ -1803,13 +1797,6 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
   gap: 10px;
 }
 @media (prefers-color-scheme: dark) {
-  :is(#pet-dialog, #import-dialog, #connection-dialog) .button.secondary:hover,
-  :is(#pet-dialog, #import-dialog, #connection-dialog) .button.chip:hover {
-    background: var(--soft);
-  }
-  .relation-card:hover {
-    border-color: var(--green-line);
-  }
   .album-dialog {
     --album-paper: var(--garden-paper);
     --album-page: #332a21;
@@ -1922,8 +1909,11 @@ dialog:not(#confirm-dialog) .dialog-heading h2:not(:empty)::after {
     font-size: var(--font-sm);
     white-space: nowrap;
   }
-  /* One row of actions so the fields keep the room: the destructive one keeps only its icon (its
-     name stays in the title and for screen readers). */
+}
+/* The narrowest windows keep the actions on one row: the destructive one keeps only its icon (its
+   name stays in the title and for screen readers). Wider, its word stays: a red door alone reads as
+   "leave this screen" beside Close and Cancel. */
+@media (max-width: 400px) {
   .dialog-form > .dialog-actions .push-left > span:not([data-icon]) {
     display: none;
   }

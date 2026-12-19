@@ -61,7 +61,8 @@ test('the dock and its panels are pressed, never selected', async () => {
   const css = await styles(),
     html = await readFile('src/index.html', 'utf8');
   for (const selector of ['.yard-dock', '.dock-panel']) {
-    const rules = [...css.matchAll(/(?:^|\})([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) =>
+    // The `}` before a rule is looked behind, not taken, so a rule right after a match is still read.
+    const rules = [...css.matchAll(/(?<=^|\})([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) =>
       sel.split(',').some(s => s.trim() === selector),
     );
     assert.ok(
@@ -80,11 +81,11 @@ test('the dock and its panels are pressed, never selected', async () => {
 test('panels, controls and cards share restrained corner tokens while switches stay round', async () => {
   const css = await styles();
   for (const token of ['panel', 'control', 'card']) assert.match(css, new RegExp(`--radius-${token}:\\d+px`));
-  for (const selector of ['\\.asset-card', '\\.appearance-picker \\.appearance-card', '\\.album-card'])
+  // A look card is a choice card, whose corner is the cards' (readable-controls.test.mjs).
+  for (const selector of ['\\.asset-card', '\\.choice-card', '\\.album-card'])
     assert.match(css, new RegExp(`${selector}\\{[^}]*border-radius:var\\(--radius-card\\)`));
   // Round: a corner at least half the switch's height.
-  const [, height, radius] = css.match(/\.wander-switch\{[^}]*height:(\d+)px;[^}]*border-radius:(\d+)px/) || [];
-  assert.ok(+radius * 2 >= +height, `${radius}px corners on a ${height}px switch`);
+  assert.match(css, /\.wander-switch\{[^}]*border-radius:var\(--radius-pill\)/);
 });
 
 test('the AI kind, relation and appearance cards are one choice card, chosen and focused alike', async () => {
@@ -104,23 +105,23 @@ test('the AI kind, relation and appearance cards are one choice card, chosen and
 
 test('icon actions share the desktop control shape and a compact target', async () => {
   const css = await styles();
-  const rule = css.match(/\.menu-anchor>\.icon-button[^{]*\{([^}]*)\}/);
-  assert.ok(rule, "the friend panel's menu button has its own rule");
-  assert.match(rule[1], /border-radius:var\(--radius-control\)/);
-  assert.match(rule[1], /width:36px;height:36px/);
+  // The friend panel's ⋯ is an icon button at the one size, as the Close beside it.
+  assert.doesNotMatch(css, /\.menu-anchor>\.icon-button(?:,[^{]*)?\{[^}]*width/);
+  assert.match(css, /(?:^|\})\.icon-button,\.close-button\{[^}]*border-radius:var\(--radius-control\)/);
 });
 
 test("an icon button keeps none of the engine's button padding and never shrinks, so its icon sits in the middle of a round one", async () => {
   // WebKit and Chromium pad a button unevenly (1px 6px, more below in WebKit): a 20px icon in a 32px
   // round Close with a 2px rim overflowed its 16px and sat 2px right, and half a pixel high in WebKit.
   const css = await styles();
-  const rule = css.match(/(?:^|[{}; ])\.icon-button\{([^}]*)\}/);
+  const rule = css.match(/(?:^|[{}; ])\.icon-button,\.close-button\{([^}]*)\}/);
   assert.ok(rule, 'icon buttons have a base rule');
   assert.match(rule[1], /(?:^|;)padding:0(?:;|$)/);
   // With no padding to hold it, a row short of room would squeeze a round Close into an oval.
   assert.match(rule[1], /(?:^|;)flex:none(?:;|$)/);
   for (const [, selector, body] of css.matchAll(/([^{}]*\.icon-button[^{}]*)\{([^}]*)\}/g))
-    assert.doesNotMatch(body, /(?:^|;)padding(?:-\w+)?:(?!0(?:;|$))/, `${selector.trim()} pads an icon button`);
+    if (!selector.includes(':not(.icon-button)'))
+      assert.doesNotMatch(body, /(?:^|;)padding(?:-\w+)?:(?!0(?:;|$))/, `${selector.trim()} pads an icon button`);
 });
 
 test('select boxes are fully custom-styled so every engine renders them identically', async () => {
@@ -197,7 +198,7 @@ test('one yard fills the freely resized window without mode-specific scene rules
   assert.match(css, /\.yard\{[^}]*flex:1;[^}]*height:auto;[^}]*min-height:0/);
 });
 
-test('a small window shows a find in one line: its name and a short New, without Close or the album', async () => {
+test('a small window shows a find in one line: its name and a short New, without Close', async () => {
   const css = await styles();
   // The short New is a paper tag beside the name at every size (card.js), the sentence read aloud.
   assert.match(css, /(?:^|})\.catch-card:is\(\.catch-new-short,\.catch-rare,\.catch-record\)\{display:inline-flex;/);
@@ -205,8 +206,6 @@ test('a small window shows a find in one line: its name and a short New, without
   assert.match(css, /body\.compact \.catch-copy:has\(\.catch-new-short\)\.catch-new\{display:none;/);
   assert.match(css, /body\.compact \.catch-card \.catch-new-short\{display:block;/);
   assert.match(css, /body\.compact \.catch-dismiss\{display:none;/);
-  // A small window has no room for the album's pages, so the card offers none.
-  assert.match(css, /body\.compact \.catch-album\{display:none;/);
   // A stamp is the album page's alone: the card has no tag for it.
   assert.doesNotMatch(css, /catch-stamp/);
 });
@@ -387,50 +386,156 @@ test("Play is the dock's honey button at the dock's height", async () => {
   assert.doesNotMatch(play, /margin:-/, 'not over the rim');
 });
 
-// A Close at a panel's corner is a round wooden button, one size with one weight of × everywhere:
-// they were 32px and 36px with a 14px to 20px ×, so the same button looked heavy in one place and
-// faint in the next.
-test('every round wooden Close is one size with one weight of ×', async () => {
+// A Close was two designs: a round wooden disc at a panel's or a dialog's corner, and a bare × on a
+// message. Beside the panel head's bare back and expand buttons the disc read as a different thing.
+// Every Close is one component now (base.css .close-button): a bare × in its surface's ink, one size
+// and weight, a soft round tint under the pointer. A message's is the quiet one, smaller and faint.
+const CORNER_CLOSES = [
+  'scene-close',
+  'close-controls',
+  'close-play',
+  'close-panel',
+  'close-album',
+  'close-pet-dialog',
+  'close-import',
+  'close-dialog',
+  'close-decorating',
+  'letter-close',
+  'confirm-close',
+];
+test('every Close is one component: a bare × at one size', async () => {
   const [css, html] = await Promise.all([styles(), readFile('src/index.html', 'utf8')]);
-  // Each corner Close says so by its class, the side panel's and every dialog's included.
-  for (const id of [
-    'scene-close',
-    'close-controls',
-    'close-play',
-    'close-panel',
-    'close-album',
-    'discovery-cancel',
-    'close-pet-dialog',
-    'close-import',
-    'close-dialog',
-    'close-decorating',
-    'letter-close',
-    'confirm-close',
+  for (const id of CORNER_CLOSES) {
+    const tag = html.match(new RegExp(`<button[^>]*id="${id}"[^>]*>`))?.[0] || '';
+    assert.match(tag, /class="close-button"/, id);
+  }
+  for (const id of ['discovery-cancel', 'dismiss-warnings']) {
+    const tag = html.match(new RegExp(`<button[^>]*id="${id}"[^>]*>`))?.[0] || '';
+    assert.match(tag, /class="close-button quiet"/, id);
+  }
+  assert.doesNotMatch(html + css, /corner-close/, 'no second design of Close is left');
+  const rule = css.match(/(?:^|\})\.icon-button,\.close-button\{([^}]*)\}/)?.[1] || '';
+  for (const part of [
+    /width:var\(--icon-button\)/,
+    /height:var\(--icon-button\)/,
+    /border:0/,
+    /border-radius:var\(--radius-control\)/,
+    /background:transparent/,
+    /color:inherit/,
   ])
-    assert.match(html, new RegExp(`<button[^>]*id="${id}"[^>]*class="[^"]*\\bcorner-close\\b`), id);
-  const closes = ':is(.corner-close,#close-panel)';
-  const at = css.indexOf(`${closes}{`);
-  assert.ok(at >= 0, 'one rule sizes every corner Close');
-  assert.match(css.slice(at), /^[^{]*\{width:32px;height:32px;?\}/);
-  assert.ok(css.includes(`${closes}svg{width:18px;height:18px;stroke-width:2px`), 'and its ×');
+    assert.match(rule, part);
+  assert.match(
+    css,
+    /\.icon-button:hover,\.close-button:hover\{background:color-mix\(in srgb,currentColor 12%,transparent\);?\}/,
+  );
+  assert.match(css, /\.close-button \[data-icon\] svg\{width:18px;height:18px;stroke-width:2px;?\}/);
+  // No surface sizes or paints its own Close.
+  for (const own of [/#close-panel\{/, /#close-album\{/, /\.panel-head \.icon-button:not\(#close-panel\)/])
+    assert.doesNotMatch(css, own);
   for (const size of [/\.dock-panel-head \.icon-button\{width:/, /\.discovery-target-heading \.icon-button\{width:/])
-    assert.doesNotMatch(css, size, 'no corner sets a size of its own');
-  assert.doesNotMatch(css, /\.album-dialog \.dialog-heading \.icon-button\{/);
-  assert.doesNotMatch(css, /\.dialog-form>\.dialog-heading \.icon-button\{/);
+    assert.doesNotMatch(css, size);
+  // A small window's two corner buttons stand on the scenery, not on paper, and keep their wooden disc.
+  assert.match(css, /(?:^|\}):is\(#compact-launcher,#update-compact\)\{border:var\(--garden-border\)/);
 });
 
-// A notice or a card already has its own frame, so a ring round its × was a third outline beside
-// Undo's; its Close is the bare ×, with the round hover every icon button has.
-test('a Close inside a notice or a card is a bare ×, not another ring', async () => {
+// A message's Close is the component's quiet size, made by code too for a notice line and a find card.
+test("a message's Close is the component's quiet one, from the page and from code", async () => {
+  const [card, state] = await Promise.all([
+    readFile('src/yard/card.js', 'utf8'),
+    readFile('src/core/state.js', 'utf8'),
+  ]);
+  assert.match(card, /closeButton\(\{ quiet: true, className: 'catch-dismiss' \}\)/);
+  assert.match(state, /closeButton\(\{ quiet: true, className: 'toast-close' \}\)/);
+});
+
+// Every wooden frame is one thin rim (docs/standards/buttons.md, Edges): a message on the yard, the
+// dock, the first-run steps, Play, a panel and a dialog alike. The 6px frame of a panel read heavy
+// beside the 2px of the messages next to it.
+test('every framed surface wears the same thin wooden rim', async () => {
   const css = await styles();
-  const wooden = css.match(/:is\(\.corner-close[^)]*\)\{border:2px solid var\(--garden-rim\)/);
-  assert.ok(wooden, 'the wooden rule is still there');
-  assert.doesNotMatch(wooden[0], /toast-close|catch-dismiss/);
-  const toast = css.match(/(?:^|\})\.toast-close\{([^}]*)\}/)[1];
-  assert.match(toast, /border:0/);
-  assert.match(toast, /border-radius:50%/);
-  assert.match(toast, /background:transparent/);
-  assert.match(css, /\.catch-dismiss\{[^}]*border-radius:50%/);
+  assert.match(css, /--garden-rim-width:2px/);
+  assert.doesNotMatch(css, /--garden-message-border/, 'no second width for messages');
+  // A scrollbar's thumb keeps its clear inset, which is no frame.
+  const thick = [...css.matchAll(/([^{}]+)\{[^{}]*border(?:-width)?:[3-9]px solid transparent/g)].filter(
+    ([, selector]) => !selector.includes('scrollbar'),
+  );
+  assert.deepEqual(
+    thick.map(([, selector]) => selector.trim()),
+    [],
+  );
+});
+
+// Every message wears that frame from one rule, so a new message joins the list instead of copying
+// five lines, and no message can drift from the others.
+test('every message and dropdown on the yard takes its frame from one rule', async () => {
+  const css = await styles();
+  const messages = [
+    '.yard-dock',
+    '.yard-context-menu',
+    '.tree-menu',
+    '.pop-menu',
+    '.companion-chips',
+    '.window-buttons',
+    '.startup-notice',
+    '.toast>span',
+    '.discovery-target',
+    '.dress-tray',
+    '.game-banner',
+    '.catch-card',
+    '.wish-card',
+  ];
+  const frame = css.match(
+    /(?:^|\})([^{}]*)\{border:var\(--garden-frame-border\);border-radius:var\(--radius-garden\);background:var\(--garden-frame\);box-shadow:var\(--message-shadow\);color:var\(--ink\);?\}/,
+  );
+  assert.ok(frame, 'one rule holds the frame');
+  assert.deepEqual(frame[1].split(',').sort(), [...messages].sort());
+});
+
+// A message's × is a bare mark in its own line, as the tool strip's always was: no ring, no disc at a
+// corner. It stays quiet until the pointer is on its message, as a plain notice and a card also close
+// on a press anywhere and go by themselves. On a touch screen it is full strength at the touch size.
+test("every message's Close is a quiet bare × in its line", async () => {
+  const css = await styles();
+  const quiet = css.match(/(?:^|\})\.icon-button\.quiet,\.close-button\.quiet\{([^}]*)\}/)?.[1];
+  assert.ok(quiet, 'one rule for every message');
+  for (const part of [/width:var\(--icon-button-quiet\)/, /height:var\(--icon-button-quiet\)/, /opacity:0\.6/])
+    assert.match(quiet, part);
+  assert.doesNotMatch(quiet, /position:absolute|pointer-events/, 'a quiet × still takes a press');
+  assert.match(
+    css,
+    /:is\(\.icon-button,\.close-button\)\.quiet \[data-icon\] svg\{width:14px;height:14px;stroke-width:2\.2px;?\}/,
+  );
+  assert.match(css, /:is\(:hover,:focus-within\)>:is\(\.icon-button,\.close-button\)\.quiet\{opacity:1;?\}/);
+  assert.doesNotMatch(
+    css,
+    /\.toast-close,\.catch-dismiss|\.startup-notice>\.icon-button\{/,
+    'no list of messages styles its ×',
+  );
+  // The × sits at the line's end, where the padding would be.
+  assert.match(css.match(/(?:^|\})\.toast>span\{([^}]*)\}/)[1], /padding:6px 4px 6px 16px/);
+  assert.match(css.match(/(?:^|\})\.catch-card\{([^}]*)\}/)[1], /padding:10px 6px 10px 12px/);
+});
+
+// Undo is the one button a message offers: a quiet paper chip. A find card offers none (Album's dot
+// leads to the album, card.js newestFind), so no rule styles one.
+test("a message's one button is Undo's paper chip, and a card has none", async () => {
+  const css = await styles();
+  // Undo is an icon button like a Close (buttons.test.mjs); the words of another act are the chip.
+  const chip = css.match(/(?:^|\})\.toast-action:not\(\.icon-button\)\{([^}]*)\}/)[1];
+  assert.match(chip, /background:var\(--soft\)/);
+  // A long one (Reset window size in Japanese, in a 300 px window) wraps inside the chip instead of
+  // running past it.
+  assert.doesNotMatch(chip, /white-space:nowrap|flex:none/);
+  assert.doesNotMatch(css, /catch-album/);
+});
+
+// The wish card is a message on the yard too: it takes the paper's brown ink and buttons, not the
+// page's blue-green (its Talk button was the only blue-green fill on the yard).
+test('the wish card wears the paper ink as every other message does', async () => {
+  const css = await styles();
+  const scope = css.match(/([^{}]*\.window-buttons,\.empty-yard)\{([^}]*)\}/);
+  assert.match(scope[1], /\.wish-card,/);
+  assert.match(scope[2], /--ink:var\(--garden-ink\)/);
 });
 
 // "New" was five dots of three sizes, one with no edge, so on honey or in dark mode it was hard to
@@ -481,15 +586,13 @@ test("an album tab's new dot sits inside the tab", async () => {
   assert.match(await styles(), /\.album-tabs button\.has-new::after\{[^}]*top:6px;right:8px;/);
 });
 
-// On the album's wooden cover the rim was the cover's own colour, so in dark mode the Close was a
-// disc with no edge; it takes the darker edge the Play button has.
-test("the album's Close keeps an edge on the wooden cover", async () => {
-  assert.match(await styles(), /(?:^|\})#close-album\{border-color:var\(--garden-rim-edge\);?\}/);
-});
-
-// A notice's bare × grows to the touch size every other icon button has.
+// On a touch screen a message's × is at full strength and the touch size every other icon button has.
 test("a notice's Close is large enough to touch", async () => {
-  assert.match(await styles(), /@media ?\(pointer:coarse\)\{\.toast-close\{width:44px;height:44px;?\}/);
+  const css = await styles();
+  assert.match(
+    css,
+    /@media ?\(pointer:coarse\)\{\.close-button\{width:44px;height:44px;?\}:is\(\.icon-button,\.close-button\)\.quiet\{width:44px;height:44px;opacity:1;?\}/,
+  );
 });
 
 // Cancel, a word with no padding beside Save, was 23px wide to aim at in every dialog.
@@ -622,7 +725,12 @@ test('a small window shows the four starters in one row of small pictures', asyn
 test('a Play name stays whole on one line in a small window', async () => {
   const css = await styles();
   assert.match(css, /body\.compact \.play-actions\{display:flex;flex-wrap:wrap;justify-content:center;gap:2px/);
-  assert.match(css, /body\.compact \.play-action\{[^}]*flex:0 0 calc\(\(100% - 4px\)\/ 3\)/);
+  // As many tiles a row as the group's balancing (core/tile-rows.js) sets, three before it runs.
+  assert.match(
+    css,
+    /body\.compact \.play-action\{[^}]*flex:0 0 calc\(\(100% -\(var\(--tile-cols,3\)- 1\)\* 2px\)\/ var\(--tile-cols,3\)\)/,
+  );
+  assert.match(css, /body\.compact \.play-actions\.measuring \.play-action\{flex:none;width:max-content;?\}/);
   assert.match(css, /body\.compact \.play-board \.dock-section \+ \.dock-section\{border-top:1px solid var\(--line\)/);
   const tile = css.match(/(?:^|\})body\.compact \.play-action\{([^}]*)\}/)?.[1] || '';
   assert.doesNotMatch(tile, /white-space:normal|overflow-wrap:anywhere|word-break|flex-direction:row/);
@@ -634,10 +742,8 @@ test('a Play name stays whole on one line in a small window', async () => {
   assert.doesNotMatch(css, /body\.compact \.play-action>\.tool-count\{[^}]*position:static/);
   const narrow = [...css.matchAll(/@media\(max-width:400px\)\{((?:[^{}]*\{[^}]*\})*)\}/g)].map(m => m[1]).join('');
   assert.match(narrow, /body\.compact \.play-action\{[^}]*font-size:var\(--font-xs\)/);
-  // Find's four tools (Dig, Fish, Catch a bug, the album) share one row where a tile is still over
-  // 100px, so Catch a bug added no row and the panel keeps under two thirds of 460 by 320.
-  const wide = [...css.matchAll(/@media\(min-width:400px\)\{((?:[^{}]*\{[^}]*\})*)\}/g)].map(m => m[1]).join('');
-  assert.match(wide, /body\.compact #play-actions>\.play-action\{flex-basis:calc\(\(100% - 6px\)\/ 4\)/);
+  // Find's four tools no longer need a width of their own to share one row: the balancing sees they fit.
+  assert.doesNotMatch(css, /#play-actions>\.play-action\{flex-basis/);
 });
 
 // At 300 by 210 the next-steps card began 112px down, ran past the bottom and went under the corner
@@ -649,7 +755,7 @@ test('the next steps stay clear of the corner button in a small window, and Hide
   assert.match(aside, /top:8px/);
   assert.match(aside, /max-height:calc\(100% - 60px\)/);
   assert.match(aside, /overflow-y:auto/);
-  assert.match(css, /\.empty-yard \.tiny-dismiss\{[^}]*min-height:24px/);
+  assert.match(css, /\.empty-yard \.tiny-dismiss\{[^}]*min-height:28px/);
 });
 
 // On the desktop a long line showed half of its fourth line under the ellipsis: a clamped box clips
@@ -1004,6 +1110,7 @@ test('no custom property is defined from itself', async () => {
 const SET_FROM_CODE = {
   '--notch': 'src/core/controls.js',
   '--order': 'src/core/controls.js',
+  '--tile-cols': 'src/core/tile-rows.js',
   '--dig-scale': 'src/yard/work.js',
   '--dig-duration': 'src/yard/work.js',
   '--dig-contact': 'src/yard/work.js',
@@ -1109,7 +1216,7 @@ test('a name tag marks its agents with a small icon and names them in the toolti
   const [css, views] = await Promise.all([styles(), readFile('src/yard/views.js', 'utf8')]);
   assert.match(css, /\.pet-tag small svg\{width:12px;height:12px;?\}/);
   assert.doesNotMatch(css, /\.pet-tag:has\(small:not\(\[hidden\]\)\)/);
-  assert.match(views, /agents\.innerHTML = '<span data-icon="plug"><\/span>'/);
+  assert.match(views, /agents\.append\(icon\('plug'\)\)/);
   assert.match(views, /put\(v\.agents, 'title', t\('friend\.agent_chip', \{ agents: joinList\(agents\) \}\)\)/);
   assert.doesNotMatch(views, /put\(v\.agents, 'textContent'/);
 });
@@ -1637,8 +1744,9 @@ test('a news card in a large window shows its picture and name, its sentence on 
 test('the tool in hand wears a rim a hovered one never has', async () => {
   const css = await styles();
   const pressed = css.match(/\.discovery-target \[aria-pressed="true"\]\{([^}]*)\}/)?.[1] || '';
-  assert.match(pressed, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
-  assert.match(pressed, /font-weight:750/);
+  assert.match(pressed, /box-shadow:var\(--chosen-ring\)/);
+  // The ring says it; the words keep their weight, as every chosen thing's do.
+  assert.doesNotMatch(pressed, /font-weight/);
   assert.doesNotMatch(css.match(/\.discovery-tool:hover\{([^}]*)\}/)?.[1] || '', /box-shadow/);
   assert.doesNotMatch(css, /\.discovery-target \[aria-pressed="true"\] \.tool-count/);
 });
@@ -1665,7 +1773,7 @@ test("the yard's menu is as wide as its longest choice, and the AI cards break J
   assert.match(menu, /width:max-content/);
   assert.match(menu, /min-width:\d+px/);
   assert.match(menu, /max-width:calc\(100vw - 16px\)/);
-  assert.match(css, /\.yard-context-menu>button\{[^}]*white-space:nowrap/);
+  assert.match(css, /\.yard-context-menu>button,\.tree-menu \[role="menuitemradio"\]\{white-space:nowrap;?\}/);
   assert.match(css, /:lang\(ja\) ?\.choice-card strong\{word-break:keep-all;overflow-wrap:anywhere;?\}/);
 });
 
@@ -1697,8 +1805,9 @@ test('Place & atmosphere fits four places and shows the atmosphere as pictures',
   ])
     assert.match(css, new RegExp(`url\\("\\.\\./art/ui/${art}\\.webp"\\)`), art);
   const chosen = css.match(/\.atmosphere-segments input:checked \+ span\{([^}]*)\}/)?.[1] || '';
-  assert.match(chosen, /background:var\(--garden-selected\)/);
-  assert.match(chosen, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
+  // Inside the dock panel --control-selected is the garden's (shell.css, the yard's surfaces).
+  assert.match(chosen, /background:var\(--control-selected\)/);
+  assert.match(chosen, /box-shadow:var\(--chosen-ring\)/);
   assert.match(css, /body:not\(\.compact\)\.atmosphere-choice\{[^}]*padding-left:/, 'the name beside its row');
 });
 
@@ -1720,19 +1829,19 @@ test('the select chevron and another friend in a group chat take the paper colou
   assert.match(remap, /--peer-ink:var\(--garden-/);
 });
 
+// A dropdown is a small thing over the yard, like a message, not a room of its own: it wears the
+// messages' thin rim (the frame rule below lists it), and every menu's choice has one corner, the
+// paper's inner curve (14px less the 2px rim and the 6px padding).
 test("a menu opened from a control is the yard menu's paper in wood", async () => {
   const css = await styles();
-  for (const menu of ['\\.pop-menu', '\\.companion-chips', '\\.tree-menu']) {
+  for (const menu of ['\\.pop-menu', '\\.companion-chips', '\\.tree-menu', '\\.yard-context-menu']) {
     const rule = css.match(new RegExp(`(?:^|})${menu}\\{([^}]*)\\}`))?.[1] || '';
-    assert.match(rule, /border:var\(--garden-frame-border\)/, menu);
-    assert.match(rule, /background:var\(--garden-frame\)/, menu);
-    assert.match(rule, /border-radius:var\(--radius-garden\)/, menu);
+    assert.doesNotMatch(rule, /border:|background:|box-shadow:/, menu);
   }
-  assert.match(css, /\.pop-menu \[role="menuitem"\]\{[^}]*border-radius:10px/);
-  assert.match(
-    css,
-    /\.pop-menu \[role="menuitem"\]:hover:not\(:disabled\),[^{]*\{[^}]*background:var\(--garden-hover\)/,
-  );
+  // Every menu's row is one rule (readable-controls.test.mjs, every menu row is one row).
+  const row =
+    /(?:^|\})\.yard-context-menu>button,\.pop-menu \[role="menuitem"\],\.tree-menu \[role="menuitemradio"\]\{([^}]*)\}/;
+  assert.match(css.match(row)?.[1] || '', /border-radius:var\(--radius-card\)/);
 });
 
 test('the yard takes focus for its keys without the browser ring around the field', async () => {
@@ -1745,11 +1854,11 @@ test("the welcome card's title trails a vine and its starters are cards with an 
   const [css, html] = await Promise.all([styles(), readFile('src/index.html', 'utf8')]);
   assert.match(css, /\.welcome-title::after\{[^}]*title-vine\.webp/);
   const starter = css.match(/(?:^|})\.starter\{([^}]*)\}/)?.[1] || '';
-  assert.match(starter, /border:1\.5px solid var\(--garden-line\)/);
+  assert.match(starter, /border:1px solid var\(--line\)/);
   assert.match(starter, /border-radius:var\(--radius-garden\)/);
   assert.match(starter, /background:var\(--garden-field\)/);
   assert.match(css, /\.starter:hover\{[^}]*transform:translateY\(-2px\)/);
-  assert.match(html, /<button id="welcome-more" class="button secondary"/);
+  assert.match(html, /<button id="welcome-more" type="button" class="button secondary"/);
 });
 
 test('an eyebrow is spaced like a word, not a label', async () => {
@@ -1774,15 +1883,18 @@ test('a friend to bring into the talk is a pill large enough to press, filled wh
   const chip = css.match(/\.companion-chips>\.detect-chip\{([^}]*)\}/)?.[1] || '';
   assert.match(chip, /min-height:28px/);
   assert.match(chip, /border-radius:var\(--radius-pill\)/);
+  // The one line every small pill on paper wears (a find's tags, a friend's facts).
+  assert.match(chip, /border:1px solid var\(--garden-line\)/);
+  assert.match(css.match(/(?:^|\})\.fact-chip\{([^}]*)\}/)?.[1] || '', /border-radius:var\(--radius-pill\)/);
   const on = css.match(/\.companion-chips>\.detect-chip\[aria-pressed="true"\]\{([^}]*)\}/)?.[1] || '';
-  assert.match(on, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
+  assert.match(on, /box-shadow:var\(--chosen-ring\)/);
 });
 
 // The pressed play action looked like the one under the pointer; it wears the rim the tool in hand wears.
 test('a pressed play action wears the rim of the tool in hand', async () => {
   const css = await styles();
   const active = css.match(/\.play-action\.active\{([^}]*)\}/)?.[1] || '';
-  assert.match(active, /box-shadow:inset 0 0 0 2px var\(--garden-rim\)/);
+  assert.match(active, /box-shadow:var\(--chosen-ring\)/);
 });
 
 // Now wore the album's green-soft, which on the album's paper came out the tan of a find's record.
@@ -1850,4 +1962,219 @@ test('no two keyframes share a name across the stylesheets', async () => {
     names.filter((name, i) => names.indexOf(name) !== i),
     [],
   );
+});
+
+// The tool strip is a message on the yard, not a panel: its Close is the messages' bare ×, without the
+// panels' wooden ring.
+test("the tool strip's Close is a bare ×, not a wooden ring", async () => {
+  const html = await readFile('src/index.html', 'utf8');
+  assert.match(html.match(/<button id="discovery-cancel"[^>]*>/)[0], /class="close-button quiet"/);
+});
+
+// Album's Close stands on the wooden cover, which stays wood in the dark theme: the panels' cream ink
+// was under 3:1 on it there, so the cover's corner takes a dark ink of its own in both themes.
+test("the album's Close keeps a dark ink on the wooden cover in either theme", async () => {
+  const css = await styles();
+  assert.match(css, /--album-cover-ink:#[0-9a-f]{6}/);
+  assert.equal(css.match(/--album-cover-ink:/g).length, 1, 'the dark theme keeps it');
+  assert.match(css, /(?:^|\})\.album-heading-actions\{grid-area:close;[^}]*color:var\(--album-cover-ink\)/);
+});
+
+// An off switch was its track alone, the dividers' colour: 1.4:1 on the paper, so in Settings it
+// read as nothing there. Off, it has an edge mixed from the ink (3:1 or more in either theme); on,
+// the accent alone.
+test('an off switch keeps an edge you can see on the paper', async () => {
+  const css = await styles();
+  const off = css.match(/(?:^|\})\.wander-switch\{([^}]*)\}/)?.[1] || '';
+  assert.match(off, /box-shadow:inset 0 0 0 1\.5px color-mix\(in srgb,var\(--ink\) ?60%,transparent\)/);
+  assert.match(css, /\.wander-toggle input:checked ~ \.wander-switch\{background:var\(--accent\);box-shadow:none;?\}/);
+  // The scenery menu's switches, lit by their button's pressed state, lose the edge the same way.
+  assert.match(css, /\.view-wander input:checked ~ \.wander-switch\{background:var\(--accent\);box-shadow:none;?\}/);
+});
+
+// Friends & AI drew two lines 8px apart under its last connection: the list's own and the add row's.
+test('the AI connections end on one line', async () => {
+  const css = await styles();
+  assert.doesNotMatch(css.match(/(?:^|\})\.app-row\{([^}]*)\}/)?.[1] || '', /border-top/);
+});
+
+// Borders come in a few kinds (base.css): the 2px wooden rim of every panel, dialog, bar and message
+// on the yard, a 2px wooden edge on a round button over the scenery, and a
+// control's 1px line. A chosen thing wears a 2px rim inside. Odd 1.5px edges had grown on the welcome
+// starters, the step numbers and Play; only a drawn chevron keeps its 1.5px stroke.
+test('every border is one of the few kinds', async () => {
+  const css = await styles();
+  const odd = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selector, body]) =>
+    [...body.matchAll(/border(?:-[a-z]+)?:1\.5px solid ([^;]+)/g)]
+      .filter(([, color]) => color !== 'currentColor')
+      .map(([d]) => `${selector.trim()} ${d}`),
+  );
+  assert.deepEqual(odd, []);
+  assert.match(css, /--garden-border:2px solid var\(--garden-rim\)/);
+  assert.match(css, /\.yard-play-toggle\{[^}]*border:1px solid var\(--garden-rim-edge\)/);
+  assert.match(css, /\.steps-list \.step-mark\{[^}]*border:1px solid var\(--line\)/);
+  assert.doesNotMatch(css, /\.button\.tool\b/, 'a tool button nothing uses');
+  assert.equal((css.match(/box-shadow:var\(--chosen-ring\)/g) || []).length >= 5, true, 'one ring for a chosen thing');
+});
+
+// "Recommended" beside an agent is good news; on the accent's red it read as a warning. Settings'
+// notes (privacy, the license) were the smallest size on a page people read closely.
+// Good news is one green stamp (base.css): Recommended, Connected, Found and a friend's status were
+// drawn four ways, in three weights and two corners. Each keeps only where it sits.
+const STAMPS = ['.badge', '.link-state', '.ai-found', '.status-pill'];
+test("a badge says good news in green, and Settings' notes are a step up from the smallest", async () => {
+  const css = await styles();
+  const stamp = css.match(/(?:^|\})\.badge,\.link-state,\.ai-found,\.status-pill\{([^}]*)\}/)?.[1] || '';
+  for (const part of [
+    'color:var(--green-ink)',
+    'background:var(--green-soft)',
+    'border-radius:var(--radius-pill)',
+    'font-size:var(--font-xs)',
+    'font-weight:650',
+    'padding:1px 7px',
+  ])
+    assert.ok(stamp.includes(part), part);
+  for (const selector of STAMPS)
+    for (const [, body] of css.matchAll(new RegExp(`(?:^|\\})${selector.replace('.', '\\.')}\\{([^}]*)\\}`, 'g')))
+      assert.doesNotMatch(
+        body,
+        /(?:^|;)(?:color|background|border-radius|font-size|font-weight|padding):/,
+        `${selector} draws only through the stamp`,
+      );
+  assert.match(css, /(?:^|\})\.settings-content \.tiny\{font-size:var\(--font-sm\)/);
+});
+
+// Every control you press answers the same way: it gives a little and springs back (one rule in
+// base.css, left out under reduced motion), with one list of transitions and one spring. The Play
+// tiles, Play itself, the thing bar's choices and the welcome starters each had a press of their own.
+const PRESSED = [
+  '.button',
+  '.close-button',
+  '.icon-button',
+  '.play-action',
+  '.yard-play-toggle',
+  '.thing-bar > button',
+  '.starter',
+  '.choice-card',
+];
+test('every pressable control gives the same springy press', async () => {
+  const css = await styles();
+  assert.match(css, /--ease-spring:cubic-bezier\(0\.34,1\.56,0\.64,1\)/);
+  assert.match(css, /--control-transition:[^;]*transform 200ms var\(--ease-spring\),scale 200ms var\(--ease-spring\)/);
+  assert.match(
+    css,
+    /@media\(prefers-reduced-motion:no-preference\)\{:is\(\.button,\.close-button,\.icon-button,\.play-action,\.yard-play-toggle,\.thing-bar>button,\.starter,\.choice-card,\.chip,\.detect-chip,\.toast-action,\.album-take-out,\.discovery-tool,\.dress-toggle,\.background-card,\.update-compact\):active:not\(:disabled,\[aria-disabled="true"\]\)\{scale:0\.96;transition-duration:60ms;?\}\}/,
+  );
+  for (const selector of PRESSED) {
+    const body =
+      css.match(
+        // its own rule, or one it shares with another kind (an icon button and a Close)
+        new RegExp(
+          `(?:^|\\})(?:[^{}]*,)?${selector.replace(/[.>]/g, m => `\\${m}`).replace(/ /g, '')}(?:,[^{}]*)?\\{([^}]*)\\}`,
+        ),
+      )?.[1] || '';
+    assert.match(body, /transition:var\(--control-transition\)/, selector);
+  }
+  assert.doesNotMatch(
+    css,
+    /(?:\.play-action|\.yard-play-toggle|\.thing-bar>button|\.starter):active(?::not\(:disabled\))?\{transform/,
+  );
+  const literal = (css.match(/cubic-bezier\(0\.34,1\.56,0\.64,1\)/g) || []).length;
+  assert.equal(literal, 1, 'the spring is written once, as a token');
+});
+
+// The type keeps to the font's named weights; 550 and 750 were in between and read as a mistake.
+// A corner is one of the radius tokens, except drawn marks, the album's own book and a code span.
+test('weights and corners keep to the scale', async () => {
+  const css = await styles();
+  assert.doesNotMatch(css, /font-weight:(550|750)/);
+  for (const selector of [
+    '.wander-switch',
+    '.tool-count',
+    '.yard-context-menu.thing-bar',
+    '.thing-bar>button',
+    '.play-action',
+    '.ornament-chip',
+  ])
+    assert.match(
+      css.match(new RegExp(`(?:^|\\})${selector.replace(/[.>]/g, m => `\\${m}`)}\\{([^}]*)\\}`))?.[1] || '',
+      /border-radius:var\(--radius-(pill|bubble|garden|card|control)\)/,
+      selector,
+    );
+});
+
+// Every game on Play shows a painted picture; the snowman's was the one line drawing left, a bare
+// snowflake beside the painted flag, paws and bubble. It takes the album's painted snowman.
+test("every Play game wears a painted picture, the snowman's too", async () => {
+  const css = await styles();
+  const [, hidden] = css.match(/\[data-icon\]:is\(([^)]*\[data-icon="monitor"\][^)]*)\)>svg\{visibility:hidden/) || [];
+  assert.match(hidden || '', /\[data-icon="snow"\]/);
+  assert.match(css, /\[data-icon="snow"\]\{background-image:url\("\.\.\/art\/album\/decor\/sculpted\/snowman\.webp"\)/);
+});
+
+// A small control is at least a chip's 28px tall (a Next steps button was 26, its Hide 24), and a
+// rule nothing in the page uses is gone (.version, .button.tiny).
+test('no small control is shorter than a chip, and no rule is left for nothing', async () => {
+  const css = await styles();
+  for (const selector of [
+    '\\.empty-yard \\.steps-list \\.button',
+    '\\.empty-yard \\.tiny-dismiss',
+    '\\.welcome #welcome-more',
+  ]) {
+    const height = Number(css.match(new RegExp(`(?:^|\\})${selector}\\{[^}]*min-height:(\\d+)px`))?.[1]);
+    assert.ok(height >= 28, `${selector}: ${height}`);
+  }
+  assert.doesNotMatch(css, /(?:^|\})\.version\{/);
+  assert.doesNotMatch(css, /\.button\.tiny\b/);
+});
+
+// The small window's two corner buttons are twins (shell.css): both give when pressed, with the
+// controls' one transition. One set its own (opacity only, so its tint snapped); the other never gave.
+test("the small window's corner buttons press alike", async () => {
+  const css = await styles();
+  for (const selector of ['body\\.compact \\.compact-launcher', 'body\\.compact \\.update-compact'])
+    for (const [, body] of css.matchAll(new RegExp(`(?:^|\\})${selector}\\{([^}]*)\\}`, 'g')))
+      assert.doesNotMatch(body, /transition:/, selector);
+  assert.match(css, /\.update-compact\{[^}]*transition:var\(--control-transition\)/);
+});
+
+// A control moves at one quick pace (--duration-quick, the controls' 150ms): a bare button, the
+// switch, the window buttons, a chevron and an album tab had 0.18s, 0.15s and 140ms of their own.
+// The code font and the tile's two shadows are written once, as tokens.
+test('a control moves at one pace, and the code font and tile shadows are tokens', async () => {
+  const css = await styles();
+  assert.match(css, /--duration-quick:150ms/);
+  for (const file of ['base.css', 'shell.css', 'caption.css', 'chat.css', 'settings.css']) {
+    const text = (await readFile(`src/styles/${file}`, 'utf8')).replace(/\s+/g, '');
+    assert.doesNotMatch(text, /transition:[^;]*(?:0\.1[58]s|140ms|0\.2s)/, file);
+  }
+  assert.equal((css.match(/ui-monospace/g) || []).length, 1, 'the code font is written once');
+  for (const shade of ['#5a3d1f1f', '#5a3d1f29'])
+    assert.equal(css.split(shade).length - 1, 1, `${shade} only in its token`);
+  assert.match(css, /\.play-action\{[^}]*var\(--shadow-tile\)/);
+});
+
+// A dark-mode rule says something the light one does not: four sheets repeated base.css's hover
+// (--soft) for their own buttons, and the chat repeated the fields' placeholder colour.
+test('a dark rule does not repeat what base.css already gives', async () => {
+  const css = await styles();
+  const dark = [...css.matchAll(/@media\(prefers-color-scheme:dark\)\{((?:[^{}]*\{[^}]*\})*)\}/g)]
+    .map(m => m[1])
+    .join('');
+  for (const [, selectors, body] of dark.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    if (/\.button\.(?:secondary|chip):hover/.test(selectors))
+      assert.notEqual(body.replace(/;$/, ''), 'background:var(--soft)', selectors);
+    if (/textarea::placeholder/.test(selectors))
+      assert.notEqual(body.replace(/;$/, ''), 'color:var(--muted)', selectors);
+  }
+});
+
+// Every edge on the yard's controls is one weight: a Close is a rounded square under the pointer and
+// the keyboard, like the other icon buttons, not a circle; the dock's Play has a 1px rim, as a control.
+test('a Close is no circle and the Play button wears the 1px rim of a control', async () => {
+  const css = await styles();
+  const close = css.match(/(?:^|\})\.icon-button,\.close-button\{([^}]*)\}/)[1];
+  assert.match(close, /border-radius:var\(--radius-control\)/);
+  assert.doesNotMatch(close, /50%/);
+  assert.match(css, /(?:^|\})\.yard-play-toggle\{[^}]*border:1px solid var\(--garden-rim-edge\)/);
 });

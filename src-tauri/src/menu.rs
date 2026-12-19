@@ -76,6 +76,8 @@ pub fn act(app: &AppHandle, id: &str) {
             });
         }
         "quit" => quit(app),
+        // The tray's line for a friend whose coding agent needs the person (tray.rs): that friend.
+        _ if id.starts_with("attention:") => open(json!({"type": "select", "petId": &id["attention:".len()..]})),
         _ => desktop_act(app, id),
     }
 }
@@ -122,6 +124,12 @@ fn choices_for(
             ]);
         }
     }
+    // A snowman has things to wear: the yard opens its tray, as it does after a build.
+    if let Some(g) = garden.decor.iter().find(|g| g.id == id && g.on_desktop)
+        && !catalog().dress_of(&g.kind).is_empty()
+    {
+        return Some(vec![(format!("desktop-dress:{id}"), t("desktop.dress"), None), take_in]);
+    }
     let out = garden.decor.iter().any(|g| g.id == id && g.on_desktop)
         || garden.plants.iter().any(|p| p.id == id && p.on_desktop)
         || garden.trees.iter().any(|t| t.id == id && t.on_desktop);
@@ -158,6 +166,9 @@ fn desktop_act(app: &AppHandle, id: &str) {
     if let Some(pet) = id.strip_prefix("desktop-talk:") {
         window::show(app);
         push_event(app, &json!({"type": "select", "petId": pet}));
+    } else if let Some(item) = id.strip_prefix("desktop-dress:") {
+        window::show(app);
+        push_event(app, &json!({"type": "dress", "id": item}));
     } else if let Some(item) = id.strip_prefix("desktop-in:") {
         // Saved off the main loop, as the switches are (`act`).
         let (app, item) = (app.clone(), item.to_string());
@@ -308,6 +319,30 @@ mod tests {
     }
 
     #[test]
+    fn a_snowman_on_the_desktop_can_be_dressed_from_its_menu() {
+        // The tray only shows after a build; a right click finds it any time, in the yard as here.
+        let mut garden = Garden::default();
+        for (id, kind) in [("sm", "snowman"), ("bench", "bench")] {
+            garden.decor.push(Decor {
+                id: id.into(),
+                kind: kind.into(),
+                on_desktop: true,
+                ..Decor::default()
+            });
+        }
+        let ids =
+            |id: &str| choices_at(&[], &garden, id, 0).map(|c| c.into_iter().map(|(id, ..)| id).collect::<Vec<_>>());
+        assert_eq!(ids("sm").unwrap(), ["desktop-dress:sm", "desktop-in:sm"]);
+        assert_eq!(
+            ids("bench").unwrap(),
+            ["desktop-in:bench"],
+            "only what has things to wear"
+        );
+        let dress = &choices_at(&[], &garden, "sm", 0).unwrap()[0];
+        assert_eq!(dress.1, crate::i18n::t("desktop.dress"));
+    }
+
+    #[test]
     fn a_right_click_on_the_grass_spreads_it_again_or_rolls_it_up() {
         let choices = grass_choices();
         let ids: Vec<&str> = choices.iter().map(|(id, ..)| id.as_str()).collect();
@@ -366,6 +401,7 @@ mod tests {
             matured: true,
             on_desktop: true,
             desktop_position: None,
+            scale: crate::pets::Scale::default(),
         });
         assert_eq!(taken_in(&garden, "tulip").unwrap(), ["desktop-in:tulip"]);
         assert_eq!(taken_in(&garden, "cherry").unwrap(), ["desktop-in:cherry"]);

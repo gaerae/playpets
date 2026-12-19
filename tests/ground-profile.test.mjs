@@ -279,3 +279,33 @@ test('the grand tree takes its own ground on Christmas night', async () => {
   assert.ok(Math.abs(grown - sizes.big[0] / sizes.small[0]) < 1e-9);
   assert.deepEqual(base({ ...ribbon, grand: ['xmas_tree'] }).obstacles, base(ribbon).obstacles);
 });
+
+// Review: at the yard's side a grand tree's ground was moved inward by its grand width, while the
+// tree itself stays drawn where the little one stands (decor.js places the little tree; the grand
+// drawing grows about its foot), so friends walked through the drawn tree and round empty grass.
+test('a grand tree at the yard’s side takes the ground where it is drawn', () => {
+  for (const kind of ['xmas_tree', 'ribbon_tree']) {
+    for (const x of [0.02, 0.98]) {
+      const tree = { garden: { decor: [{ kind, x, y: 0.6 }] }, season: 'winter' },
+        little = base(tree).obstacles[0],
+        grand = base({ ...tree, grand: [kind] }).obstacles[0];
+      assert.ok(Math.abs(grand.x - little.x) < 1e-9, `${kind} at ${x}: ${grand.x} against ${little.x}`);
+    }
+  }
+});
+
+// docs/design/2026-12-19-resize-things.md: friends walk around a thing at the size it is drawn, so a
+// tree or a gift made bigger takes more ground, and a smaller one less.
+test('a tree or a gift at a chosen size takes the ground it is drawn on', () => {
+  const tree = { id: 't', kind: 'oak', x: 0.5, y: 0.6, planted: 0, stage: 2 };
+  const gift = { id: 'g', kind: 'bench', x: 0.3, y: 0.6 };
+  const reach = (scale, giftScale = 1) =>
+    base({
+      garden: { trees: [{ ...tree, scale }], decor: [{ ...gift, scale: giftScale }] },
+      giftDimensions: (_kind, _holds, step = 1) => ({ w: 100 * step, h: 100 * step, foot: 1 }),
+      now: 10 * 365 * 24 * 3600 * 1000,
+    }).obstacles;
+  const [medium, big, small] = [reach(1), reach(1.25), reach(0.5)];
+  assert.ok(big[0].rx > medium[0].rx && small[0].rx < medium[0].rx, 'the tree');
+  assert.ok(reach(1, 1.5).at(-1).rx > medium.at(-1).rx, 'the gift');
+});

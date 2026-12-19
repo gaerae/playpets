@@ -1,5 +1,6 @@
 // The first thing an empty yard shows: the starter pets, moving, one press away from the yard.
 // The one under the pointer waves.
+import { newButton } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { canvas, drawSprite } from '../core/sprites.js';
 import { $, data, guard } from '../core/state.js';
@@ -22,9 +23,7 @@ function starters() {
   return builtin.length ? builtin : data.assets.slice(0, 4);
 }
 function pick(asset) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'starter';
+  const button = newButton('starter');
   button.setAttribute('aria-label', t('welcome.pick_aria', { name: asset.displayName }));
   const sprite = canvas(),
     name = document.createElement('span');

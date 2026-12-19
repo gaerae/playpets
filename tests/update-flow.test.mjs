@@ -33,24 +33,24 @@ test('an available update opens Settings for a guided download, shows each stage
   updateFound({ version: '0.2.0', notes: 'A calmer yard' });
   assert.equal(nodes.get('update-button').textContent, t('settings.update_view'));
   const { openPanel } = await import('../src/panel/tabs.js');
-  const updatesTask = document.getElementById('settings-updates-task');
-  updatesTask.dataset.section = 'updates-title';
-  const updatesBody = document.getElementById('settings-updates');
-  updatesBody.dataset.settingsSection = 'updates-title';
+  const updatesTask = document.getElementById('settings-about-task');
+  updatesTask.dataset.section = 'about-title';
+  const updatesBody = document.getElementById('settings-about');
+  updatesBody.dataset.settingsSection = 'about-title';
   document.querySelectorAll = selector =>
     selector.includes('settings-index')
       ? [updatesTask]
       : selector.includes('data-settings-section')
         ? [updatesBody]
         : [];
-  openPanel('settings', 'updates-title');
+  openPanel('settings', 'about-title');
   nodes.get('update-dialog').hidden = true;
 
-  await nodes.get('settings-updates-task').dispatch('click');
+  await nodes.get('settings-about-task').dispatch('click');
   assert.equal(
     nodes.get('update-dialog').hidden,
     false,
-    'the Updates task directly opens available progress and install controls',
+    'About, where the updates are, directly opens available progress and install controls',
   );
 
   await nodes.get('update-button').onclick();

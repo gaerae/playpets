@@ -1,4 +1,5 @@
 import { confirmAction } from '../core/confirm.js';
+import { isCompact, newButton, pressOnly } from '../core/dom.js';
 import { language, t } from '../core/i18n.js';
 import { projectLinks } from '../core/project.js';
 import { $, call, data, guard, toast } from '../core/state.js';
@@ -29,9 +30,7 @@ export function backgroundPreview(world) {
 function renderGallery() {
   $('background-gallery').replaceChildren(
     ...worlds.map(world => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'background-card';
+      const button = newButton('background-card');
       button.dataset.world = world.id;
       button.setAttribute('aria-pressed', String(world.id === $('world').value));
       const image = document.createElement('img');
@@ -54,7 +53,7 @@ function renderGallery() {
 /** Compact disclosures keep all climate settings reachable; native radios own their choices. */
 export function setupAtmosphereChoices() {
   const disclosures = [];
-  let compact = document.body.classList.contains('compact');
+  let compact = isCompact();
   for (const [id, title] of [
     ['scene-season', 'settings.season'],
     ['period', 'period.label'],
@@ -154,7 +153,7 @@ export function setupAtmosphereChoices() {
   }
   if (disclosures.length)
     globalThis.window?.addEventListener('resize', () => {
-      const next = document.body.classList.contains('compact');
+      const next = isCompact();
       if (next === compact) return;
       compact = next;
       for (const disclosure of disclosures) {
@@ -171,9 +170,7 @@ export function setupBackgrounds() {
   const refresh = () => {
     remove.hidden = !worldFor($('world').value).custom;
     if ($('background-gallery').children.length !== worlds.length) renderGallery();
-    for (const card of $('background-gallery').children) {
-      card.setAttribute('aria-pressed', String(card.dataset.world === $('world').value));
-    }
+    pressOnly($('background-gallery').children, card => card.dataset.world === $('world').value);
   };
   $('world').addEventListener('change', refresh);
   button.addEventListener('click', () => input.click());

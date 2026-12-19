@@ -18,7 +18,7 @@ Pick a pet, and it comes into the yard as your friend. Pat it, move it, talk to 
 | Pat it | Click the friend once | [Things to do in the yard](#things-to-do-in-the-yard) |
 | Talk to it | Point at it, then click its name tag | [Talking with friends](./chat.md) |
 | Set out a treat | **Play → Garden → Picnic**, then a spot | [Things to do in the yard](#things-to-do-in-the-yard) |
-| Change its name, personality or size | Right-click it → **Edit** | [Friend settings](#friend-settings) |
+| Change its name, personality or size | Right-click it → **Edit**, or **−** and **+** under **Size** at the end of that menu | [Friend settings](#friend-settings) |
 | Bring in more pets | **Import** at the top of Invite a friend | [Importing pets](./import.md) |
 :::
 
@@ -133,10 +133,10 @@ Right-click the friend in the yard and choose **Edit**. In the **Friends** panel
 | Move | Drag a friend and drop it. Its place in the yard is remembered |
 | Walk somewhere | Click open ground. The selected friend walks there, or the nearest one when none is selected. A small star pin bobs over the spot until it arrives |
 | Chat | Point at the friend and click the name tag that shows under it. Under the pointer the tag shows a speech mark, and its tooltip says **Talk to** and the friend's name. The **Friends** panel opens on that friend, and the conversation fits inside the window at every size. The first friend you invite explains how to chat |
-| Friend menu | Right-click a friend. A bar with its name and closeness hearts holds **Talk**, **Play**, **Ask to dig**, **Show on desktop** and **Edit**. In a small window it is a list named after the friend, like **Talk to Clover** |
+| Friend menu | Right-click a friend. A bar with its name and closeness hearts holds **Talk**, **Play**, **Ask to dig**, **Show on desktop**, **Edit** and **Size**. In a small window it is a list named after the friend, like **Talk to Clover** |
 | Put down a treat | **Play → Garden → Picnic**, then choose a spot. From the keyboard, press it again to set it beside the selected friend. A picnic blanket with sandwiches, fruit and snacks appears, and friends gather around it. It clears after 15 seconds if not everyone arrives, or six seconds after the last friend eats |
 
-- A friend's name tag shows under it while you point at the friend, while it talks or thinks, and in a game. The selected friend wears a ring at its feet instead, and its tag comes in the selected look when you point at it. A friend whose coding agent is waiting for you or stopped on an error shows its tag too, with the state dot beside the name. Otherwise the yard shows friends without labels.
+- A friend's name tag shows under it while you point at the friend, while it answers in a chat or thinks, and on the friend who is "it" in a game. Near the bottom of the yard or above the dock there is no room under its feet, so the tag shows over its head. The selected friend wears a ring at its feet instead, and its tag comes in the selected look when you point at it. A friend whose coding agent is waiting for you or stopped on an error shows its tag too, with the state dot beside the name. Otherwise the yard shows friends without labels.
 - Left alone, friends wander the yard and talk to themselves. Outdoors they also stop to watch a friend walk by, call one over, sit down for a rest or have a stretch.
 - When it rains they say things like "Got an umbrella?", and at night they get sleepy. Time of day and weather are in [The yard and games](./play.md#weather).
 

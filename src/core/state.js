@@ -3,9 +3,9 @@
 // and change them only through the setters.
 
 import { styledAsset } from './appearance.js';
-import { clue } from './dom.js';
+import { closeButton, clue, isCompact, newButton } from './dom.js';
 import { t } from './i18n.js';
-import { icons } from './icons.js';
+import { icon } from './icons.js';
 import { displayName } from './names.js';
 import { noteProblem } from './problems.js';
 import { spoken } from './text.js';
@@ -90,15 +90,17 @@ export const readingTime = text => Math.max(3000, Math.min(8000, 2500 + [...Stri
 // Notices stack at most two lines along the bottom (one in a small window, where two would cover
 // the friends); a line already there is refreshed, not repeated, and the oldest gives way. Each
 // stays its reading time, and longer while the pointer rests on it.
-const noticeLines = () => (document.body?.classList.contains('compact') ? 1 : 2);
+const noticeLines = () => (isCompact() ? 1 : 2);
 const lineTimers = new WeakMap();
-// A pointer left where a notice appeared is not reading it for ever, and the notice may sit on the
-// very thing just pressed.
+// A line stays while it is read: with the keyboard on it (Undo), for as long as that lasts, as the
+// catch card does; under the pointer a few times over, since a pointer left where a notice appeared
+// is not reading it for ever, and the notice may sit on the very thing just pressed.
 function keepLine(line, ms, holds = 4) {
   clearTimeout(lineTimers.get(line));
   lineTimers.set(
     line,
     setTimeout(() => {
+      if (line.matches?.(':focus-within')) return keepLine(line, 1500, holds);
       if (holds && line.matches?.(':hover')) return keepLine(line, 1500, holds - 1);
       dropLine(line);
     }, ms),
@@ -112,7 +114,7 @@ export function dropLine(line) {
   if (!notice.children.length) notice.hidden = true;
 }
 /** Says something short along the bottom of the yard; `error` marks a failure apart from news, and
- * `action` ({ label, run }) adds one button, such as Undo, for `ms` (or the reading time). Every
+ * `action` ({ label, run, icon }) adds one button, such as Undo (drawn as its `icon` when given), for `ms` (or the reading time). Every
  * line has a close button, and a plain line also closes on a press anywhere on it; one with an action
  * does not, so a press that misses Undo saves nothing. `onClose` runs when the person closes it (a
  * pending removal is saved then). `pictures` ([{ icon, text }]) shows the message as gestures, each
@@ -153,22 +155,19 @@ export function toast(message, { error = false, action = null, ms = 0, onClose =
         onClose?.();
       };
     if (!action) line.addEventListener('click', close);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'toast-close';
-    button.title = t('common.close');
-    button.setAttribute('aria-label', button.title);
-    button.innerHTML = '<span data-icon="close"></span>';
-    icons(button);
+    const button = closeButton({ quiet: true, className: 'toast-close' });
     button.addEventListener('click', close);
     line.append(button);
     notice.append(line);
   }
   if (action) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'toast-action';
-    button.textContent = action.label;
+    const button = newButton(action.icon ? 'icon-button quiet toast-action' : 'toast-action');
+    // A well-known act (Undo) is its picture, named aloud and under the pointer as a Close is.
+    if (action.icon) {
+      button.append(icon(action.icon));
+      button.title = action.label;
+      button.setAttribute('aria-label', action.label);
+    } else button.textContent = action.label;
     button.onclick = event => {
       // The press is the action's, not a close of the line it sits on.
       event?.stopPropagation();
@@ -210,11 +209,18 @@ export const guard =
     try {
       await fn(...args);
     } catch (e) {
-      // The backend's own sentences are in the report already (problems.rs); a page's error is not.
-      if (!e?.spoken) noteProblem(e);
-      toast(spoken(e, t('error.generic')), { error: true });
+      showError(e);
     }
   };
+/** Says a failure along the bottom of the yard: the backend's own sentence, or `fallback`'s. A
+ * page's own error also goes into the problem report; the backend's are there already
+ * (problems.rs). */
+export function showError(e, fallback = 'error.generic', say = '') {
+  if (!e?.spoken) noteProblem(e);
+  const error = spoken(e, t(fallback));
+  // `say` sets it inside a sentence of its own ({error} in the string).
+  toast(say ? t(say, { error }) : error, { error: true });
+}
 export const remember = (key, value) => {
   try {
     localStorage.setItem(key, value);

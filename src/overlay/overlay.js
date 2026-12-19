@@ -4,9 +4,12 @@
 
 import { calmRhythm, liven, lookAt, poseClock } from '../core/animation.js';
 import { styledAsset } from '../core/appearance.js';
+import { newButton, span } from '../core/dom.js';
+import { growFrom } from '../core/grow.js';
 import { follow, language, list, t } from '../core/i18n.js';
-import { icons } from '../core/icons.js';
+import { icon } from '../core/icons.js';
 import { setupInteractions } from '../core/interactions.js';
+import { isMenuKey } from '../core/keys.js';
 import { pick } from '../core/math.js';
 import { displayName } from '../core/names.js';
 import { setupProblemReports } from '../core/problems.js';
@@ -114,18 +117,15 @@ function create(pet) {
   const wrap = document.createElement('div');
   wrap.className = 'friend-wrap';
   wrap.dataset.id = pet.id;
-  const button = document.createElement('button');
-  button.className = 'friend';
+  const button = newButton('friend');
   // Friends blend into the desk: the name shows only while the pointer is on one, as a button
   // that opens a conversation, so talking needs no hidden gesture.
   const sprite = canvas(),
     bubble = document.createElement('div'),
-    talk = document.createElement('button');
+    talk = newButton('talk');
   bubble.className = 'bubble';
   bubble.hidden = true;
-  talk.className = 'talk';
-  talk.innerHTML = '<span data-icon="chat"></span><span class="talk-name"></span>';
-  icons(talk);
+  talk.append(icon('chat'), span('talk-name'));
   talk.onclick = () => api.openChat(pet.id);
   // Standing out here all day, a friend rests longer between gestures until someone is with it, and
   // is as lively as in the yard just after it comes out (pace.js CALM_SHARE).
@@ -209,7 +209,11 @@ function create(pet) {
   };
   button.onkeydown = e => {
     if (e.key === 'Enter') api.openChat(pet.id);
-    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) api.desktopMenu(pet.id);
+    // The browser would open the same menu again from its own contextmenu.
+    if (isMenuKey(e)) {
+      e.preventDefault();
+      api.desktopMenu(pet.id);
+    }
   };
   return view;
 }
@@ -235,9 +239,8 @@ function redress() {
 // a press let go where it started, as a friend's pat), and its menu takes it off the desktop.
 function createDecor(id, kind) {
   const wrap = document.createElement('div'),
-    button = document.createElement('button');
+    button = newButton('decor');
   wrap.className = 'decor-wrap';
-  button.className = 'decor';
   wrap.append(button);
   document.getElementById('friends').append(wrap);
   const view = {
@@ -294,7 +297,10 @@ function createDecor(id, kind) {
     api.desktopMenu(id);
   };
   button.onkeydown = e => {
-    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) api.desktopMenu(id);
+    if (isMenuKey(e)) {
+      e.preventDefault();
+      api.desktopMenu(id);
+    }
   };
   return view;
 }
@@ -332,6 +338,9 @@ function renderDecor(local) {
     v.wrap.style.width = `${position.width}px`;
     v.wrap.style.height = `${position.height}px`;
     v.wrap.style.transform = `translate(${position.x - position.origin.x}px,${position.y - position.origin.y}px)`;
+    // A size chosen in the yard, or a flower's next stage, settles in from the size it was.
+    if (v.height && v.height !== position.height) growFrom(v.wrap, { height: v.height });
+    v.height = position.height;
     v.mid = position.x + position.width / 2;
     if (arrivalOf(position, arrivals)) arriveOnceDrawn(v, () => thingArrives(v));
     // A hanging gift at a screen's top hangs from it (yard/poke.js).
@@ -419,6 +428,7 @@ function render() {
       [position.x - position.origin.x, position.y - position.origin.y],
       glideMs(v, position, reduced.matches),
     );
+    v.box = position.height;
     // Roaming pets face the way they walk, their legs keeping time with the ground they cover
     // (legs.js; positions stream in via layout events).
     stepDesktop(v, position, performance.now());
@@ -447,6 +457,9 @@ function render() {
     v.wrap.style.height = `${position.height}px`;
     v.sprite.style.width = `${pet.size}px`;
     v.sprite.style.height = `${height}px`;
+    // Its drawing settles in from the size it was; its box glides on as it walks.
+    if (v.height && v.height !== height) growFrom(v.sprite, { height: v.height });
+    v.height = height;
     v.button.setAttribute('aria-label', t('yard.pat_name', { name }));
     v.talk.querySelector('.talk-name').textContent = name;
     v.talk.title = t('friend.talk', { name });

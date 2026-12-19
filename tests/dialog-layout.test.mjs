@@ -18,7 +18,8 @@ test('editing dialogs keep headings and actions outside one bounded body scrolle
 test('desktop controls use a compact reading scale while touch targets stay generous', async () => {
   const base = await readFile('src/styles/base.css', 'utf8');
   const button = base.match(/\.button\s*\{([^}]+)\}/)?.[1] || '';
-  assert.match(button, /min-height:\s*36px/);
+  assert.match(button, /min-height:\s*var\(--button-md\)/);
+  assert.match(base, /--button-md:\s*36px/);
   assert.match(button, /font-size:\s*var\(--font-md\)/);
   assert.match(base, /@media\s*\(pointer:\s*coarse\)/);
   const play = await readFile('src/styles/play.css', 'utf8');

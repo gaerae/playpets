@@ -1,8 +1,9 @@
 // Management opens one task at a time; play never needs to pass through it.
 
 import { closeControls, closeScene, closeUpdateDetails, OVER_YARD, openControls } from '../core/controls.js';
+import { isCompact } from '../core/dom.js';
 import { t } from '../core/i18n.js';
-import { composing } from '../core/keys.js';
+import { onEscape } from '../core/keys.js';
 import { release } from '../core/sprites.js';
 import { $, data, guard, remember, rememberRun, selected, views } from '../core/state.js';
 import { chatShown } from './chat.js';
@@ -15,7 +16,7 @@ const RELEASE_AFTER = 60_000;
 let settingsSection = 'general-title';
 // A wide window lists the sections beside the open one, as System Settings does on macOS; a small
 // one opens them one at a time, with Back to the list. The sections and their order are the same.
-const sideBySide = () => !document.body.classList.contains('compact');
+const sideBySide = () => !isCompact();
 function selectSettingsSection(section, focus = false, reread = true) {
   const links = [...document.querySelectorAll('.settings-index [data-section]')];
   const requested = section && !section.endsWith('-title') ? `${section}-title` : section;
@@ -31,9 +32,12 @@ function selectSettingsSection(section, focus = false, reread = true) {
   for (const link of links)
     if (link === active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
-  const heading = $(next);
-  const titleKey = active.querySelector('[data-i18n]')?.dataset.i18n || heading?.dataset.i18n;
-  $('panel-title').textContent = t(titleKey || 'tabs.settings');
+  // Beside the list the chosen row already names the section, so the sheet is titled Settings; one
+  // section at a time, its title is the section's.
+  const titleKey = sideBySide()
+    ? 'tabs.settings'
+    : active.querySelector('[data-i18n]')?.dataset.i18n || $(next)?.dataset.i18n || 'tabs.settings';
+  $('panel-title').textContent = t(titleKey);
   // Back from a section always goes to the list of sections, however the section was opened; with
   // the list in view it goes where Back goes from any other panel.
   const back = t(sideBySide() ? 'controls.back' : 'settings.all');
@@ -88,7 +92,7 @@ export function wrapTab(stops, current, back) {
   return at === stops.length - 1 ? stops[0] : null;
 }
 function closePanel() {
-  const compact = document.body.classList.contains('compact');
+  const compact = isCompact();
   const tab = document.querySelector('.panel-tab[aria-expanded="true"]');
   const opener = panelOpener?.isConnected && panelOpener.getClientRects().length ? panelOpener : null;
   openPanel(null);
@@ -185,11 +189,8 @@ export function setupTabs({ beforeOpen = () => {} } = {}) {
       next.focus();
     }
   });
-  document.addEventListener('keydown', e => {
+  onEscape(e => {
     if (
-      e.key === 'Escape' &&
-      !composing(e) &&
-      !e.defaultPrevented &&
       ($('layout').classList.contains('settings-open') || $('layout').classList.contains('panel-open')) &&
       !document.querySelector('dialog[open]')
     ) {

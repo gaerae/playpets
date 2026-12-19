@@ -4,13 +4,14 @@
 // The ones found show how many (and the biggest fish); the others are silhouettes with when and
 // where to look, so there is always a next one. What there is to find is the catalogue's.
 import { closeOnBackdrop } from '../core/confirm.js';
+import { isCompact, newButton } from '../core/dom.js';
 import { joinList, joinSentences, language, t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
 import { systemSouth } from '../core/season.js';
 import { $, call, data, name, recall, remember } from '../core/state.js';
 import { closeWhenSmall, needsRoom } from '../core/window-size.js';
 import { previewSvg, sharpen } from '../yard/art.js';
-import { albumSeen, bookSeen, newBooks, rareKind, showCard } from '../yard/card.js';
+import { albumSeen, bookSeen, newBooks, newestFind, rareKind, showCard } from '../yard/card.js';
 import {
   BUGS,
   bugChances,
@@ -39,7 +40,15 @@ import { learn } from '../yard/show-how.js';
 import { printSpecimen, SEEN_WHOLE, tailPeek, wholeAnimal } from '../yard/trail-art.js';
 import { scene } from '../yard/world.js';
 import { worldAllows, worldFor, worldHasSoil } from '../yard/worlds.js';
-import { findButtons, landing, restoreRowFocus, rowFocus, setOutRow } from './album-actions.js';
+import {
+  button as albumButton,
+  findButtons,
+  landing,
+  off,
+  restoreRowFocus,
+  rowFocus,
+  setOutRow,
+} from './album-actions.js';
 import { clueRow, clues } from './album-clues.js';
 
 // When and where a fish or a bug is found: "Summer, Evening, Night, at the lake".
@@ -363,13 +372,8 @@ function takeOutButton(kind) {
   const out = (garden.decor || []).some(d => d.kind === kind);
   if (giftKind(kind)?.built) {
     if (!out) return null;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'album-take-out';
-    button.textContent = button.title = t('album.in_yard');
-    button.disabled = true;
-    button.setAttribute('aria-label', button.title);
-    return button;
+    const said = t('album.in_yard');
+    return off(albumButton(said, said, 'in-yard'), said);
   }
   const room = limit(data, 'decor'),
     unseen = showsNow(kind) ? '' : whenShown(kind),
@@ -697,15 +701,19 @@ export function booksDone() {
     );
   }
 }
-/** Opens the album (Play's Album button), at a given book when a card asks for it, and on `kind`
- * when that card is a find's. */
+/** Opens the album (Play's Album button), at a given book and on `kind` when asked, else at the
+ * latest book with something new, on the newest find when it is kept there. */
 export function openAlbum(open = null, kind = null) {
   // A small window has no room for its pages: a card, its clues and the books together.
   if (needsRoom(t('album.bigger'), () => openAlbum(open, kind))) return;
-  // From its own button, at the latest book with something new in it.
-  open ??= newBooks().findLast(isBook);
+  // From its own button, at the latest book with something new in it, on the newest find.
+  if (open == null) {
+    open = newBooks().findLast(isBook);
+    const newest = newestFind();
+    if (open && newest?.book === open) kind ??= newest.kind;
+  }
   if (open && isBook(open)) book = open;
-  // From a find's card, on that find.
+  // On that find.
   const at = kind && book === open ? kind : null;
   if (at) chosen[book] = at;
   $('album-dialog').showModal();
@@ -723,15 +731,13 @@ export function setupAlbum() {
     clearTimeout(rareTimer);
     showNext();
     // The button it opened from went with the Play panel.
-    if (document.activeElement === document.body)
-      $(document.body.classList.contains('compact') ? 'yard' : 'play-button').focus();
+    if (document.activeElement === document.body) $(isCompact() ? 'yard' : 'play-button').focus();
   });
   $('album-tabs').replaceChildren(
     ...Object.entries(BOOKS).map(([id, b]) => {
-      const tab = document.createElement('button'),
+      const tab = newButton(),
         name = document.createElement('span'),
         count = document.createElement('small');
-      tab.type = 'button';
       tab.id = `album-tab-${id}`;
       tab.setAttribute('role', 'tab');
       tab.setAttribute('aria-controls', 'album-grid');

@@ -1,7 +1,8 @@
 // A friend's name tag is not always on: the yard shows friends, and the tag comes when it is wanted
 // (docs/design/2026-11-24-the-yard-plays-like-a-game.md). Under the pointer or the keyboard, while it
-// talks or thinks, when its coding agent waits for the person or failed, and
-// in a game, where the tag says who is it. A friend hiding in hide-and-seek keeps it hidden.
+// answers in a chat or thinks, when its coding agent waits for the person or failed, and on the
+// tagger in a game, where the tag says who is it. A friend hiding in hide-and-seek keeps it hidden.
+// Its everyday lines (chatter, the weather, a memory) do not bring it: the bubble is over the friend.
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -23,10 +24,9 @@ const SHOWN = [
   '.pet-label.pointing .pet-tag',
   '.pet-label.focused .pet-tag',
   '.pet-label.thinking .pet-tag',
-  '.yard-bubble:not([hidden])~.pet-tag',
+  '.yard-bubble.named:not([hidden])~.pet-tag',
   '.pet-label.calling .pet-tag',
   '.pet-label.tagger .pet-tag',
-  '.yard.playing .pet-tag',
   '.pet-tag:hover',
 ];
 
@@ -42,6 +42,25 @@ test('a name tag is hidden until it is wanted, in any window size', async () => 
       `${selector} shows it`,
     );
   assert.doesNotMatch(css, /body\.compact \.pet-tag\{[^}]*visibility/, 'one rule for every window');
+  for (const selector of ['.yard-bubble:not([hidden])~.pet-tag', '.yard.playing .pet-tag'])
+    assert.ok(!rules(css, selector).some(r => /visibility:visible/.test(r)), `${selector} does not show it`);
+});
+
+// With no room under its feet (field.js tagOver, views.js), the tag stands over the head, and a
+// bubble or the thinking dots over it then stand higher, clear of the tag.
+test('a tag over the head stands above the friend, and a bubble shown with it above the tag', async () => {
+  const css = await styles();
+  const over = rules(css, '.pet-label[data-tag="over"] .pet-tag').join(';');
+  assert.match(over, /position:absolute/);
+  assert.match(over, /bottom:calc\(100%/);
+  for (const selector of [
+    '.pet-label[data-tag="over"].thinking .yard-thinking',
+    '.pet-label[data-tag="over"] .yard-bubble.named',
+  ])
+    assert.ok(
+      rules(css, selector).some(r => /--tag-lift/.test(r)),
+      `${selector} is lifted over the tag`,
+    );
 });
 
 test('the chosen friend wears its ring, not its tag, until it is pointed at', async () => {
@@ -65,7 +84,7 @@ test('a friend hiding in a game keeps its tag hidden whatever else shows it', as
   const hiding = css.lastIndexOf('.pet-label.hiding .pet-tag{');
   assert.ok(hiding > 0);
   assert.match(css.slice(hiding).match(/\{([^}]*)\}/)[1], /visibility:hidden/);
-  const shown = css.lastIndexOf('.yard.playing .pet-tag');
+  const shown = css.lastIndexOf('.pet-label.tagger .pet-tag');
   assert.ok(shown > 0 && hiding > shown, 'the hiding rule comes after the rule that shows it');
   assert.ok(at('.pet-label.hiding .pet-tag') >= 0);
 });

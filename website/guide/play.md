@@ -66,7 +66,7 @@ Pick each one yourself, or leave it on **Auto**. Changes apply at once. On Auto,
 - Picking a season by hand can also call up a [seasonal event](#seasonal-events) on any day.
 - When the weather changes, one or two friends say a word about it, like "Rain!" or "Snowman time?". Left alone, friends talk to themselves in ways that fit the time of day.
 - Each day looks a little different: the clouds stand elsewhere, the breeze is stiller or livelier, and one kind of bird rests. The day changes at five in the morning.
-- On a later day, a friend may bring up a moment you saw last time, such as a rainbow or shooting stars. Each memory comes up once.
+- On a later day, a friend may bring up something from last time: a rainbow or shooting stars you saw, a friend who joined, a gift or a new find in the album. Each memory comes up once.
 
 ### Weather moments {#weather-moments}
 
@@ -230,7 +230,7 @@ Only outdoors in clear weather; rain and snow stop them, apart from the rainy se
 - A fish, bug or flower not found yet that the yard could give right now wears a green **Now** tag, and the book opens on the first one.
 - It shows how long until a rare find can come again, but no exact percentages.
 - **Rare** marks the kinds that seldom come and everything that comes only with a seasonal event. An event's card gives its dates and the scene that calls it up.
-- A catch shows a card: **New** the first time, **Rare** with a gold edge, and **Best ever** for a fish bigger than any you caught of its kind. Filling a book shows a card of its own. A card for something new in the album (a fish, a bug, a flower in bloom, a gift, a keepsake or a spring shoot) has **See in album**, which opens the album on that find. A find you meet again gets a short card without it, and a small window leaves it out.
+- A catch shows a card: **New** the first time, **Rare** with a gold edge, and **Best ever** for a fish bigger than any you caught of its kind. Filling a book shows a card of its own. Something new in the album (a fish, a bug, a flower in bloom, a gift, a keepsake or a spring shoot) puts a dot on **Album**, which then opens on the newest find.
 - A find that keeps coming earns a stamp on its page, such as **10 times!**: fish, bugs and keepsakes at 10 and 50, flowers, trees and shoots at 5 and 20. The stamp shows in the album only.
 - Something new puts a small dot on **Album**, on **Play** in the dock and on its book's tab until you open it.
 - A flower, tree, fish, bug or keepsake you have found comes out of its card again, and goes back in the same way. The buttons stay where they are, so you can press again at once.
@@ -275,7 +275,7 @@ A few times a year the yard changes for a while. Each event comes on its own on 
 During the winter lights, if the yard isn't showing winter, PlayPets asks once whether to show it until January 7. Say yes, and your own season comes back on January 8.
 
 - After Santa come ten decorations: a ribbon tree and a pastel retro tree, each small and then big, a string-light arch, a stack of gift boxes, a wreath stand, a candy cane star lamp, a gingerbread house and a sundries cart. The trees, the lamps, the house and the cart light up from evening. On the desktop, a click switches the arch and the lamp off and on, and the wreath can hang from a screen's top.
-- From December 15 to 25, the first time you open the yard that day, Santa's sleigh leaves every winter lights gift you haven't had yet in the album's Gifts book, so they're all there for Christmas, the sleigh's guests included. Its card's **See in album** opens the Gifts book on them.
+- From December 15 to 25, the first time you open the yard that day, Santa's sleigh leaves every winter lights gift you haven't had yet in the album's Gifts book, so they're all there for Christmas, the sleigh's guests included. **Album** then opens the Gifts book on them.
 - The winter lights' gifts show in the yard and on the desktop from November 15 to January 7, and whenever the yard shows winter.
 - The rest of the time they wait out of sight, still counting toward the 12 decorations. Put one away and it waits in the album.
 
@@ -451,7 +451,7 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 - The dock hides. A round button shows in the bottom-right corner while the pointer is over the window, or when you Tab to it. It opens the same short menu as a right-click on empty scenery: **Place & atmosphere**, **Play**, **Friends & settings**, **Reset window size**, **Always on top**.
 - **Cmd/Ctrl + Shift + P** opens Friends & settings.
 - Panels show their actions as tiles (names may take two lines). A line marks each group instead of its name, and the panel scrolls inside the window.
-- An available update shows as a 32-pixel download icon with a dot instead of the version pill. Its label names the version, and it opens App updates.
+- An available update shows as a 32-pixel download icon with a dot instead of the version pill. Its label names the version, and it opens the updates in About PlayPets.
 
 <Shot name="mini-chat" caption="A conversation stays inside the small yard window, beside your work." />
 
@@ -462,7 +462,8 @@ A window is small at 640 pixels wide or less, or 480 tall or less.
 | A friend's name tag | Talk to it (tooltip: **Talk to** and its name) |
 | Right-click a friend | A bar over it with its name and closeness hearts: **Talk**, **Play** (the Play panel for it), **Ask to dig** (picks up the dig tool, that friend first), **Show on desktop**, **Edit** (Friend settings). In a small window it is a list named after the friend, like **Talk to Clover** |
 | Right-click empty scenery, or the corner button | The short action menu beside the pointer. It stays inside the window and scrolls when needed |
-| Friends, plants and gifts | Their own right-click actions |
+| Friends, plants and gifts | Their own right-click actions. Pointing at one shows a small **⋯** at its corner that opens the same menu, for anyone who doesn't right-click |
+| **Size** at the end of the menu | **−** and **+** make a friend, gift, find, flower or tree smaller or larger in five steps, from **Tiny** to **Huge**, and the menu stays open to keep going. In a small window something very large is drawn smaller to fit, and grows back in a larger one. On the desktop it keeps the size you chose |
 | Close, **Esc** or a click outside | Back to the scenery |
 | Place & atmosphere, Play | Closing returns straight to the scenery |
 | Friends, Invite a friend | **Back** to Friends & settings; **×** to the yard. Invite keeps Import in its header |

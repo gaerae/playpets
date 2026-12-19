@@ -63,26 +63,39 @@ test('About opens the data folder, and App updates opens the notes of the versio
 
 test('About groups its pages and keeps the license note last', async () => {
   const html = await readFile('src/index.html', 'utf8');
-  const about = html.slice(
-    html.indexOf('id="settings-about"'),
-    html.indexOf('</section>', html.indexOf('id="settings-about"')),
-  );
+  // About holds the update details' own section, so it ends at its last note, not its first </section>.
+  const about = html.slice(html.indexOf('id="settings-about"'), html.indexOf('about.lead') + 20);
   const order = [
+    'data-i18n="settings.update"',
+    'id="update-button"',
     'about.help',
     'data-link="guide"',
+    // Reporting a problem and copying its record, which the report asks for, sit together.
+    'data-link="report"',
+    'id="copy-problems"',
+    'data-link="aiReport"',
     'id="open-data"',
-    'about.project',
+    'class="about-links"',
+    'data-link="site"',
     'data-link="releases"',
+    'data-link="github"',
     'data-link="privacy"',
     'data-link="license"',
     'about.lead',
   ].map(s => about.indexOf(s));
-  // Two groups only, so every page fits a large window without scrolling; the version sits on the
-  // name's row rather than on a line of its own.
+  // Two groups, the app's updates and help; the project's pages are one row of small links at the
+  // foot, so the section fits a usual window without scrolling. The version is said once, on the
+  // updates' row, not again beside the name.
   assert.equal(about.match(/class="settings-group"/g).length, 2);
+  const links = about.slice(
+    about.indexOf('class="about-links"'),
+    about.indexOf('</nav>', about.indexOf('class="about-links"')),
+  );
+  assert.match(links, /^class="about-links" data-i18n-aria-label="about\.project"/);
+  assert.equal(links.match(/class="text-link"/g)?.length, 5, 'the five project pages are plain links');
   assert.ok(!about.includes('about.policies'));
-  const head = about.slice(about.indexOf('class="about-head"'), about.indexOf('about.help'));
-  assert.ok(head.includes('class="brand"') && head.includes('id="app-version"'), 'the version is on the name row');
+  const head = about.slice(about.indexOf('class="about-head"'), about.indexOf('settings.update'));
+  assert.ok(head.includes('class="brand"') && !head.includes('class="version"'), 'the version is said once');
   assert.ok(
     order.every(at => at > 0),
     JSON.stringify(order),

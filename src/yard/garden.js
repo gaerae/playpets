@@ -12,8 +12,7 @@ import { onEscape } from '../core/keys.js';
 import { limit } from '../core/limits.js';
 import { clamp, pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
-import { $, aiming, call, data, game, guard, selected, toast, views } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { $, aiming, call, data, game, guard, selected, showError, toast, views } from '../core/state.js';
 import { everyMinute } from '../core/ticker.js';
 import { artHref, artSize, artSvg, colorStyle } from './art.js';
 import { befriend } from './bond.js';
@@ -21,7 +20,18 @@ import { showCard } from './card.js';
 import { setAimingMode } from './care.js';
 import { flowerKind, STAGES, UNIT } from './catalog.js';
 import { flowerSvg } from './creatures.js';
-import { depthAt, field, fieldToYard, footTarget, petHeight, sizeOf, standAt, topAt, yardToDecor } from './field.js';
+import {
+  depthAt,
+  field,
+  fieldToYard,
+  fitStep,
+  footTarget,
+  petHeight,
+  sizeOf,
+  standAt,
+  topAt,
+  yardToDecor,
+} from './field.js';
 import { flowerFor, hoursMinutes, offersPatch, plantBreadth, plantLook, stageOf, untilBloom } from './growth.js';
 import { shapeHits } from './hit-shape.js';
 import { answer, answerOf } from './press-answer.js';
@@ -35,6 +45,8 @@ import { scene } from './world.js';
 import { worldHasSoil } from './worlds.js';
 
 const shown = new Map();
+/** The button the yard draws for the flower `id`, or null. */
+export const plantButton = id => shown.get(id)?.button ?? null;
 const RETRY_MS = 15 * 1000;
 
 function wait(ms) {
@@ -70,9 +82,10 @@ function position(v, plant, now = Date.now(), point = plant) {
   // farther back, as a friend there is.
   const [aw, ah] = artSize(art),
     at = standAt(point),
-    scale = propScale(at),
-    w = aw * UNIT * scale * tall,
-    h = ah * UNIT * scale * tall;
+    medium = propScale(at) * UNIT * tall,
+    scale = medium * fitStep(plant.scale, ah * medium),
+    w = aw * scale,
+    h = ah * scale;
   v.button.style.setProperty('--foot', String(foot));
   // Whole inside the yard at either side, as a gift is (decor.js placement).
   const { left, right } = field();
@@ -150,7 +163,7 @@ export function setSingleBloom(id, single) {
   return call('setSingleBloom', id, single).then(
     () => true,
     error => {
-      toast(spoken(error, t('error.generic')), { error: true });
+      showError(error);
       return false;
     },
   );
@@ -190,7 +203,7 @@ function bloomed(plant, now) {
     .catch(error => {
       // Retried quietly after the first message, so a backend that keeps refusing does not
       // repeat it every few seconds.
-      if (!bloomFailed.has(plant.id)) toast(spoken(error, t('error.generic')), { error: true });
+      if (!bloomFailed.has(plant.id)) showError(error);
       bloomFailed.add(plant.id);
       bloomRetry.set(plant.id, Date.now() + RETRY_MS);
     });

@@ -165,22 +165,22 @@ chmod +x PlayPets_*.AppImage
 
 ### Check now
 
-Any of these opens **Settings → App updates**, where the result and the update actions stay together:
+Any of these opens **Settings → About PlayPets**, where the result and the update actions stay together:
 
-- **Check for updates** in **Settings → App updates**
+- **Check for updates** in **Settings → About PlayPets**
 - **Check for updates…** in the tray menu
 - **PlayPets → Check for updates…** in the macOS menu bar
 
 ### Install a new version
 
-1. When one is out, a quiet version entry opens that same Settings section.
+1. When one is out, a quiet version entry opens that same place in Settings.
 2. Read the release notes and choose **Install and restart**: it downloads, verifies the signature, installs and restarts.
 3. After the restart, a brief notice confirms the installed version.
 
 - Automatic checks never start an installation.
 - You can close Settings and keep playing during the download. The progress entry stays reachable, also in small windows.
 - Reopening doesn't start another download.
-- Errors and **Try again** stay in **Settings → App updates**.
+- Errors and **Try again** stay in **Settings → About PlayPets**.
 
 ### Automatic checks
 

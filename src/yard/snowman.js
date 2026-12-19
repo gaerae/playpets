@@ -10,13 +10,13 @@
 // - Its timers are the round's (play.js after, given to setupSnowman), so they end with it.
 // - It runs only inside the game's own frame; the trail behind the ball is snow-trail.js's.
 
+import { newButton } from '../core/dom.js';
 import { list, t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
 import { between, clamp, pick } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
-import { $, aiming, call, data, game, toast, views } from '../core/state.js';
+import { $, aiming, call, data, game, showError, views } from '../core/state.js';
 import { stateOf } from '../core/status.js';
-import { spoken } from '../core/text.js';
 import { cadence } from '../core/ticker.js';
 import { artSize, artSvg } from './art.js';
 import { giftKind } from './catalog.js';
@@ -32,6 +32,7 @@ import {
   footTarget,
   geometry,
   petHeight,
+  setDownFloor,
   sizeOf,
   yardToDecor,
 } from './field.js';
@@ -176,7 +177,8 @@ function keepX(x, size) {
   const { left, right } = field();
   return clamp(x, (half - EDGE) / across(), (right - left - half - EDGE) / across());
 }
-const keepY = y => clamp(y, TOP, decorFloor());
+// Nor does it roll behind the dock (field.js setDownFloor).
+const keepY = (x, y) => clamp(y, TOP, setDownFloor(fieldToYard({ x, y: 0 }).x));
 const rolling = b => game?.kind === SNOWMAN && game.ball === b && game.stage === 'rolling';
 
 // Plays a short animation on `node` again from its start, and takes its class off when it ends.
@@ -197,11 +199,9 @@ function draw(b) {
 
 function newBall(target) {
   const [lo, hi] = rollRange(game.spot.x);
-  const button = document.createElement('button'),
+  const button = newButton('snowball'),
     art = document.createElement('span'),
     turn = document.createElement('span');
-  button.type = 'button';
-  button.className = 'snowball';
   button.setAttribute('aria-label', t('snowman.ball'));
   // The squash and the settle play on the art, the turning on the drawing inside it: the button's
   // own transform is where it stands (props.js setDown).
@@ -287,7 +287,7 @@ function listen(b) {
     if (!step) return;
     e.preventDefault();
     const x = keepX(b.x + step[0] / across(), b.size),
-      y = keepY(b.y + step[1] / deep());
+      y = keepY(x, b.y + step[1] / deep());
     rolled(b, x, y, Math.hypot(x - b.x, y - b.y), performance.now());
     letGo(b);
   });
@@ -392,7 +392,7 @@ function roll(b, dt, now) {
   x = keepX(x, b.size);
   const distance = Math.abs(x - b.x);
   b.rolled += distance;
-  rolled(b, x, keepY(b.lane + WAVE * Math.sin((2 * Math.PI * b.rolled) / WAVE_EVERY)), distance, now);
+  rolled(b, x, keepY(x, b.lane + WAVE * Math.sin((2 * Math.PI * b.rolled) / WAVE_EVERY)), distance, now);
   b.dir = turn ? -dir : dir;
 }
 
@@ -400,7 +400,7 @@ function roll(b, dt, now) {
 function dragged(b, dt, now) {
   const next = dragStep(b, b.drag.to, b.size, dt),
     x = keepX(next.x, b.size),
-    y = keepY(next.y);
+    y = keepY(x, next.y);
   if (x === b.x && y === b.y) return;
   rolled(b, x, y, Math.hypot(x - b.x, y - b.y), now);
 }
@@ -608,7 +608,7 @@ function save(round) {
       // one comes back (snowmanGame.end).
       unsay(round.cheered);
       play.end();
-      toast(spoken(error, t('error.generic')), { error: true });
+      showError(error);
     });
 }
 // Saved, and the lead has said its line and stayed: the friends go home and the dress tray opens

@@ -73,7 +73,7 @@
   width: 100%;
   padding: 8px 6px 10px;
   /* a card on the paper with an edge of its own, lifted a little under the pointer */
-  border: 1.5px solid var(--garden-line);
+  border: 1px solid var(--line);
   border-radius: var(--radius-garden);
   background: var(--garden-field);
   color: var(--ink);
@@ -81,10 +81,7 @@
   font-size: var(--font-md);
   font-weight: 700;
   cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    transform 0.15s;
+  transition: var(--control-transition);
 }
 .starter canvas {
   width: 88px;
@@ -94,9 +91,6 @@
   background: var(--garden-hover);
   border-color: var(--garden-rim);
   transform: translateY(-2px);
-}
-.starter:active {
-  transform: translateY(0);
 }
 .starter:disabled {
   opacity: 0.6;
@@ -111,7 +105,7 @@
 .welcome #welcome-more {
   margin-top: 4px;
   font-size: var(--font-sm);
-  min-height: 30px;
+  min-height: 32px;
   padding: 4px 14px;
 }
 /* once friends are in the yard the card steps aside, small, up in the sky where nobody walks */
@@ -156,7 +150,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   flex: none;
 }
 .steps-list li.done .step-mark {
@@ -175,13 +169,13 @@
   visibility: hidden;
 }
 .empty-yard .steps-list .button {
-  min-height: 26px;
+  min-height: 28px;
   font-size: var(--font-xs);
   padding: 3px 10px;
   margin: 0;
 }
 .empty-yard .tiny-dismiss {
-  min-height: 24px;
+  min-height: 28px;
   padding: 2px 6px;
   margin: 2px -6px 0 0;
   font-size: var(--font-xs);

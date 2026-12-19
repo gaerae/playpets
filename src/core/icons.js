@@ -1,6 +1,7 @@
 // Line icons drawn on a 24px grid. Add one here and use it with <span data-icon="name">.
 const paths = {
   back: '<path d="m10 5-7 7 7 7M3 12h18"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7" r=".8" fill="currentColor" stroke="none"/>',
@@ -63,8 +64,17 @@ const paths = {
   mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13"/>',
 };
+/** Draws the icon named on every `[data-icon]` under `root` (the page's own markup, at start). */
 export function icons(root = document) {
-  for (const el of root.querySelectorAll('[data-icon]')) {
-    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[el.dataset.icon] || ''}</svg>`;
-  }
+  for (const el of root.querySelectorAll('[data-icon]')) setIcon(el, el.dataset.icon);
 }
+
+/** Names `el`'s icon and draws it. */
+export function setIcon(el, name) {
+  el.dataset.icon = name;
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+  return el;
+}
+
+/** A span with the icon `name` already drawn, for a piece made in code. */
+export const icon = name => setIcon(document.createElement('span'), name);

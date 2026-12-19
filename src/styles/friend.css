@@ -1,7 +1,7 @@
 /* The Friend tab's head (who the friend is, its relationship and closeness), its menu, and the
    friend settings dialog's details. The conversation below it is chat.css. */
 .fact-chip {
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   padding: 3px 10px;
   font-size: var(--font-xs);
   font-weight: 600;
@@ -109,7 +109,6 @@
   align-items: center;
   gap: 8px;
   padding: 10px;
-  border-radius: var(--radius-card);
 }
 .appearance-card input {
   position: static;
@@ -156,7 +155,7 @@
 }
 .friend-id h3 {
   font-size: var(--font-lg);
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: -0.3px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -165,7 +164,7 @@
 .friend-select {
   justify-self: start;
   font-size: var(--font-lg);
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: -0.3px;
   padding: 3px 24px 3px 6px;
   margin: 0 0 0 -6px;
@@ -199,11 +198,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--green-soft);
-  color: var(--green-ink);
-  font-weight: 650;
 }
 .bond-row {
   display: flex;
@@ -274,12 +268,6 @@
   right: 0;
   z-index: 3;
 }
-.menu-anchor > .icon-button,
-.side-panel:has(#panel-pet:not([hidden]) #pet-panel:not([hidden])) .panel-head .icon-button:not(#close-panel) {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-control);
-}
 .menu-anchor > .icon-button svg {
   width: 16px;
   height: 16px;
@@ -294,42 +282,10 @@
   top: calc(100% + 6px);
   min-width: 190px;
   padding: 6px;
-  border: var(--garden-frame-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--shadow-dock);
   display: grid;
 }
 .pop-menu[hidden] {
   display: none;
-}
-.pop-menu [role="menuitem"] {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--ink);
-  font-size: var(--font-md);
-  font-weight: 550;
-  text-align: left;
-  cursor: pointer;
-}
-.pop-menu [role="menuitem"] svg {
-  width: 15px;
-  height: 15px;
-  color: var(--muted);
-}
-.pop-menu [role="menuitem"]:hover:not(:disabled),
-.pop-menu [role="menuitem"]:focus-visible {
-  background: var(--garden-hover);
-  outline: none;
-}
-.pop-menu [role="menuitem"]:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 .pop-menu [role="menuitem"].danger,
 .pop-menu [role="menuitem"].danger svg {

@@ -135,6 +135,9 @@ pub struct Tree {
         skip_serializing_if = "Option::is_none"
     )]
     pub desktop_position: Option<super::model::Pos>,
+    /// Its own size (super::Scale), left out at Medium.
+    #[serde(default, skip_serializing_if = "super::Scale::is_medium")]
+    pub scale: super::Scale,
 }
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -437,6 +440,7 @@ fn set_tree(garden: &mut Garden, world: &str, kind: &str, x: f64, y: f64, plante
         matured: grown,
         on_desktop: false,
         desktop_position: None,
+        scale: super::Scale::default(),
     };
     garden.trees.push(tree.clone());
     tree

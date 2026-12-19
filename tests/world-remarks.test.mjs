@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { list } from '../src/core/i18n.js';
 import { data, setData, setGame, views } from '../src/core/state.js';
-import { idleChatter, momentRemark, noteSeen, remark } from '../src/yard/remarks.js';
+import { idleChatter, momentRemark, noteNews, noteSeen, remark } from '../src/yard/remarks.js';
 import { MOMENTS } from '../src/yard/sky-moments.js';
 import { scene } from '../src/yard/world.js';
 import { useWorlds } from '../src/yard/worlds.js';
@@ -220,4 +220,28 @@ test('weather while nobody sees the yard is not remembered', t => {
   idleChatter(60_000_000);
   idleChatter(60_200_000);
   assert.ok(!list('memory.meteors').includes(friend.bubble.textContent), friend.bubble.textContent);
+});
+
+// What the person did is remembered as the sky is: the state the app pushes after a friend joined is
+// news (memories.js newsBetween), and a later day a friend brings it up once.
+test('a friend who joined is remembered, and brought up on a later day', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: new Date(2026, 8, 1, 12).getTime() });
+  t.mock.method(Math, 'random', () => 0.1);
+  const previous = { ...scene },
+    before = data;
+  setData({ ...data, limits: { bondLevels: [0, 10, 20, 30, 40] } });
+  views.clear();
+  const friend = { pet: { id: 'old-friend' }, bubble: { hidden: true } };
+  views.set('old-friend', friend);
+  Object.assign(scene, { world: 'woodland', weather: 'clear', period: 'day', event: null });
+  t.after(() => {
+    setData(before);
+    Object.assign(scene, previous);
+    views.clear();
+  });
+  noteNews({ pets: [{ id: 'old-friend' }] }, { pets: [{ id: 'old-friend' }, { id: 'new-friend' }] });
+  t.mock.timers.setTime(new Date(2026, 8, 2, 12).getTime());
+  idleChatter(70_000_000);
+  idleChatter(70_200_000);
+  assert.ok(list('memory.friend').includes(friend.bubble.textContent), friend.bubble.textContent);
 });

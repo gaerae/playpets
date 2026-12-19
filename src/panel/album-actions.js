@@ -8,11 +8,11 @@
 // docs/design/2026-11-20-album-in-and-out.md.
 
 import { desktopTip } from '../core/controls.js';
+import { newButton } from '../core/dom.js';
 import { t } from '../core/i18n.js';
-import { icons } from '../core/icons.js';
+import { icon } from '../core/icons.js';
 import { limit } from '../core/limits.js';
-import { call, data, toast } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { call, data, showError } from '../core/state.js';
 import { copiesOf, findOutFor, findsOut, heldName } from '../yard/find-out.js';
 import { isLeaving, leaveNow } from '../yard/props.js';
 import { scene } from '../yard/world.js';
@@ -42,9 +42,8 @@ function bringBack(book, copies) {
   return isLeaving(copy.id) ? Promise.resolve(leaveNow(copy.id)) : call(BRING_IN[book] || 'putAway', copy.id);
 }
 
-function button(label, title, role, className = '') {
-  const b = document.createElement('button');
-  b.type = 'button';
+export function button(label, title, role, className = '') {
+  const b = newButton();
   b.className = `album-take-out ${className}`.trim();
   b.dataset.role = role;
   b.title = title;
@@ -54,7 +53,7 @@ function button(label, title, role, className = '') {
 }
 // A press that cannot happen now stays focusable, and its title says why (a disabled button would
 // drop the focus mid-press and show no title in WebKit).
-const off = (b, why) => {
+export const off = (b, why) => {
   b.setAttribute('aria-disabled', String(!!why));
   return b;
 };
@@ -84,7 +83,7 @@ export function setOutRow({ book, item, name, most, room, why = '', unseen = '',
       row.dataset.pending = 'true';
       act().catch(error => {
         delete row.dataset.pending;
-        toast(spoken(error, t('error.generic')), { error: true });
+        showError(error);
       });
     };
     return b;
@@ -134,8 +133,7 @@ export function setOutRow({ book, item, name, most, room, why = '', unseen = '',
       () =>
         out ? call('albumOnDesktop', book, item, !onDesktop).then(() => !onDesktop && desktopTip()) : oneMore(true),
     );
-  screen.innerHTML = '<span data-icon="monitor"></span>';
-  icons(screen);
+  screen.replaceChildren(icon('monitor'));
   screen.setAttribute('aria-pressed', String(onDesktop));
   row.append(off(screen, !!waits));
   return row;

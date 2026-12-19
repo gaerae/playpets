@@ -161,7 +161,7 @@
   overflow: visible;
   transform-origin: 50% 100%;
   /* By scale, not transform, which the breeze moves (below). */
-  transition: scale 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: scale 0.2s var(--ease-spring);
 }
 /* The light is on the drawing inside, not on the svg the breeze moves: a filter on a moving layer can
    be drawn again at each step of the sway, one inside it is drawn once and moves with it. */
@@ -242,7 +242,7 @@
   filter: var(--shoot-lift) var(--prop-light,);
 }
 .shoot.sprouted svg {
-  animation: shoot-up 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: shoot-up 500ms var(--ease-spring);
 }
 @keyframes shoot-up {
   from {
@@ -449,7 +449,7 @@
   overflow: visible;
   transform-origin: 50% 100%;
   filter: var(--prop-light, none);
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.2s var(--ease-spring);
 }
 .decor:hover svg,
 .decor:focus-visible svg,
@@ -504,7 +504,7 @@
     url("../art/ui/letter.webp") center / 13px no-repeat,
     #fffaf5;
   pointer-events: none;
-  animation: letter-mark 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: letter-mark 0.6s var(--ease-spring);
 }
 @keyframes letter-mark {
   from {
@@ -561,7 +561,7 @@
 /* a gift that just came pops into place */
 .decor.arrive > :is(svg, .part-still, .part),
 .decor.arrive > .ornaments {
-  animation: arrive 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: arrive 0.6s var(--ease-spring);
 }
 @keyframes arrive {
   from {
@@ -994,11 +994,6 @@
   max-width: calc(100% - 16px);
   box-sizing: border-box;
   padding: 6px;
-  border: var(--garden-message-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--message-shadow);
-  color: var(--ink);
   font-size: var(--font-sm);
   /* not the yard's hand over something to catch (play.css) */
   cursor: default;
@@ -1045,11 +1040,10 @@
 .dress-done:hover {
   background: var(--control-hover);
 }
-/* A part worn is lit as a game that is on (tools.css). */
-.dress-toggle[aria-pressed="true"],
-.dress-toggle[aria-pressed="true"]:hover {
-  background: var(--pink-soft);
-  color: var(--pink-ink);
+/* A part worn is chosen, as everything chosen is. */
+.dress-toggle[aria-pressed="true"] {
+  background: var(--control-selected);
+  box-shadow: var(--chosen-ring);
 }
 .dress-toggle:focus-visible,
 .dress-done:focus-visible {
@@ -1066,11 +1060,6 @@
   width: min(420px, calc(100% - 24px));
   box-sizing: border-box;
   padding: 6px;
-  border: var(--garden-message-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--message-shadow);
-  color: var(--ink);
   /* the tools and Close in one row, and below them what the tool in hand needs (saplings) */
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1093,6 +1082,7 @@
   grid-column: 1 / -1;
   padding-left: 6px;
 }
+/* The strip's × is every message's quiet Close (base.css .close-button), at the end of its row. */
 #discovery-cancel {
   grid-row: 1;
   grid-column: 2;
@@ -1104,8 +1094,7 @@
    under the tools (the sapling picker, the seeds), not on the tool. */
 .discovery-target [aria-pressed="true"] {
   background: var(--control-selected);
-  box-shadow: inset 0 0 0 2px var(--garden-rim);
-  font-weight: 750;
+  box-shadow: var(--chosen-ring);
 }
 /* While a tool is in hand, one press switches to another or (with Close) puts it away. */
 .discovery-tools {
@@ -1222,45 +1211,15 @@
   padding: 6px;
   /* Solid paper in the yard menu's wood: it lies over the strip's own words, which a see-through
      menu would let show. */
-  border: var(--garden-frame-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--shadow-dock);
 }
 .tree-menu[hidden] {
   display: none;
 }
-.tree-menu [role="menuitemradio"] {
-  min-height: 32px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--font-md);
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-}
 .tree-menu [role="menuitemradio"][hidden] {
   display: none;
 }
-.tree-menu [role="menuitemradio"]:hover,
-.tree-menu [role="menuitemradio"]:focus-visible {
-  background: var(--garden-hover);
-  outline: none;
-}
-.tree-menu [aria-checked="true"] {
-  background: var(--control-selected);
-  font-weight: 650;
-}
 @media (pointer: coarse) {
-  .tree-button,
-  .tree-menu [role="menuitemradio"] {
+  .tree-button {
     min-height: 44px;
   }
 }

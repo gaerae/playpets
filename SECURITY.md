@@ -79,6 +79,7 @@ Detailed architecture: [developer docs](https://playpets.gaerae.com/dev/).
   `pnpm-workspace.yaml`). No package or severity is ignored as a whole.
 - Checked again on 2026-11-23: still no fixed version; 4.0.7 is the latest.
 - Checked again on 2026-12-07: still no fixed version; 4.0.7 is the latest.
+- Checked again on 2026-12-19: still no fixed version; 4.0.7 is the latest.
 - Remove the exception in the change that takes a fixed picomatch, or as soon as
   Vite or VitePress stop pulling in an affected version.
 
@@ -93,10 +94,13 @@ Detailed architecture: [developer docs](https://playpets.gaerae.com/dev/).
 | `chrono` 0.4 | [RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543.html) | Locked through `serde_with` in Tauri's `tauri-utils`; `cargo tree` finds it in no build target | When Tauri drops it, or a maintained fork replaces it |
 
 - A yanked crate is not left in the lockfile: `async-executor` 1.14.0 was
-  updated to 1.14.1 on 2026-11-23, and `pin-project-lite` 0.2.17 to 0.2.19 on
-  2026-12-07.
+  updated to 1.14.1 on 2026-11-23, `pin-project-lite` 0.2.17 to 0.2.19 on
+  2026-12-07, and `serde`, `serde_core` and `serde_derive` 1.0.229 to 1.0.230 on
+  2026-12-19.
 - Checked again on 2026-12-07: zbus 5 and `chrono` are where the table says,
   with no version the app can take; the GTK 0.18 family is gone (Tauri 2.13.0).
+- Checked again on 2026-12-19: `tauri-plugin-single-instance` 2.5.5 (the
+  latest) still asks for zbus 5, and `tauri-utils` still takes `serde_with`.
 
 ## Automated security checks
 

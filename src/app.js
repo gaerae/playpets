@@ -24,13 +24,14 @@ import {
   selected,
   setData,
   setupToast,
+  showError,
   toast,
   views,
 } from './core/state.js';
 import { applyBusy, applyHelpers, applyStatus, fadedBetween } from './core/status.js';
-import { clip, plain, spoken } from './core/text.js';
+import { clip, plain } from './core/text.js';
 import { every, everyMinute } from './core/ticker.js';
-import { booksDone, findHint, openAlbum, renderAlbum, setupAlbum } from './panel/album.js';
+import { booksDone, findHint, renderAlbum, setupAlbum } from './panel/album.js';
 import { chatEvent, refreshChat, setupChat, syncBusy } from './panel/chat.js';
 import { setupConnection } from './panel/connection.js';
 import { openFriendSettings, setupFriendSettings } from './panel/friend-settings.js';
@@ -96,8 +97,9 @@ import { petalTick, setupPetals, wishAt } from './yard/petals.js';
 import { letGoOfTrees, removeTree, renderTrees } from './yard/planted-trees.js';
 import { after, endGame, gameTap, judge, playGame, setupPlay, startGame, syncGameUi } from './yard/play.js';
 import { placeMark } from './yard/rainbow-end.js';
-import { idleChatter } from './yard/remarks.js';
+import { idleChatter, noteNews } from './yard/remarks.js';
 import { settleSoon } from './yard/resettle.js';
+import { resizeThing, sizeIndex } from './yard/resize.js';
 import { setupRest } from './yard/rest.js';
 import { setupSantaSack } from './yard/santa-sack.js';
 import { cancelShootDigs, renderShoots, setupShoots, shootsMinute } from './yard/shoots.js';
@@ -107,6 +109,7 @@ import { resizeTrail, setupSnowTrail } from './yard/snow-trail.js';
 import { canDress, closeDress, openDress, renderDress, setupDress } from './yard/snowman-dress.js';
 import { resizeSnowman, setupSnowman, showsWinter, snowmanTick } from './yard/snowman.js';
 import { cue, setupSound, soundSeen } from './yard/sound.js';
+import { hideThingMore, setupThingMore } from './yard/thing-more.js';
 import { setupTouches } from './yard/touches.js';
 import { resizeTrails, setupTrails, trailsCheck, trailsSeen } from './yard/trails.js';
 import { cancelTreeVisit, setupTreeMoments, syncTreeMoments, treeMomentTick } from './yard/tree-moments.js';
@@ -128,9 +131,15 @@ let shown = true,
   windowEvents = 0,
   // Until the yard is set up, a `window` event is only noted: what `seenAs` stops is not there yet.
   setUp = false;
+// The backend's state, over the page's: a friend who joined, a new gift or a new find in it is
+// something friends remember (yard/memories.js). A push and a reload may each bring it first.
+function takeState(next) {
+  noteNews(data, next);
+  setData(next);
+}
 // Reloads everything from the backend, for actions that need the page current right away.
 async function refresh() {
-  setData(await call('bootstrap'));
+  takeState(await call('bootstrap'));
   render();
   refreshChat();
 }
@@ -176,6 +185,7 @@ setupInteractions();
 // The small layout leaves less room under the field, so the yard stands everything again.
 setupWindow({ compactChanged: refitYard });
 setupTabs({ beforeOpen: cancelDiscovery });
+setupThingMore();
 setupControls({
   openChat,
   putAway,
@@ -185,6 +195,8 @@ setupControls({
   canDress,
   bloomChoice,
   setSingleBloom,
+  sizeIndex,
+  resizeThing,
   closeness: levelOf,
   canDigAt,
   digAt,
@@ -277,6 +289,7 @@ function refit() {
   refitViewing();
   liftWalkMark();
   placeOrnamentCard();
+  hideThingMore();
   // The hand tapping the water moves with the water (show-how.js).
   hint();
   settleSoon();
@@ -409,7 +422,7 @@ setupWish({ talk: openChat, hint: findHint });
 setupSantaSack();
 setupAlbum();
 setupDecorating();
-setupCard({ openAlbum });
+setupCard();
 setupSound();
 setupFriend();
 setupChat();
@@ -446,7 +459,7 @@ api.onChange(next => {
     pushed = { old: selected, ai: pet()?.providerId };
     setTimeout(drawPushed, 0);
   }
-  setData(next);
+  takeState(next);
 });
 function drawPushed() {
   const { old, ai } = pushed;
@@ -501,6 +514,8 @@ const ON_EVENT = {
   'update-status': updateStatus,
   'open-panel': e => showSection(e.panel, e.section),
   select: e => openChat(e.petId),
+  // Dress up from a snowman's menu on the desktop: its tray, as after a build.
+  dress: e => openDress(e.id),
   'import-request': e => importLink(e.url),
   // A friend's saved place changed; the view already stands there, the record follows.
   'pet-moved': e => {
@@ -533,7 +548,7 @@ const ON_EVENT = {
     // Answers that arrive together are shown one after another, so a group chat reads as one.
     const wait = Math.max(0, lastBubbleAt + BUBBLE_GAP - Date.now());
     lastBubbleAt = Date.now() + wait;
-    if (v) setTimeout(() => bubble(v, clip(plain(e.message), 80)), wait);
+    if (v) setTimeout(() => bubble(v, clip(plain(e.message), 80), 0, null, true), wait);
   },
   // A friend said in the chat that its wish of the day can go: the person is asked (wish.js).
   'wish-let-go': e => heardLetGo(e.petId),
@@ -666,9 +681,9 @@ try {
   every(BUSY_MS, animate);
   // Growth during closed time is recorded once the yard is drawn, so the first friend does not wait
   // for a save: trees that grew are saved and come back as a change, like any other.
-  await call('growTrees').catch(error => toast(spoken(error, t('error.start')), { error: true }));
+  await call('growTrees').catch(error => showError(error, 'error.start'));
 } catch (e) {
-  toast(spoken(e, t('error.start')), { error: true });
+  showError(e, 'error.start');
   showWindow();
 }
 // The backend shows the window only the first time, and never one a start at login keeps hidden.

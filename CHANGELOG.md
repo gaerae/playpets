@@ -12,24 +12,64 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Added
 
+- Make a friend, a gift, a find, a flower or a tree smaller or larger: **Size** at the end of its menu has **−** and **+** for five steps, from **Tiny** to **Huge**, and stays open between presses. Pointing at anything in the yard shows a small **⋯** at its corner that opens the same menu, so a right-click is not needed. In a small window something very large is drawn smaller to fit and grows back in a larger window; on the desktop it keeps the chosen size and where it stands. A very small gift stays easy to click.
+- When a friend's coding agent is waiting for you or ran into trouble, the tray menu says so on its first line, with the friend's name, as the icon's tooltip does; choosing it opens the yard on that friend. A click on the icon opens the menu on macOS and Linux, where only the mark said something was wrong.
 - Each day in the yard looks a little different: the clouds in a clear sky stand in another place, the breeze leans the trees, flowers and grass a little less on a still day and a little more on a breezy one, and one of the birds sits the day out. The day changes in the morning, at five, so nothing shifts while you watch.
 - On a later day, a friend may bring up what the sky did last time you saw the yard: a rainbow, shooting stars, glittering snow, a sunshower, mist, snow or rain. Each memory is said once, the same one not again within a week, and only what you saw counts.
+- Friends also remember what happened in the yard: a friend who joined, a kind of gift you had not had before, or a new kind in the album. On a later day one of them is brought up once, like the sky's memories; a new friend comes first, and a find comes before everyday rain or snow.
 
 ### Changed
 
 - On a snowy winter evening or night, a ribbon tree or a pastel retro tree out grows with the Christmas tree, the same way, into the big ribbon tree or the big pastel retro tree, and goes back when the snow stops. The sleigh still comes with the Christmas tree.
 - The big ribbon tree and the big pastel retro tree stand in larger versions of their small trees' pots instead of on a mound of snow, so every Christmas tree in the album is potted alike.
 - With a small window, the spot a ground tool marks (planting a tree, sowing seeds, digging) is drawn smaller with the yard instead of staying as big as in a large window.
+- In a small window, **Play** shares each group's buttons evenly over its rows, as many side by side as their names leave room for, so a fourth game (Flower viewing in spring, or Dig's row in the narrowest window) no longer stands alone under three.
+- Every button, tile, chip and Close gives a little when pressed and springs back, the same way everywhere (one marked unavailable does not); Play, its tiles and the welcome card's friends each had a press of their own, and most buttons had none. **Snowman** on Play shows a painted snowman like the other games instead of a thin snowflake.
+- **About PlayPets** fits a usual window without scrolling: the project's pages (the website, release notes, GitHub, the privacy policy, the license) are one row of small links at its foot instead of five rows, and **Copy problem report** sits right under **Report a problem**, which asks for it.
+- **Settings** has four sections: App updates are the first part of **About PlayPets**, where the version is said once, with when it is checked on the same row, so a small window lists the sections in two even rows. The Recommended badge beside Claude Code is green instead of a warning red, and Settings' notes are a size larger. In a wide window the sheet is titled **Settings** instead of repeating the chosen section, its group labels wear the sprig the dock's do, **Connect an AI** sits under the list it adds to, and the switches line up with the rows around them.
+- Friends walk down nearly to the bottom of the yard. Where there is no room for a name tag under a friend's feet, at the bottom or above the dock, the tag shows over its head, and a speech bubble with it goes above the tag. Gifts, flowers, trees and seeds can be set down nearly as low, except right above the dock; nothing already in the yard moves.
+- A name tag now comes with a chat answer, but not with a friend's everyday lines, and in a game only the friend who is "it" shows its tag.
+- Notices, find cards, the wish card, the tool strip, the game line and the dropdown menus (right-click, tree picker, a friend's ⋯ menu, chat companions) wear the thin wooden rim of the window's own buttons instead of a thick one, and every menu's choices have the same corners. Their × is one small mark at the end of the line, the startup notice's included, faint until you point at the message, and the tool strip's loses its ring. Every panel's and dialog's Close is the same plain × in place of a round wooden disc. The dock wears the same thin rim as the window's buttons and the messages, and Play's edge, the welcome card's friends and the step numbers keep to the same few borders. Undo is a quiet paper button, and the wish card takes the brown ink and buttons of the other messages.
+- A find's card no longer has **See in album**: **Album**, which carries a dot when something new is there, now opens on the newest find.
 
 ### Fixed
 
+- A friend's speech bubble no longer leaves its last word, or a short ending such as 「な。」, alone on a second line.
+- On the desktop, a flower in bloom no longer takes clicks in a see-through strip above its head: its window is as tall as its drawing.
+- Escape on the day's wish card closes only the card and puts the keyboard back on its tag; in full screen it also left full screen. Escape while typing Korean, Japanese or Chinese no longer folds the AI form or closes a menu or the side panel.
+- A notice with Undo stays while the keyboard is on it, as long as that lasts; it went away after a few seconds even with Undo focused.
+- Every Close says "Close" under the pointer, and the controls panel's Close says "Close" like the others instead of "Close panel". A friend's name tag shows a speech bubble when you can click it to talk, as the desktop's Talk does, instead of a sparkle.
+- A page error shown as a notice also goes into the problem report, wherever it came from.
+- A switch that is off has an edge you can see; on the cream paper of Settings and the dock it had almost disappeared. **Friends & AI** draws one line under its last connection, not two.
 - In the evening and at night, a friend walking into a lit gift's light or standing over it no longer shows a pale square round the friend.
+- The × on an error notice, grey on dark, can be seen again.
 - Clicked, the wreath stand's wreath swings whole, its ring and leaves included, instead of leaving its top and edges behind, and the pinwheel's blades spin without their tips staying put.
+- At either side of the yard, friends walk round a grown Christmas tree where it is drawn instead of through it, and no longer step round an empty patch of grass beside it.
 
+- Every fold opens with the app's chevron after its words; Invite's search and the community list still showed the browser's triangle. **Connect an AI** opens on its first choice instead of putting a ring on its Close, and no longer says "AI connection" above its own title.
+- Fields, choice cards and the chat box have an edge you can see (3:1 against the paper, in light and dark), and a field's hint text is the muted ink instead of the browser's pale grey. Small red words (the update pill, New on a catch card, the album's stamp) are a deeper red that reads on the cream.
+- After a click, Enter, Escape or a shortcut brings the focus ring back, so the place the focus lands on shows; before, only Tab or an arrow did. A menu row under the keyboard is outlined, not only tinted.
+- The AI connection and friend dialogs' notes (where a key is kept, where a conversation goes) are a size larger; **Send away** keeps its word in a small window, down to the narrowest; a notice's quiet × is the touch size on a touch screen.
+- In a small window **Place & atmosphere** ends where its controls end instead of covering the whole yard it changes.
+- Something chosen looks the same everywhere: a Play tile, the tool in hand, a friend joining the chat, a season or weather, an AI or relationship card and a place all take the selected fill and one darker honey ring you can make out against it (3:1 in light and dark). A place's picture had a dark outline, and a chosen card a thin green one.
+- The yard's right-click menu, a friend's ⋯ menu and a tree's menu have the same rows: the same height, weight and icon size, and a ring under the keyboard in all three.
+- Recommended, Connected, Found and a friend's status are one round green stamp; Invite's shelf names wear the same sprig as the other group labels; the decorating kinds are chosen like Invite's pet kinds instead of turning solid dark.
+- The day's wish card closes when you press a friend, a gift or a plant, as it does for any other press outside it; the snowman's **In the yard** keeps its tooltip and can be reached with the keyboard.
+- The AI kind, relationship and look cards share one edge, corner and hover, and the controls that still moved at their own pace (the yard switch, a window button, a chevron, the message box) now move at the same one.
+- Every × is a rounded square under the pointer instead of a circle, the Play button's rim is as thin as the other buttons', **Undo** on a message is the ↶ icon, and pointing at the chosen row of a menu (one bloom or the patch) no longer hides which is chosen.
+- **Undo** is a plain ↶ beside the message's ×, the same size and as faint until you point at it. The ⋯ beside a panel's × is the same size as it, the window's own buttons match the messages' ×, Send is as large as the other icon buttons, and **Add an AI** is as tall as the buttons beside it.
+- Everything chosen or on is marked one way, a soft fill with a ring: a game being played and a worn snowman part (no longer pink), an album find out in the yard (no longer solid gold), a chosen ornament (no longer amber) and a checked menu row (no longer in bolder words).
+- The dock's buttons, the window and desktop switches and the Controls rows use one text size.
+- Every panel, dialog and card has the same thin wooden rim as the messages and the dock: Play, Settings, a friend's panel and the first-run steps no longer wear a thick frame.
+- A snowman out on the desktop has **Dress up** in its right-click menu, which opens its dressing tray in the yard, as the yard's own right-click menu does.
+- **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
 ### Website and docs
 
+- The guide explains the **Size** row and the **⋯** on things in the yard, and the desktop snowman's **Dress up**, in every language.
 - The guide's Christmas night says the ribbon and pastel retro trees grow too.
-- The guide's weather section says each day looks a little different and that friends remember last time's sky.
+- The guide's weather section says each day looks a little different and that friends remember last time's sky, a new friend, a gift and a new find.
+- The guide says when a friend's name tag shows and that it moves over the friend's head at the bottom of the yard.
+- The README lists what each system needs, says an AI is optional, and says what a chat sends to the AI you picked.
 
 ## [1.10.3] - 2026-12-07
 

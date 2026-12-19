@@ -75,7 +75,7 @@
   color: var(--danger);
 }
 .message code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--font-sm);
   background: var(--code-surface);
   border-radius: 4px;
@@ -137,19 +137,15 @@
   gap: 6px;
   margin: 4px 0 0;
 }
-.chat-starters .button.chip {
-  font-size: var(--font-sm);
-  min-height: 32px;
-}
 /* The composer: the message, then a bar with the AI the friend talks with, who joins in, and send. */
 .composer {
   flex: none;
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-panel);
   background: var(--white);
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color var(--duration-quick),
+    box-shadow var(--duration-quick);
 }
 .composer:focus-within {
   border-color: var(--field-focus);
@@ -253,10 +249,6 @@
   gap: 6px;
   padding: 8px;
   /* the yard menu's paper in wood, as every menu opened from a control */
-  border: var(--garden-frame-border);
-  border-radius: var(--radius-garden);
-  background: var(--garden-frame);
-  box-shadow: var(--shadow-dock);
   z-index: 3;
 }
 /* A friend to bring into the talk is a pill on the menu's paper, large enough to press; chosen, it is
@@ -264,7 +256,7 @@
 .companion-chips > .detect-chip {
   min-height: 28px;
   padding: 0 12px;
-  border: 1.5px solid var(--garden-line);
+  border: 1px solid var(--garden-line);
   border-radius: var(--radius-pill);
   background: var(--garden-paper);
   color: var(--ink);
@@ -276,13 +268,13 @@
 }
 .companion-chips > .detect-chip[aria-pressed="true"] {
   background: var(--control-selected);
-  box-shadow: inset 0 0 0 2px var(--garden-rim);
+  box-shadow: var(--chosen-ring);
 }
 .send-button,
 .cancel-button {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: var(--icon-button);
+  height: var(--icon-button);
   padding: 0;
   border-radius: var(--radius-control);
   display: grid;
@@ -316,12 +308,6 @@
 }
 @media (prefers-color-scheme: dark) {
   .chat-avatar {
-    background: var(--soft);
-  }
-  .composer textarea::placeholder {
-    color: var(--muted);
-  }
-  .chat-starters .button.chip:hover {
     background: var(--soft);
   }
 }

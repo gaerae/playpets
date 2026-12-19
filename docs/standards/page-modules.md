@@ -95,6 +95,37 @@
 
 - Play in a full window is a dock panel as wide as a sheet (`--sheet-width`): winter's five Together tiles share one row there, every name whole.
 
+- A border is one of a few kinds (`tests/ui-style.test.mjs`); a drawn mark (a chevron, a bobber, a decoration) keeps its own:
+
+  | Kind | Border | Used for |
+  |---|---|---|
+  | Frame | `--garden-frame-border` (2px wood); the bars, messages and dropdowns on the yard take it from one rule in `shell.css` | every panel, dialog, Play, the first-run steps, the dock, the window buttons, notices, cards, menus |
+  | Round edge | `--garden-border` (2px wood) | a round button or picture over the scenery: the small window's corner buttons, a place picture |
+  | Line | `1px solid var(--line)` | a control, a field, a card, a row, a chip |
+  | Chosen | `var(--chosen-ring)` on `--control-selected` (a picture card: its own edge in `--chosen-rim` and 1px outside it, two pixels like the ring) | the tool in hand, a pressed tile, a chosen place, card or friend |
+
+- Every Close is `base.css .close-button`, a bare × at one size, a rounded square (`--radius-control`) under the pointer and the keyboard like every icon button; a message's is `.close-button quiet`. It says Close aloud and under the pointer (`data-i18n-aria-label` and `data-i18n-title` of `common.close`); one made in code is `dom.js closeButton()`.
+- Every `<button>` in `index.html` says its `type`.
+- One way for each common thing (`tests/consistency.test.mjs`):
+
+  | What | Use | Why |
+  |---|---|---|
+  | Escape | `keys.js onEscape(run, target)` | skips a key that ends a composition and one already answered; call `preventDefault()` when it closes something, so the window does not leave fullscreen too |
+  | Undo on a message | `toast(message, { action: { label, icon: 'undo', run } })` | a quiet icon button like the message's ×, named aloud and under the pointer |
+  | A failure | `state.js showError(e, fallback, say)` | says the backend's sentence or the fallback (inside `say`'s sentence when given), and puts a page's own error in the problem report |
+  | A press outside closes it | `menu.js onPressOutside(inside, close)` | listens in the capture phase, so a friend, a gift or a plant that stops its own press still closes it |
+  | The menu key | `keys.js isMenuKey(event)` | the ContextMenu key and Shift+F10, alike everywhere |
+  | A button made in code | `dom.js newButton(className, type)` | always says its `type`, like the ones in `index.html` |
+  | An icon made in code | `icons.js icon(name)` or `setIcon(el, name)` | one drawing per name; `icons()` runs once per entry point |
+  | Which of a group is pressed | `dom.js pressOnly(buttons, isOn)` | writes `aria-pressed` only where it changed |
+  | The small window | `dom.js isCompact()` | one reading of body's `compact` |
+  | A notice line kept while read | `state.js` `keepLine` | held while the keyboard is on it; under the pointer, a few times over |
+- Every control moves alike: `transition: var(--control-transition)` at one quick pace (`--duration-quick`), one spring (`--ease-spring`), and one press in `base.css` (it gives to 0.96 and springs back; rows and menu items keep a 1px nudge). A new control joins that rule instead of a press of its own.
+- An AI kind, a relationship and a look are one `.choice-card`: the same line, corner and hover; a kind keeps only its size and spacing.
+- Code text is `--font-mono`; a Play tile's shadow is `--shadow-tile`, lifted `--shadow-tile-hover`.
+- A weight is 400, 500, 600, 650, 700 or 800; a corner is a `--radius-*` token, except drawn marks.
+- A Settings section names a group only when it has two or more: Friends & AI and About PlayPets do, Language & startup and Coding tools open on their rows or a lead line.
+
 - A media query on the window's size uses one of these tiers:
 
   | Tier | Query | What changes |
@@ -160,10 +191,10 @@ Follow these when you can. When you cannot, say why in the PR.
 |---|---|---|
 | Task panel | Friend, Invite, Settings | One `--panel-surface` with `--radius-panel`; divide content with spacing and rules |
 | Action | Save, import, menu tools | `--radius-control`; fill only a primary or selected action, hover with `--control-hover` |
-| Icon action | Close, overflow, back | `--radius-control`, usually 36px for mouse input; compact actions may use 32px. Coarse pointers get at least a 44px hit area. Leave the resting surface clear |
+| Icon action | Close, overflow, back, Undo | `--radius-control` at `--icon-button` (32px), a message's at `--icon-button-quiet` (24px); coarse pointers get 44px. Leave the resting surface clear ([buttons](buttons.md)) |
 | Navigation | Menu destinations | Text at rest with a subtle hover surface |
 | View tabs | Management groups, album books | Short labels, one selected state, fixed navigation above the selected body; do not wrap tab labels |
-| Filter | Pet kind and similar multi-choice filters | `--radius-pill`, selected with `--control-selected` and a visible border |
+| Filter | Pet kind and similar multi-choice filters | `--radius-pill`, selected with `--control-selected` and `--chosen-ring` |
 | Field | Search, selects, text entry | `--field-surface`, `--radius-control`, a visible label and keyboard focus |
 
 ## Exceptions
@@ -234,6 +265,7 @@ All of these run with `pnpm test` and `pnpm run lint`, and CI runs the same comm
 - 2026-10-30 Oxfmt formats and sorts imports in place of Biome, and Oxlint takes over Biome's JavaScript checks; Biome keeps linting CSS alone, and JSON has no linter beyond the repository's tests
 - 2026-11-11 A type scale, one width and shadow per kind of surface, named window-size tiers and colours from light and dark tokens, each checked by `ui-style.test.mjs`; contrast pairs checked by `contrast.test.mjs`
 - 2026-12-04 Yard pixels follow a new frame through one `refit()`, checked by `reframe.test.mjs`
+- 2026-12-19 Borders come in five kinds and every Close is one component, both checked by `ui-style.test.mjs`; one chosen look, one menu row, one stamp, one choice card, one pace; shared helpers for a press outside, the menu key, buttons, icons and pressed groups (`consistency.test.mjs`)
 
 ## Quiet yard controls
 
@@ -283,9 +315,9 @@ All of these run with `pnpm test` and `pnpm run lint`, and CI runs the same comm
 - The scenery shows the time of day, so the yard needs no clock.
 
 ### App updates
-- Update progress, retry and explicit install-and-restart stay in the App updates task.
+- App updates are the first group of Settings → About PlayPets, under the app's name; update progress, retry and explicit install-and-restart stay in that group.
 - A small window uses a 32px update icon with an unread dot and a version in its accessible name.
 - Coarse pointers keep a 44px hit area.
-- Opening it goes directly to App updates.
+- Opening it goes directly to About PlayPets, with the details open.
 - Progress and errors do not steal focus or reopen the task.
 - Store-managed packages keep their separate update path.

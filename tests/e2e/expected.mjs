@@ -143,7 +143,7 @@ export const EXPECTED = [
   [/^relation=chip-opens-cards$/, 'the relationship shows in the Friend tab and its chip opens the relationship cards'],
   [/^about=8\/addresses\/notes-hidden$/, "the About section links the app's own pages"],
   [
-    /^updateUi=general-title,ai-title,agent-link-title,updates-title,about-title\/ok$/,
+    /^updateUi=general-title,ai-title,agent-link-title,about-title\/ok$/,
     'an update stays at the left of the yard dock before Place, opens Settings update details, and Later puts it away',
   ],
   [/^stage=yard-first$/, 'the yard leads the window (60% of the height or more)'],
@@ -281,7 +281,7 @@ export const EXPECTED = [
     /^trayEmpty=no-switches$/,
     'with no friend the tray menu has no switches for showing friends and no game, and still opens the place',
   ],
-  [/^trayWaiting=tooltip$/, 'a coding agent waiting for the person shows in the tray tooltip'],
+  [/^trayWaiting=tooltip$/, 'a coding agent waiting for the person shows in the tray tooltip, and first in its menu'],
   [/^traySwitches=checked$/, 'the tray opens Play and shows desktop mode, strolling and the grass with check marks'],
   [/^sendAway=asks-then-removes$/, 'send a friend away from the friend tab (Cancel keeps, confirm removes)'],
   [/^desktopOn=ok/, 'turn on desktop mode'],

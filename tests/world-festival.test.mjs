@@ -23,6 +23,7 @@ function page(t) {
   globalThis.document = {
     hidden: false,
     getElementById: id => (id === 'event-chip' ? chip : card),
+    createElement: tag => element(tag),
     addEventListener(type, listener) {
       assert.equal(type, 'visibilitychange');
       listeners.push(listener);

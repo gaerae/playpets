@@ -1,10 +1,8 @@
 // Where friends are headed and what they are busy with: a trip (`v.target`, `v.trip`) and a task
 // where a friend stands (`v.doing`). Each belongs to whoever started it, which hears when it ends.
-import { t } from '../core/i18n.js';
 import { between } from '../core/math.js';
 import { reduced } from '../core/sprites.js';
-import { call, toast, views } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { call, showError, views } from '../core/state.js';
 import { footOf, geometry } from './field.js';
 import { WANDER_DELAY } from './wander.js';
 
@@ -74,7 +72,7 @@ export function stay(v, at = v) {
   if (!p || (p.x === at.x && p.y === at.y)) return;
   p.x = at.x;
   p.y = at.y;
-  call('updatePet', p.id, { x: at.x, y: at.y }).catch(e => toast(spoken(e, t('error.generic')), { error: true }));
+  call('updatePet', p.id, { x: at.x, y: at.y }).catch(e => showError(e));
 }
 // Not held, not on its way, not in a game, not busy where it stands.
 const unoccupied = v => !v.drag && !v.target && !v.away && !v.doing;

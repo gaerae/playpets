@@ -213,6 +213,8 @@ test('a built snowman has no Set out, in any season, and says In the yard while 
   }
   const nodes = album(ctx, { received: ['snowman'], decor: [{ id: 's', kind: 'snowman', x: 0.5, y: 0.7 }] });
   const snowman = cardOf(nodes, 'snowman');
-  assert.equal(snowman.disabled, true);
+  // Unavailable as every album button is (album-actions.js off): still focusable, with its title.
+  assert.notEqual(snowman.disabled, true);
+  assert.equal(snowman.getAttribute('aria-disabled'), 'true');
   assert.equal(snowman.title, t('album.in_yard'));
 });

@@ -31,13 +31,11 @@ test('every switch in the app has one size and sits at the end of its row', asyn
   assert.match(rule(settings, '.share-all'), /border-right:0/, 'no stray divider after the switch');
 });
 
-// The two folds in Coding tools showed the browser's own triangle; the app's folds use its chevron.
+// The two folds in Coding tools showed the browser's own triangle; every fold is the shared
+// component of base.css (tests/consistency.test.mjs checks its rules).
 test("a fold in Settings shows the app's chevron, not the browser's triangle", async () => {
-  const settings = await sheet('settings');
-  assert.match(rule(settings, '.settings-more>summary'), /list-style:none/);
-  assert.match(settings, /\.settings-more>summary::-webkit-details-marker\{display:none/);
-  assert.match(rule(settings, '.settings-more>summary::after'), /rotate\(45deg\)/);
-  assert.match(rule(settings, '.settings-more[open]>summary::after'), /rotate\(225deg\)/);
+  const html = await readFile('src/index.html', 'utf8');
+  for (const [fold] of html.matchAll(/<details[^>]*settings-more[^>]*>/g)) assert.match(fold, /\bfold\b/);
 });
 
 // In a small window Copy settings took a line of its own even with room beside the name.
@@ -63,4 +61,27 @@ test('the startup note says when it starts on the desktop in words the app uses'
   ])
     assert.ok(!strings['settings.autostart_note'].includes(word), lang);
   assert.doesNotMatch(en['settings.language_note'], /page/);
+});
+
+// Rows in Settings share one edge and one middle: a switch row is padded as a link row and its
+// switch sits in the row's middle, as the language picker and the Edit buttons do.
+test("Settings' switch rows line up with its link rows", async () => {
+  const settings = await sheet('settings');
+  assert.match(settings, /\.auto-chatter\{[^}]*padding:8px;[^}]*align-items:center/);
+  assert.doesNotMatch(rule(settings, ':is(.auto-chatter,.share-all)>.wander-switch'), /margin-top/);
+});
+
+// Connect an AI adds to the list above it, so it starts under the list's first column instead of
+// floating at the far side, between two groups.
+test('Connect an AI starts under the list it adds to', async () => {
+  assert.match(rule(await sheet('settings'), '.app-row'), /justify-content:flex-start/);
+});
+
+// The other coding tools' names are one quiet line under the fold's label while it is closed;
+// opened, the list itself names them.
+test("the folded coding tools' names keep to one line", async () => {
+  const settings = await sheet('settings');
+  assert.match(rule(settings, '.agents-more>summary>small'), /white-space:nowrap/);
+  assert.match(rule(settings, '.agents-more>summary>small'), /text-overflow:ellipsis/);
+  assert.match(rule(settings, '.agents-more[open]>summary>small'), /display:none/);
 });

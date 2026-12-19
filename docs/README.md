@@ -87,6 +87,7 @@ Read the standard for an area before you change it.
 | Area | Standard |
 |---|---|
 | Page modules, styles | [Standard: Page code structure](standards/page-modules.md) |
+| Buttons: kinds, sizes, states | [Standard: Buttons](standards/buttons.md) |
 | Backend concurrency | [Standard: Backend locks and threads](standards/backend-locks.md) |
 | Strings and translation | [Standard: Multilingual strings](standards/i18n.md) |
 | Draw loops, animation, overlay | [Standard: Page and backend performance](standards/performance.md) |

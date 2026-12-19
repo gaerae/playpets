@@ -22,7 +22,7 @@ const state = await import('../src/core/state.js');
 const { renderDecor } = await import('../src/yard/decor.js');
 const { renderGarden } = await import('../src/yard/garden.js');
 const { renderTrees } = await import('../src/yard/planted-trees.js');
-const { decorFloor, depthScale, field, fieldToYard, footTarget, measureYard, propZoom, yardZoom } =
+const { decorFloor, depthScaleAt, field, fieldToYard, measureYard, propZoom, yardZoom } =
   await import('../src/yard/field.js');
 const { giftKind, treeSize } = await import('../src/yard/catalog.js');
 const { buildGroundProfile } = await import('../src/yard/ground.js');
@@ -68,7 +68,7 @@ const box = button => {
   return { x, y, w: Number.parseFloat(button.style.width), h: Number.parseFloat(button.style.height) };
 };
 // How big a friend whose feet are at this point of the yard is drawn (views.js place).
-const friendDepth = foot => depthScale(footTarget({ pet: { size: 96 } }, foot.x, foot.y, 0).y);
+const friendDepth = foot => depthScaleAt(foot.x, foot.y);
 const near = (a, b, within = 1e-6) => Math.abs(a - b) <= within;
 
 test('a gift farther back is drawn smaller about its foot, as a friend standing there is', t => {

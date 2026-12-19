@@ -4,9 +4,10 @@ import { agentsOf } from '../core/agents.js';
 import { lookAt, renewsClock } from '../core/animation.js';
 import { loadCompanionActionsFor } from '../core/companion-actions.js';
 import { DOCK_PANELS } from '../core/controls.js';
-import { put, putAttribute } from '../core/dom.js';
+import { newButton, put, putAttribute } from '../core/dom.js';
 import { joinList, list, t } from '../core/i18n.js';
-import { icons } from '../core/icons.js';
+import { icon } from '../core/icons.js';
+import { isMenuKey } from '../core/keys.js';
 import { clamp, percent, pick } from '../core/math.js';
 import { fallMs } from '../core/physics.js';
 import { canvas, reduced } from '../core/sprites.js';
@@ -33,6 +34,7 @@ import {
   depthAt,
   depthScaleAt,
   dockBox,
+  dockSeen,
   field,
   footOf,
   footTarget,
@@ -40,11 +42,13 @@ import {
   measureYard,
   petHeight,
   sizeOf,
-  TAG_ROOM,
+  tagOver,
   underDock,
+  yardHeight,
 } from './field.js';
 import { hint } from './hint.js';
 import { beginDrag, dragPoint, endDrag } from './props.js';
+import { followThingMore } from './thing-more.js';
 import { release, rest, stay } from './trips.js';
 import { friendAt, friendGone } from './veil.js';
 
@@ -244,20 +248,21 @@ function waitFor(ms) {
 }
 /** A friend says something above its head for its reading time (or `duration`, if longer); the
  * line is also read aloud, with the friend's name, from one quiet region. With `onPress` the bubble
- * can be pressed (the letter it brought); every other bubble cannot, so none is by accident. */
-export function bubble(v, message, duration = 0, onPress = null) {
+ * can be pressed (the letter it brought); every other bubble cannot, so none is by accident.
+ * `named`, for an answer in a chat, brings the friend's name tag with it. */
+export function bubble(v, message, duration = 0, onPress = null, named = false) {
   if (!message) return;
   if (waiting.length) {
-    waiting.push([v, message, duration, onPress]);
+    waiting.push([v, message, duration, onPress, named]);
     return;
   }
-  const wait = show(v, message, duration, onPress);
+  const wait = show(v, message, duration, onPress, named);
   if (!wait) return;
-  waiting.push([v, message, duration, onPress]);
+  waiting.push([v, message, duration, onPress, named]);
   waitFor(wait);
 }
 // Shows a line, or leaves it unshown and says how long it has to wait (clearOthers).
-function show(v, message, duration, onPress) {
+function show(v, message, duration, onPress, named) {
   const words = plain(message);
   v.bubble.textContent = words;
   // Its own press: the lake or a creature under it is not caught as well.
@@ -268,6 +273,8 @@ function show(v, message, duration, onPress) {
       }
     : null;
   v.bubble.classList?.toggle('acts', !!onPress);
+  // An answer in a chat shows whose it is: its name tag comes with it (friends.css).
+  v.bubble.classList?.toggle('named', !!named);
   v.bubble.hidden = false;
   v.bubble.style?.removeProperty('--bubble-lift');
   keepInside(v);
@@ -325,31 +332,34 @@ function fit(v, box, resized = false) {
   clearOfDock(v, box);
   if (sized) keepInside(v);
 }
-/** How far a friend reaches each side of its feet: its own half width, or its name tag's when that
- * is wider (a long name, an agent). Read off the page, so not in the frame loop. */
-export const reachOf = v => Math.max(sizeOf(v.pet), v.tag?.offsetWidth || 0) / 2;
-/** Lifts a friend standing behind the dock to stand just above it, with its name tag, in view: one
- * saved at the front edge before friends walked past the field's foot, one dropped there, or one the
- * dock grew over. `box` is the dock (dockBox), when the caller has measured it for many friends. */
+/** How far a friend reaches each side of its feet, for the dock: its own half width (a name tag
+ * that would hang behind the dock goes over its head, tagPlace). */
+export const reachOf = v => sizeOf(v.pet) / 2;
+/** Lifts a friend standing behind the dock to stand at its top edge, in view (its name tag goes
+ * over its head there): one saved low, one dropped there, or one the dock grew over. `box` is the
+ * dock (dockBox), when the caller has measured it for many friends. */
 export function clearOfDock(v, box = dockBox(), glide = false) {
   if (!box) return;
   const foot = footOf(v);
-  // Its tag's width (reachOf) is read off the page, after syncViews has written its label: only
-  // for a friend standing as low as the dock.
-  if (foot.y + TAG_ROOM <= box.top || !underDock(foot.x, foot.y, reachOf(v), box)) return;
-  v.y = footTarget(v, foot.x, box.top - TAG_ROOM, 0).y;
+  if (!underDock(foot.x, foot.y, reachOf(v), box)) return;
+  v.y = footTarget(v, foot.x, box.top, 0).y;
   place(v, { glide });
 }
 /** Friends step up out from behind the strip of a tool in hand (dockBox), which stands taller than
- * the dock it replaces; one being carried stays in the person's hand. */
+ * the dock it replaces; one being carried stays in the person's hand. Each friend's tag finds its
+ * place again by the new strip or dock (tagPlace), standing still or not. */
 export function clearAllOfDock() {
   const box = dockBox();
-  for (const v of views.values()) if (!v.drag) clearOfDock(v, box, true);
+  for (const v of views.values()) {
+    if (!v.drag) clearOfDock(v, box, true);
+    if (v.label) tagPlace(v, footOf(v));
+  }
 }
 /** Sets the friend's body and label where it stands (v.x, v.y). With `glide`, the frame loop's own
  * step of a walk or a parade, it glides there (GLIDE_MS); anything else puts it there at once. */
 export function place(v, { glide = false } = {}) {
-  const { w, h, top, left } = geometry(v.pet, v.x);
+  const { w, h, top, left } = geometry(v.pet, v.x),
+    was = [v.px, v.py];
   v.px = left + v.x * w;
   v.py = top + v.y * h;
   // The body goes by translate, so its depth (scale, below) shrinks it about its feet and not its
@@ -357,6 +367,7 @@ export function place(v, { glide = false } = {}) {
   // the pointer, and with reduced motion nothing glides.
   const ms = glide && !v.drag && !reduced.matches ? GLIDE_MS : 0;
   moveTo(v.button, 'translate', [v.px, v.py], ms);
+  if (was[0] != null) followThingMore(v.button, v.px - was[0], v.py - was[1], ms);
   // Nearer the bottom is nearer the viewer: drawn on top, in front of what stands behind it. By
   // its feet, as the garden's plants and gifts in the same layer are (depthAt). Written only when
   // it changes: this runs every frame a friend moves.
@@ -379,9 +390,24 @@ export function place(v, { glide = false } = {}) {
     if (v.body) v.body.style.height = `${height * depth}px`;
   }
   moveTo(v.label, 'transform', [v.px, v.py + height * (1 - depth)], ms);
+  tagPlace(v, foot);
   stackLabel(v);
   // A tree or a gift drawn in front that covers most of it fades (veil.js), from the boxes kept.
   friendAt(v);
+}
+// A tag is at most this wide (friends.css .pet-tag max-width): half of it each side of the feet is
+// where it could hang behind the dock.
+const TAG_HALF = 75;
+// The name tag goes over the head where there is no room under the feet (field.js tagOver), by the
+// dock as last measured: this runs every frame a friend moves, and reads no layout. Written only
+// when it changes.
+function tagPlace(v, foot) {
+  const dock = dockSeen(),
+    overDock = dock && foot.x + TAG_HALF > dock.left && foot.x - TAG_HALF < dock.left + dock.width,
+    over = tagOver(foot.y, yardHeight(), overDock ? dock.top : null, v.label.dataset.tag === 'over');
+  if (over === (v.label.dataset.tag === 'over')) return;
+  if (over) v.label.dataset.tag = 'over';
+  else delete v.label.dataset.tag;
 }
 // A friend the frame loop moves (a walk, a parade) glides from one step to the next (core/ticker.js
 // moveTo), over a little longer than the loop's 50 ms step, and longer after a step that came late
@@ -429,8 +455,7 @@ function mirror(v) {
   if (v.z !== undefined) stackLabel(v);
 }
 function createView(p) {
-  const button = document.createElement('button');
-  button.className = 'yard-pet';
+  const button = newButton('yard-pet');
   button.dataset.id = p.id;
   const c = canvas(),
     tag = document.createElement('span'),
@@ -442,12 +467,10 @@ function createView(p) {
     tagName = document.createElement('span'),
     agents = document.createElement('small');
   talkMark.className = 'tag-talk';
-  talkMark.innerHTML = '<span data-icon="spark"></span>';
-  icons(talkMark);
+  talkMark.append(icon('chat'));
   tagName.className = 'tag-name';
   // A friend's coding agents are a small plug after its name, not a tool's name on a pet's tag.
-  agents.innerHTML = '<span data-icon="plug"></span>';
-  icons(agents);
+  agents.append(icon('plug'));
   agents.hidden = true;
   tag.append(talkMark, tagName, dot, agents);
   dot.className = 'pet-state-dot';
@@ -629,8 +652,9 @@ function createView(p) {
         on.select(p.id);
         await pat();
       }
-      // A Mac keyboard has no menu key, and this is every platform's other way to the same menu.
-      if (e.key === 'F10' && e.shiftKey && on.friendMenu) {
+      // A Mac keyboard has no menu key; Shift+F10 is every platform's other way to the same menu (the
+      // menu key itself arrives as the contextmenu event above).
+      if (isMenuKey(e, { menuKey: false }) && on.friendMenu) {
         e.preventDefault();
         on.select(p.id);
         const { left, bottom } = button.getBoundingClientRect();

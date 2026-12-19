@@ -5,6 +5,8 @@
   --paper: #f7f9f8;
   --line: #dfe6e3;
   --accent: #c45237;
+  /* the accent for small words: the accent itself is under 4.5:1 on cream */
+  --accent-ink: #a3422c;
   /* the ink as a shadow or a faint line, by how strong (most box shadows use these) */
   --ink-8: #213e4314;
   --ink-12: #213e431f;
@@ -15,6 +17,8 @@
   --shell: #f7f9f8;
   --panel-surface: #f7f8f3;
   --field-surface: #fffefa;
+  /* a field's edge, 3:1 on its fill (tests/contrast.test.mjs); --line is for dividers */
+  --field-line: #869590;
   /* Every message on the yard (a notice, a card, a banner, the startup notes, the tool strip) has
      one edge and one soft shadow (shell.css, play.css, garden.css). */
   --message-line: var(--garden-rim);
@@ -41,6 +45,9 @@
   --garden-hover: #f0deb8;
   --garden-selected: #ead3a2;
   --garden-rim: #c9995a;
+  /* Chosen's ring: a darker honey than the rim, so it stands out from the chosen fill and the paper */
+  --chosen-rim: #9a6a30;
+  --chosen-ring: inset 0 0 0 2px var(--chosen-rim);
   --garden-rim-light: #fff9ec;
   --garden-line: #e3cfa6;
   --garden-ink: #4a3523;
@@ -54,6 +61,7 @@
   --garden-heart: #e0586e;
   /* a field on the paper, and an ink-filled button under the pointer */
   --garden-field: #fffaef;
+  --garden-field-line: #a08560;
   --garden-ink-hover: #654a32;
   /* the paper's ink as a shadow or a faint line, as --ink-8…--ink-20 are the page's */
   --garden-ink-8: #4a352314;
@@ -71,10 +79,10 @@
      a dark outer edge, a crease where it meets the paper and the paper warming toward its edges.
      A framed surface takes all three: `border: var(--garden-frame-border)`,
      `background: var(--garden-frame)` and `box-shadow: var(--shadow-garden)`. */
-  --garden-rim-width: 6px;
+  /* One thin rim for every frame, a panel's and a dialog's as a message's on the yard
+     (docs/standards/buttons.md, Edges). */
+  --garden-rim-width: 2px;
   --garden-frame-border: var(--garden-rim-width) solid transparent;
-  /* A message on the yard (a notice, a card, a banner, a tool strip) has a lighter rim than a panel. */
-  --garden-message-border: 4px solid transparent;
   /* The wood's two ends, named so a piece set against a rim (a bar's notch) takes the rim's colour. */
   --garden-wood-head: #efc887;
   --garden-wood-foot: #a97338;
@@ -83,13 +91,13 @@
   --garden-crease: #9a6a3466;
   --garden-glow: #ead4a666;
   --garden-frame: linear-gradient(var(--garden-paper), var(--garden-paper)) padding-box, var(--garden-wood) border-box;
+  /* a Play tile on the paper, and lifted under the pointer */
+  --shadow-tile: 0 1px 0 var(--garden-rim-light) inset, 0 1px 2px #5a3d1f1f;
+  --shadow-tile-hover: 0 1px 0 var(--garden-rim-light) inset, 0 3px 8px #5a3d1f29;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --shadow-garden:
     0 0 0 1px var(--garden-rim-edge), 0 8px 20px #5a3d1f33, 0 2px 4px #5a3d1f26, inset 0 0 0 1px var(--garden-crease),
     inset 0 1px 0 1px var(--garden-rim-light), inset 0 0 22px var(--garden-glow);
-  /* The dock in the yard's corner is always there, so it wears a thin, soft rim and a light shadow
-     instead of the wooden frame: the yard holds the eye. The panels it opens keep the frame. */
-  --dock-bar-border: 1px solid color-mix(in srgb, var(--garden-rim) 75%, transparent);
-  --shadow-dock-bar: 0 3px 10px #5a3d1f24, 0 1px 2px #5a3d1f1f, inset 0 1px 0 var(--garden-rim-light);
   --dock-surface: var(--garden-paper);
   --menu-surface: var(--garden-paper);
   --soft: #eef3eb;
@@ -155,6 +163,20 @@
   --radius-control: 5px;
   --radius-card: 6px;
   --radius-pill: 999px;
+  /* One spring for everything that answers a press or arrives with a bounce, and one list of
+     transitions for every control, so each one moves alike. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-quick: 150ms;
+  /* Button sizes (docs/standards/buttons.md). */
+  --button-md: 36px;
+  --button-sm: 32px;
+  --button-xs: 28px;
+  --icon-button: 32px;
+  --icon-button-quiet: 24px;
+  --control-transition:
+    background-color var(--duration-quick) ease, border-color var(--duration-quick) ease,
+    box-shadow var(--duration-quick) ease, color var(--duration-quick) ease, opacity var(--duration-quick) ease,
+    transform 200ms var(--ease-spring), scale 200ms var(--ease-spring);
   /* a line someone says, and a name: a chat message, a friend's bubble, a name tag */
   --radius-bubble: 12px;
   /* The type scale: words take one of these steps, none under 11px (tests/ui-style.test.mjs). */
@@ -192,11 +214,13 @@
     --paper: #2a3731;
     --line: #46574b;
     --accent: #efa888;
+    --accent-ink: #efa888;
     --danger: #f2a68d;
     --white: #202c27;
     --shell: #1b2520;
     --panel-surface: #202c27;
     --field-surface: #293a31;
+    --field-line: #7f978b;
     --soft: #384937;
     --focus: #d6c7af;
     --sheet: var(--panel-surface);
@@ -246,6 +270,7 @@
     --garden-hover: #524331;
     --garden-selected: #5e4c36;
     --garden-rim: #9a7442;
+    --chosen-rim: #c99a5e;
     --garden-rim-light: #ffffff14;
     --garden-line: #5c4a36;
     --garden-ink: #f6ead4;
@@ -258,6 +283,7 @@
     --garden-honey-shadow: #00000066;
     --garden-heart: #ea7586;
     --garden-field: #46392b;
+    --garden-field-line: #a88a5c;
     --garden-ink-hover: #e6d3b3;
     --garden-ink-8: #00000024;
     --garden-ink-12: #00000033;
@@ -277,7 +303,6 @@
     --shadow-garden:
       0 0 0 1px var(--garden-rim-edge), 0 8px 20px #00000066, 0 2px 4px #00000040, inset 0 0 0 1px var(--garden-crease),
       inset 0 1px 0 1px var(--garden-rim-light), inset 0 0 22px var(--garden-glow);
-    --shadow-dock-bar: 0 3px 10px #00000059, 0 1px 2px #00000040, inset 0 1px 0 var(--garden-rim-light);
     color-scheme: dark;
   }
 }
@@ -293,6 +318,7 @@ dialog {
   --panel-surface: var(--garden-paper);
   --sheet: var(--garden-paper);
   --field-surface: var(--garden-field);
+  --field-line: var(--garden-field-line);
   --soft: var(--garden-paper-deep);
   /* a switch row lit on hover, a help box: not the page's grey-green */
   --paper: var(--garden-paper-deep);
@@ -429,11 +455,36 @@ button {
   border: 0;
   background: none;
   transition:
-    background 0.18s,
-    transform 0.18s;
+    background var(--duration-quick),
+    transform var(--duration-quick);
 }
 button:active:not(:disabled) {
   transform: translateY(1px);
+}
+/* Press: a control you press gives a little and springs back, the same everywhere. Rows and menu
+   items, as wide as a panel, keep the 1px nudge above. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+      .button,
+      .close-button,
+      .icon-button,
+      .play-action,
+      .yard-play-toggle,
+      .thing-bar > button,
+      .starter,
+      .choice-card,
+      .chip,
+      .detect-chip,
+      .toast-action,
+      .album-take-out,
+      .discovery-tool,
+      .dress-toggle,
+      .background-card,
+      .update-compact
+    ):active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.96;
+    transition-duration: 60ms;
+  }
 }
 [hidden] {
   /* biome-ignore lint/complexity/noImportantStyles: `hidden` must win over any display a component sets. */
@@ -446,10 +497,11 @@ button:active:not(:disabled) {
   gap: 8px;
   border-radius: var(--radius-control);
   font-weight: 650;
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 8px 12px;
   font-size: var(--font-md);
   white-space: nowrap;
+  transition: var(--control-transition);
 }
 .button.secondary {
   background: var(--white);
@@ -474,29 +526,67 @@ button:active:not(:disabled) {
   color: var(--ink);
 }
 .button.small {
-  min-height: 32px;
+  min-height: var(--button-sm);
+  padding-block: 6px;
   font-size: var(--font-sm);
 }
-.button.tiny {
-  min-height: 28px;
-  font-size: var(--font-xs);
+.button.small svg {
+  width: 16px;
+  height: 16px;
 }
-/* No padding: the engine's own (uneven, and wider than a small button's room) would push the icon
-   off the middle of a round Close. Nor does it shrink in a row short of room, which would make it
-   an oval. */
-.icon-button {
-  width: 36px;
-  height: 36px;
-  display: grid;
+/* An icon button: a bare picture in its surface's own ink, with a soft tint under the pointer, at one
+   size. Close is one (a bare ×), as are Undo, ⋯ and Send. No padding: the engine's own (uneven) would
+   push the icon off the middle; nor does it shrink in a row short of room. A message's is the quiet
+   one, smaller and faint until the pointer is on its message. */
+.icon-button,
+.close-button {
   flex: none;
+  display: grid;
   place-items: center;
+  width: var(--icon-button);
+  height: var(--icon-button);
   padding: 0;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--radius-control);
   background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: var(--control-transition);
 }
-.icon-button:hover {
-  background: var(--control-hover);
+.icon-button:hover,
+.close-button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.close-button [data-icon] svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2px;
+}
+.icon-button.quiet,
+.close-button.quiet {
+  width: var(--icon-button-quiet);
+  height: var(--icon-button-quiet);
+  opacity: 0.6;
+}
+:is(.icon-button, .close-button).quiet [data-icon] svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2px;
+}
+:is(:hover, :focus-within) > :is(.icon-button, .close-button).quiet {
+  opacity: 1;
+}
+/* A touch screen has no hover: there a Close is at full strength and the touch size. */
+@media (pointer: coarse) {
+  .close-button {
+    width: 44px;
+    height: 44px;
+  }
+  :is(.icon-button, .close-button).quiet {
+    width: 44px;
+    height: 44px;
+    opacity: 1;
+  }
 }
 /* One of a few choices as a card: a label around its radio, outlined and tinted when chosen. The
    kinds (.ai-type in settings.css, .relation-card in dialog.css, .appearance-card in friend.css)
@@ -505,19 +595,20 @@ button:active:not(:disabled) {
   position: relative;
   display: grid;
   margin: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-card);
   /* the fields' surface, so on the paper a card is the same cream as the box beside it */
   background: var(--field-surface);
   cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background 0.15s;
+  transition: var(--control-transition);
+}
+/* Every kind answers the pointer alike: its edge darkens. */
+.choice-card:hover {
+  border-color: var(--line-strong);
 }
 .choice-card:has(input:checked) {
-  border-color: var(--green-ink);
   background: var(--control-selected);
-  box-shadow: inset 0 0 0 1px var(--green-ink);
+  box-shadow: var(--chosen-ring);
 }
 .choice-card:has(input:focus-visible) {
   outline: var(--focus-ring);
@@ -548,9 +639,22 @@ button:active:not(:disabled) {
 .choice-card:has(input:checked) small {
   color: var(--ink);
 }
+/* Good news, one green stamp: Recommended, Connected, Found, a friend's status (the accent's red
+   read as a warning beside a name). */
+.badge,
+.link-state,
+.ai-found,
+.status-pill {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--green-soft);
+  color: var(--green-ink);
+  font-size: var(--font-xs);
+  font-weight: 650;
+}
 .eyebrow {
   font-size: var(--font-xs);
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: 0.3px;
   color: var(--muted);
   margin-bottom: 12px;
@@ -571,12 +675,17 @@ h2 {
 input,
 select,
 textarea {
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   background: var(--field-surface);
   border-radius: var(--radius-control);
   width: 100%;
   padding: 10px 12px;
   font-size: var(--font-md);
+}
+/* The browser's grey placeholder is 2.3:1 on the cream field. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
 }
 input:focus,
 textarea:focus,
@@ -586,7 +695,7 @@ select:focus {
 .button.remove {
   margin-top: 16px;
   font-size: var(--font-xs);
-  min-height: 30px;
+  min-height: var(--button-sm);
   width: 100%;
   color: var(--muted);
   border: 1px dashed var(--line);
@@ -776,7 +885,7 @@ select {
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   padding: 4px 12px;
-  min-height: 28px;
+  min-height: var(--button-xs);
   font-size: var(--font-xs);
   background: var(--white);
   color: var(--ink);
@@ -787,8 +896,6 @@ select {
   height: 13px;
 }
 @media (prefers-color-scheme: dark) {
-  input::placeholder,
-  textarea::placeholder,
   .eyebrow {
     color: var(--muted);
   }
@@ -818,4 +925,32 @@ html.pointer-input :is(button, a, input, textarea, select, summary):focus {
     min-height: 44px;
     min-width: 44px;
   }
+}
+
+/* A fold (details) opens on its words with the app's chevron after them, never the browser's
+   triangle; the area's own rule sizes the line. */
+.fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 7px;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::after {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.fold[open] > summary::after {
+  margin-top: 3px;
+  transform: rotate(225deg);
 }

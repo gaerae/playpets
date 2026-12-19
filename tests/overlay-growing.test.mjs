@@ -75,3 +75,46 @@ test('a friend visiting a flower or a tree on the desktop says what it says in t
   assert.equal(visitKey('cherry'), 'tree.visit');
   assert.equal(visitKey('bench'), 'decor.visit_bench');
 });
+
+// docs/design/2026-12-19-resize-things.md: a size chosen in the yard goes out with the thing, scaled
+// before it is rounded, as items.rs scales the box it gives it.
+test('a flower or a tree out on the desktop is drawn at the size chosen for it', () => {
+  const big = { ...garden, plants: garden.plants.map(p => ({ ...p, scale: 1.5 })) };
+  const bloom = growingLook(growing(big, 'p'), 'summer', STAGES.at(-1).at + MIN, size);
+  assert.deepEqual([bloom.width, bloom.height], [105, 158], 'items.rs: 70 × 105 at 1.5');
+  const patch = flowerKind('sunflower').patch;
+  const field = growingLook(growing(big, 'q'), 'summer', STAGES.at(-1).at + MIN, () => patch.size);
+  assert.deepEqual(
+    [field.width, field.height],
+    patch.size.map(n => Math.round(n * 1.25 * 1.5)),
+  );
+  const small = { ...garden, trees: [{ ...garden.trees[0], stage: 0, scale: 0.5 }] };
+  const young = growingLook(growing(small, 't'), 'autumn', Date.now());
+  assert.deepEqual([young.width, young.height], [18, 20], '35 × 40 at 0.5');
+});
+
+// The backend sizes each desktop window from these two boxes (items.rs); a drawing shorter than
+// its window leaves a strip that still takes the desktop's clicks.
+test('the desktop sizes a flower by the drawings it really wears: a bud’s and a bloom’s', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const rust = await readFile('src-tauri/src/desktop/items.rs', 'utf8');
+  const box = name =>
+    rust
+      .match(new RegExp(`const ${name}: \\(f64, f64\\) = \\(([\\d.]+), ([\\d.]+)\\);`))
+      .slice(1)
+      .map(Number);
+  const view = async art =>
+    (await readFile(`src/art/${art}`, 'utf8'))
+      .match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)
+      .slice(1)
+      .map(n => Number(n) * 1.25);
+  const catalog = JSON.parse(await readFile('src/content/catalog.json', 'utf8'));
+  for (const stage of catalog.garden.stages.filter(s => s.art))
+    assert.deepEqual(await view(stage.art), box('PLANT_BOX'), stage.art);
+  for (const flower of catalog.flowers)
+    assert.deepEqual(
+      await view(flower.art),
+      (flower.size ?? box('BLOOM_ART')).map(n => n * 1.25),
+      flower.art,
+    );
+});

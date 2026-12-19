@@ -149,7 +149,7 @@ function revealUpdateDetails() {
 }
 function openUpdatePanel() {
   if (!found) return;
-  openPanel('settings', 'updates');
+  openPanel('settings', 'about');
   revealUpdateDetails();
 }
 // Progress updates the existing surface without interrupting play or reopening collapsed details.
@@ -201,14 +201,14 @@ function updateCheckVisible() {
   return (
     !$('side-panel').hidden &&
     !$('panel-settings').hidden &&
-    !$('settings-updates').hidden &&
+    !$('settings-about').hidden &&
     !$('settings-content').hidden
   );
 }
-// Explicit navigation opens Updates once, before any network wait. A slow reply stays there even
+// Explicit navigation opens About (where the updates are) once, before any network wait. A slow reply stays there even
 // when the person has returned to the yard.
 export async function checkForUpdates() {
-  openPanel('settings', 'updates');
+  openPanel('settings', 'about');
   if (found) return openUpdatePanel();
   return updateButton();
 }
@@ -246,7 +246,7 @@ export function setupUpdates() {
   $('update-this-version').onclick = notes(() => data.version);
   $('update-pill').onclick = openUpdatePanel;
   $('update-compact').onclick = openUpdatePanel;
-  $('settings-updates-task')?.addEventListener('click', () => {
+  $('settings-about-task')?.addEventListener('click', () => {
     if (found) openUpdatePanel();
   });
   $('update-install').onclick = guard(install);

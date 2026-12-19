@@ -85,7 +85,39 @@ export function languageSignals(markets) {
 }
 
 // The few numbers worth acting on; each is null until there is enough history to say it.
-export function insights({ days, releases = [], markets, funnel, ratings, community = [] }) {
+// Shares of GitHub's installer downloads by system, as counted.
+function installerShares(installers) {
+  const by = { windows: 0, macos: 0, linux: 0 };
+  for (const row of installers) {
+    const key = row.system.toLowerCase();
+    if (key in by) by[key] += row.downloads;
+  }
+  const total = by.windows + by.macos + by.linux;
+  return total
+    ? {
+        windows: round1((by.windows / total) * 100),
+        macos: round1((by.macos / total) * 100),
+        linux: round1((by.linux / total) * 100),
+      }
+    : null;
+}
+
+// A running copy checks 20 seconds after it starts and then every six hours (src-tauri/src/update.rs):
+// one open all day checks four or five times, one opened for a while once or twice. Store copies
+// ask the Store, so this is the GitHub builds alone, and only those that check.
+const copiesOf = checksPerDay =>
+  checksPerDay === null ? null : { low: Math.round(checksPerDay / 4), high: Math.round(checksPerDay / 2) };
+
+export function insights({
+  days,
+  releases = [],
+  installers = [],
+  traffic = null,
+  markets,
+  funnel,
+  ratings,
+  community = [],
+}) {
   const last = newest(days, 'total');
   const base = last && baseline(days, last.date, 'total');
   const before = base && baseline(days, base.date, 'total');
@@ -108,9 +140,10 @@ export function insights({ days, releases = [], markets, funnel, ratings, commun
 
   const checked = newest(days, 'checks');
   const checkBase = checked && baseline(days, checked.date, 'checks');
+  // A week of snapshots says it best; until then, the newest release out for three days or more.
   const checksPerDay = checkBase
     ? Math.round((checked.checks - checkBase.checks) / ((dayOf(checked.date) - dayOf(checkBase.date)) / DAY))
-    : null;
+    : (releases.find(release => release.days >= 3 && release.checksPerDay !== null)?.checksPerDay ?? null);
 
   const latestStars = community.at(-1);
   const starsBase = latestStars && baseline(community, latestStars.date, 'stars');
@@ -143,6 +176,11 @@ export function insights({ days, releases = [], markets, funnel, ratings, commun
         }
       : null,
     bestRelease,
+    copies: copiesOf(checksPerDay),
+    installers: installerShares(installers),
+    visitors: traffic?.views
+      ? { days: 14, uniques: traffic.views.uniques, from: (traffic.referrers ?? []).slice(0, 3).map(r => r.referrer) }
+      : null,
     languages: languageSignals(markets ?? []),
   };
 }
@@ -317,13 +355,23 @@ function insightLines(found, data) {
     lines.push(
       `- **Where from:** ${found.mix.github}% from GitHub releases, ${found.mix.store}% from the Microsoft Store.`,
     );
+  if (found.installers)
+    lines.push(
+      `- **Installers by system:** Windows ${found.installers.windows}%, macOS ${found.installers.macos}%, Linux ${found.installers.linux}% of GitHub's installer downloads. These are download events, not people: Windows and Linux in-app updates download the installer again, and every Store install is Windows too.`,
+    );
   if (found.checksPerDay !== null)
     lines.push(
-      `- **In use:** about ${found.checksPerDay} update checks a day from the GitHub builds. A running copy checks on start and every six hours, so this follows how many copies are open, not new installs.`,
+      `- **In use (estimate):** about ${found.checksPerDay} update checks a day from the GitHub builds, so about ${found.copies.low} to ${found.copies.high} copies open on a day. A copy checks 20 seconds after it starts and every six hours; Store copies and copies with updates off are not in it.`,
     );
+  if (found.visitors) {
+    const from = found.visitors.from.length ? `, most from ${found.visitors.from.join(', ')}` : '';
+    lines.push(
+      `- **Visitors:** ${found.visitors.uniques} unique visitors to the repository in the last ${found.visitors.days} days${from}.`,
+    );
+  }
   if (found.bestRelease)
     lines.push(
-      `- **Fastest release:** ${found.bestRelease.tag}, ${found.bestRelease.perDay} app downloads a day while it was the newest.`,
+      `- **Fastest release:** ${found.bestRelease.tag}, ${found.bestRelease.perDay} installer downloads a day while it was the newest.`,
     );
   if (found.funnel)
     lines.push(
@@ -357,7 +405,7 @@ function insightLines(found, data) {
 const marketShare = (count, total) => `${Math.round((count / total) * 100)}%`;
 
 export function renderReadme(data) {
-  const { days, releases = [], markets, clients, funnel, storeThrough, repo } = data;
+  const { days, releases = [], installers = [], traffic = null, markets, clients, funnel, storeThrough, repo } = data;
   const found = insights(data);
   const latest = newest(days, 'github') ?? days.at(-1) ?? {};
   const totals = newest(days, 'total') ?? {};
@@ -390,12 +438,13 @@ export function renderReadme(data) {
     `| Last 7 days | ${cell(week.value)} | ${week.from} |`,
     `| Last 30 days | ${cell(month.value)} | ${month.from} |`,
     '',
-    '| System | Downloads |',
+    'Each file is its own way of installing, counted as GitHub counts it.',
+    '',
+    '| Installer | Downloads |',
     '| --- | ---: |',
-    `| macOS | ${cell(latest.macos)} |`,
-    `| Windows | ${cell(latest.windows)} |`,
-    `| Linux | ${cell(latest.linux)} |`,
-    ...(latest.other ? [`| Other | ${latest.other} |`] : []),
+    ...installers.map(
+      row => `| ${row.system}${row.arch === 'universal' ? '' : ` ${row.arch}`} .${row.format} | ${row.downloads} |`,
+    ),
     ...(totals.store !== null && totals.store !== undefined ? [`| Microsoft Store (Windows) | ${totals.store} |`] : []),
     `| macOS in-app updates (not in the total) | ${cell(latest.updates)} |`,
     `| Update checks by the GitHub builds (not in the total) | ${cell(latest.checks)} |`,
@@ -419,12 +468,31 @@ export function renderReadme(data) {
       '',
       '## Releases',
       '',
-      'App downloads of each release, and how many a day while it was the newest.',
+      'Installer downloads of each release, how many a day while it was the newest, and the update checks a day the GitHub builds made meanwhile.',
       '',
-      '| Release | Published | App downloads | Days as the newest | A day |',
-      '| --- | --- | ---: | ---: | ---: |',
-      ...releases.slice(0, 12).map(r => `| ${r.tag} | ${r.published} | ${r.downloads} | ${r.days} | ${r.perDay} |`),
+      '| Release | Published | Installer downloads | Days as the newest | A day | Update checks a day |',
+      '| --- | --- | ---: | ---: | ---: | ---: |',
+      ...releases
+        .slice(0, 12)
+        .map(r => `| ${r.tag} | ${r.published} | ${r.downloads} | ${r.days} | ${r.perDay} | ${cell(r.checksPerDay)} |`),
     );
+  if (traffic?.views) {
+    const recent = (traffic.days ?? []).slice(-14).reverse();
+    out.push(
+      '',
+      '## Repository traffic',
+      '',
+      `The repository page on GitHub in the 14 days to ${traffic.through}: ${traffic.views.count} views from ${traffic.views.uniques} unique visitors. GitHub keeps 14 days; \`traffic.csv\` keeps every day read since. Clones follow CI runs and tools (hundreds on a release day), not people.`,
+      '',
+      '| Came from | Views | Visitors |',
+      '| --- | ---: | ---: |',
+      ...(traffic.referrers ?? []).map(r => `| ${r.referrer} | ${r.count} | ${r.uniques} |`),
+      '',
+      '| Date | Views | Visitors | Clones |',
+      '| --- | ---: | ---: | ---: |',
+      ...recent.map(day => `| ${day.date} | ${day.views} | ${day.visitors} | ${day.clones} |`),
+    );
+  }
   if (markets?.length) {
     const total = markets.reduce((sum, market) => sum + market.count, 0);
     out.push(
@@ -456,9 +524,9 @@ export function renderReadme(data) {
       '',
       '## Store listing',
       '',
-      '| Page views | Acquisitions | Installs | Used |',
-      '| ---: | ---: | ---: | ---: |',
-      `| ${funnel.pageViews} | ${funnel.acquisitions} | ${funnel.installs} | ${funnel.usage} |`,
+      '| Page views | Installs | Used |',
+      '| ---: | ---: | ---: |',
+      `| ${funnel.pageViews} | ${funnel.installs} | ${funnel.usage} |`,
     );
   out.push(
     '',
@@ -466,8 +534,11 @@ export function renderReadme(data) {
     '',
     '- GitHub: the installers, the macOS `.dmg`, the Windows `-setup.exe` and the Linux `.AppImage` and `.deb`. winget and Homebrew install these same files, and Windows and Linux in-app updates download them too, so all of those are in these numbers.',
     '- macOS in-app updates download the `.app.tar.gz`; they are counted apart and left out of the total.',
-    '- Update checks: every GitHub build reads `latest.json` on start and every six hours. It shows use, not installs, and stays out of the total.',
+    '- Update checks: every GitHub build reads `latest.json` 20 seconds after it starts and every six hours. It shows use, not installs, and stays out of the total.',
     '- Microsoft Store: acquisitions per day from Partner Center, read again in full on every run so late corrections land. Store updates are not acquisitions.',
+    '- GitHub counts download events, not people: it keeps no address or browser, so a person who downloads twice, a mirror, a scanner and a crawler all count. Old releases show about one download on every file, the mark of something that fetches them all. Nothing is taken off, because nothing tells those apart from people.',
+    "- Other fetches this project knows of: the release job reads `SHA256SUMS.txt` once per release, winget checks the Windows installers of each submission, and the Homebrew tap's online audit reads the `.dmg` address. The e2e runs never check for updates.",
+    '- Each installer is its own way of installing: Linux has four a release (x64 and arm64, AppImage and `.deb`), Windows two and macOS one, so compare systems by their sums, not by how many rows they have.',
     '- GitHub keeps only running totals, so a day is the difference from the snapshot before; a missed day lands in the next one.',
     '- Not counted: checksums, signatures and source lists.',
     '',
@@ -477,7 +548,17 @@ export function renderReadme(data) {
 
 // The same numbers as the README, for a script or a dashboard to read.
 export function summarize(data) {
-  const { days, releases = [], markets = null, clients = null, funnel = null, ratings = null, community = [] } = data;
+  const {
+    days,
+    releases = [],
+    installers = [],
+    traffic = null,
+    markets = null,
+    clients = null,
+    funnel = null,
+    ratings = null,
+    community = [],
+  } = data;
   const found = insights(data);
   const latest = newest(days, 'github') ?? {};
   const totals = newest(days, 'total') ?? days.at(-1) ?? {};
@@ -498,6 +579,8 @@ export function summarize(data) {
     updateChecks: latest.checks ?? null,
     community: community.at(-1) ?? null,
     releases: releases.slice(0, 12),
+    installers,
+    traffic,
     markets,
     clients,
     funnel,

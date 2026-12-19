@@ -50,6 +50,9 @@ async function start({ booted, unreachable = false, ready = null, heardMeanwhile
     toast(message) {
       calls.push(message);
     },
+    showError(error) {
+      calls.push(error.message);
+    },
     spoken: error => error.message,
     t: key => key,
   };

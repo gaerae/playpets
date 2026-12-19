@@ -42,6 +42,7 @@ function page(t, told = null) {
     hidden: false,
     getElementById: () => card,
     addEventListener() {},
+    createElement: tag => element(tag),
     documentElement: {
       hasAttribute: name => unseen.has(name),
       toggleAttribute: (name, on) => (on ? unseen.add(name) : unseen.delete(name)),

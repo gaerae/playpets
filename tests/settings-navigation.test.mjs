@@ -202,3 +202,16 @@ test('a section that reads outside files reads them when it opens, not on every 
   openPanel('settings', 'agent-link');
   assert.equal(reads, 2, 'opening it again reads again');
 });
+
+// With the list beside the open section, the chosen row already names it: the sheet's title says
+// Settings instead of saying the section's name a second time. A small window shows one section at
+// a time, so there its title is the section's.
+test('a wide window titles the sheet Settings; a small one titles it by its section', async t => {
+  const { t: tr } = await import('../src/core/i18n.js');
+  const wide = page(t, { wide: true });
+  for (const link of wide.links) link.querySelector = () => ({ dataset: { i18n: 'settings.about_tab' } });
+  openPanel('settings', 'about');
+  assert.equal(wide.nodes.get('panel-title').textContent, tr('tabs.settings'));
+  wide.links[1].onclick();
+  assert.equal(wide.nodes.get('panel-title').textContent, tr('tabs.settings'));
+});

@@ -4,11 +4,12 @@
 // It closes with Done, Escape, a press elsewhere, a change of place, or the snowman going. While it
 // is open the friends' labels paint above it (garden.css), so a line said then is read whole.
 
+import { newButton, pressOnly } from '../core/dom.js';
 import { list, t } from '../core/i18n.js';
+import { onEscape } from '../core/keys.js';
 import { pick } from '../core/math.js';
-import { panelSpot } from '../core/menu.js';
-import { $, call, data, toast, views } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { onPressOutside, panelSpot } from '../core/menu.js';
+import { $, call, data, showError, views } from '../core/state.js';
 import { artSvg } from './art.js';
 import { giftKind } from './catalog.js';
 import { partBox } from './dress-layers.js';
@@ -67,10 +68,8 @@ export function openDress(id, focus = true) {
   node.setAttribute('role', 'group');
   node.setAttribute('aria-label', t('snowman.dress_title'));
   for (const part of gift.dress) {
-    const toggle = document.createElement('button'),
+    const toggle = newButton('dress-toggle'),
       label = document.createElement('span');
-    toggle.type = 'button';
-    toggle.className = 'dress-toggle';
     toggle.dataset.part = part.id;
     toggle.innerHTML = artSvg(part.art);
     label.textContent = t(DRESS_KEYS[part.id]);
@@ -78,9 +77,7 @@ export function openDress(id, focus = true) {
     toggle.addEventListener('click', () => wear(id, part.id));
     node.append(toggle);
   }
-  const done = document.createElement('button');
-  done.type = 'button';
-  done.className = 'dress-done';
+  const done = newButton('dress-done');
   done.textContent = t('snowman.dress_done');
   done.addEventListener('click', () => close('button'));
   node.append(done);
@@ -91,18 +88,17 @@ export function openDress(id, focus = true) {
     e.preventDefault();
     e.stopPropagation();
   });
-  node.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+  onEscape(e => {
     e.preventDefault();
     e.stopPropagation();
     close('button');
-  });
+  }, node);
   yard.append(node);
   // A press elsewhere closes it as it closes a menu: focus goes where the press puts it.
-  const outside = e => {
-    if (!node.contains(e.target) && !tray?.button.contains(e.target)) close('none');
-  };
-  document.addEventListener('pointerdown', outside, true);
+  const outside = onPressOutside(
+    target => node.contains(target) || !!tray?.button.contains(target),
+    () => close('none'),
+  );
   tray = { id, node, button, outside };
   show();
   place();
@@ -118,7 +114,7 @@ function close(focus) {
   if (!tray) return;
   const { node, button, outside, id } = tray;
   tray = null;
-  document.removeEventListener('pointerdown', outside, true);
+  outside();
   const inside = node.contains(document.activeElement);
   node.remove();
   if (focus === 'button' || (focus === 'rescue' && inside))
@@ -140,8 +136,7 @@ export function renderDress() {
 function show() {
   const d = decorOf(tray.id),
     worn = new Set(d ? wornDress(d) : []);
-  for (const toggle of tray.node.querySelectorAll('.dress-toggle'))
-    toggle.setAttribute('aria-pressed', String(worn.has(toggle.dataset.part)));
+  pressOnly(tray.node.querySelectorAll('.dress-toggle'), toggle => worn.has(toggle.dataset.part));
 }
 
 // Just above the snowman's hat (where it would be when not worn, so putting it on does not move
@@ -207,7 +202,7 @@ async function save(id) {
   if (d) d.dress = going.kept;
   redraw();
   if (tray?.id === id) show();
-  if (error) toast(spoken(error, t('error.generic')), { error: true });
+  if (error) showError(error);
 }
 
 // A free friend likes it: the nearest whose line would not fall under the tray, else the nearest.

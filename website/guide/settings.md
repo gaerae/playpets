@@ -4,7 +4,7 @@ description: Language and startup, friends and AI, updates, menus and shortcuts,
 
 # Settings
 
-Open **Friends & settings → Settings**. It has five sections: **Language & startup**, **Friends & AI**, **Coding tools**, **App updates** and **About PlayPets**.
+Open **Friends & settings → Settings**. It has four sections: **Language & startup**, **Friends & AI**, **Coding tools** and **About PlayPets**, where the app's updates are.
 
 ::: tip At a glance
 | To | Where | More |
@@ -14,7 +14,7 @@ Open **Friends & settings → Settings**. It has five sections: **Language & sta
 | Edit or add an AI connection | **Friends & AI** | [Friends & AI](#friends-ai) |
 | Let friends chat or dig on their own | **On their own** in **Friends & AI** | [On their own](#switches) |
 | Connect a coding agent | **Coding tools** | [Coding agents](./agents.md) |
-| Update PlayPets | **App updates** | [App updates](#app-updates) |
+| Update PlayPets | **App updates** in **About PlayPets** | [App updates](#app-updates) |
 | Open the data folder, the guide or the privacy policy | **About PlayPets** | [About PlayPets](#about) |
 | Change the season, sounds or volume | Not in Settings: **Place & atmosphere → Atmosphere** | [The yard](./play.md#weather) |
 | Close or quit | **Friends & settings** | [Quit PlayPets](#quit) |
@@ -27,7 +27,7 @@ Open **Friends & settings → Settings**. It has five sections: **Language & sta
 | Opens on | The section you last had open | The list |
 | Back | Returns to Friends & settings | From a section: to the list. From the list: to Friends & settings |
 
-- **About PlayPets** and **Check for updates…** in the tray and the macOS menu bar, and an update notice, open their section directly. In a small window, Back still returns to the list.
+- **About PlayPets** and **Check for updates…** in the tray and the macOS menu bar, and an update notice, open **About PlayPets** directly. In a small window, Back still returns to the list.
 - Close returns to the scenery.
 - When an update is available, a dot shows on Settings in the menu.
 
@@ -71,32 +71,33 @@ The section has two groups. **AI connections** lists every connection, with how 
 
 ## About PlayPets <Since v="0.1.0" /> {#about}
 
-The version sits at the end of the name's row, then two groups. Links open in your browser; updates have their own section.
+Under the name come two groups, then a row of links to the project's pages. Links open in your browser.
 
 | Group | Holds |
 |---|---|
-| **Help** | The user guide, reporting a problem, reporting an AI reply, **Open the data folder** (friends, settings and backups; see [Data folder](#data-folder)) |
-| **Project** | The website, release notes, GitHub, the privacy policy, the license |
+| **App updates** | Your version, when PlayPets checks, **Check for updates** and what changed in this version; see [App updates](#app-updates) |
+| **Help** | The user guide, **Report a problem** with **Copy problem report** under it (the errors since PlayPets opened, to paste into the report), reporting an AI reply, **Open the data folder** (friends, settings and backups; see [Data folder](#data-folder)) |
+| The row of links | The website, release notes, GitHub, the privacy policy, the license |
 
 ## App updates <Since v="0.1.0" /> {#app-updates}
 
-How PlayPets updates depends on where you installed it. Test MSIX packages update through their package, as the Store version does.
+The first group of **About PlayPets**. How PlayPets updates depends on where you installed it. Test MSIX packages update through their package, as the Store version does.
 
 | | Microsoft Store | GitHub installer |
 |---|---|---|
 | Installs updates | The Store | PlayPets, only when you choose |
 | Checks on its own | When PlayPets starts, then every six hours | 20 seconds after startup, then every six hours |
 | **Check for updates** | Asks the Store now | Reads `latest.json` from GitHub releases |
-| A new version | Shows in the yard and here, without a version number: the Store says an update waits, not which. **Update with Microsoft Store** has the Store download and install it, with its progress here; PlayPets closes for a moment and opens again. Where the Store cannot do it from the app, its PlayPets page opens instead | Its entry opens **Friends & settings → Settings → App updates** |
+| A new version | Shows in the yard and here, without a version number: the Store says an update waits, not which. **Update with Microsoft Store** has the Store download and install it, with its progress here; PlayPets closes for a moment and opens again. Where the Store cannot do it from the app, its PlayPets page opens instead | Its entry opens **Friends & settings → Settings → About PlayPets** |
 | While it installs | PlayPets closes for a moment and opens again | PlayPets downloads, verifies and installs it, then restarts |
 
-| In the section | What it does |
+| In the group | What it does |
 |---|---|
-| The version row | Shows the current version. Under it, the section says PlayPets checks quietly and installs only when you choose |
+| The version row | Shows the current version, and under it that PlayPets checks quietly and installs only when you choose |
 | **Check for updates** | Says "You're up to date" when you are |
 | **What changed in this version** | Opens the release page of the version you use |
 | **What's new** | Opens the new version's release page in your browser |
-| **Install and restart** | Downloads, verifies and installs, all in this section, with no separate update window. Progress, retry after a failure and errors stay here too. With the download size unknown, progress has no percentage |
+| **Install and restart** | Downloads, verifies and installs, all in this group, with no separate update window. Progress, retry after a failure and errors stay here too. With the download size unknown, progress has no percentage |
 
 - Your friends and settings stay after the restart, and a brief notice confirms the installed version.
 - Storage and network details: [privacy policy](../privacy.md).
@@ -131,7 +132,7 @@ It opens from the cat in the menu bar or taskbar. Its items, in order:
 - Sound shows a check mark when on.
 - An available update changes the update label to **Update to v…**.
 - On Windows, left-click opens the yard; right-click opens the menu.
-- A small blue or red mark signals an agent waiting for you or reporting trouble. The tooltip names its friend.
+- A small blue or red mark signals an agent waiting for you or reporting trouble. The tooltip and the menu's first line name its friend; choose that line to go to the friend.
 
 ### macOS menu bar
 

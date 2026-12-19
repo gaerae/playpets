@@ -23,8 +23,16 @@ pub struct Snapshot {
     /// The yard's sounds are on (shared by the tray and macOS View menu).
     sound: bool,
     always_on_top: bool,
-    /// A friend whose coding agent needs the person: its state ("waiting" or "error") and name.
-    attention: Option<(String, String)>,
+    /// A friend whose coding agent needs the person.
+    attention: Option<Attention>,
+}
+
+/// A friend whose coding agent needs the person: its state ("waiting" or "error"), name and id.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Attention {
+    state: String,
+    name: String,
+    pet: String,
 }
 
 /// A finished agent's trouble stops counting after this long, as in the yard (src/core/status.js).
@@ -45,7 +53,11 @@ pub fn snapshot(d: &AppData) -> Snapshot {
         d.pets
             .iter()
             .find(|p| state_of(&p.id).as_deref() == Some(*wanted))
-            .map(|p| (wanted.to_string(), pet_name(d, p, "")))
+            .map(|p| Attention {
+                state: wanted.to_string(),
+                name: pet_name(d, p, ""),
+                pet: p.id.clone(),
+            })
     });
     Snapshot {
         friends: !d.pets.is_empty(),
@@ -82,7 +94,7 @@ fn apply(app: &AppHandle, snap: Snapshot) {
     }
     let _ = tray.set_tooltip(Some(tooltip(&snap)));
     if attention_changed {
-        let state = snap.attention.as_ref().map(|(state, _)| state.as_str());
+        let state = snap.attention.as_ref().map(|a| a.state.as_str());
         let _ = tray.set_icon(Some(icon(state)));
     }
     // The macOS menu bar's View menu has the same switches, so it follows the same state.
@@ -93,18 +105,24 @@ fn apply(app: &AppHandle, snap: Snapshot) {
     *shown = Some(key);
 }
 
-/// One line of the menu: an item by its id, with its check mark if it is a switch, or a separator.
+/// One line of the menu: an item by its id, with its check mark if it is a switch, the friend who
+/// needs the person, or a separator.
 #[derive(Debug, PartialEq)]
 enum Line {
     Item(&'static str, Option<bool>),
+    Attention,
     Separator,
 }
 
-/// The yard, then where to go in it, then the desktop's switches, then this window and its sound,
+/// The friend whose agent needs the person, if one does (it opens that friend), then the yard, then where to go in it, then the desktop's switches, then this window and its sound,
 /// then settings, updates and about, then quitting. A group with nothing in it leaves no line.
 fn lines(snap: &Snapshot) -> Vec<Line> {
     use Line::{Item, Separator};
-    let mut lines = vec![Item("open", None), Separator];
+    let mut lines = Vec::new();
+    if snap.attention.is_some() {
+        lines.extend([Line::Attention, Separator]);
+    }
+    lines.extend([Item("open", None), Separator]);
     // Windows and Linux have no menu bar, so the tray is where every place opens from.
     if snap.friends {
         lines.push(Item("friends", None));
@@ -160,9 +178,30 @@ fn update_text(lang: i18n::Lang, found: Option<&crate::update::Waiting>) -> Stri
     }
 }
 
+/// A menu item's id: the friend's line carries the friend (menu.rs `act` opens it).
+fn item_id(line: &Line, snap: &Snapshot) -> String {
+    match (line, &snap.attention) {
+        (Line::Attention, Some(a)) => format!("attention:{}", a.pet),
+        (Line::Item(id, _), _) => id.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// The friend's line, as the tooltip says it: its name and what its agent is doing.
+fn attention_text(lang: i18n::Lang, a: &Attention) -> String {
+    format!("{} · {}", a.name, i18n::t_in(lang, &format!("tray.state_{}", a.state)))
+}
+
 fn menu(app: &AppHandle, (snap, found, _): &Shown) -> tauri::Result<Menu<tauri::Wry>> {
     let menu = Menu::new(app)?;
     for line in lines(snap) {
+        if line == Line::Attention {
+            if let Some(a) = &snap.attention {
+                let text = attention_text(i18n::current(), a);
+                menu.append(&MenuItem::with_id(app, item_id(&line, snap), text, true, None::<&str>)?)?;
+            }
+            continue;
+        }
         let Line::Item(id, check) = line else {
             menu.append(&PredefinedMenuItem::separator(app)?)?;
             continue;
@@ -191,6 +230,7 @@ pub fn e2e_state() -> serde_json::Value {
         .map(|line| match line {
             Line::Item(id, None) => id.to_string(),
             Line::Item(id, Some(on)) => format!("{id}:{}", if on { "on" } else { "off" }),
+            Line::Attention => "attention".into(),
             Line::Separator => "-".into(),
         })
         .collect();
@@ -201,7 +241,7 @@ pub fn e2e_state() -> serde_json::Value {
 fn tooltip(snap: &Snapshot) -> String {
     let title = i18n::t("app.title");
     match &snap.attention {
-        Some((state, name)) => format!("{title}\n{name} · {}", i18n::t(&format!("tray.state_{state}"))),
+        Some(a) => format!("{title}\n{}", attention_text(i18n::current(), a)),
         None => title,
     }
 }
@@ -324,7 +364,7 @@ pub fn build(app: &tauri::App) -> tauri::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Line, SHARED, Snapshot, i18n, key, lines, update_text, with_mark};
+    use super::{Attention, Line, SHARED, Snapshot, attention_text, i18n, item_id, key, lines, update_text, with_mark};
 
     fn ids(snap: &Snapshot) -> Vec<String> {
         lines(snap)
@@ -332,6 +372,7 @@ mod tests {
             .map(|l| match l {
                 Line::Item(id, None) => id.into(),
                 Line::Item(id, Some(on)) => format!("{id}:{on}"),
+                Line::Attention => "attention".into(),
                 Line::Separator => "-".into(),
             })
             .collect()
@@ -408,6 +449,33 @@ mod tests {
         assert!(ids(&audible).contains(&"sound:true".to_string()));
         assert!(!ids(&audible).contains(&"friends".to_string()));
         assert!(!ids(&audible).contains(&"play".to_string()), "a game needs a friend");
+    }
+
+    // The icon's mark says a friend's agent needs the person; the menu, which a click opens on
+    // macOS and Linux, says who, first, and goes to that friend.
+    #[test]
+    fn a_friend_who_needs_the_person_comes_first_and_opens_them() {
+        let waiting = Snapshot {
+            friends: true,
+            attention: Some(Attention {
+                state: "waiting".into(),
+                name: "Daisy".into(),
+                pet: "p1".into(),
+            }),
+            ..Default::default()
+        };
+        assert_eq!(ids(&waiting)[..3], ["attention", "-", "open"]);
+        assert_eq!(item_id(&Line::Attention, &waiting), "attention:p1");
+        let lang = i18n::Lang::default();
+        assert_eq!(
+            attention_text(lang, waiting.attention.as_ref().unwrap()),
+            format!("Daisy · {}", i18n::t_in(lang, "tray.state_waiting"))
+        );
+        assert_eq!(
+            ids(&Snapshot::default())[0],
+            "open",
+            "nothing is said when nobody needs the person"
+        );
     }
 
     // The words are found at run time, so the key test cannot see them; an item the menu bar

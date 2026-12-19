@@ -59,7 +59,7 @@ test('small settings show explicit tasks rather than a hidden section chooser', 
   const home = html.slice(html.indexOf('id="settings-home"'), html.indexOf('id="settings-content"'));
   assert.deepEqual(
     [...home.matchAll(/data-section="([^"]+)"/g)].map(match => match[1]),
-    ['general-title', 'ai-title', 'agent-link-title', 'updates-title', 'about-title'],
+    ['general-title', 'ai-title', 'agent-link-title', 'about-title'],
   );
 });
 
@@ -129,7 +129,7 @@ test('atmosphere owns season and sound; Friends & AI owns automatic chat', async
   assert.match(agents, /data-i18n="settings\.agents_lead"/);
   assert.match(
     agents,
-    /<details class="settings-more"><summary data-i18n="settings\.agents_how"><\/summary><p class="settings-lead" data-i18n="settings\.agents_detail"><\/p><\/details>/,
+    /<details class="fold settings-more"><summary data-i18n="settings\.agents_how"><\/summary><p class="settings-lead" data-i18n="settings\.agents_detail"><\/p><\/details>/,
   );
   const general = html.slice(html.indexOf('id="settings-general"'), html.indexOf('id="settings-ai"'));
   assert.doesNotMatch(general, /id="auto-chatter"/);
@@ -248,13 +248,20 @@ test("Tab goes round a small window's panel instead of on to friends hidden behi
   assert.equal(wrapTab([], 'panel title', true), null);
 });
 
-// The head already names the section, so its first row names the app the version belongs to
-// instead of saying App updates a second time.
-test('App updates names its section once', async () => {
+// App updates were a thin section of their own that repeated About's version, and a fifth section
+// left one alone on the small window's list. They are About's first group now: the version and when
+// it is checked on one row, beside Check for updates, with the details opening below.
+test("About carries the app's updates as its first group", async () => {
   const html = await read('src/index.html');
-  const section = html.slice(html.indexOf('id="settings-updates"'), html.indexOf('id="update-dialog"'));
-  assert.equal(section.match(/data-i18n="settings\.update"/g)?.length, 1, 'only the heading for screen readers');
-  assert.match(section, /<strong>PlayPets<\/strong><small id="update-note">/);
+  assert.doesNotMatch(html, /id="settings-updates-task"|data-section="updates-title"|id="app-version"/);
+  const about = html.slice(html.indexOf('id="settings-about"'), html.indexOf('data-i18n="about.help"'));
+  assert.match(about, /<div id="settings-updates" class="about-updates">/);
+  assert.match(about, /<h4 class="settings-group" data-i18n="settings\.update"><\/h4>/);
+  assert.match(
+    about,
+    /<strong id="update-note"><\/strong><small id="update-auto" class="update-auto" data-i18n="settings\.update_auto"><\/small>/,
+  );
+  assert.ok(about.indexOf('id="update-dialog"') > about.indexOf('id="update-button"'));
 });
 
 // What to do with the tool in hand is shown, not written, at every size: the tools and Close share

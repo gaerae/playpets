@@ -172,7 +172,7 @@ function update(v, fruit) {
   // Fruit still falling falls from where the tree's leaves end, as planted-trees.js draws the tree.
   if (tree && v.button.classList.contains('dropped')) {
     const foot = treeFoot(tree);
-    const fall = fruitFall(y, foot.y, treeBox(tree.kind, foot).height, crownOf(tree.kind).low);
+    const fall = fruitFall(y, foot.y, treeBox(tree.kind, foot, 2, tree.scale).height, crownOf(tree.kind).low);
     v.button.style.setProperty('--fall', `${fall}px`);
   }
   v.button.classList.toggle('picking', picks.has(fruit.id));

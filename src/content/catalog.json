@@ -557,6 +557,7 @@
       "event": "rainy",
       "weight": 3,
       "art": "flowers/lacecap_hydrangea.svg",
+      "size": [40, 45.9],
       "foot": 0.991,
       "colors": {
         "petal": "#a9c2ef",
