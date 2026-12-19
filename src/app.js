@@ -103,13 +103,12 @@ import { resizeThing, sizeIndex } from './yard/resize.js';
 import { setupRest } from './yard/rest.js';
 import { setupSantaSack } from './yard/santa-sack.js';
 import { cancelShootDigs, renderShoots, setupShoots, shootsMinute } from './yard/shoots.js';
-import { setupShowHow } from './yard/show-how.js';
+import { learn, learned, setupShowHow } from './yard/show-how.js';
 import { chosenSeason, restSky, setupSky, showSeason, wakeSky } from './yard/sky.js';
 import { resizeTrail, setupSnowTrail } from './yard/snow-trail.js';
 import { canDress, closeDress, openDress, renderDress, setupDress } from './yard/snowman-dress.js';
 import { resizeSnowman, setupSnowman, showsWinter, snowmanTick } from './yard/snowman.js';
 import { cue, setupSound, soundSeen } from './yard/sound.js';
-import { hideThingMore, setupThingMore } from './yard/thing-more.js';
 import { setupTouches } from './yard/touches.js';
 import { resizeTrails, setupTrails, trailsCheck, trailsSeen } from './yard/trails.js';
 import { cancelTreeVisit, setupTreeMoments, syncTreeMoments, treeMomentTick } from './yard/tree-moments.js';
@@ -185,7 +184,6 @@ setupInteractions();
 // The small layout leaves less room under the field, so the yard stands everything again.
 setupWindow({ compactChanged: refitYard });
 setupTabs({ beforeOpen: cancelDiscovery });
-setupThingMore();
 setupControls({
   openChat,
   putAway,
@@ -202,6 +200,11 @@ setupControls({
   digAt,
   letterReadable,
   openLetter: openReadable,
+  thingMenuOpened: () => {
+    if (learned('menu')) return;
+    learn('menu');
+    hint();
+  },
   digWith: id => {
     select(id);
     beginDiscovery('dig');
@@ -289,7 +292,6 @@ function refit() {
   refitViewing();
   liftWalkMark();
   placeOrnamentCard();
-  hideThingMore();
   // The hand tapping the water moves with the water (show-how.js).
   hint();
   settleSoon();

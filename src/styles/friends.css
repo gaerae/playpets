@@ -838,6 +838,11 @@ body.compact .wish-card-hint {
   opacity: 0;
   animation: show-how-ring 1.8s ease-out 3s infinite;
 }
+/* Teaching the menu it is a mouse with its right button lit (art/ui/right-click.webp), pressing on
+   the same spot; the ring is the press. */
+.show-how[data-on="menu"] {
+  background-image: url("../art/ui/right-click.webp");
+}
 /* With a tool in hand it taps the ground at once, beside the strip that holds the tool; in the open
    Play panel it taps its tile as soon as the panel is up. */
 .show-how:is([data-on="ground"], [data-on="tile"]),

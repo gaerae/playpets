@@ -9,7 +9,8 @@ import { scene } from './world.js';
 import { worldAllows, worldHasSoil } from './worlds.js';
 
 /** The hint's key, or the game's own words: a game first, then the tool in hand, then what there is
- * still to learn: a pat, until the first; the lake, until it has been fished (catch.js); then, where
+ * still to learn: a pat, until the first; the right-click menu, until one has been opened; the lake,
+ * until it has been fished (catch.js); then, where
  * there is `soil`, Dig until the first dig and Plant a seed once there are `seeds` until the first
  * is planted; then the Album once something is `found` in it, until it has been `opened`. */
 export function hintKey({
@@ -17,6 +18,7 @@ export function hintKey({
   aiming,
   friends,
   patted,
+  menued = true,
   fished,
   soil = false,
   dug = true,
@@ -30,6 +32,7 @@ export function hintKey({
   if (aiming) return null;
   if (!friends) return null;
   if (!patted) return { key: 'hint.pat' };
+  if (!menued) return { key: 'hint.menu' };
   if (!fished) return { key: 'hint.fish' };
   if (soil && !dug) return { key: 'hint.dig' };
   if (soil && seeds && !planted) return { key: 'hint.sow' };
@@ -39,6 +42,10 @@ export function hintKey({
 // tree. The hand is for someone who has not found the shovel, not for them.
 const dugBefore = () =>
   !!Object.keys(data.album?.treasures || {}).length || !!data.garden?.plants?.length || !!data.garden?.trees?.length;
+// A yard with something out on the desktop has used a thing's menu (Show on desktop is there).
+const anyOut = () =>
+  data.pets.some(p => p.onDesktop) ||
+  ['decor', 'plants', 'trees'].some(kind => (data.garden?.[kind] || []).some(thing => thing.onDesktop));
 // Whether anything at all is in the album yet: a catch, a bloom, a find or a gift.
 const anyFound = () =>
   Object.values(data.album || {}).some(book => Object.keys(book || {}).length) || !!data.garden?.received?.length;
@@ -65,6 +72,7 @@ export function hint() {
     aiming,
     friends: data.pets.length,
     patted: !!recall('patted'),
+    menued: learned('menu') || anyOut(),
     fished: !worldAllows(scene.world, 'fishing') || recall('fished') === '1',
     soil: worldHasSoil(scene.world),
     dug: learned('dig') || dugBefore(),

@@ -1,5 +1,6 @@
 // What to try next, shown rather than written (hint.js and the tool strip say it aloud for a screen
-// reader): a painted hand taps the first friend until it has been patted, then the water until it
+// reader): a painted hand taps the first friend until it has been patted, a mouse right-clicks it
+// until a thing's menu has been opened, then the water until it
 // has been fished, and the open ground while a tool is in hand until that tool has been used once.
 // After that it teaches the dock: Dig, then Plant a seed once there is one, then the Album once
 // something is in it, each by way of Play while the panel is shut. On a friend it rides in the
@@ -22,7 +23,8 @@ export const learn = tool => remember(learnedKey(tool), '1');
 const TILES = { 'hint.dig': 'dig-tool', 'hint.sow': 'plant-tool', 'hint.album': 'album-button' };
 
 /** Where the hand taps: on the open `ground` while a tool is `aiming` that is not yet `learned`;
- * else, for the hint `line` (hint.js hintKey), `{ friend }` for the first pat, a point on the
+ * else, for the hint `line` (hint.js hintKey), `{ friend }` for the first pat, `{ friend, menu }`
+ * for the first right-click, a point on the
  * `lake` (yard pixels) for the first fishing, or a dock `tile` reached `via` Play; or null. */
 export function showHowSpot(
   line,
@@ -30,6 +32,7 @@ export function showHowSpot(
 ) {
   if (aiming) return TOOLS.has(aiming) && ground && !learned(aiming) ? { ...ground, ground: true } : null;
   if (line?.key === 'hint.pat') return friend ? { friend } : null;
+  if (line?.key === 'hint.menu') return friend ? { friend, menu: true } : null;
   // A small window hides the dock; its corner button opens the same tools.
   if (TILES[line?.key]) return { tile: TILES[line.key], via: compact ? 'compact-launcher' : 'play-button' };
   if (line?.key !== 'hint.fish' || !lake) return null;
@@ -149,7 +152,7 @@ export function showHow(line) {
     if (el.parentElement !== layer) layer.append(el);
     el.style.translate = `${spot.x}px ${spot.y}px`;
   }
-  el.dataset.on = spot.friend ? 'friend' : spot.ground ? 'ground' : 'water';
+  el.dataset.on = spot.menu ? 'menu' : spot.friend ? 'friend' : spot.ground ? 'ground' : 'water';
 }
 /** The first press in the yard with a tool in hand teaches it: its hand goes for good. The hand
  * moves between Play and its tile as the Play panel opens and shuts, and off the ground a card of

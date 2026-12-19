@@ -59,3 +59,8 @@ Each person likes some things in the yard larger or smaller. A friend, a gift, a
 
 - The desktop's right-click menu is the system's own (`menu.rs`), which has no − and + row. It has a **Size** submenu of the five words, the current one checked, just above **Take off the desktop**, which stays the last line wherever it shows (`rows`).
 - A choice is saved through the same rule as the yard's (`pets::resize`: a friend's pixels, a thing's scale) and shown with `show_and_save`; the overlay keeps the feet as it does for a change made in the yard.
+
+## Follow-up (2026-12-20, no ⋯)
+
+- The ⋯ on things is gone: the owner found it one more thing on the screen for a menu a right-click already opens. `yard/thing-more.js` and its test are removed.
+- In its place the yard's first steps (`hint.js`) teach the menu once, after the first pat: the line above the yard says it and a mouse with its right button lit presses on the first friend (`show-how.js`, `art/ui/right-click.webp`). The first menu opened on a friend or a thing ends it; a yard with something already on the desktop has used the menu and skips it.

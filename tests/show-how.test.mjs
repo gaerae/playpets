@@ -11,6 +11,9 @@ const lake = environmentLake(1180, 850, { world: 'woodland' });
 test('until the first pat the hand taps the first friend', () => {
   assert.deepEqual(showHowSpot({ key: 'hint.pat' }, { friend: 'daisy', lake }), { friend: 'daisy' });
   assert.equal(showHowSpot({ key: 'hint.pat' }, { friend: null, lake }), null, 'no friend in sight, no hand');
+  // The menu is shown on the same friend, as a mouse whose right button is pressed.
+  assert.deepEqual(showHowSpot({ key: 'hint.menu' }, { friend: 'daisy', lake }), { friend: 'daisy', menu: true });
+  assert.equal(showHowSpot({ key: 'hint.menu' }, { friend: null, lake }), null);
 });
 
 test('then the hand taps the middle of the water', () => {

@@ -141,6 +141,7 @@ export function setupControls({
   closeness = () => 0,
   letterReadable = () => false,
   openLetter = () => {},
+  thingMenuOpened = () => {},
 } = {}) {
   surfaces = [];
   const closeOthers = (except, keepChat = false) => {
@@ -252,6 +253,8 @@ export function setupControls({
       ({ decor: data.garden?.decor, plant: data.garden?.plants, tree: data.garden?.trees })[forWhat];
     const show = (forWhat, id = null) => {
       friend = id;
+      // The first one teaches the menu for good (hint.js 'hint.menu').
+      if (forWhat !== 'yard') thingMenuOpened();
       for (const item of context.querySelectorAll('[data-context-for]'))
         item.hidden = !item.dataset.contextFor.split(' ').includes(forWhat);
       const pet = id && data.pets.find(p => p.id === id);

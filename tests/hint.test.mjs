@@ -11,6 +11,11 @@ test('a game speaks first, then the tool in hand, then what there is still to le
     assert.equal(hintKey({ ...base, aiming: tool }), null, `the ${tool} strip says what to do, not the line below`);
   assert.deepEqual(hintKey(base), { key: 'hint.pat' });
   assert.deepEqual(hintKey({ ...base, patted: true }), { key: 'hint.fish' });
+  // Every thing's own choices and its size are in its right-click menu, with nothing on screen to
+  // say so: after the first pat the line teaches it once, before the lake.
+  assert.deepEqual(hintKey({ ...base, patted: true, menued: false }), { key: 'hint.menu' });
+  assert.deepEqual(hintKey({ ...base, menued: false }), { key: 'hint.pat' }, 'the pat first');
+  assert.deepEqual(hintKey({ ...base, patted: true, menued: true }), { key: 'hint.fish' }, 'once is enough');
   assert.equal(hintKey({ ...base, patted: true, fished: true }), null, 'nothing left to learn');
   assert.equal(hintKey({ ...base, friends: 0 }), null, 'no friend, nothing to press');
 });
