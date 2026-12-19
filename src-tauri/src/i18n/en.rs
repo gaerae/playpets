@@ -22,6 +22,7 @@ const TABLE: &[(&str, &str)] = &[
     ("desktop.grass_off", "Roll up the grass"),
     ("desktop.talk", "Talk to {name}"),
     ("desktop.dress", "Dress up"),
+    ("desktop.decorate", "Decorate"),
     ("desktop.take_in", "Take off the desktop"),
     ("desktop.one_bloom", "One bloom"),
     ("desktop.patch", "A patch"),

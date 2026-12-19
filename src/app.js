@@ -88,9 +88,11 @@ import {
 import { seeToHelpers } from './yard/helpers.js';
 import { hint } from './yard/hint.js';
 import { cancelLeafJumps, leafPileTick, renderLeafPiles, setupLeafPiles } from './yard/leaf-piles.js';
-import { letterPress, setupLetters } from './yard/letter.js';
+import { setupLetters } from './yard/letter.js';
 import { renderLiving } from './yard/living.js';
+import { mailboxPress } from './yard/messages.js';
 import { moveFriends } from './yard/motion.js';
+import { setupNotes } from './yard/notes.js';
 import { drawTreeOrnaments } from './yard/ornaments.js';
 import { petalTick, setupPetals, wishAt } from './yard/petals.js';
 import { letGoOfTrees, removeTree, renderTrees } from './yard/planted-trees.js';
@@ -180,13 +182,21 @@ setupInteractions();
 // The small layout leaves less room under the field, so the yard stands everything again.
 setupWindow({ compactChanged: refitYard });
 setupTabs({ beforeOpen: cancelDiscovery });
+// A gift's own view, opened from its menu (core/controls.js) as everything is handled there: what
+// its row says, and how it opens. Whatever has things to wear is dressed; the tree is decorated.
+const ownView = id =>
+  canDress(id)
+    ? ['decor.dress', openDress]
+    : data.garden?.decor.find(d => d.id === id)?.kind === 'xmas_tree'
+      ? ['decor.decorate', openDecorating]
+      : null;
 setupControls({
   openChat,
   putAway,
   pullPlant,
   removeTree,
-  dress: openDress,
-  canDress,
+  decorate: id => ownView(id)?.[1](id),
+  decorateWord: id => ownView(id)?.[0] ?? null,
   bloomChoice,
   setSingleBloom,
   sizeIndex,
@@ -295,6 +305,8 @@ const winterCheck = setupWinter({ choice: chosenSeason, show: showSeason, visibl
 // The year-end letter, written and brought while the yard is seen (letter.js); it comes as a message
 // in its writer's conversation.
 const letterCheck = setupLetters({ talk: openChat, visible: () => shown && !document.hidden });
+// A friend's note on a day the two have been together a while (notes.js), a message there too.
+const noteCheck = setupNotes({ talk: openChat, visible: () => shown && !document.hidden });
 setupSky({
   seasonChanged: season => {
     // Each minute's repaint: a Christmas gift or a snowman comes or goes with the date and season.
@@ -309,6 +321,7 @@ setupSky({
     renderLeafPiles();
     winterCheck();
     letterCheck();
+    noteCheck();
     // The winter yard's footprint trails come, soften and go under new snow.
     trailsCheck();
     // The place's own small motions (living.js), placed again only when the place changed.
@@ -400,11 +413,10 @@ setupDecor({
     renderDress();
   },
   // The mailbox takes a press while a letter waits in it, and Santa on Christmas night calls the
-  // sleigh; otherwise a friend visits it.
+  // sleigh; otherwise a friend visits it. The tree and the snowman open their views from their
+  // menus (ownView).
   press: {
-    xmas_tree: openDecorating,
-    snowman: openDress,
-    mailbox: { take: letterPress },
+    mailbox: { take: mailboxPress },
     santa: { take: callSleigh },
   },
 });
@@ -511,8 +523,10 @@ const ON_EVENT = {
   'update-status': updateStatus,
   'open-panel': e => showSection(e.panel, e.section),
   select: e => openChat(e.petId),
-  // Dress up from a snowman's menu on the desktop: its tray, as after a build.
+  // Dress up from a snowman's menu on the desktop: its tray, as after a build; and the Christmas
+  // tree's decorating from its menu there, as from its menu here.
   dress: e => openDress(e.id),
+  decorate: () => openDecorating(),
   'import-request': e => importLink(e.url),
   // A friend's saved place changed; the view already stands there, the record follows.
   'pet-moved': e => {

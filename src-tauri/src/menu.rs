@@ -164,6 +164,17 @@ fn choices_for(
     {
         return Some(vec![(format!("desktop-dress:{id}"), t("desktop.dress"), None), take_in]);
     }
+    // The Christmas tree is decorated in the yard, opened from its menu here as there.
+    if garden
+        .decor
+        .iter()
+        .any(|g| g.id == id && g.on_desktop && g.kind == "xmas_tree")
+    {
+        return Some(vec![
+            (format!("desktop-decorate:{id}"), t("desktop.decorate"), None),
+            take_in,
+        ]);
+    }
     let out = garden.decor.iter().any(|g| g.id == id && g.on_desktop)
         || garden.plants.iter().any(|p| p.id == id && p.on_desktop)
         || garden.trees.iter().any(|t| t.id == id && t.on_desktop);
@@ -233,6 +244,9 @@ fn desktop_act(app: &AppHandle, id: &str) {
     } else if let Some(item) = id.strip_prefix("desktop-dress:") {
         window::show(app);
         push_event(app, &json!({"type": "dress", "id": item}));
+    } else if id.starts_with("desktop-decorate:") {
+        window::show(app);
+        push_event(app, &json!({"type": "decorate"}));
     } else if let Some((step, item)) = size_choice(id) {
         // The yard's Size row saves the same way (setScale, updatePet); the overlay keeps the feet.
         let (app, item) = (app.clone(), item.to_string());
@@ -416,6 +430,22 @@ mod tests {
         );
         let dress = &choices_at(&[], &garden, "sm", 0).unwrap()[0];
         assert_eq!(dress.1, crate::i18n::t("desktop.dress"));
+    }
+
+    #[test]
+    fn a_christmas_tree_on_the_desktop_is_decorated_from_its_menu() {
+        // As in the yard: everything is handled from its menu, the tree's decorating too.
+        let mut garden = Garden::default();
+        garden.decor.push(Decor {
+            id: "x".into(),
+            kind: "xmas_tree".into(),
+            on_desktop: true,
+            ..Decor::default()
+        });
+        let choices = choices_at(&[], &garden, "x", 0).unwrap();
+        let ids: Vec<&str> = choices.iter().map(|(id, ..)| id.as_str()).collect();
+        assert_eq!(ids, ["desktop-decorate:x", "desktop-in:x"]);
+        assert_eq!(choices[0].1, crate::i18n::t("desktop.decorate"));
     }
 
     #[test]

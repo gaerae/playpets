@@ -40,14 +40,12 @@ const {
   factLines,
   letterEntries,
   letterFacts,
-  letterPress,
   letterTime,
   letterYear,
-  markLetterRead,
   setupLetters,
-  unreadLetter,
   writerOf,
 } = await import('../src/yard/letter.js');
+const { mailboxPress, markRead } = await import('../src/yard/messages.js');
 const { drawYard } = await import('./support/yard.mjs');
 
 const d = (y, m, day, h = 12) => new Date(y, m - 1, day, h);
@@ -61,30 +59,6 @@ test('the letter comes from December 15 and comes back from January 1 to 15', ()
   assert.equal(letterTime(d(2027, 1, 16, 0)), null);
   assert.equal(letterYear(d(2027, 1, 3)), 2026);
   assert.equal(letterYear(d(2026, 12, 30)), 2026);
-});
-
-// A letter waits to be read until its writer's conversation is opened, whatever the date: it stays
-// as the conversation does.
-test('a letter is unread until opened, and only while its writer is here with its text', () => {
-  const pets = [{ id: 'a' }, { id: 'b' }];
-  const letters = [
-    { year: 2025, friend: 'b', text: 'old', answer: 'x', at: 1 },
-    { year: 2026, friend: 'a', text: 'hi', answer: null, at: 2 },
-  ];
-  const none = () => false;
-  assert.equal(unreadLetter(letters, pets, none)?.year, 2026, 'the newest first');
-  assert.equal(unreadLetter(letters, pets, l => l.year === 2026)?.year, 2025);
-  assert.equal(
-    unreadLetter(letters, pets, () => true),
-    null,
-    'all read',
-  );
-  assert.equal(
-    unreadLetter(letters, [{ id: 'b' }], l => l.year === 2025),
-    null,
-    'its writer left',
-  );
-  assert.equal(unreadLetter([{ ...letters[1], text: '' }], pets, none), null, 'cleared with the chat');
 });
 
 test('the letter, the answer, the thanks and the New Year line join the writer’s conversation', () => {
@@ -430,9 +404,9 @@ test('opening the writer\u2019s conversation reads the letter, and it stays read
   });
   check();
   assert.ok(lettered('b'));
-  markLetterRead('a');
+  markRead('a');
   assert.ok(lettered('b'), 'another friend\u2019s conversation reads nothing');
-  markLetterRead('b');
+  markRead('b');
   assert.ok(!lettered('b'));
   assert.ok(!state.views.get('b').label.classList.contains('lettered'));
   const again = setupLetters({ talk() {} });
@@ -472,7 +446,7 @@ test('with a mailbox the letter waits there, and a press on it opens the writer\
     now: d(2026, 12, 27, 10).getTime(),
     art: ['decor/mailbox.svg'],
     garden: { decor: [{ id: 'box', kind: 'mailbox', x: 0.6, y: 0.6 }], received: ['mailbox'] },
-    setup: () => setupDecor({ press: { mailbox: { take: letterPress } } }),
+    setup: () => setupDecor({ press: { mailbox: { take: mailboxPress } } }),
     before: () => friends(ctx),
   });
   for (const pet of PETS) Object.assign(state.views.get(pet.id), friendView(pet));
@@ -501,9 +475,9 @@ test('with a mailbox the letter waits there, and a press on it opens the writer\
   await mailbox().dispatch('keydown', { key: 'Enter', preventDefault: () => (prevented = true) });
   assert.deepEqual(talked, ['b', 'b'], 'Enter opens it too');
   assert.ok(prevented);
-  markLetterRead('b');
+  markRead('b');
   assert.equal(mailbox().dataset.mark, undefined, 'read: the mark goes');
-  assert.equal(letterPress(), false, 'read: a press is the mailbox\u2019s own again');
+  assert.equal(mailboxPress(), false, 'read: a press is the mailbox\u2019s own again');
 });
 
 test('a letter that comes while the window hid is not said, and its tag still leads to it', async ctx => {

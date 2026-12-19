@@ -22,6 +22,7 @@ const TABLE: &[(&str, &str)] = &[
     ("desktop.grass_off", "芝生をしまう"),
     ("desktop.talk", "{name}に話しかける"),
     ("desktop.dress", "おしゃれ"),
+    ("desktop.decorate", "飾りつけ"),
     ("desktop.take_in", "デスクトップから外す"),
     ("desktop.one_bloom", "一輪"),
     ("desktop.patch", "群れ咲き"),

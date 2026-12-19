@@ -303,6 +303,31 @@ canvas {
   height: 190px;
   pointer-events: none;
 }
+/* The day's wind carries the whole flurry sideways while it falls (flurry.js): a little in a light
+   breeze, further in a breezy one; on a still day it falls straight. Fixed keyframes, so the
+   compositor carries it. */
+.flurry-wind-light {
+  animation: flurry-drift-light var(--drift-ms) ease-out both;
+}
+.flurry-wind-breezy {
+  animation: flurry-drift-breezy var(--drift-ms) ease-out both;
+}
+@keyframes flurry-drift-light {
+  from {
+    transform: translateX(0px);
+  }
+  to {
+    transform: translateX(26px);
+  }
+}
+@keyframes flurry-drift-breezy {
+  from {
+    transform: translateX(0px);
+  }
+  to {
+    transform: translateX(72px);
+  }
+}
 .flurry-bit {
   position: absolute;
   top: 0;
@@ -609,5 +634,75 @@ canvas {
   }
   to {
     scale: 1;
+  }
+}
+
+/* A gust as a flurry falls on a day with wind (overlay.js gust): the desktop's flowers and trees
+   lean with it about their foot a few times and come back to standing, then the mark goes. A flower,
+   lighter, leans more and quicker, as the yard's breeze has it (garden.css). One answering a press
+   keeps its own answer (answer.css). Never with reduced motion, when no flurry falls either. */
+@media (prefers-reduced-motion: no-preference) {
+  #friends[data-gust] .decor[data-grows]:not(.answering) svg.growing {
+    transform-origin: 50% 100%;
+  }
+  #friends[data-gust="light"] .decor[data-grows="tree"]:not(.answering) svg.growing {
+    animation: gust-light 2.4s ease-in-out 2;
+  }
+  #friends[data-gust="breezy"] .decor[data-grows="tree"]:not(.answering) svg.growing {
+    animation: gust-breezy 1.8s ease-in-out 3;
+  }
+  #friends[data-gust="light"] .decor[data-grows="flower"]:not(.answering) svg.growing {
+    animation: gust-flower-light 1.6s ease-in-out 3;
+  }
+  #friends[data-gust="breezy"] .decor[data-grows="flower"]:not(.answering) svg.growing {
+    animation: gust-flower-breezy 1.35s ease-in-out 4;
+  }
+}
+@keyframes gust-light {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: skewX(-1.2deg);
+  }
+  70% {
+    transform: skewX(1deg);
+  }
+}
+@keyframes gust-breezy {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: skewX(-2deg);
+  }
+  70% {
+    transform: skewX(1.6deg);
+  }
+}
+@keyframes gust-flower-light {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: skewX(-4deg);
+  }
+  70% {
+    transform: skewX(3deg);
+  }
+}
+@keyframes gust-flower-breezy {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: skewX(-6.4deg);
+  }
+  70% {
+    transform: skewX(4.8deg);
   }
 }

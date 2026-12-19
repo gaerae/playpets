@@ -56,7 +56,7 @@ export function openPlay() {
 export function openFriendMenu(id, point) {
   showFriendMenu?.(id, point);
 }
-/** Opens a gift's own menu (out to the desktop or dress it up, put away) at `point`. */
+/** Opens a gift's own menu (out to the desktop, its own view such as decorating, put away) at `point`. */
 export function openDecorMenu(id, point) {
   showDecorMenu?.(id, point);
 }
@@ -132,8 +132,8 @@ export function setupControls({
   putAway = () => {},
   pullPlant = () => {},
   removeTree = () => {},
-  dress = () => {},
-  canDress = () => false,
+  decorate = () => {},
+  decorateWord = () => null,
   bloomChoice = () => null,
   setSingleBloom = async () => true,
   sizeIndex = () => null,
@@ -290,10 +290,15 @@ export function setupControls({
       // Not out yet: the desktop window it would land on gets ready while the menu is open, so
       // Show on desktop shows it at once (overlay.rs warm). Without it, it only shows a moment later.
       if (out && !out.onDesktop) call('warmDesktop', id).catch(() => {});
-      // Only a snowman has things to wear (snowman-dress.js).
-      if (forWhat === 'decor')
+      // A gift with a view of its own (the snowman's tray, the tree's decorating) opens it here, the
+      // row named for what it does there.
+      if (forWhat === 'decor') {
+        const word = decorateWord(id),
+          row = context.querySelector('[data-context-action="decorate-decor"] .context-label');
         for (const item of context.querySelectorAll('[data-context-for]'))
-          if (item.dataset.contextAction === 'dress-decor') item.hidden = !canDress(id);
+          if (item.dataset.contextAction === 'decorate-decor') item.hidden = !word;
+        if (word && row) row.textContent = t(word);
+      }
       // A flower in bloom with a planted patch blooms as one flower or as that patch, each shown.
       if (forWhat === 'plant') showBloomChoice(id);
       showSize(forWhat, id);
@@ -498,7 +503,7 @@ export function setupControls({
         sendOut(friend, !thing?.onDesktop);
       } else if (action === 'pull-plant') pullPlant(friend);
       else if (action === 'remove-tree') removeTree(friend);
-      else if (action === 'dress-decor') dress(friend);
+      else if (action === 'decorate-decor') decorate(friend);
       else if (action === 'put-away') putAway(friend);
     });
     globalThis.window?.addEventListener('resize', place);

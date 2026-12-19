@@ -3,7 +3,7 @@
 use crate::agent;
 use crate::chat::{self, http, providers};
 use crate::desktop::overlay;
-use crate::pets::{album, bond, builtin, catalog, garden, importer, letters, model};
+use crate::pets::{album, bond, builtin, catalog, garden, importer, letters, model, notes};
 use crate::window;
 use crate::{i18n, store};
 use serde_json::{Map, Value, json};
@@ -29,7 +29,7 @@ pub use sprite::{pet_actions, sprite_response};
 pub const SCHEMA: u64 = 1;
 /// The top-level keys this app writes to state.json besides the switches (Prefs::KEYS); anything
 /// else in the file is `extra`.
-const KNOWN_KEYS: [&str; 12] = [
+const KNOWN_KEYS: [&str; 13] = [
     "schema",
     // Written for an older app, which sends every friend out when it is true (desktop::items).
     "desktop",
@@ -43,6 +43,7 @@ const KNOWN_KEYS: [&str; 12] = [
     "album",
     "bonds",
     "letters",
+    "notes",
 ];
 fn known(key: &str) -> bool {
     KNOWN_KEYS.contains(&key) || Prefs::KEYS.contains(&key)
@@ -80,6 +81,8 @@ pub struct AppData {
     pub bonds: bond::Bonds,
     /// The year-end letters a friend wrote and the person's answers, one a year.
     pub letters: letters::Letters,
+    /// The notes friends left on days they had been together a while (100 days, each year).
+    pub notes: notes::Notes,
     pub providers: Vec<Value>,
     /// Connections this app could not read (a kind from a newer app, say): never shown, written back
     /// as they were so a later app finds them again.
@@ -391,6 +394,7 @@ pub fn public_state(app: &AppHandle, d: &AppData) -> Value {
         "album": d.album,
         "bonds": d.bonds,
         "letters": d.letters,
+        "notes": d.notes,
         "defaults": {"ollamaEndpoint": http::OLLAMA_DEFAULT},
         "agents": agent::kinds::agents_json(),
         "version": app.package_info().version.to_string(),
@@ -780,6 +784,7 @@ impl Saving {
             "album": d.album,
             "bonds": d.bonds,
             "letters": d.letters,
+            "notes": d.notes,
             "desktop": desktop_on(d),
         });
         carry(&mut state, &d.prefs.saved());
@@ -986,6 +991,7 @@ pub(crate) mod tests {
             album: crate::pets::album::Album::restore(None),
             bonds: crate::pets::bond::Bonds::restore(None, &[]),
             letters: Default::default(),
+            notes: Default::default(),
             providers: Vec::new(),
             parked_providers: Vec::new(),
             extra: serde_json::Map::new(),

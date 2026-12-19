@@ -2,17 +2,19 @@
 // 15 it brings back the answer the person left. When, who writes and what the letter says come
 // first, without the page; then the lines it adds to the writer's conversation (panel/chat.js
 // draws them, and the answer is written there); then how it comes, at the scene's minute check
-// (setupLetters). The page owns the calendar; the backend keeps the record
-// (src-tauri/src/pets/letters.rs) and decides whether the friend's AI writes it (chat/letter.rs).
+// (setupLetters). Read marks and the envelope are the messages' (messages.js), shared with notes.
+// The page owns the calendar; the backend keeps the record (src-tauri/src/pets/letters.rs) and
+// decides whether the friend's AI writes it (chat/letter.rs).
 // No line of the letter asks whether a plan was done.
 
 import { list, t } from '../core/i18n.js';
 import { pick } from '../core/math.js';
-import { call, data, recall, remember, views } from '../core/state.js';
+import { call, data, views } from '../core/state.js';
 import { levelOf } from './bond.js';
-import { markDecor, shownDecor } from './decor.js';
-import { localDay } from './growth.js';
-import { bubble, cheer, setLettered } from './views.js';
+import { shownDecor } from './decor.js';
+import { daysBetween, localDay } from './growth.js';
+import { setTalk, syncMessages, talkTo } from './messages.js';
+import { bubble, cheer } from './views.js';
 
 /** 'write' from December 15 to 31, 'back' from January 1 to 15, otherwise null (local date). */
 export function letterTime(date) {
@@ -25,21 +27,6 @@ export function letterTime(date) {
 
 /** The year whose letter `date` belongs to: this year in December, the year before in January. */
 export const letterYear = date => (date.getMonth() === 0 ? date.getFullYear() - 1 : date.getFullYear());
-
-/** The newest letter not yet read (`read(letter)`) that still has its text and whose writer is
- * here, or null. A letter is read once its writer's conversation opens, whatever the date. */
-export function unreadLetter(letters, pets, read) {
-  let newest = null;
-  for (const letter of letters)
-    if (
-      letter.text &&
-      !read(letter) &&
-      pets.some(pet => pet.id === letter.friend) &&
-      letter.year > (newest?.year ?? -1)
-    )
-      newest = letter;
-  return newest;
-}
 
 /** The friend with the most closeness; on a tie the one earlier in the list. */
 export function writerOf(pets, bonds) {
@@ -68,11 +55,6 @@ const THING = {
   shoots: id => t(`shoot.${id}`),
 };
 
-const dayNumber = ymd => {
-  const [y, m, d] = String(ymd).split('-').map(Number);
-  return Date.UTC(y, m - 1, d) / 86400000;
-};
-
 /** What is true of `year`: finds, the newest one, a tree grown, closeness, and days since meeting. */
 export function letterFacts({ album, trees, bond, level, year, today }) {
   let finds = 0,
@@ -94,7 +76,7 @@ export function letterFacts({ album, trees, bond, level, year, today }) {
       planted = grown.planted;
       tree = grown.kind;
     }
-  const count = bond?.met ? dayNumber(today) - dayNumber(bond.met) : NaN;
+  const count = bond?.met ? daysBetween(bond.met, today) : NaN;
   return { finds, newest, tree, level, days: count >= 1 ? count : null };
 }
 
@@ -129,7 +111,8 @@ export function composeLetter(lines, lastAnswer) {
   return out.join('\n');
 }
 
-/** The lines `friend`'s letters add at the top of its conversation, older years first: the letter
+/** The lines `friend`'s letters add at the top of its conversation, older years first, each with
+ * when its letter came (`at`) so notes keep their place among them: the letter
  * (which can be written back to until it is answered), the person's answer, the friend's thanks
  * from the string tables, and from January 1 the answer brought back. All drawn as text. `key`
  * names each line for the log (chat.js), and changes when the letter is answered so it is drawn
@@ -137,64 +120,36 @@ export function composeLetter(lines, lastAnswer) {
 export function letterEntries(letters, friend) {
   const lines = [];
   for (const letter of letters.filter(kept => kept.friend === friend && kept.text).sort((x, y) => x.year - y.year)) {
-    const { year, answer } = letter;
+    const { year, answer, at } = letter;
     lines.push({
       role: 'assistant',
       content: letter.text,
       letter: year,
       reply: !answer,
       plain: true,
+      at,
       key: `letter|${year}|${answer ? 'answered' : 'open'}`,
     });
     if (!answer) continue;
-    lines.push({ role: 'user', content: answer, plain: true, key: `letter-answer|${year}` });
+    lines.push({ role: 'user', content: answer, plain: true, at, key: `letter-answer|${year}` });
     const thanks = list('letter.thanks');
-    lines.push({ role: 'assistant', content: thanks[year % thanks.length], plain: true, key: `letter-thanks|${year}` });
+    lines.push({
+      role: 'assistant',
+      content: thanks[year % thanks.length],
+      plain: true,
+      at,
+      key: `letter-thanks|${year}`,
+    });
     if (letter.back)
       lines.push({
         role: 'assistant',
         content: `${t('letter.back_quote', { answer })}\n${t('letter.back_cheer')}`,
         plain: true,
+        at,
         key: `letter-back|${year}`,
       });
   }
   return lines;
-}
-
-// Where a letter goes: its writer's conversation (`talk(id)`, app.js openChat; setupLetters).
-let talk = () => {};
-// Read is kept per letter, by its year and when it came, so another data folder's letter of the
-// same year (the webview's storage is shared) is not taken as read.
-const readKey = letter => `letter-opened-${letter.year}-${letter.at}`;
-const isRead = letter => recall(readKey(letter)) === '1';
-const unread = () => unreadLetter(data.letters || [], data.pets, isRead);
-
-/** A press on the mailbox (decor.js): true when it opened the conversation of a letter not read
- * yet, else a friend visits it. */
-export function letterPress() {
-  const letter = unread();
-  if (!letter) return false;
-  talk(letter.friend);
-  return true;
-}
-
-/** Shows the ways in as they are now: an envelope on the writer's name tag and on the mailbox
- * while a letter waits to be read. */
-export function syncLetter() {
-  const letter = unread();
-  setLettered(letter?.friend ?? null);
-  markDecor('mailbox', letter ? 'letter' : null);
-}
-
-/** `friend`'s conversation is in view (chat.js): its letters are read. */
-export function markLetterRead(friend) {
-  let changed = false;
-  for (const letter of data.letters || [])
-    if (letter.friend === friend && letter.text && !isRead(letter)) {
-      remember(readKey(letter), '1');
-      changed = true;
-    }
-  if (changed) syncLetter();
 }
 
 // The friend the backend kept it from says so: that it is in the mailbox when the yard has one, or
@@ -204,7 +159,7 @@ function deliver(letter) {
   const v = views.get(letter.friend);
   if (!letter.text || !v) return;
   if (shownDecor('mailbox')) bubble(v, pick(list('letter.mailbox_bubble')));
-  else bubble(v, pick(list('letter.bubble')), 9000, () => talk(letter.friend));
+  else bubble(v, pick(list('letter.bubble')), 9000, () => talkTo(letter.friend));
 }
 
 /** An answer just sent: written from January 1 to 15, it is not "remembered" a minute later, so it
@@ -223,8 +178,8 @@ export function answered(year, now = new Date()) {
  * friend's AI is asked only then. Returns `check()`, for each repaint of the scene: the first only
  * shows the ways in, the next writes this year's letter once, from December 15, or from January 1
  * to 15 brings its answer back once. */
-export function setupLetters({ talk: opener = () => {}, visible = () => !document.hidden } = {}) {
-  talk = opener;
+export function setupLetters({ talk = () => {}, visible = () => !document.hidden } = {}) {
+  setTalk(talk);
   let armed = false,
     busy = false;
   // Years whose answer was brought back this run, kept until the app closes; let go once when saving
@@ -259,7 +214,7 @@ export function setupLetters({ talk: opener = () => {}, visible = () => !documen
       year = now.getFullYear(),
       letters = data.letters || [];
     if (!visible()) return;
-    syncLetter();
+    syncMessages();
     if (first) return;
     const time = letterTime(now);
     if (time === 'back') {
@@ -290,7 +245,7 @@ export function setupLetters({ talk: opener = () => {}, visible = () => !documen
           data.letters = [...(data.letters || []), letter];
         // A window hidden while it was written: the name tag and the mailbox still lead to it, but
         // nobody says it to an empty room.
-        syncLetter();
+        syncMessages();
         if (visible()) deliver(letter);
       })
       // Still being written, a connection being saved, or another passing reason: a later check

@@ -182,7 +182,7 @@ It opens from the cat in the menu bar or taskbar. Its items, in order:
   - the window's position and size and Always on top setting
   - the place, season, time of day and weather picked for the yard (`scene`)
   - the garden and decorations (`garden`), the album (`album`), closeness (`bonds`)
-  - year-end letters and your answers (`letters`)
+  - year-end letters and your answers (`letters`), and which days' notes friends left (`notes`)
   - hand-picked pet folders
   - the file's format number (`schema`)
 - A `state.json` written by a newer version is copied aside, and the parts this version knows are read.
@@ -217,7 +217,7 @@ If a friend can't load when the app opens, a collapsed **Startup notices** card 
 
 - Each friend's name, personality, relationship, what it calls you, size and position in the yard
 - Each friend's closeness
-- Year-end letters and your answers (kept with the friend's conversation until you clear it)
+- Year-end letters and your answers, and the notes friends leave on days together (kept with the friend's conversation until you clear it)
 - The garden, the decorations in the yard and the album
 - The kind, server address and model name of each AI connection
 - Language, desktop mode, strolling and grass on the desktop, the window position, size and Always on top setting, the chosen time of day, weather and season

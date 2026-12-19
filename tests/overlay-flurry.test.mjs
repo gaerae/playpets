@@ -102,3 +102,93 @@ test('each bit takes one of the fixed paths, and the paths read no variables so 
   assert.ok(used.size > 1, 'not every bit on the same path');
   for (const path of used) assert.ok(Number(path) < paths.length, `path ${path} is drawn`);
 });
+
+// The day's wind in the yard (yard/days.js) reaches the desktop through the flurry: fewer bits on a
+// still day, more on a breezy one, carried sideways by the wind; and on a day with a breeze the
+// desktop's flowers and trees sway a few times with it and go still again.
+test('the day’s wind sets how much falls and how far it drifts, and a breeze sways the plants once', async t => {
+  let wind = 'calm';
+  const gusts = [];
+  const { fall, layers, later, gap } = await flurry(t, { wind: () => wind, gust: w => gusts.push(w) });
+  fall.season('spring');
+  const counts = {};
+  for (const w of ['calm', 'light', 'breezy']) {
+    wind = w;
+    fall.fall(500, 1000);
+    const layer = layers().at(-1);
+    counts[w] = layer.children.length;
+    assert.ok(layer.classList.contains(`flurry-wind-${w}`), w);
+    assert.match(layer.style['--drift-ms'], /^\d+ms$/, 'the drift lasts as long as the fall');
+    later(gap);
+  }
+  assert.ok(counts.calm < counts.light && counts.light < counts.breezy, JSON.stringify(counts));
+  assert.ok(counts.breezy <= 12, 'still a handful');
+  assert.deepEqual(gusts, ['light', 'breezy'], 'a still day sways nothing');
+});
+
+test('the drift and the gust move only transform, read no variable in their keyframes, and stop', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile(new URL('../src/overlay/overlay.css', import.meta.url), 'utf8')).replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  for (const name of [
+    'flurry-drift-light',
+    'flurry-drift-breezy',
+    'gust-light',
+    'gust-breezy',
+    'gust-flower-light',
+    'gust-flower-breezy',
+  ]) {
+    const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?\\n)\\}`))?.[1];
+    assert.ok(body, `${name} is drawn`);
+    assert.ok(!body.includes('var('), `${name} reads no variable`);
+    for (const [, property] of body.matchAll(/([\w-]+)\s*:/g))
+      assert.equal(property, 'transform', `${name} moves ${property}`);
+  }
+  // A gust ends where the plant stands still, so taking it away does not make it jump.
+  for (const name of ['gust-light', 'gust-breezy', 'gust-flower-light', 'gust-flower-breezy'])
+    assert.match(css, new RegExp(`@keyframes ${name} \\{\\s*0%,\\s*100% \\{\\s*transform: none;`));
+  assert.ok(!/gust[\w-]*\s[^;{}]*infinite/.test(css), 'a gust is a few sways, not a loop');
+});
+
+test('the desktop reads the wind of the yard’s day and lets a gust pass over its plants', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const page = await readFile(new URL('../src/overlay/overlay.js', import.meta.url), 'utf8');
+  assert.match(page, /from '\.\.\/yard\/days\.js'/);
+  const ground = await readFile(new URL('../src/overlay/ground.js', import.meta.url), 'utf8');
+  assert.match(ground, /setupFlurry\(\{[^}]*wind[^}]*gust/);
+});
+
+test('a breeze never carries the bits past the end of the grass', async t => {
+  const { fall, layers } = await flurry(t, {
+    wind: () => 'breezy',
+    random: (() => {
+      let i = 0;
+      return () => [0.99, 0.2, 0.5, 0.9][i++ % 4];
+    })(),
+  });
+  fall.season('autumn');
+  fall.fall(590, 600);
+  const css = await (
+    await import('node:fs/promises')
+  ).readFile(new URL('../src/overlay/overlay.css', import.meta.url), 'utf8');
+  const drift = Number(
+    css.match(/@keyframes flurry-drift-breezy \{[\s\S]*?translateX\((\d+)px\)[\s\S]*?translateX\((\d+)px\)/)[2],
+  );
+  for (const bit of layers()[0].children) {
+    const x = parseFloat(bit.style['--x']);
+    assert.ok(x + drift <= 600, `lands on the grass (${x} + ${drift})`);
+  }
+});
+
+test('a gust leaves a plant answering a press to its own answer', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile(new URL('../src/overlay/overlay.css', import.meta.url), 'utf8')).replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const gusts = [...css.matchAll(/([^{}]*\[data-gust[^{}]*)\{/g)].map(m => m[1].trim());
+  assert.ok(gusts.length >= 5);
+  for (const selector of gusts) assert.match(selector, /:not\(\.answering\)/, selector);
+});

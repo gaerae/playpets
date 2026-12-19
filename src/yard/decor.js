@@ -79,14 +79,13 @@ const kindName = kind => t(`decor.kind_${kind}`);
 const shownName = (kind, button) => (button.classList.contains('xmas-grand') ? t(grandNameKey(kind)) : kindName(kind));
 // Called at the end of every drawing of the gifts (setupDecor).
 let afterDrawing = () => {};
-// What a press on a kind does instead of sending a friend over (setupDecor): kind -> (id) => void,
-// a view it opens, or { take: (id) => boolean }, asked first and true when it took the press.
+// What takes a press on a kind instead of sending a friend over (setupDecor): kind ->
+// { take: (id) => boolean }, asked first and true when it took the press. A view of a kind's own
+// (the tree's decorating, the snowman's tray) opens from its menu, as everything is handled there.
 let presses = {};
 const pressOf = kind => (Object.hasOwn(presses, kind) ? presses[kind] : null);
-// A kind whose press opens its own view: named as one to decorate.
-const opensView = kind => typeof pressOf(kind) === 'function';
-// A press that did not move: the kind's own view, or what takes it, or the nearest friend walks over.
-const took = v => (opensView(v.kind) ? (pressOf(v.kind)(v.id), true) : !!pressOf(v.kind)?.take(v.id));
+// A press that did not move: what takes it, or the nearest friend walks over.
+const took = v => !!pressOf(v.kind)?.take(v.id);
 const pressed = v => took(v) || visit(v.id);
 // A mark a kind wears (markDecor): kind -> its data-mark, kept through every drawing.
 const marks = new Map();
@@ -167,8 +166,8 @@ function create(d) {
     v.dressLayer.className = 'dress-layers';
     button.append(v.dressLayer);
   }
-  // Dragging moves it; a press that does not move opens its view (the Christmas tree's decorating)
-  // or sends the nearest friend over to it.
+  // Dragging moves it; a press that does not move gives itself to what takes it (the mailbox with a
+  // letter) or sends the nearest friend over to it.
   button.addEventListener('pointerdown', e => {
     // Placing a seed or a treat, the press goes through to the field.
     if (e.button !== 0 || aiming || game || v.busy) return;
@@ -223,8 +222,8 @@ function create(d) {
     openDecorMenu(v.id, { x: e.clientX, y: e.clientY, from: button });
   });
   // By keyboard: arrows move it a few pixels, the same in any window or place; Delete puts it away;
-  // the menu key or Shift+F10 opens its menu, as a friend's does; Enter or Space opens a kind's own
-  // view, or gives the press to what takes it, as a press does (no friend is sent by key). Aiming a
+  // the menu key or Shift+F10 opens its menu, as a friend's does; Enter or Space gives the press to
+  // what takes it, as a press does (no friend is sent by key). Aiming a
   // treat or seed, or in a game, the keys leave it alone, as they do a tree and as a press does.
   button.addEventListener('keydown', e => {
     if (aiming || game) return;
@@ -260,8 +259,8 @@ const save = guard(async (id, at) => {
 });
 
 /** `drawn` runs after every drawing of the gifts (the Christmas tree's night, christmas-night.js);
- * `press` maps a kind to what a press on it opens (the Christmas tree's decorating view), or to
- * `{ take(id) }`, asked first and true when it took the press (the mailbox with a letter in it). */
+ * `press` maps a kind to `{ take(id) }`, asked first and true when it took the press (the mailbox
+ * with a letter in it). */
 export function setupDecor({ drawn = () => {}, press = {} } = {}) {
   afterDrawing = drawn;
   presses = press;
@@ -300,9 +299,7 @@ export function renderDecor() {
     v.button.classList.toggle('memento-new', until > now);
     const from = d.memento && data.pets.find(p => p.id === d.from);
     const kind = v.heldLayer ? decorName(d.kind, d.holds) : shownName(d.kind, v.button);
-    const label = from
-      ? t('decor.memento_title', { name: name(from), kind })
-      : t(opensView(d.kind) ? 'decor.title_decorate' : 'decor.title', { kind });
+    const label = from ? t('decor.memento_title', { name: name(from), kind }) : t('decor.title', { kind });
     v.button.classList.toggle('memento', !!d.memento);
     showMark(v.button, d.kind);
     put(v.button, 'title', label);

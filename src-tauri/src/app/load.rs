@@ -184,6 +184,7 @@ pub fn load_state(app: &tauri::App) -> tauri::Result<AppData> {
         album: album::Album::restore(raw.get("album")),
         bonds,
         letters: letters::Letters::restore(raw.get("letters")),
+        notes: crate::pets::notes::Notes::restore(raw.get("notes")),
         providers,
         parked_providers: parked,
         parked_pets,

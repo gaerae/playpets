@@ -110,19 +110,26 @@ export function gaitClip(asset, name) {
   const clip = clipFor(asset, name);
   return clip?.frames.length === 8 && companionImage({ clip }) ? clip : null;
 }
-/** Each action owns its clock; a new trip or a changed outfit invalidates it. */
-export function beginCompanionAction(view, name, now = performance.now()) {
+/** Each action owns its clock; a new trip or a changed outfit invalidates it. With `hold`, a clip
+ * shorter than that many ms lasts that long, held on its longest frame (a sit by the fire). */
+export function beginCompanionAction(view, name, now = performance.now(), { hold = 0 } = {}) {
   clearCompanionAction(view);
-  const clip = clipFor(view.asset, name);
+  let clip = clipFor(view.asset, name);
   if (!clip) return null;
-  const duration = clip.frames.reduce((sum, frame) => sum + frame.duration, 0);
+  let duration = clip.frames.reduce((sum, frame) => sum + frame.duration, 0);
+  if (hold > duration) {
+    const longest = clip.frames.reduce((at, frame, i) => (frame.duration > clip.frames[at].duration ? i : at), 0),
+      more = hold - duration;
+    clip = { ...clip, frames: clip.frames.map((f, i) => (i === longest ? { ...f, duration: f.duration + more } : f)) };
+    duration = hold;
+  }
   const action = { clip, duration, since: now, generation, asset: view.asset, pose: view.pose, poseSince: view.since };
   actions.set(view, action);
   return action;
 }
 /** Starts an action only once its atlas has decoded, so the ordinary sheet never blinks out. */
-export function playCompanionAction(view, name, now) {
-  const action = beginCompanionAction(view, name, now);
+export function playCompanionAction(view, name, now, options) {
+  const action = beginCompanionAction(view, name, now, options);
   if (action && companionImage(action)) return action;
   clearCompanionAction(view);
   return null;
