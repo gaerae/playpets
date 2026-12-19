@@ -55,3 +55,5 @@ pnpm run companions:pack assets/sources/companion-actions-2026-10-19/daisy/winte
 - Spring and autumn share the baseline artwork.
 - Imported pets do not use these app-owned clips.
 - Use a Python installation with Pillow. Set `PLAYPETS_PYTHON` if that interpreter is not `python3`; no ignored local virtual environment is needed.
+
+Follow-up — 2026-12-20: `src/content/companion-actions.json` is gone. Each friend's `actionsPath` in its `pet.json` names `assets/pets/<id>/actions.json`, which now owns grouping, contact times and season selection.

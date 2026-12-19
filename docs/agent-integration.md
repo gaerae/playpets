@@ -70,7 +70,7 @@ flowchart LR
 6. **In the yard:**
    - The friend acts on the state (`src/yard/duty.js`): working or failed, it stays where it stands; waiting, it comes to the front of the yard; done, it rests a moment.
    - In a place with stations (the garden workshop), it works and fails at a desk, waits at the approval spot and rests in the rest corner ([agent workspaces](design/2026-11-11-agent-workspaces.md)).
-   - For each subagent at work, a free friend with no agent of its own comes to work beside it, and strolls back when the subagent ends (`src/yard/helpers.js`, [subagents](#subagents)).
+   - For each subagent at work, a free friend with no agent of its own comes to work beside it, and strolls back when the subagent ends (`src/yard/helpers.js`; Subagents under [Interfaces](#interfaces)).
 
 ## Import links
 - A gallery adds a `playpets://import?url=<pet page address>` link.

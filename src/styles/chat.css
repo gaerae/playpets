@@ -103,7 +103,7 @@
 .connect-cta {
   align-self: center;
   font-size: var(--font-sm);
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 6px 12px;
   margin: 4px 0 0;
 }
@@ -181,7 +181,10 @@
 }
 .composer:focus-within {
   border-color: var(--field-focus);
-  box-shadow: 0 0 0 3px var(--ink-8);
+}
+/* The keyboard in the message box rings the whole box, as a field's focus ring does. */
+.composer:has(textarea:focus-visible) {
+  outline: var(--focus-ring);
 }
 .composer textarea {
   display: block;
@@ -286,7 +289,7 @@
 /* A friend to bring into the talk is a pill on the menu's paper, large enough to press; chosen, it is
    filled and wears the rim of a tool in hand. */
 .companion-chips > .detect-chip {
-  min-height: 28px;
+  min-height: var(--button-xs);
   padding: 0 12px;
   border: 1px solid var(--garden-line);
   border-radius: var(--radius-pill);
@@ -324,6 +327,7 @@
 }
 .send-button:hover:not(:disabled) {
   background: var(--ink-hover);
+  color: var(--on-ink);
 }
 .chat-foot {
   flex: none;
@@ -382,7 +386,7 @@ body.compact .composer textarea {
   body.compact .connect-cta {
     flex: none;
     margin: 0;
-    min-height: 32px;
+    min-height: var(--button-sm);
     padding-block: 4px;
   }
   /* The message keeps its own row, so its words show whole; the bar under it is thinner, so an

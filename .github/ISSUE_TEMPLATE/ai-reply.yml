@@ -37,4 +37,4 @@ body:
     id: version
     attributes:
       label: PlayPets version
-      description: It is next to the name at the top of Settings → About PlayPets.
+      description: It is in the first line of Settings → About PlayPets, under App updates.

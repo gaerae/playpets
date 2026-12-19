@@ -189,7 +189,13 @@ fn menu(app: &AppHandle, (snap, found, _): &Shown) -> tauri::Result<Menu<tauri::
         if line == Line::Attention {
             if let Some(a) = &snap.attention {
                 let text = attention_text(i18n::current(), a);
-                menu.append(&MenuItem::with_id(app, item_id(&line, snap), text, true, None::<&str>)?)?;
+                menu.append(&MenuItem::with_id(
+                    app,
+                    item_id(&line, snap),
+                    crate::menu::menu_text(text),
+                    true,
+                    None::<&str>,
+                )?)?;
             }
             continue;
         }
@@ -197,10 +203,10 @@ fn menu(app: &AppHandle, (snap, found, _): &Shown) -> tauri::Result<Menu<tauri::
             menu.append(&PredefinedMenuItem::separator(app)?)?;
             continue;
         };
-        let text = match id {
+        let text = crate::menu::menu_text(match id {
             "update" => update_text(i18n::current(), found.as_ref()),
             _ => i18n::t(&key(id)),
-        };
+        });
         match check {
             Some(on) => menu.append(&CheckMenuItem::with_id(app, id, text, true, on, None::<&str>)?)?,
             None => menu.append(&MenuItem::with_id(app, id, text, true, None::<&str>)?)?,

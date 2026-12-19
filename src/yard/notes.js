@@ -14,7 +14,7 @@ import { setTalk, syncMessages, talkTo } from './messages.js';
 import { bubble } from './views.js';
 
 /** The days after the bond was made that bring a note, besides each year's date (as notes.rs). */
-export const NOTE_DAYS = [100, 200, 300, 500, 1000];
+const NOTE_DAYS = [100, 200, 300, 500, 1000];
 /** How many days, the day itself included, a note still comes when the yard was closed on it. */
 export const NOTE_LATE_DAYS = 7;
 const leap = year => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;

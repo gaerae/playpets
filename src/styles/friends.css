@@ -262,7 +262,7 @@
 }
 /* The yard shows friends, not labels: the tag comes under the pointer or the keyboard, while it
    answers in a chat (views.js bubble `named`) or thinks, when its agent waits for the person or
-   failed (views.js `calling`), while its year-end letter waits to be read (`lettered`), and on the
+   failed (views.js `calling`), while its letter or note waits to be read (`lettered`), and on the
    tagger in a game, where it says who is it. An everyday
    line (chatter, the weather, a memory) leaves it hidden: its bubble is over the friend. */
 .pet-label.pointing .pet-tag,
@@ -428,6 +428,11 @@
   overflow-wrap: anywhere;
   pointer-events: none;
   z-index: 3;
+}
+/* Japanese words cut into phrases (views.js show): lines break only between them; a phrase wider than
+   the bubble still may break. */
+.yard-bubble.phrased {
+  word-break: keep-all;
 }
 /* Its tail points down at the friend however far the bubble slid to stay inside the yard: the rim's
    triangle, and the label's own over it, 6px lower than the bubble (bottom above leaves that room). */

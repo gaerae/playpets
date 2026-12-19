@@ -37,7 +37,7 @@
 }
 .button.quit {
   font-size: var(--font-md);
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 6px 10px;
   color: var(--ink);
 }
@@ -84,7 +84,7 @@
 }
 .settings-more > summary {
   width: fit-content;
-  min-height: 28px;
+  min-height: var(--button-xs);
   padding: 4px 0;
   font-size: var(--font-sm);
   color: var(--muted);
@@ -163,9 +163,7 @@
 }
 .link-row .button.small {
   flex: none;
-  min-height: 36px;
   padding: 0 10px;
-  font-size: var(--font-md);
 }
 .update-actions,
 .agent-actions {
@@ -234,7 +232,7 @@
   margin: 14px 0 6px;
 }
 .text-link {
-  min-height: 32px;
+  min-height: var(--button-sm);
   padding: 4px 0;
   border: 0;
   background: transparent;
@@ -311,7 +309,7 @@
   width: auto;
   max-width: 100%;
   min-width: 0;
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 0 32px 0 10px;
   font-size: var(--font-md);
 }
@@ -337,8 +335,8 @@
   gap: 6px;
 }
 .ai-types legend {
-  font-size: var(--font-md);
-  font-weight: 700;
+  font-size: var(--font-sm);
+  font-weight: 650;
   margin-bottom: 6px;
   padding: 0;
 }
@@ -353,7 +351,7 @@
   font-weight: 700;
 }
 .ai-type small {
-  font-size: var(--font-md);
+  font-size: var(--font-sm);
   font-weight: 400;
 }
 .ai-found {
@@ -434,7 +432,7 @@ body:not(.compact) .settings-index {
   gap: 2px;
 }
 body:not(.compact) .settings-index button {
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 6px 8px;
   border-bottom: 0;
   border-radius: var(--radius-control);

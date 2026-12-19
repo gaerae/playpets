@@ -169,7 +169,7 @@ export const sections = {
       harvest: 'A big golden moon rises, and moonlight carp come up in the water. A friend brings a pumpkin.',
       leaves: 'Leaf piles lie on the grass, and friends jump in. A friend brings a leaf rake.',
       lights: 'Lights glow along the trees. Friends bring a little tree, a baby reindeer and Santa.',
-      ornaments: 'Click the tree to hang album finds on its free spots.',
+      ornaments: 'Right-click the tree and choose Decorate to hang album finds on its free spots.',
       christmas: 'The tree grows into a grand tree, and the one on your desktop grows too.',
       sleigh: 'Right after the tree grows, a sleigh crosses the moon and friends wave. Click Santa to call it again.',
       snowman: 'Roll and stack three snowballs with friends, then pick a hat, scarf and nose.',

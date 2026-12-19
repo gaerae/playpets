@@ -88,8 +88,7 @@ const PUSHER_SPEED = 0.25;
 const TOUCH = 6;
 const IN_FRONT = 3;
 // Where a pusher stands behind the ball's edge, in friend widths, and how far back (yard pixels):
-// the first with its paws on the ball, the second beside it a step farther back, so both faces
-// and both name tags show.
+// the first with its paws on the ball, the second beside it a step farther back, so both faces show.
 const BEHIND = [0.26, 0.66];
 const BACK = [0, 20];
 const SAY_EVERY_MS = 2000;

@@ -127,6 +127,7 @@ impl Prefs {
             sound: Sound::restore(raw.get("sound")),
             window_rect: raw
                 .get("windowRect")
+                // A save from when the app had a separate mini window keeps that window's bounds.
                 .or_else(|| raw.get("miniRect"))
                 .and_then(window::rect_of),
             always_on_top: flag("alwaysOnTop"),

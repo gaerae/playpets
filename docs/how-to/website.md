@@ -50,8 +50,8 @@ pnpm run site:dev
 ```
 
 3. To add a screen, use `<Shot name="name" caption="One sentence" />`.
-   - The name is one of `yard-spring`, `yard-summer`, `yard-winter`, `invite`, `friend-chat`, `yard-talk`, `yard-evening`, `play-hide-and-seek`, `settings-agents`, `mini`, `desktop`, `workshop-day`, `workshop-night`, `mini-chat`, `companions`, `play-garden`, `play-tag`, `play-dig`, `play-fishing`, `album`.
-   - Without a version, it shows the capture for the current `package.json` version.
+   - The name is one of `yard-spring`, `yard-summer`, `yard-winter`, `invite`, `friend-chat`, `yard-talk`, `yard-evening`, `courtyard`, `lakeside`, `play-hide-and-seek`, `settings-agents`, `mini`, `desktop`, `workshop-day`, `workshop-night`, `mini-chat`, `companions`, `play-garden`, `play-tag`, `play-dig`, `play-fishing`, `album`.
+   - Without a version, it shows the capture for `CAPTURE_VERSION` in `scripts/site-content.mjs`, which moves on only once every site language has its captures.
    - To add a new state, put it in the scenario in `scripts/shots.mjs` and capture again.
    - Normal captures and the film target only the isolated app process's window, matched by its PID and outer bounds.
    - A canvas adds the controlled backdrop behind transparent corners and the screenshot margin, so unrelated desktop windows cannot enter those pictures.
@@ -70,10 +70,9 @@ pnpm run shots 0.2.0
 
    - For only the four-companion picture, in all four site languages, use the shorter scene.
    - It shows Daisy, Clover, Pip and Miso.
-   - The capture option keeps its historical name, `adults`.
 
 ```bash
-SHOT_SCENE=adults SHOT_LANGS=ko,en,ja,zh-hans pnpm run shots 0.2.0
+SHOT_SCENE=companions SHOT_LANGS=ko,en,ja,zh-hans pnpm run shots 0.2.0
 ```
 
 4. Mark the version where a feature first arrived with `<Since v="0.2.0" />` at the end of its heading. A first-release badge (`0.1.0`) shows nothing, and no badge appears in the page outline.

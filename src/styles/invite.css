@@ -7,8 +7,7 @@
 }
 .kind-filter .chip[aria-pressed="true"] {
   background: var(--control-selected);
-  border-color: var(--green-ink);
-  color: var(--ink);
+  box-shadow: var(--chosen-ring);
 }
 .shelf {
   display: flex;
@@ -43,7 +42,7 @@
   color: var(--muted);
 }
 .button.text.shelf-open {
-  min-height: 28px;
+  min-height: var(--button-xs);
   padding: 5px 0;
   font-size: var(--font-sm);
   gap: 4px;
@@ -178,7 +177,7 @@
 }
 .invite-filters > summary {
   cursor: pointer;
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 6px 2px;
   font-size: var(--font-sm);
   color: var(--muted);

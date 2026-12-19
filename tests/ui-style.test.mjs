@@ -97,6 +97,8 @@ test('the AI kind, relation and appearance cards are one choice card, chosen and
     for (const [, classes] of labels) assert.match(classes, /\bchoice-card\b/, kind);
     // The chosen state, the focus ring and the hidden radio are the shared rule's alone.
     assert.doesNotMatch(css, new RegExp(`\\.${kind}(\\.on|:has\\()`), kind);
+    // No kind brings its radio back into sight: the card's ring is the choice, in the same dialog too.
+    assert.doesNotMatch(css, new RegExp(`\\.${kind} input\\{`), kind);
   }
   assert.match(css, /\.choice-card:has\(input:checked\)\{[^}]*background:var\(--control-selected\)/);
   assert.match(css, /\.choice-card:has\(input:focus-visible\)\{outline:var\(--focus-ring\)/);
@@ -323,6 +325,9 @@ test('a short window draws the album large picture smaller, so the hint under it
     /@media ?\(max-height:720px\)\{[^@]*\.album-detail \.album-specimen\{max-height:clamp\(112px,calc\(100dvh - 408px\),200px\)/,
   );
   assert.match(css, /@media ?\(max-height:720px\)\{[^@]*\.album-clues \.clue>i\{width:24px;height:24px/);
+  // Above that it grows with the window from 200px to 260px, so at 850 high the left page's last clue
+  // row (When) is not cut at its foot, as it was at a fixed 260px.
+  assert.match(css, /\.album-detail \.album-specimen\{[^}]*max-height:clamp\(200px,calc\(100dvh - 612px\),260px\)/);
 });
 
 // At 460 by 320 the board's painted tiles, three to a row under their sections' names, took the
@@ -380,7 +385,7 @@ test("an album card's number and Rare are matching tags inside the picture's cor
 test("Play is the dock's honey button at the dock's height", async () => {
   const css = await styles();
   const play = css.match(/(?:^|\})\.yard-play-toggle\{([^}]*)\}/)[1];
-  assert.match(play, /min-height:36px/);
+  assert.match(play, /min-height:var\(--button-md\)/);
   assert.match(play, /font-size:var\(--font-lg\)/);
   assert.match(play, /background:linear-gradient\(180deg,var\(--garden-honey\),var\(--garden-honey-deep\)\)/);
   assert.doesNotMatch(play, /margin:-/, 'not over the rim');
@@ -515,9 +520,9 @@ test("every message's Close is a quiet bare × in its line", async () => {
   assert.match(css.match(/(?:^|\})\.catch-card\{([^}]*)\}/)[1], /padding:10px 6px 10px 12px/);
 });
 
-// Undo is the one button a message offers: a quiet paper chip. A find card offers none (Album's dot
-// leads to the album, card.js newestFind), so no rule styles one.
-test("a message's one button is Undo's paper chip, and a card has none", async () => {
+// A message's worded action (Reset window size) is a quiet paper chip; Undo is a ↶ icon button. A
+// find card offers none (Album's dot leads to the album, card.js newestFind), so no rule styles one.
+test("a message's worded action is a paper chip, and a card has none", async () => {
   const css = await styles();
   // Undo is an icon button like a Close (buttons.test.mjs); the words of another act are the chip.
   const chip = css.match(/(?:^|\})\.toast-action:not\(\.icon-button\)\{([^}]*)\}/)[1];
@@ -754,7 +759,12 @@ test('the next steps stay clear of the corner button in a small window, and Hide
   assert.match(aside, /top:8px/);
   assert.match(aside, /max-height:calc\(100% - 60px\)/);
   assert.match(aside, /overflow-y:auto/);
-  assert.match(css, /\.empty-yard \.tiny-dismiss\{[^}]*min-height:28px/);
+  assert.match(css, /\.empty-yard \.tiny-dismiss\{[^}]*min-height:var\(--button-xs\)/);
+  // In the smallest window the card scrolls; Hide this stays at its foot instead of past the edge.
+  const hide = css.match(/body\.compact \.empty-yard\.aside \.tiny-dismiss\{([^}]*)\}/)?.[1] || '';
+  assert.match(hide, /position:sticky/);
+  assert.match(hide, /bottom:0/);
+  assert.match(hide, /background:var\(--garden-paper\)/);
 });
 
 // On the desktop a long line showed half of its fourth line under the ellipsis: a clamped box clips
@@ -1479,7 +1489,7 @@ test('the narrowest windows keep the Invite title on one line', async () => {
 test('the interface takes its colours from tokens', async () => {
   const art = new Set(['scenery.css', 'garden.css', 'play.css', 'worn.css', 'answer.css']);
   const drawn =
-    /\.(?:sun-dot|treat|yard-pet|pet-state-dot|particle|head-petal|album-specimen|album-card\.rare|decorating-stage|decorating-tree|ornament-glint|ornament-hook|decorating-bubble|decorating-status|decorating-kind|ornament-chip::before|pet-label\.dear)\b/;
+    /\.(?:sun-dot|treat|yard-pet|pet-state-dot|particle|head-petal|album-specimen|album-card:where\(\.rare|decorating-stage|decorating-tree|ornament-glint|ornament-hook|decorating-bubble|decorating-status|decorating-kind|ornament-chip::before|pet-label\.dear)\b/;
   const raw = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(|:(?:white|black)\b/i;
   for (const file of (await readdir('src/styles')).filter(name => !art.has(name))) {
     const css = compact(await readFile(`src/styles/${file}`, 'utf8'));
@@ -1880,7 +1890,7 @@ test("a friend's line is read at the body size, with a tail, and its name a step
 test('a friend to bring into the talk is a pill large enough to press, filled when chosen', async () => {
   const css = await styles();
   const chip = css.match(/\.companion-chips>\.detect-chip\{([^}]*)\}/)?.[1] || '';
-  assert.match(chip, /min-height:28px/);
+  assert.match(chip, /min-height:var\(--button-xs\)/);
   assert.match(chip, /border-radius:var\(--radius-pill\)/);
   // The one line every small pill on paper wears (a find's tags, a friend's facts).
   assert.match(chip, /border:1px solid var\(--garden-line\)/);
@@ -2120,8 +2130,9 @@ test('no small control is shorter than a chip, and no rule is left for nothing',
     '\\.empty-yard \\.tiny-dismiss',
     '\\.welcome #welcome-more',
   ]) {
-    const height = Number(css.match(new RegExp(`(?:^|\\})${selector}\\{[^}]*min-height:(\\d+)px`))?.[1]);
-    assert.ok(height >= 28, `${selector}: ${height}`);
+    // A height is a button step (base.css): xs is the chip's 28px, the smallest a control may be.
+    const step = css.match(new RegExp(`(?:^|\\})${selector}\\{[^}]*min-height:var\\(--button-(xs|sm|md)\\)`))?.[1];
+    assert.ok(step, `${selector}: ${step}`);
   }
   assert.doesNotMatch(css, /(?:^|\})\.version\{/);
   assert.doesNotMatch(css, /\.button\.tiny\b/);
@@ -2176,4 +2187,61 @@ test('a Close is no circle and the Play button wears the 1px rim of a control', 
   assert.match(close, /border-radius:var\(--radius-control\)/);
   assert.doesNotMatch(close, /50%/);
   assert.match(css, /(?:^|\})\.yard-play-toggle\{[^}]*border:1px solid var\(--garden-rim-edge\)/);
+});
+
+// A control's height is one of the button steps (base.css --button-md/sm/xs), named, so a change to a
+// step reaches every control of that size.
+test('control heights name the button steps', async () => {
+  for (const file of await readdir('src/styles'))
+    if (file.endsWith('.css') && file !== 'base.css')
+      assert.doesNotMatch(await readFile(`src/styles/${file}`, 'utf8'), /min-height: (?:28|32|36)px;/, file);
+});
+
+// The welcome title is a panel's title in weight; its own size never applied (.empty-yard p is more
+// specific), so the rule says only what shows.
+test('the welcome title is as heavy as a panel title and says no size it never gets', async () => {
+  const css = await styles();
+  const title = css.match(/(?:^|\})\.empty-yard \.welcome-title\{([^}]*)\}/)?.[1] || '';
+  assert.match(title, /font-weight:800/);
+  assert.doesNotMatch(css.match(/(?:^|\})\.welcome-title\{([^}]*)\}/)?.[1] || '', /font-size/);
+});
+
+// In the shortest window the friends to pick showed only to their necks: the card ended 88px above
+// the bottom and its title, with the vine, took two lines.
+test('the shortest window shows the friends to pick whole', async () => {
+  const css = await styles();
+  const short = /@media ?\(max-height: ?280px\) ?\{[^@]*/g;
+  const rules = (css.match(short) || []).join('');
+  assert.match(rules, /body\.compact \.empty-yard:not\(\.aside\)\{top:8px;max-height:calc\(100% - 60px\);\}/);
+  assert.match(rules, /body\.compact \.welcome-title::after\{display:none;\}/);
+});
+
+// In a low small window a tile is one line, its word cut short with an ellipsis: the seed count pinned
+// to the tile's right edge sat on that word ("Plant a s3"). It is a badge on the seed picture's corner.
+test("a low window's seed count sits on its picture, clear of the word", async () => {
+  const css = await styles();
+  const rule = css.match(/body\.compact \.play-board \.play-action>\.tool-count\{([^}]*)\}/)?.[1] || '';
+  assert.match(rule, /left:2px/);
+  assert.match(rule, /right:auto/);
+});
+
+// A small window's place cards scroll sideways; in Japanese their columns were too narrow for one
+// word (ガーデン工 / 房). They take the room for six characters at the smallest step.
+test("a small window's Japanese place names stay on their line", async () => {
+  const css = await styles();
+  assert.match(
+    css,
+    /:root:lang\(ja\) ?body\.compact \.background-gallery\{grid-auto-columns:minmax\(76px,calc\(\(100% - 24px\) ?\/ ?4\)\);\}/,
+  );
+});
+
+// In the smallest window Invite a friend takes two lines: centred, its + sat higher than the other
+// two icons. The three start at the top, icons in one row. The title's vine stops short of the
+// buttons after it instead of running into them.
+test("the menu's destinations keep their icons in a row, and the vine stops before the buttons", async () => {
+  const css = await styles();
+  const row = css.match(/(?:^|\})\.management-destinations \.menu-destination\{([^}]*)\}/)?.[1] || '';
+  assert.match(row, /justify-content:flex-start/);
+  const vine = css.match(/:is\(\.dock-panel-head,\.panel-head\)::after\{([^}]*)\}/)?.[1] || '';
+  assert.match(vine, /margin-inline-end:8px/);
 });

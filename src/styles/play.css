@@ -617,12 +617,13 @@
     width: 30px;
     height: 30px;
   }
-  /* the seed count in the tile's top corner, where the row leaves room after the word, not over the
-     seed picture; over a small window's own place for it (compact.css) */
+  /* the seed count is a badge on the seed picture's top-left corner: the word beside it runs to the tile's
+     edge and ends in an ellipsis there, so a count at that edge sat on it; over a small window's own
+     place for it (compact.css) */
   body.compact .play-board .play-action > .tool-count {
-    top: 2px;
-    right: 3px;
-    left: auto;
+    top: 0;
+    left: 2px;
+    right: auto;
   }
 }
 @media (pointer: coarse) {

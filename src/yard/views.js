@@ -3,9 +3,9 @@
 import { agentsOf } from '../core/agents.js';
 import { lookAt, renewsClock } from '../core/animation.js';
 import { loadCompanionActionsFor } from '../core/companion-actions.js';
-import { DOCK_PANELS } from '../core/controls.js';
+import { OVER_YARD, onPanelToggle } from '../core/controls.js';
 import { newButton, put, putAttribute } from '../core/dom.js';
-import { joinList, list, t } from '../core/i18n.js';
+import { joinList, language, list, t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { isMenuKey } from '../core/keys.js';
 import { clamp, percent, pick } from '../core/math.js';
@@ -28,7 +28,7 @@ import {
   views,
 } from '../core/state.js';
 import { agentStateOf } from '../core/status.js';
-import { plain } from '../core/text.js';
+import { phrases, plain } from '../core/text.js';
 import { halt, moveTo } from '../core/ticker.js';
 import {
   depthAt,
@@ -152,7 +152,7 @@ function clearOthers(v, among = views.values(), settled = false) {
     for (const other of covered) hush(other);
     lift = 0;
   }
-  // A dock panel open over it: out to the panel's left, beside its friend's head, or above the panel
+  // A panel open over it: out to the panel's left, beside its friend's head, or above the panel
   // where the yard's side leaves no room for that.
   const under = panelOver(mine.left, mine.right, mine.top - lift, mine.bottom - lift);
   if (under) {
@@ -176,13 +176,18 @@ export function restackBubbles() {
   const stacked = [];
   for (const v of showing) {
     v.bubble.style?.removeProperty('--bubble-lift');
+    // Back to its place inside the yard's sides, so a panel that closed no longer pushes it aside.
+    v.bubble.style?.setProperty('--bubble-shift', `${Math.round(v.bubbleShift || 0)}px`);
     clearOthers(v, stacked, true);
     stacked.push(v);
   }
 }
+// What can open over the yard and cover a bubble: the dock's panels, the Friends sheet and the
+// startup notices.
+const BUBBLE_COVERS = [...OVER_YARD, 'warnings'];
 function panelOver(left, right, top, bottom) {
   if (!globalThis.document) return null;
-  for (const id of DOCK_PANELS) {
+  for (const id of BUBBLE_COVERS) {
     const panel = $(id);
     if (!panel || panel.hidden) continue;
     const r = panel.getBoundingClientRect?.();
@@ -263,7 +268,12 @@ export function bubble(v, message, duration = 0, onPress = null, named = false) 
 // Shows a line, or leaves it unshown and says how long it has to wait (clearOthers).
 function show(v, message, duration, onPress, named) {
   const words = plain(message);
-  v.bubble.textContent = words;
+  // Japanese breaks only between phrases (text.js phrases, friends.css .phrased).
+  const pieces = phrases(words, language());
+  if (pieces.length > 1)
+    v.bubble.replaceChildren(...pieces.flatMap((piece, i) => (i ? [document.createElement('wbr'), piece] : [piece])));
+  else v.bubble.textContent = words;
+  v.bubble.classList?.toggle('phrased', pieces.length > 1);
   // Its own press: the lake or a creature under it is not caught as well.
   v.bubble.onclick = onPress
     ? event => {
@@ -451,7 +461,7 @@ function mirror(v) {
   // A friend picked from the Friend tab's list stands still: its label comes first here, not in place().
   if (v.z !== undefined) stackLabel(v);
 }
-// The friend whose year-end letter waits to be read (letter.js syncLetter): its tag shows, with an
+// The friend whose letter or note waits to be read (messages.js syncMessages): its tag shows, with an
 // envelope, until its conversation opens.
 let lettered = null;
 /** Marks `id`'s tag with the envelope, and no other; null marks none. */
@@ -765,6 +775,8 @@ export function syncView(id) {
 export function setupViews(handlers) {
   on = handlers;
   new ResizeObserver(refitYard).observe($('yard'));
+  // A panel opened after a bubble showed moves it out from under it too.
+  onPanelToggle(BUBBLE_COVERS, restackBubbles);
 }
 /** Measures the yard and stands every friend again, for a new size or a new small layout, whose
  * room under the field changes their depth (field.js footRoom): WebKitGTK may observe the size

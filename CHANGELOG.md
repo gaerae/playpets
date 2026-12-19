@@ -24,6 +24,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Changed
 
+- In a friend's settings, the look cards lose their radio dots like the other choice cards, and the relationship and look titles match the other field names.
 - The campfire is drawn anew, one fire rising between its crossed logs, and its flames sway while the yard is shown. On the desktop it burns for a few seconds after a click; with reduced motion it stays still.
 - The year-end letter comes as a message at the top of the writer's conversation, and its name tag shows an envelope until you read it. **Write back** under the letter answers it, with or without an AI connection; the dock's Letter chip, the letter card and the yard menu's Letter row are gone. A letter stays with the conversation instead of losing its text after January 15, and **Clear chat** clears it.
 - The tray menu is shorter: it opens the yard, holds the desktop and window switches, and keeps settings and quitting. Friends, inviting, play and places open from the yard; checking for updates and About PlayPets are in Settings, and an update item appears in the tray only once a new version is ready.
@@ -36,12 +37,29 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - **Settings** has four sections: App updates are the first part of **About PlayPets**, where the version is said once, with when it is checked on the same row, so a small window lists the sections in two even rows. The Recommended badge beside Claude Code is green instead of a warning red, and Settings' notes are a size larger. In a wide window the sheet is titled **Settings** instead of repeating the chosen section, its group labels wear the sprig the dock's do, **Connect an AI** sits under the list it adds to, and the switches line up with the rows around them.
 - Friends walk down nearly to the bottom of the yard. Where there is no room for a name tag under a friend's feet, at the bottom or above the dock, the tag shows over its head, and a speech bubble with it goes above the tag. Gifts, flowers, trees and seeds can be set down nearly as low, except right above the dock; nothing already in the yard moves.
 - A name tag now comes with a chat answer, but not with a friend's everyday lines, and in a game only the friend who is "it" shows its tag.
-- Notices, find cards, the wish card, the tool strip, the game line and the dropdown menus (right-click, tree picker, a friend's ⋯ menu, chat companions) wear the thin wooden rim of the window's own buttons instead of a thick one, and every menu's choices have the same corners. Their × is one small mark at the end of the line, the startup notice's included, faint until you point at the message, and the tool strip's loses its ring. Every panel's and dialog's Close is the same plain × in place of a round wooden disc. The dock wears the same thin rim as the window's buttons and the messages, and Play's edge, the welcome card's friends and the step numbers keep to the same few borders. Undo is a quiet paper button, and the wish card takes the brown ink and buttons of the other messages.
+- Notices, find cards, the wish card, the tool strip, the game line and the dropdown menus (right-click, tree picker, a friend's ⋯ menu, chat companions) wear the thin wooden rim of the window's own buttons instead of a thick one, and every menu's choices have the same corners. Their × is one small mark at the end of the line, the startup notice's included, faint until you point at the message, and the tool strip's loses its ring. Every panel's and dialog's Close is the same plain × in place of a round wooden disc. The dock wears the same thin rim as the window's buttons and the messages, and Play's edge, the welcome card's friends and the step numbers keep to the same few borders. The wish card takes the brown ink and buttons of the other messages.
 - The Christmas tree's **Decorate** and the snowman's **Dress up** are in their right-click menus, in the yard and on the desktop, like everything else's choices; a click on them sends a friend over instead of opening them.
 - A find's card no longer has **See in album**: **Album**, which carries a dot when something new is there, now opens on the newest find.
 
 ### Fixed
 
+- Send under the pointer shows its arrow on the dark fill; it all but vanished in light and dark.
+- In the album, the card shown on the left page keeps its ring when it is a found rare, and wears the same ring as everything chosen.
+- Connecting an AI from **Settings → Friends & AI** shows the form as the dialog does: names above their fields, notes in the small grey type.
+- A chosen pet kind in Invite and a chosen ornament kind take the chosen fill and ring like every other choice; a tool in hand keeps its fill under the pointer.
+- The message box shows the keyboard with the same ring as every field; its faint halo was hard to see.
+- In the shortest window the friends to pick on first start show whole, from the top of the yard.
+- In a low window the seed count sits on the seed picture, clear of its word.
+- A speech bubble moves out from under the Friends panel and the notices, also when they open after it.
+- Japanese speech bubbles and place names break between words, not inside one.
+- The album's left page fits its last row of hints in a window about 850 high.
+- A friend's menu says **Settings** in English, as it does in the other languages, and its next closeness step reads "Next: At ease. Greets you when you come back".
+- In the smallest window the menu's three icons stay in a row when a name takes two lines, and a panel's vine stops before its buttons.
+- Everything that cannot be pressed fades by the same amount; an AI's **Edit** is the same small button as **Add** under it; the AI kinds' title and notes are the friend dialog's size; a button whose menu is open takes the pointer's tint, not the chosen fill; a Second button and a chip take the same tint under the pointer as the other controls.
+- The album's **−** and **+** beside how many are out are the same icons as **Size** in a menu.
+- In the smallest window, **Hide this** on the next steps stays inside the card instead of past its bottom edge.
+- On a first start in December, the question about showing the winter yard waits until you have picked a friend, instead of opening over the friends to pick.
+- The menu bar and the tray menu show “&” again: in English, “Friends & settings” and “Place & atmosphere” read “Friends  settings” and “Place  atmosphere”.
 - A friend's speech bubble no longer leaves its last word, or a short ending such as 「な。」, alone on a second line.
 - On the desktop, a flower in bloom no longer takes clicks in a see-through strip above its head: its window is as tall as its drawing.
 - Escape on the day's wish card closes only the card and puts the keyboard back on its tag; in full screen it also left full screen. Escape while typing Korean, Japanese or Chinese no longer folds the AI form or closes a menu or the side panel.
@@ -53,7 +71,6 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The × on an error notice, grey on dark, can be seen again.
 - Clicked, the wreath stand's wreath swings whole, its ring and leaves included, instead of leaving its top and edges behind, and the pinwheel's blades spin without their tips staying put.
 - At either side of the yard, friends walk round a grown Christmas tree where it is drawn instead of through it, and no longer step round an empty patch of grass beside it.
-
 - Every fold opens with the app's chevron after its words; Invite's search and the community list still showed the browser's triangle. **Connect an AI** opens on its first choice instead of putting a ring on its Close, and no longer says "AI connection" above its own title.
 - Fields, choice cards and the chat box have an edge you can see (3:1 against the paper, in light and dark), and a field's hint text is the muted ink instead of the browser's pale grey. Small red words (the update pill, New on a catch card, the album's stamp) are a deeper red that reads on the cream.
 - After a click, Enter, Escape or a shortcut brings the focus ring back, so the place the focus lands on shows; before, only Tab or an arrow did. A menu row under the keyboard is outlined, not only tinted.
@@ -71,6 +88,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Every panel, dialog and card has the same thin wooden rim as the messages and the dock: Play, Settings, a friend's panel and the first-run steps no longer wear a thick frame.
 - A snowman out on the desktop has **Dress up** in its right-click menu, which opens its dressing tray in the yard, as the yard's own right-click menu does.
 - **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
+
 ### Website and docs
 
 - The guide explains the **Size** row and how to find a thing's menu, and the desktop snowman's **Dress up**, in every language.
@@ -78,6 +96,9 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The guide's weather section says each day looks a little different and that friends remember last time's sky, a new friend, a gift and a new find.
 - The guide says when a friend's name tag shows and that it moves over the friend's head at the bottom of the yard.
 - The README lists what each system needs, says an AI is optional, and says what a chat sends to the AI you picked.
+- The guide covers the shorter tray menu, the year-end letter and notes on days together in a friend's conversation, evenings by the campfire, and the wind on the desktop, in every language.
+- The landing says the Christmas tree is decorated from its right-click menu, and the album guide gives the current gift pace: seed packets and saplings once every gift has come, and one event gift each day of play during its event.
+- The desktop guide has the same grass section in every language: Korean gains the grass row and its winter snow, Chinese loses a heading the others lacked.
 
 ## [1.10.3] - 2026-12-07
 

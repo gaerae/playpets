@@ -25,7 +25,7 @@ globalThis.playPets = {
 };
 const state = await import('../src/core/state.js');
 const { list, t } = await import('../src/core/i18n.js');
-const { refreshChat, renderChat, setupChat } = await import('../src/panel/chat.js');
+const { messagesChanged, refreshChat, renderChat, setupChat } = await import('../src/panel/chat.js');
 
 const LETTER = { year: 2026, friend: 'a', text: 'Dear you,\nWhat a year.', answer: null, at: 5 };
 function page(ctx, { providerId, letters = [LETTER], panelHidden = false } = {}) {
@@ -117,4 +117,25 @@ test('the letter is read once its conversation shows', async ctx => {
   page(ctx, { providerId: 'local' });
   await refreshChat();
   assert.equal(state.recall('letter-opened-2026-5'), '1');
+});
+
+// The first friend is selected the moment it comes, so its conversation was drawn before any letter:
+// one that comes later (or a note) asks for the conversation to be drawn again (app.js drawPushed),
+// or opening it from the name tag would show the empty log.
+test('a letter that comes to the friend already selected asks for its conversation again', async ctx => {
+  const get = page(ctx, { letters: [] });
+  await refreshChat();
+  assert.equal(lines(get).length, 0);
+  assert.equal(messagesChanged(), false);
+  state.data.letters = [{ ...LETTER }];
+  assert.equal(messagesChanged(), true, 'a new letter');
+  await refreshChat();
+  assert.equal(messagesChanged(), false);
+  assert.ok(lines(get)[0].classList.contains('letter'));
+  state.data.notes = [{ friend: 'a', days: 100, years: 0, at: 9 }];
+  assert.equal(messagesChanged(), true, 'a new note');
+  state.data.notes = [{ friend: 'b', days: 100, years: 0, at: 9 }];
+  await refreshChat();
+  state.data.notes.push({ friend: 'b', days: 200, years: 0, at: 10 });
+  assert.equal(messagesChanged(), false, 'another friend\u2019s note');
 });

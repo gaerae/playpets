@@ -137,5 +137,7 @@ test("a friend's bar says its settings no longer than the panel does", () => {
   for (const [lang, strings] of Object.entries({ en, ko, ja, zh })) {
     assert.ok(strings['friend.edit_short'], `${lang} has a short name`);
     assert.ok(strings['friend.edit_short'].length <= strings['friend.edit'].length, lang);
+    // The menu row is named for what it opens, Friend settings, in every language; English said Edit.
+    assert.equal(strings['friend.edit'], strings['friend.settings'], lang);
   }
 });

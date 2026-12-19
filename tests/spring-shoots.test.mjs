@@ -223,7 +223,7 @@ test('a shoot whose ground is taken is gone at once, and from storage at the nex
   assert.equal(y.saved().out.length, 0);
 });
 
-// The window sets how big the ground's things are on the field: a shoot their feet take in the mini
+// The window sets how big the ground's things are on the field: a shoot their feet take in the small
 // window is hidden there, not lost; only a change in the garden takes its ground for good.
 test('a smaller window hides a shoot beside a gift but keeps it', async ctx => {
   const beside = { x: 0.44, y: 0.74 },

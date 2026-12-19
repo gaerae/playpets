@@ -104,7 +104,7 @@ test('rain and snow in a room are clipped to the transformed window panes in eve
     }
 });
 
-test('window rain shares outdoor colors and opacity at full and mini sizes', t => {
+test('window rain shares outdoor colors and opacity at full and small sizes', t => {
   for (const [width, height] of [
     [1180, 780],
     [500, 350],

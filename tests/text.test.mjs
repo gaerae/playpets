@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setLanguageForTests } from '../src/core/i18n.js';
 import { STRINGS } from '../src/core/strings.js';
-import { blocks, clip, inline, plain, spoken, waitingLine } from '../src/core/text.js';
+import { blocks, clip, inline, phrases, plain, spoken, waitingLine } from '../src/core/text.js';
 
 test('an error reaches the person in plain words; a raw engine message is kept, but behind them', () => {
   const fallback = STRINGS.en['error.history'];
@@ -107,4 +107,14 @@ test('a line cut for a speech bubble says so with an ellipsis, and a short one i
   assert.equal([...clip(long, 80)].length, 80);
   assert.ok(clip(long, 80).endsWith('…'));
   assert.equal(clip('하늘이 정말 맑아요 오늘은 산책하기 좋은 날이에요', 10), '하늘이 정말 맑아…');
+});
+
+// Japanese has no spaces, and a narrow bubble broke inside words (ココ / ア). A line may break only
+// where a phrase starts: a word in kanji or katakana after kana or a mark, so 「ガーデン工房」 stays whole.
+test('Japanese words are cut into phrases a line may break between', () => {
+  assert.deepEqual(phrases('あったかいココアが飲みたいな。', 'ja'), ['あったかい', 'ココアが', '飲みたいな。']);
+  assert.deepEqual(phrases('ガーデン工房へ行こう！', 'ja'), ['ガーデン工房へ', '行こう！']);
+  // Other languages break as the browser does.
+  assert.deepEqual(phrases('Warm cocoa would be perfect.', 'en'), ['Warm cocoa would be perfect.']);
+  assert.deepEqual(phrases('', 'ja'), ['']);
 });

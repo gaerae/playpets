@@ -253,7 +253,7 @@ test('woodland walking floor starts below the near shore of the pond', async () 
   assert.ok(fieldTop >= lake.center + lake.radius, 'the pond reaches about 65% of the picture height');
 });
 
-test('festival lights follow each tree through wide and mini crops and never light indoor rooms', async () => {
+test('festival lights follow each tree through wide and small crops and never light indoor rooms', async () => {
   const { environmentFrame, environmentLightStrands, paintEnvironment } = await import('../src/yard/environment.js');
   const { worldFor } = await import('../src/yard/worlds.js');
   for (const world of ['woodland', 'courtyard', 'lakeside']) {

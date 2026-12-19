@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { element, installDom } from './support/dom.mjs';
 
@@ -212,6 +213,39 @@ test('a bubble a dock panel would cover moves out beside the panel', t => {
   assert.equal(kit.bubble.style['--bubble-lift'], undefined);
 });
 
+// The Friends sheet and the startup notices cover the yard as a dock panel does; a bubble went half
+// under them. One opened after the bubble showed moves it too (setupViews restacks on their toggle).
+test('a bubble the Friends sheet or the notices would cover moves out beside them, opened before or after', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { document } = installDom(t, { anyId: true });
+  for (const id of ['scene-menu', 'yard-controls-panel', 'play-panel', 'warnings'])
+    document.getElementById(id).hidden = true;
+  const sheet = document.getElementById('side-panel');
+  sheet.hidden = true;
+  sheet.getBoundingClientRect = () => ({ left: 700, right: 1170, top: 10, bottom: 840, width: 470, height: 830 });
+  const pip = friend('Pip', { left: 640, right: 760, top: 560, bottom: 600 });
+  views.clear();
+  views.set('pip', pip);
+  setData({ pets: [pip.pet], assets: [] });
+  t.after(() => views.clear());
+  bubble(pip, 'Over here!');
+  assert.equal(pip.bubble.style['--bubble-shift'], undefined, 'nothing over it yet');
+  sheet.hidden = false;
+  restackBubbles();
+  assert.equal(pip.bubble.style['--bubble-shift'], '-64px', 'its right edge 4px left of the sheet');
+  sheet.hidden = true;
+  restackBubbles();
+  assert.equal(pip.bubble.style['--bubble-shift'], '0px', 'back over its friend once the sheet closes');
+  const notices = document.getElementById('warnings');
+  notices.hidden = false;
+  notices.getBoundingClientRect = () => ({ left: 720, right: 1000, top: 500, bottom: 700, width: 280, height: 200 });
+  t.mock.timers.tick(10_000);
+  bubble(pip, 'Hello!');
+  assert.equal(pip.bubble.style['--bubble-shift'], '-44px', 'beside the notices too');
+  const source = await readFile(new URL('../src/yard/views.js', import.meta.url), 'utf8');
+  assert.match(source, /onPanelToggle\(BUBBLE_COVERS, restackBubbles\)/);
+});
+
 // An answer in a chat brings its friend's name tag with it (friends.css `.named`), so the person sees
 // whom to answer; an everyday line leaves the tag hidden, the bubble being over the friend already.
 test('a chat answer is a named bubble, an everyday line is not', t => {
@@ -234,4 +268,26 @@ test('a speech bubble does not leave a short last line on its own', async () => 
   const { readFile } = await import('node:fs/promises');
   const css = (await readFile('src/styles/friends.css', 'utf8')).replace(/\s+/g, ' ');
   assert.match(css, /\.yard-bubble \{[^}]*text-wrap: pretty;/);
+});
+
+// A Japanese line breaks between its phrases only, so a word stays whole across lines.
+test('a Japanese bubble breaks only between phrases', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  installDom(t, { anyId: true });
+  const { setLanguageForTests } = await import('../src/core/i18n.js');
+  setLanguageForTests('ja');
+  t.after(() => setLanguageForTests('en'));
+  const pip = friend('Pip', { left: 300, right: 420, top: 410, bottom: 450 });
+  views.clear();
+  views.set('pip', pip);
+  setData({ pets: [pip.pet], assets: [] });
+  t.after(() => views.clear());
+  bubble(pip, 'あったかいココアが飲みたいな。');
+  assert.equal(pip.bubble.classList.contains('phrased'), true);
+  assert.deepEqual(
+    pip.bubble.children.map(n => (typeof n === 'string' ? n : n.localName)),
+    ['あったかい', 'wbr', 'ココアが', 'wbr', '飲みたいな。'],
+  );
+  const css = (await readFile(new URL('../src/styles/friends.css', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
+  assert.match(css, /\.yard-bubble\.phrased \{ word-break: keep-all; \}/);
 });

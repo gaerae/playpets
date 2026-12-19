@@ -140,7 +140,10 @@ export const EXPECTED = [
   [/^panel=toggles\/tasks$/, 'panel tabs open and close, and the Settings index marks the first group when it opens'],
   [/^autoPlay=saved-both-ways$/, 'Let them dig is saved and comes back with the state'],
   [/^settingsScroll=fixed-navigation-single-body$/, 'Settings scrolls one body while its menu and title stay fixed'],
-  [/^relation=chip-opens-cards$/, 'the relationship shows in the Friend tab and its chip opens the relationship cards'],
+  [
+    /^relation=chip-opens-cards$/,
+    'the relationship shows in the Friends panel and its chip opens the relationship cards',
+  ],
   [/^about=8\/addresses\/notes-hidden$/, "the About section links the app's own pages"],
   [
     /^updateUi=general-title,ai-title,agent-link-title,about-title\/ok$/,

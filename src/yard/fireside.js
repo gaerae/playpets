@@ -14,7 +14,7 @@ import { bubble, gaze } from './views.js';
 import { scene } from './world.js';
 
 /** How often an idle friend's turn goes to the fire, while the fire is lit. */
-export const FIRE_CHANCE = 0.5;
+const FIRE_CHANCE = 0.5;
 /** How long a friend sits by the fire, in ms. */
 export const FIRE_SIT = [25_000, 50_000];
 /** How long after setting off for the fire before a friend goes again. */

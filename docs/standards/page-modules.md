@@ -172,7 +172,7 @@ export function setupExample({ refresh }) {
 ## Recommendations
 Follow these when you can. When you cannot, say why in the PR.
 - Shapes:
-  - The yard menu and task panels use `--panel-surface` and `--radius-panel` (8px).
+  - The yard menu and task panels use `--panel-surface` and `--radius-garden` (14px); a field or a card inside them uses `--radius-control` or `--radius-card`.
   - Buttons, fields, close and overflow actions use `--radius-control` (5px).
   - Content cards use `--radius-card` (6px).
   - Reserve round shapes for switches, status marks and filter chips.
@@ -189,7 +189,7 @@ Follow these when you can. When you cannot, say why in the PR.
 
 | Role | Use | Shape and state |
 |---|---|---|
-| Task panel | Friend, Invite, Settings | One `--panel-surface` with `--radius-panel`; divide content with spacing and rules |
+| Task panel | Friend, Invite, Settings | One `--panel-surface` with `--radius-garden`; divide content with spacing and rules |
 | Action | Save, import, menu tools | `--radius-control`; fill only a primary or selected action, hover with `--control-hover` |
 | Icon action | Close, overflow, back, Undo | `--radius-control` at `--icon-button` (32px), a message's at `--icon-button-quiet` (24px); coarse pointers get 44px. Leave the resting surface clear ([buttons](buttons.md)) |
 | Navigation | Menu destinations | Text at rest with a subtle hover surface |
@@ -278,7 +278,7 @@ All of these run with `pnpm test` and `pnpm run lint`, and CI runs the same comm
 
 ### Small windows and the pointer menu
 - At 640 pixels wide or less, or 480 pixels tall or less, hide the dock.
-- Right-click empty scenery for four actions: Place & atmosphere, Play, Friends & settings and Always on top.
+- Right-click empty scenery for Place & atmosphere, Play, Friends & settings, Reset window size and Always on top; on bare ground, Dig here comes first.
 - Cmd/Ctrl+Shift+P opens management.
 - The pointer menu stays inside the window and scrolls when needed.
 - It supports the arrow keys, Home, End and checked pinning.

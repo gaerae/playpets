@@ -90,7 +90,7 @@ test('every menu row is one row', async () => {
     all[f] = (await readFile(new URL(`../src/styles/${f}.css`, import.meta.url), 'utf8')).replace(/\s+/g, ' ');
   const row = all.shell.match(new RegExp(`${ITEMS.join(', ')} \\{([^}]*)\\}`))?.[1] || '';
   for (const part of [
-    'min-height: 36px',
+    'min-height: var(--button-md)',
     'padding: 8px 10px',
     'gap: 8px',
     'border-radius: var(--radius-card)',
@@ -127,8 +127,13 @@ const flat = async f =>
 // footnotes. They are the size of Settings' notes.
 test("a dialog's notes and the size label are at least the small step", async () => {
   const dialog = await flat('dialog');
-  assert.match(dialog, /dialog small \{[^}]*font-size: var\(--font-sm\)/);
+  assert.match(dialog, /:where\(dialog, \.ai-editor\) small \{[^}]*font-size: var\(--font-sm\)/);
   assert.match(dialog, /\.size-row output \{[^}]*font-size: var\(--font-sm\)/);
+  // The choice groups (relationship, look) title themselves alike, as the fields' labels do.
+  assert.match(
+    dialog,
+    /\.relation-picker legend,\s*\.appearance-picker legend \{[^}]*font-size: var\(--font-sm\);[^}]*font-weight: 650/,
+  );
 });
 
 // On a touch screen the quiet Close (a notice's, the dig strip's) is the touch size too; the more
@@ -188,6 +193,8 @@ test('every chosen thing wears the one chosen ring', async () => {
     ['chat.css', '.companion-chips > .detect-chip[aria-pressed="true"]'],
     ['caption.css', '.atmosphere-segments input:checked + span'],
     ['base.css', '.choice-card:has(input:checked)'],
+    ['invite.css', '.kind-filter .chip[aria-pressed="true"]'],
+    ['dialog.css', '.decorating-kind[aria-pressed="true"]'],
   ];
   for (const [file, selector] of chosen) {
     const at = all[file].indexOf(`${selector} {`);
@@ -229,7 +236,7 @@ test('every filter chip is chosen alike', async () => {
   const invite = body(await flat('invite.css'), '.kind-filter .chip[aria-pressed="true"]');
   const decorating = body(await flat('dialog.css'), '.decorating-kind[aria-pressed="true"]');
   assert.equal(decorating, invite);
-  assert.match(await flat('dialog.css'), /\.decorating-kind \{[^}]*min-height: 28px;/);
+  assert.match(await flat('dialog.css'), /\.decorating-kind \{[^}]*min-height: var\(--button-xs\);/);
   assert.doesNotMatch(await flat('dialog.css'), /#d9b25e/);
 });
 
@@ -246,4 +253,91 @@ test('a choice card kind keeps only its size and spacing', async () => {
     for (const [, body] of text.matchAll(new RegExp(`(?:^|\\} )${escape(kind)}(?::hover)? \\{([^}]*)\\}`, 'g')))
       assert.doesNotMatch(body, /border(?:-width|-color|-radius)?:/, `${kind}: ${body}`);
   }
+});
+
+// The Send button under the pointer is filled with ink, so its arrow takes the words on ink; it kept
+// the ink colour and all but vanished (about 1.4:1, light and dark).
+test('Send under the pointer shows its arrow on the ink', async () => {
+  const chat = await flat('chat');
+  assert.match(
+    chat,
+    /\.send-button:hover:not\(:disabled\) \{[^}]*background: var\(--ink-hover\);[^}]*color: var\(--on-ink\)/,
+  );
+});
+
+// The album's open card is marked as anything chosen is, and a found rare keeps that mark: the rare
+// card's own edge, more specific, wiped it out. A picture card's ring goes outside (buttons.md).
+test("the album's open card wears the chosen ring, rare or not", async () => {
+  const dialog = await flat('dialog');
+  assert.match(
+    dialog,
+    /\.album-card\[aria-current="true"\] \{ border-color: var\(--chosen-rim\); box-shadow: 0 0 0 1px var\(--chosen-rim\); \}/,
+  );
+  // The rare look is no more specific than the open card's mark.
+  assert.match(dialog, /\.album-card:where\(\.rare:not\(\.unknown\)\) \{/);
+  assert.doesNotMatch(dialog, /\.album-card\.rare:not\(\.unknown\) \{/);
+});
+
+// The connection form edited in place in Settings is the dialog's form: labels above their fields at
+// the small step, notes muted, the same weights. Scoped to dialog, they were lost in Settings.
+test('the AI form reads the same in Settings as in its dialog', async () => {
+  const dialog = await flat('dialog');
+  for (const part of ['label', 'small', '\\.tiny'])
+    assert.match(dialog, new RegExp(`:where\\(dialog, \\.ai-editor\\) ${part} \\{`), part);
+  assert.match(dialog, /:where\(dialog, \.ai-editor\) input, :where\(dialog, \.ai-editor\) select \{/);
+  assert.match(dialog, /:is\(#pet-dialog, #import-dialog, #connection-dialog, \.ai-editor\) label:not/);
+});
+
+// A group's title and a choice card's note are one size in every dialog (the friend dialog's).
+test('the AI kinds title and notes match the friend dialog', async () => {
+  const settings = await flat('settings');
+  assert.match(settings, /\.ai-types legend \{[^}]*font-size: var\(--font-sm\);[^}]*font-weight: 650/);
+  assert.match(settings, /\.ai-type small \{[^}]*font-size: var\(--font-sm\)/);
+});
+
+// A small button is the small step wherever it stands: each AI's Edit was a size above Add under it.
+test('Edit on an AI row is the same small button as Add', async () => {
+  const settings = await flat('settings');
+  const at = settings.indexOf('.link-row .button.small {');
+  const body = at < 0 ? '' : settings.slice(at, settings.indexOf('}', at));
+  assert.doesNotMatch(body, /min-height|font-size/);
+});
+
+// Something off fades one way (buttons.md: 0.45).
+test('every disabled control fades to the same 0.45', async () => {
+  for (const file of ['caption', 'dialog', 'base', 'settings', 'chat', 'shell', 'garden', 'play', 'invite', 'friend'])
+    for (const [, body] of (await flat(file)).matchAll(/(?:disabled|aria-disabled="true"\])[^{]*\{([^}]*)\}/g)) {
+      const opacity = body.match(/opacity: ([0-9.]+)/)?.[1];
+      if (opacity && opacity !== '1') assert.equal(opacity, '0.45', `${file}: ${body}`);
+    }
+});
+
+// A button whose menu is open is pointed at, not chosen: the ⋯ took the chosen fill, the other menu
+// buttons the hover tint.
+test('a button with its menu open takes the hover tint', async () => {
+  assert.match(
+    await flat('friend'),
+    /\.menu-anchor > \.icon-button\[aria-expanded="true"\] \{ background: var\(--control-hover\); \}/,
+  );
+});
+
+// The message box shows the keyboard as every field does, with the focus ring; its faint halo of 8%
+// ink was hard to see.
+test('the message box shows keyboard focus with the focus ring', async () => {
+  const chat = await flat('chat');
+  assert.match(chat, /\.composer:has\(textarea:focus-visible\) \{[^}]*outline: var\(--focus-ring\)/);
+  assert.doesNotMatch(chat, /box-shadow: 0 0 0 3px var\(--ink-8\)/);
+});
+
+// A tool in hand keeps its chosen fill under the pointer; the hover tint replaced it.
+test('the tool in hand keeps its fill under the pointer', async () => {
+  assert.match(await flat('garden'), /\.discovery-tool:hover:not\(\[aria-pressed="true"\]\)/);
+});
+
+// Under the pointer a Second button and a chip take the kind's tint, as every other control on the
+// same paper does (buttons.md, Under the pointer); they took the panel's deeper paper.
+test('a Second button and a chip under the pointer take the control hover tint', async () => {
+  const base = await flat('base');
+  assert.match(base, /\.button\.secondary:hover \{ background: var\(--control-hover\); \}/);
+  assert.match(base, /\.button\.chip:hover \{ background: var\(--control-hover\); \}/);
 });

@@ -71,7 +71,7 @@ Updates in a package:
 - At runtime, the Windows package identity (from `GetCurrentPackageFullName`) decides who owns updates, not a path substring or an environment variable that users can change.
 - MSIX, including test MSIX, never calls the GitHub updater to check, download or install an EXE.
 - Settings explains package-managed updates.
-- The tray and menu update actions lead to that explanation.
+- The tray shows **Update** only when the Store has a version waiting; it opens that explanation.
 - Unpackaged GitHub installations keep the existing signed updater.
 - Runtime detection does not prove that a test MSIX was installed through the Store.
 
@@ -85,7 +85,7 @@ Updates in a package:
 2. Install an E2E-feature package with the same test identity. In package context, verify that:
    - the native `GetCurrentPackageFullName` result routes updates to the Store
    - direct GitHub check and install calls are blocked
-   - Settings and tray actions show the Store explanation without installer controls
+   - Settings shows the Store explanation without installer controls
 3. Save a preference, install a higher package version with the same executable, and confirm the preference survives.
    - This is a package-only upgrade, not a new app release or a Store download.
 4. Remove the test package and temporary certificates.
@@ -111,7 +111,7 @@ After both architecture jobs pass, these checks stay manual:
 - To try the packaging without a release, start `store` by hand from a branch. It builds, certifies and bundles that branch's version and never submits.
 - Once submission is approved separately, use a private Store package flight to verify installation and a real Store-delivered update that keeps pets and credentials.
   - A local certificate and `Add-AppxPackage` cannot simulate Store signing, licensing, certification or the delivery service.
-  - With the app open on the older version, check that the waiting version shows beside the place selector, that **Open in Microsoft Store** opens PlayPets' Store page, that the app opens again after the Store installs the update, and that the first start says the new version.
+  - With the app open on the older version, check that **Update** shows on the dock, that **Update with Microsoft Store** in **Settings → About PlayPets** installs the update with its progress in the app (the Store page opens only where it cannot), that the app opens again after the Store installs the update, and that the first start says the new version.
 
 ## Prepare the listing and request certification
 

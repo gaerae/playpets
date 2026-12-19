@@ -254,6 +254,7 @@ async function pushHandler() {
     render: () => drawn.push(['render', context.data.n]),
     booksDone: () => drawn.push(['booksDone']),
     refreshChat: () => drawn.push(['refreshChat']),
+    messagesChanged: () => !!context.data?.letterCame,
     setTimeout: fn => timers.push(fn),
   };
   vm.runInNewContext(block, context);
@@ -279,4 +280,7 @@ test('pushes that come together are drawn once, from the latest state', async ()
     [['render', 4], ['booksDone'], ['refreshChat']],
     'a friend given an AI has its log redrawn',
   );
+  push({ n: 5, letterCame: true, pets: [{ id: 'a', providerId: 'local' }] });
+  settle();
+  assert.deepEqual(drawn.slice(5), [['render', 5], ['booksDone'], ['refreshChat']], 'and one a letter came to');
 });

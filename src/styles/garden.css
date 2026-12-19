@@ -1061,7 +1061,7 @@
 }
 .dress-done {
   align-self: center;
-  min-height: 32px;
+  min-height: var(--button-sm);
   padding: 4px 10px;
   font-weight: 600;
   white-space: nowrap;
@@ -1136,7 +1136,7 @@
 .discovery-tool {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 32px;
+  min-height: var(--button-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1164,7 +1164,7 @@
   height: 24px;
   flex: none;
 }
-.discovery-tool:hover {
+.discovery-tool:hover:not([aria-pressed="true"]) {
   background: var(--control-hover);
 }
 /* What is in hand to spend, as a picture, a name and a count: the sapling in hand is one button that
@@ -1179,7 +1179,7 @@
 }
 .tree-button {
   max-width: 100%;
-  min-height: 32px;
+  min-height: var(--button-sm);
   display: inline-flex;
   align-items: center;
   gap: 4px;

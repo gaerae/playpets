@@ -285,7 +285,7 @@ body.window-top .window-buttons,
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 0 8px;
   cursor: pointer;
   list-style: none;
@@ -440,7 +440,7 @@ body.compact .toast > span {
 }
 .yard-dock > .update-pill {
   flex: none;
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 0 11px;
   margin-right: 2px;
   border: 0;
@@ -460,7 +460,7 @@ body.compact .toast > span {
   max-width: clamp(228px, 40vw, 360px);
 }
 .yard-dock .scene-button {
-  min-height: 36px;
+  min-height: var(--button-md);
   border-radius: var(--radius-control);
   padding: 0 10px;
 }
@@ -469,7 +469,7 @@ body.compact .toast > span {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 0 12px;
   /* rounded all round, as the place's button is: with no line beside Play, a square side met it */
   border-radius: var(--radius-control);
@@ -540,6 +540,7 @@ body.compact .toast > span {
   flex: 1 1 0;
   min-width: 0;
   height: 22px;
+  margin-inline-end: 8px;
   background: url("../art/ui/title-vine.webp") left center / auto 100% no-repeat;
 }
 :is(.dock-panel-head, .panel-head) > :is(button, .button) {
@@ -645,7 +646,7 @@ body.compact .toast > span {
 .yard-controls-panel .panel-tab {
   flex-direction: row;
   gap: 6px;
-  min-height: 36px;
+  min-height: var(--button-md);
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
@@ -679,7 +680,7 @@ body.compact .toast > span {
   gap: 6px;
   flex: none;
   /* the dock's height: its honey marks it as the way in, so it need not stand over the rim */
-  min-height: 36px;
+  min-height: var(--button-md);
   margin: 0 2px;
   padding: 0 14px 0 8px;
   border: 1px solid var(--garden-rim-edge);
@@ -749,7 +750,7 @@ body.compact .toast > span {
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 8px 10px;
   border: 0;
   border-radius: var(--radius-card);
@@ -1319,7 +1320,8 @@ body:not(.compact)
 .management-destinations .menu-destination {
   width: 100%;
   flex-direction: column;
-  justify-content: center;
+  /* from the top, so a name on two lines leaves the icons in one row */
+  justify-content: flex-start;
   gap: 2px;
   padding: 8px;
   text-align: center;

@@ -153,3 +153,8 @@ badges remain on the colored face.
 The About page's 24-pixel mark is `src/logo.webp`, a 96-pixel export from `npm run icons`,
 in place of `src/logo.svg`, which wrapped a 256-pixel PNG in about 147 KB. The website
 keeps its own `icon.svg` and favicons.
+
+## Follow-up — 2026-12-20: the adult concept pictures are gone
+
+`adult-idol-companions.png` and `adult-realistic-companions.png` left `assets/concepts/` with the
+adult cast they showed; `forest-companions.png` stays as the direction.

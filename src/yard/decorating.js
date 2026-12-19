@@ -4,8 +4,8 @@
 // says what each bauble is and takes it down again. The friend standing nearest the tree says a
 // line after each hang.
 //
-// The backend keeps the ornaments, the day's count and every rule (garden.rs hang_ornament and
-// take_down_ornament: three a day, a free hook, once a season); the view shows what they allow and
+// The backend keeps the ornaments and every rule (garden.rs hang_ornament and take_down_ornament: a
+// find from the album, a free hook, each find once a season); the view shows what they allow and
 // asks, and a refusal is said as the backend words it. The view keeps the drawing the yard showed
 // when it opened (small, or grand on Christmas night): hook i is the same place on both, and a tree
 // that changed under the pointer would move every hook at once.

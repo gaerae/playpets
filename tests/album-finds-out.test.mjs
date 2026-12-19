@@ -209,6 +209,9 @@ test('a find out comes back through its card, and goes on and off the desktop as
   let [fewer, count, more] = buttonsOf(nodes, 0);
   assert.equal(buttonsOf(nodes, 0).length, 4);
   assert.equal(count.textContent, '2/3');
+  // The same − and + as Size in a thing's menu: icons, with the step said in their titles.
+  assert.equal(fewer.querySelector('[data-icon]')?.dataset.icon, 'minus');
+  assert.equal(more.querySelector('[data-icon]')?.dataset.icon, 'plus');
   assert.equal(count.title, t('album.out_count', { count: 2, limit: 3 }));
   assert.equal(more.title, t('album.set_out_more', { kind: name }));
   assert.equal(more.getAttribute('aria-disabled'), 'false');

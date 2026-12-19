@@ -252,8 +252,8 @@ const footRoom = () => (isCompact() ? 42 : 76);
 // that much, the tag goes over its head (tagOver, views.js), so a friend walks on down past the
 // field's foot to FOOT_MARGIN above the yard's; the dock floats over it there, and strolls end
 // clear of it.
-export const TAG_ROOM = 28;
-export const FOOT_MARGIN = 6;
+const TAG_ROOM = 28;
+const FOOT_MARGIN = 6;
 /** The field friends and plants stand on, in yard pixels: the yard's width and height, the ridge
  * (top) and the front edge (bottom) a foot can reach, and the picture's left and right edges
  * (across; the yard's own, unless the window is wider than the picture). */

@@ -18,7 +18,7 @@ const context = () =>
     },
     { get: (t, k) => t[k] ?? (() => {}) },
   );
-test('species art decodes once, draws the actual catchable species and keeps mini scale', async () => {
+test("species art decodes once, draws the actual catchable species and keeps the small window's scale", async () => {
   let loads = 0,
     changed = 0;
   const image = { width: 1254, height: 1254 },

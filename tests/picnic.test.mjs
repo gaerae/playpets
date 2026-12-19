@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { picnicLayout } from '../src/yard/care.js';
 
-test('a shared picnic fits the field at its edges in full and mini yards', () => {
+test('a shared picnic fits the field at its edges in full and small yards', () => {
   for (const [width, height, zoom] of [
     [1180, 780, 1],
     [460, 320, 0.57],

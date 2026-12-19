@@ -179,6 +179,10 @@ body.compact .background-gallery {
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
+/* A Japanese place name is one word (ガーデン工房): its column holds six characters at the smallest step. */
+:root:lang(ja) body.compact .background-gallery {
+  grid-auto-columns: minmax(76px, calc((100% - 24px) / 4));
+}
 body.compact .menu-destination {
   min-width: 0;
   padding: 4px;
@@ -263,6 +267,12 @@ body.compact .empty-yard.aside {
   max-height: calc(100% - 60px);
   overflow-y: auto;
 }
+/* Where the steps scroll, Hide this rides at the card's foot on its paper, reachable without scrolling. */
+body.compact .empty-yard.aside .tiny-dismiss {
+  position: sticky;
+  bottom: 0;
+  background: var(--garden-paper);
+}
 /* The starters are drawn smaller, so the card shows them whole instead of a row cut at its
    bottom; four in one row where the window is wide enough, or too short for two rows. */
 body.compact .starter {
@@ -279,6 +289,15 @@ body.compact .starter canvas {
 }
 @media (max-height: 280px) {
   body.compact .empty-yard:not(.aside) small {
+    display: none;
+  }
+  /* The friends to pick come first in the shortest window: the card starts at the top and ends above
+     the corner button as the next steps do, and the title drops its vine to stay on one line. */
+  body.compact .empty-yard:not(.aside) {
+    top: 8px;
+    max-height: calc(100% - 60px);
+  }
+  body.compact .welcome-title::after {
     display: none;
   }
   body.compact .starter-picks {
@@ -312,7 +331,7 @@ body.compact .starter canvas {
 }
 /* Five desktop pointer actions fit the minimum height without a hidden last row. */
 body.compact .yard-context-menu > button {
-  min-height: 36px;
+  min-height: var(--button-md);
   padding: 6px 8px;
   font-size: var(--font-sm);
   line-height: 1.25;

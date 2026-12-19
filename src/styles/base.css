@@ -508,7 +508,7 @@ button:active:not(:disabled) {
   border: 1px solid var(--line);
 }
 .button.secondary:hover {
-  background: var(--soft);
+  background: var(--control-hover);
 }
 .button.primary {
   background: var(--ink);
@@ -870,7 +870,7 @@ select:focus {
   }
 }
 .button.chip:hover {
-  background: var(--soft);
+  background: var(--control-hover);
 }
 select {
   -webkit-appearance: none;
