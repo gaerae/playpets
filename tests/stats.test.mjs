@@ -18,7 +18,11 @@ import {
   series,
   snapshot,
   storeRows,
-  systemTable,
+  fileSnapshot,
+  installerTable,
+  mergeByDate,
+  mergeFiles,
+  trafficRows,
 } from '../scripts/stats-lib.mjs';
 import { insights, languageSignals, renderChart, renderReadme, summarize } from '../scripts/stats-report.mjs';
 import { fetchStore } from '../scripts/stats-store.mjs';
@@ -106,8 +110,6 @@ test('each release shows its app downloads and how long it was the newest', () =
       tag: 'v1.10.3',
       published: '2026-12-07',
       downloads: 12,
-      floor: 0,
-      beyondFloor: 12,
       // No latest.json: a release from before the updater says nothing about use.
       checks: null,
       days: 10,
@@ -120,8 +122,6 @@ test('each release shows its app downloads and how long it was the newest', () =
       tag: 'v1.10.2',
       published: '2026-12-01',
       downloads: 50,
-      floor: 0,
-      beyondFloor: 50,
       checks: 99,
       days: 6,
       perDay: 8.3,
@@ -130,9 +130,8 @@ test('each release shows its app downloads and how long it was the newest', () =
   ]);
 });
 
-// v1.10.2 as GitHub counted it: something fetches every file of a release alike, so the smallest
-// count among its app files comes off each of them before the systems are compared.
-const crawled = () =>
+// v1.10.2 as GitHub counted it.
+const v1102 = () =>
   release('v1.10.2', {
     'PlayPets_1.10.2_linux-arm64.AppImage': 6,
     'PlayPets_1.10.2_linux-arm64.deb': 5,
@@ -146,27 +145,64 @@ const crawled = () =>
     'latest.json': 55,
   });
 
-test('a crawler that takes every file is taken off before the systems are compared', () => {
-  const [row] = releaseTable([crawled()], '2026-12-07');
+test('each installer, by system, machine and package, is counted on its own row and nothing is taken off', () => {
+  // Every file is a way of installing with people of its own (a .deb or an AppImage, x64 or
+  // arm64), and GitHub's counts are download events, not people: they are shown as counted.
+  assert.deepEqual(installerTable([v1102()]), [
+    { system: 'macOS', arch: 'universal', format: 'dmg', downloads: 20 },
+    { system: 'Windows', arch: 'x64', format: 'exe', downloads: 22 },
+    { system: 'Windows', arch: 'arm64', format: 'exe', downloads: 10 },
+    { system: 'Linux', arch: 'x64', format: 'AppImage', downloads: 7 },
+    { system: 'Linux', arch: 'x64', format: 'deb', downloads: 4 },
+    { system: 'Linux', arch: 'arm64', format: 'AppImage', downloads: 6 },
+    { system: 'Linux', arch: 'arm64', format: 'deb', downloads: 5 },
+  ]);
+  assert.deepEqual(installerTable([]), []);
+  const [row] = releaseTable([v1102()], '2026-12-07');
   assert.equal(row.downloads, 74);
-  assert.equal(row.floor, 4);
-  // Seven app files, four each off: Linux's four files no longer outweigh macOS's one.
-  assert.equal(row.beyondFloor, 46);
-  // A day as the newest counts what is left beyond the floor: 46 over six days.
-  assert.equal(releaseTable([crawled()], '2026-12-07')[0].perDay, 7.7);
-  assert.deepEqual(systemTable([crawled()]), [
-    { system: 'macOS', downloads: 20, beyondFloor: 16 },
-    { system: 'Windows x64', downloads: 22, beyondFloor: 18 },
-    { system: 'Windows arm64', downloads: 10, beyondFloor: 6 },
-    { system: 'Linux x64', downloads: 11, beyondFloor: 3 },
-    { system: 'Linux arm64', downloads: 11, beyondFloor: 3 },
+  assert.equal(row.perDay, 12.3);
+  assert.equal(row.checksPerDay, 9.2);
+});
+
+test('every file of every release is kept day by day, a row only when its count moved', () => {
+  const day = (date, counts) =>
+    fileSnapshot([release('v1', counts), release('v0', { 'P_macos-universal.dmg': 9 }, { draft: true })], date);
+  assert.deepEqual(day('2026-12-18', { 'P_macos-universal.dmg': 3, 'SHA256SUMS.txt': 1 }), [
+    { date: '2026-12-18', release: 'v1', file: 'P_macos-universal.dmg', total: 3 },
+    { date: '2026-12-18', release: 'v1', file: 'SHA256SUMS.txt', total: 1 },
   ]);
-  // A release with only a file or two has no floor to read: the one file may be all people.
-  assert.deepEqual(systemTable([release('v1', { 'P_macos-universal.dmg': 3, 'P_windows-x64-setup.exe': 2 })]), [
-    { system: 'macOS', downloads: 3, beyondFloor: 3 },
-    { system: 'Windows x64', downloads: 2, beyondFloor: 2 },
+  let rows = mergeFiles([], day('2026-12-18', { 'P_macos-universal.dmg': 3, 'SHA256SUMS.txt': 1 }));
+  rows = mergeFiles(rows, day('2026-12-19', { 'P_macos-universal.dmg': 3, 'SHA256SUMS.txt': 2 }));
+  // A second run on one day replaces that day's rows.
+  rows = mergeFiles(rows, day('2026-12-19', { 'P_macos-universal.dmg': 3, 'SHA256SUMS.txt': 4 }));
+  rows = mergeFiles(rows, day('2026-12-20', { 'P_macos-universal.dmg': 3, 'SHA256SUMS.txt': 4 }));
+  assert.deepEqual(
+    rows.map(row => `${row.date} ${row.file} ${row.total}`),
+    ['2026-12-18 P_macos-universal.dmg 3', '2026-12-18 SHA256SUMS.txt 1', '2026-12-19 SHA256SUMS.txt 4'],
+  );
+});
+
+test('the repository traffic GitHub keeps for 14 days is kept a day at a time', () => {
+  const views = {
+    count: 9,
+    uniques: 4,
+    views: [
+      { timestamp: '2026-12-17T00:00:00Z', count: 5, uniques: 3 },
+      { timestamp: '2026-12-18T00:00:00Z', count: 4, uniques: 2 },
+    ],
+  };
+  const clones = { count: 7, uniques: 2, clones: [{ timestamp: '2026-12-18T00:00:00Z', count: 7, uniques: 2 }] };
+  const rows = trafficRows(views, clones);
+  assert.deepEqual(rows, [
+    { date: '2026-12-17', views: 5, visitors: 3, clones: 0, cloners: 0 },
+    { date: '2026-12-18', views: 4, visitors: 2, clones: 7, cloners: 2 },
   ]);
-  assert.deepEqual(systemTable([]), []);
+  // The next read overlaps the last 13 days; a day read again takes the newer numbers.
+  const later = mergeByDate(rows, [{ date: '2026-12-18', views: 6, visitors: 3, clones: 7, cloners: 2 }]);
+  assert.deepEqual(
+    later.map(row => `${row.date} ${row.views}`),
+    ['2026-12-17 5', '2026-12-18 6'],
+  );
 });
 
 test('the CSV reads back what it wrote, and a second run on one day replaces that day', () => {
@@ -393,7 +429,19 @@ const sample = () => {
   return {
     days: series(rows),
     releases: releaseTable(releases, '2026-12-17'),
-    systems: systemTable([crawled()]),
+    installers: installerTable([v1102()]),
+    traffic: {
+      through: '2026-12-17',
+      days: [
+        { date: '2026-12-10', views: 20, visitors: 6, clones: 30, cloners: 9 },
+        { date: '2026-12-17', views: 10, visitors: 4, clones: 12, cloners: 5 },
+      ],
+      views: { count: 30, uniques: 9 },
+      referrers: [
+        { referrer: 'github.com', count: 19, uniques: 6 },
+        { referrer: 'Google', count: 5, uniques: 5 },
+      ],
+    },
     markets: [
       { market: 'US', count: 40 },
       { market: 'TW', count: 20 },
@@ -426,9 +474,13 @@ test('the insights turn the history into the few numbers worth acting on', () =>
   const fresh = insights({
     ...sample(),
     days: sample().days.slice(-1),
-    releases: releaseTable([crawled()], '2026-12-07'),
+    releases: releaseTable([v1102()], '2026-12-07'),
   });
   assert.equal(fresh.checksPerDay, 9.2);
+  // A copy checks 20 seconds after it starts and every six hours: one open all day checks four or
+  // five times, one opened for a while once or twice. Five checks a day is about one to three copies.
+  assert.deepEqual(found.copies, { low: 1, high: 3 });
+  assert.deepEqual(fresh.copies, { low: 2, high: 5 });
   // The funnel's own acquisition count disagrees with the daily one (0 against 53 on the first real
   // read), so only its page views, installs and users are used.
   assert.deepEqual(found.funnel, { pageViews: 200, installs: 8, usage: 6 });
@@ -436,9 +488,11 @@ test('the insights turn the history into the few numbers worth acting on', () =>
   assert.equal(insights({ ...sample(), ratings: { count: 1, average: 1, stars: [1, 0, 0, 0, 0] } }).rating.low, true);
   assert.deepEqual(found.stars, { stars: 4, week: 1, needed: 75, left: 71 });
   assert.equal(found.bestRelease.tag, 'v1.10.2');
-  // Shares of the GitHub downloads left beyond the crawler floor (46): 24 + 16 + 6.
-  assert.deepEqual(found.systems, { windows: 52.2, macos: 34.8, linux: 13 });
-  assert.equal(insights({ ...sample(), systems: [] }).systems, null);
+  // Installer downloads by system, as counted (74): 32, 20 and 22.
+  assert.deepEqual(found.installers, { windows: 43.2, macos: 27, linux: 29.7 });
+  assert.equal(insights({ ...sample(), installers: [] }).installers, null);
+  assert.deepEqual(found.visitors, { days: 14, uniques: 9, from: ['github.com', 'Google'] });
+  assert.equal(insights({ ...sample(), traffic: null }).visitors, null);
   assert.deepEqual(
     found.languages.map(signal => signal.language),
     ['zh-hant'],
@@ -447,6 +501,7 @@ test('the insights turn the history into the few numbers worth acting on', () =>
   const short = insights({ ...sample(), days: sample().days.slice(-1), community: [], funnel: null, ratings: null });
   assert.equal(short.week, null);
   assert.equal(short.checksPerDay, null);
+  assert.equal(short.copies, null);
   assert.equal(short.funnel, null);
   assert.equal(short.rating, null);
   assert.equal(short.stars, null);
@@ -503,11 +558,21 @@ test('the README gives the totals, both sources, the last days, releases, market
   assert.match(readme, /\| Microsoft Store \(client\) \| 6 \|/);
   assert.match(readme, /scripts\/stats\.mjs/);
   assert.match(readme, /in-app update/i);
-  // Each system and kind of machine on its own row, raw and beyond the crawler floor.
-  assert.match(readme, /\| System \| Downloads \| Beyond the crawler floor \|/);
-  assert.match(readme, /\| Linux arm64 \| 11 \| 3 \|/);
-  assert.match(readme, /Windows 52\.2%, macOS 34\.8%, Linux 13%/);
-  assert.match(readme, /crawler floor/i);
+  // Each installer on its own row, as GitHub counted it, and said to be download events.
+  assert.match(readme, /\| Installer \| Downloads \|/);
+  assert.match(readme, /\| Linux arm64 \.deb \| 5 \|/);
+  assert.match(readme, /\| macOS \.dmg \| 20 \|/);
+  assert.match(readme, /Windows 43\.2%, macOS 27%, Linux 29\.7%/);
+  assert.match(readme, /download events, not people/i);
+  assert.match(readme, /about 1 to 3 copies/);
+  assert.doesNotMatch(readme, /crawler floor|Beyond the floor/i);
+  // What else fetches the files, from what this project's own jobs and channels do.
+  assert.match(readme, /SHA256SUMS\.txt/);
+  assert.match(readme, /winget/);
+  assert.match(readme, /## Repository traffic/);
+  assert.match(readme, /\| github\.com \| 19 \| 6 \|/);
+  assert.match(readme, /9 unique visitors/);
+  assert.doesNotMatch(renderReadme({ ...sample(), traffic: null }), /## Repository traffic/);
   assert.doesNotMatch(readme, /undefined|NaN|null/);
 });
 
@@ -520,7 +585,8 @@ test('the summary is one small JSON file another tool can read', () => {
   assert.equal(summary.last7, 22);
   assert.equal(summary.markets[0].market, 'US');
   assert.equal(summary.releases[0].tag, 'v1.10.3');
-  assert.deepEqual(summary.systems[3], { system: 'Linux x64', downloads: 11, beyondFloor: 3 });
+  assert.deepEqual(summary.installers[4], { system: 'Linux', arch: 'x64', format: 'deb', downloads: 4 });
+  assert.equal(summary.traffic.views.uniques, 9);
   assert.deepEqual(summary.insights.week, { last: 22, before: 30, change: -27 });
   assert.equal(JSON.parse(JSON.stringify(summary)).total, 157);
 });
@@ -529,14 +595,27 @@ test('the stats workflow runs daily, hands the Store secret to one read-only job
   const workflow = readFileSync('.github/workflows/stats.yml', 'utf8');
   assert.match(workflow, /schedule:\n\s+- cron: '\d+ \d+ \* \* \*'/);
   assert.match(workflow, /workflow_dispatch:/);
-  const [, store, record] = workflow.split(/\n {2}(?=store:|github:)/);
+  const [, store, traffic, record] = workflow.split(/\n {2}(?=store:|traffic:|github:)/);
   assert.match(store, /^store:/);
+  assert.doesNotMatch(store, /STATS_TOKEN/);
+  // The traffic token reads, in its own environment and job, and the job writes nothing.
+  assert.match(traffic, /^traffic:/);
+  assert.match(traffic, /environment: repository-traffic/);
+  assert.match(traffic, /STATS_TOKEN: \$\{\{ secrets\.STATS_TOKEN \}\}/);
+  assert.equal(traffic.match(/secrets\./g).length, 1);
+  assert.doesNotMatch(traffic, /contents: write/);
+  assert.match(traffic, /node scripts\/stats\.mjs traffic /);
+  assert.match(traffic, /if-no-files-found: ignore/);
   assert.match(store, /environment: microsoft-store-stats/);
   assert.match(store, /secrets\.STORE_CLIENT_SECRET/);
   assert.doesNotMatch(store, /contents: write/);
   assert.match(store, /node scripts\/stats\.mjs store /);
   assert.match(record, /^github:/);
-  assert.match(record, /needs: store/);
+  assert.match(record, /needs: \[store, traffic\]/);
+  assert.match(
+    record,
+    /node scripts\/stats\.mjs "\$data" "\$RUNNER_TEMP\/store\/store\.json" "\$RUNNER_TEMP\/traffic\/traffic\.json"/,
+  );
   // An expired Store secret still lets the GitHub counts be recorded.
   assert.match(record, /if: \$\{\{ !cancelled\(\) \}\}/);
   assert.match(record, /\n {4}permissions:\n {6}contents: write\n/);

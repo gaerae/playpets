@@ -1,7 +1,8 @@
-# Once a day: reads the Microsoft Store's acquisitions, counts the downloads of every published
-# release's files and the repository's stars (scripts/stats.mjs), and commits them to the `stats`
-# branch with a chart, a README and summary.json. That branch holds only the data and shares no
-# history with main; the first run makes it.
+# Once a day: reads the Microsoft Store's acquisitions and, with its token, the repository's
+# traffic, counts the downloads of every published release's files and the repository's stars
+# (scripts/stats.mjs), and commits them to the `stats` branch with a chart, a README and
+# summary.json. That branch holds only the data and shares no history with main; the first run
+# makes it.
 name: stats
 
 on:
@@ -45,9 +46,36 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # The repository's views, clones and where visitors came from need Administration: read, which
+  # the workflow token cannot be given. A fine-grained token for this repository alone, kept in the
+  # repository-traffic environment, is read in this job only, which can write nothing. Without the
+  # token the job writes no file and the traffic is left out.
+  traffic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: repository-traffic
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Read the repository traffic
+        env:
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+        run: node scripts/stats.mjs traffic "$RUNNER_TEMP/traffic/traffic.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traffic
+          path: ${{ runner.temp }}/traffic/traffic.json
+          if-no-files-found: ignore
+          retention-days: 1
+
   github:
-    needs: store
-    # A failed Store read (an expired secret) turns the run red but still records the GitHub counts.
+    needs: [store, traffic]
+    # A failed Store or traffic read (an expired secret) turns the run red but still records the
+    # GitHub counts.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -66,6 +94,11 @@ jobs:
         with:
           name: store
           path: ${{ runner.temp }}/store
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: traffic
+          path: ${{ runner.temp }}/traffic
       - name: Count and commit to the stats branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,7 +110,7 @@ jobs:
           else
             git init --quiet --initial-branch stats "$data"
           fi
-          node scripts/stats.mjs "$data" "$RUNNER_TEMP/store/store.json"
+          node scripts/stats.mjs "$data" "$RUNNER_TEMP/store/store.json" "$RUNNER_TEMP/traffic/traffic.json"
           cd "$data"
           git add -A
           if git diff --cached --quiet; then exit 0; fi

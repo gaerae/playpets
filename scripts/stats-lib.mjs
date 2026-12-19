@@ -51,62 +51,109 @@ export function snapshot(releases, date) {
     .sort(order);
 }
 
-// Something fetches every file of a release alike (old releases show about one download on each),
-// and Linux has four files a release against macOS's one. The smallest count among a release's
-// app files is taken as that floor; with fewer than three files there is nothing to read it from.
-const FLOOR_FILES = 3;
-const SYSTEMS = ['macOS', 'Windows x64', 'Windows arm64', 'Linux x64', 'Linux arm64', 'Other'];
+// Each installer by system, machine and package. Every file is a way of installing with people of
+// its own, so each keeps its own row, and GitHub's counts are download events, shown as counted.
 const SYSTEM_NAMES = { macos: 'macOS', windows: 'Windows', linux: 'Linux', other: 'Other' };
+const ORDER = ['macOS', 'Windows', 'Linux', 'Other'];
 
-function appFiles(release) {
-  const files = (release.assets ?? [])
-    .map(asset => ({ name: asset.name, count: asset.download_count ?? 0, found: classifyAsset(asset.name) }))
-    .filter(file => file.found?.kind === 'app');
-  const floor = files.length >= FLOOR_FILES ? Math.min(...files.map(file => file.count)) : 0;
-  return { files, floor };
+function installerOf(name) {
+  const found = classifyAsset(name);
+  if (found?.kind !== 'app') return null;
+  const system = SYSTEM_NAMES[found.platform];
+  const arch = found.platform === 'macos' ? 'universal' : /arm64|aarch64/i.test(name) ? 'arm64' : 'x64';
+  const format = /\.appimage$/i.test(name) ? 'AppImage' : (name.match(/\.([a-z0-9]+)$/i)?.[1].toLowerCase() ?? 'file');
+  return { system, arch, format };
 }
 
-const systemOf = ({ name, found }) =>
-  found.platform === 'windows' || found.platform === 'linux'
-    ? `${SYSTEM_NAMES[found.platform]} ${/arm64|aarch64/i.test(name) ? 'arm64' : 'x64'}`
-    : SYSTEM_NAMES[found.platform];
-
-// App downloads of every published release by system and kind of machine, raw and beyond each
-// release's floor.
-export function systemTable(releases) {
-  const totals = new Map();
+export function installerTable(releases) {
+  const rows = new Map();
   for (const release of releases) {
     if (release.draft) continue;
-    const { files, floor } = appFiles(release);
-    for (const file of files) {
-      const row = totals.get(systemOf(file)) ?? { downloads: 0, beyondFloor: 0 };
-      row.downloads += file.count;
-      row.beyondFloor += Math.max(0, file.count - floor);
-      totals.set(systemOf(file), row);
+    for (const asset of release.assets ?? []) {
+      const installer = installerOf(asset.name);
+      if (!installer) continue;
+      const key = `${installer.system}\t${installer.arch}\t${installer.format}`;
+      const row = rows.get(key) ?? { ...installer, downloads: 0 };
+      row.downloads += asset.download_count ?? 0;
+      rows.set(key, row);
     }
   }
-  return SYSTEMS.filter(system => totals.has(system)).map(system => ({ system, ...totals.get(system) }));
+  const arch = { universal: 0, x64: 1, arm64: 2 };
+  return [...rows.values()].sort(
+    (a, b) =>
+      ORDER.indexOf(a.system) - ORDER.indexOf(b.system) ||
+      (arch[a.arch] ?? 3) - (arch[b.arch] ?? 3) ||
+      a.format.localeCompare(b.format),
+  );
 }
 
-// Each published release, newest first: its app downloads, the floor taken off each of its files,
-// and how many days it was the newest.
+// Every file of every published release, today: the history the totals cannot show, such as
+// something fetching all of a release's files on one day.
+export function fileSnapshot(releases, date) {
+  if (!DATE.test(date)) throw new Error(`snapshot date must be YYYY-MM-DD, got ${date}`);
+  return releases
+    .filter(release => !release.draft)
+    .flatMap(release =>
+      (release.assets ?? []).map(asset => ({
+        date,
+        release: release.tag_name,
+        file: asset.name,
+        total: asset.download_count ?? 0,
+      })),
+    )
+    .sort((a, b) => a.release.localeCompare(b.release) || a.file.localeCompare(b.file));
+}
+
+// A file gets a row only on a day its count moved, so old releases cost nothing; a run again on
+// the same day replaces that day.
+export function mergeFiles(rows, next) {
+  const dates = new Set(next.map(row => row.date));
+  const kept = rows.filter(row => !dates.has(row.date));
+  const last = new Map();
+  for (const row of kept) last.set(`${row.release}\t${row.file}`, row.total);
+  const moved = next.filter(row => last.get(`${row.release}\t${row.file}`) !== row.total);
+  return [...kept, ...moved].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.release.localeCompare(b.release) || a.file.localeCompare(b.file),
+  );
+}
+
+// GitHub keeps a repository's views and clones for 14 days, a day at a time.
+export function trafficRows(views, clones) {
+  const days = new Map();
+  const day = date => days.get(date) ?? { date, views: 0, visitors: 0, clones: 0, cloners: 0 };
+  for (const entry of views?.views ?? []) {
+    const date = entry.timestamp.slice(0, 10);
+    days.set(date, { ...day(date), views: entry.count, visitors: entry.uniques });
+  }
+  for (const entry of clones?.clones ?? []) {
+    const date = entry.timestamp.slice(0, 10);
+    days.set(date, { ...day(date), clones: entry.count, cloners: entry.uniques });
+  }
+  return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// Rows keyed by date: a date read again takes the newer row.
+export function mergeByDate(rows, next) {
+  const dates = new Set(next.map(row => row.date));
+  return [...rows.filter(row => !dates.has(row.date)), ...next].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// Each published release, newest first: its installer downloads, its update checks, and how many
+// days it was the newest.
 export function releaseTable(releases, today) {
   const published = releases
     .filter(release => !release.draft && release.published_at)
-    .map(release => {
-      const { files, floor } = appFiles(release);
-      const downloads = files.reduce((sum, file) => sum + file.count, 0);
-      return {
-        tag: release.tag_name,
-        published: release.published_at.slice(0, 10),
-        downloads,
-        floor,
-        beyondFloor: files.reduce((sum, file) => sum + Math.max(0, file.count - floor), 0),
-        // The updater reads the newest release's latest.json, so this is the checks made while it
-        // was the newest; a release from before the updater has none.
-        checks: (release.assets ?? []).find(asset => asset.name === 'latest.json')?.download_count ?? null,
-      };
-    })
+    .map(release => ({
+      tag: release.tag_name,
+      published: release.published_at.slice(0, 10),
+      downloads: (release.assets ?? []).reduce(
+        (sum, asset) => (installerOf(asset.name) ? sum + (asset.download_count ?? 0) : sum),
+        0,
+      ),
+      // The updater reads the newest release's latest.json, so this is the checks made while it
+      // was the newest; a release from before the updater has none.
+      checks: (release.assets ?? []).find(asset => asset.name === 'latest.json')?.download_count ?? null,
+    }))
     .sort((a, b) => b.published.localeCompare(a.published));
   return published.map((release, index) => {
     const until = index === 0 ? today : published[index - 1].published;
@@ -115,7 +162,7 @@ export function releaseTable(releases, today) {
     return {
       ...release,
       days,
-      perDay: perDay(release.beyondFloor),
+      perDay: perDay(release.downloads),
       checksPerDay: release.checks === null ? null : perDay(release.checks),
     };
   });
