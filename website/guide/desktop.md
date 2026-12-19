@@ -45,7 +45,7 @@ Every friend at once:
 | Pat | Left-click a friend once. It counts toward [closeness](./play.md#closeness) as a pat in the yard does, and a friend that reaches a new level hops, lets out hearts and says so |
 | Move | Drag a friend and drop it, onto another monitor too |
 | Chat | Point at a friend: its name shows below it with a speech mark. Click the name and the yard opens on that friend's chat |
-| Menu | Right-click a friend for **Talk to** or **Take off the desktop**. A gift, a flower, a tree and a fish, bug or keepsake from the album have **Take off the desktop**; a flower in bloom with a patch also has **One bloom** and **A patch**, and a snowman has **Dress up**, which opens the yard on its outfits |
+| Menu | Right-click a friend for **Talk to** or **Take off the desktop**. A gift, a flower, a tree and a fish, bug or keepsake from the album have **Take off the desktop**; a flower in bloom with a patch also has **One bloom** and **A patch**, and a snowman has **Dress up**, which opens the yard on its outfits. Last on every menu, **Size** has the same five steps as in the yard, from **Tiny** to **Huge** |
 | Eye contact | Move the mouse over a resting friend's face and its eyes follow. Only v2 pets with 16-direction gaze artwork can do this |
 
 - Send something out while PlayPets runs and it arrives: a friend drops in from above, lands in a puff of dust and waves; a gift, a flower or a tree pops up, and the nearest friend hops over to greet it. With reduced motion it is just there.

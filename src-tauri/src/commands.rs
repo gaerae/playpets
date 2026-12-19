@@ -563,9 +563,10 @@ static COMMANDS: &[Command] = &[
             return Err(i18n::t("error.bad_request"));
         }
         // Worked out under the lock, shown after it: the menu waits on the main thread.
-        let choices = crate::menu::desktop_choices(&lock(&c.state), id).ok_or_else(|| i18n::t("error.bad_request"))?;
+        let (choices, sizes) =
+            crate::menu::desktop_choices(&lock(&c.state), id).ok_or_else(|| i18n::t("error.bad_request"))?;
         // A menu that cannot be shown leaves nothing to tell: the press simply did nothing.
-        let _ = crate::menu::pop_desktop_menu(c.app, c.sender, &choices);
+        let _ = crate::menu::pop_desktop_menu(c.app, c.sender, &choices, &sizes);
         Ok(Value::Null)
     }),
     // (kind, x, y, desktop): a gift that came before, out of the album and down in the yard again,
@@ -687,7 +688,7 @@ static COMMANDS: &[Command] = &[
             return Err(i18n::t("error.bad_request"));
         }
         // A menu that cannot be shown leaves nothing to tell, as with desktopMenu.
-        let _ = crate::menu::pop_desktop_menu(c.app, c.sender, &crate::menu::grass_choices());
+        let _ = crate::menu::pop_desktop_menu(c.app, c.sender, &crate::menu::grass_choices(), &[]);
         Ok(Value::Null)
     }),
     main("windowDrag", |c| window::command(c.app, c.name, c.args)),

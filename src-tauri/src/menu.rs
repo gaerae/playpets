@@ -87,11 +87,45 @@ pub fn act(app: &AppHandle, id: &str) {
 pub type Choice = (String, String, Option<bool>);
 
 /// What a right click on the desktop offers: talking to a friend; for a flower in bloom with a
-/// patch, blooming as one flower or as its patch; and taking a friend, a decoration, a flower or a
-/// planted tree off the desktop (it stays in the yard). None for what is not out there.
-pub fn desktop_choices(d: &crate::app::AppData, id: &str) -> Option<Vec<Choice>> {
+/// patch, blooming as one flower or as its patch; taking a friend, a decoration, a flower or a
+/// planted tree off the desktop (it stays in the yard); and its size. None for what is not out there.
+/// The Size submenu that ends it comes apart (size_choices).
+pub fn desktop_choices(d: &crate::app::AppData, id: &str) -> Option<(Vec<Choice>, Vec<Choice>)> {
     let name = |p: &crate::pets::model::Pet| crate::app::pet_name(d, p, &crate::i18n::t("chat.a_friend"));
-    choices_for(&d.pets, &d.garden, id, name, crate::app::now_ms())
+    let choices = choices_for(&d.pets, &d.garden, id, name, crate::app::now_ms())?;
+    Some((choices, size_choices(&d.pets, &d.garden, id)))
+}
+
+const SIZE_WORDS: [&str; 5] = ["size.xs", "size.s", "size.m", "size.l", "size.xl"];
+
+/// The five sizes for a friend or a thing out on the desktop, the one it is checked, as the yard's
+/// Size row names them (yard/resize.js); none for what is not out there.
+fn size_choices(pets: &[crate::pets::model::Pet], garden: &crate::pets::garden::Garden, id: &str) -> Vec<Choice> {
+    let out = pets.iter().any(|p| p.id == id && p.on_desktop)
+        || garden.decor.iter().any(|g| g.id == id && g.on_desktop)
+        || garden.plants.iter().any(|p| p.id == id && p.on_desktop)
+        || garden.trees.iter().any(|t| t.id == id && t.on_desktop);
+    let Some(now) = out.then(|| crate::pets::size_step(pets, garden, id)).flatten() else {
+        return Vec::new();
+    };
+    SIZE_WORDS
+        .iter()
+        .enumerate()
+        .map(|(step, word)| {
+            (
+                format!("desktop-size:{step}:{id}"),
+                crate::i18n::t(word),
+                Some(step == now),
+            )
+        })
+        .collect()
+}
+
+/// The step and the id a Size choice names (size_choices); none for any other.
+fn size_choice(choice: &str) -> Option<(usize, &str)> {
+    let (step, id) = choice.strip_prefix("desktop-size:")?.split_once(':')?;
+    let step: usize = step.parse().ok()?;
+    (step < SIZE_WORDS.len() && !id.is_empty()).then_some((step, id))
 }
 
 fn choices_for(
@@ -145,18 +179,29 @@ pub fn grass_choices() -> Vec<Choice> {
     ]
 }
 
-/// Shows `choices` where the pointer is, over the overlay window `label`.
-pub fn pop_desktop_menu(app: &AppHandle, label: &str, choices: &[Choice]) -> tauri::Result<()> {
-    use tauri::menu::{CheckMenuItem, Menu, MenuItem};
+/// Shows `choices` where the pointer is, over the overlay window `label`, and after them `sizes` as a
+/// Size submenu when there are any.
+pub fn pop_desktop_menu(app: &AppHandle, label: &str, choices: &[Choice], sizes: &[Choice]) -> tauri::Result<()> {
+    use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, Submenu};
     let Some(win) = app.get_webview_window(label) else {
         return Ok(());
     };
+    let item = |(id, text, checked): &Choice| -> tauri::Result<Box<dyn IsMenuItem<tauri::Wry>>> {
+        Ok(match checked {
+            Some(on) => Box::new(CheckMenuItem::with_id(app, id, text, true, *on, None::<&str>)?),
+            None => Box::new(MenuItem::with_id(app, id, text, true, None::<&str>)?),
+        })
+    };
     let menu = Menu::new(app)?;
-    for (id, text, checked) in choices {
-        match checked {
-            Some(on) => menu.append(&CheckMenuItem::with_id(app, id, text, true, *on, None::<&str>)?)?,
-            None => menu.append(&MenuItem::with_id(app, id, text, true, None::<&str>)?)?,
+    for choice in choices {
+        menu.append(item(choice)?.as_ref())?;
+    }
+    if !sizes.is_empty() {
+        let size = Submenu::new(app, crate::i18n::t("desktop.size"), true)?;
+        for choice in sizes {
+            size.append(item(choice)?.as_ref())?;
         }
+        menu.append(&size)?;
     }
     win.popup_menu(&menu)
 }
@@ -169,6 +214,18 @@ fn desktop_act(app: &AppHandle, id: &str) {
     } else if let Some(item) = id.strip_prefix("desktop-dress:") {
         window::show(app);
         push_event(app, &json!({"type": "dress", "id": item}));
+    } else if let Some((step, item)) = size_choice(id) {
+        // The yard's Size row saves the same way (setScale, updatePet); the overlay keeps the feet.
+        let (app, item) = (app.clone(), item.to_string());
+        tauri::async_runtime::spawn_blocking(move || {
+            let state = app.state::<Shared>();
+            let mut d = lock(&state);
+            let crate::app::AppData { pets, garden, .. } = &mut *d;
+            let done = crate::pets::resize(pets, garden, &item, step).and_then(|()| crate::app::show_and_save(&app, d));
+            if let Err(e) = done {
+                warn(&app, &mut lock(&state), e);
+            }
+        });
     } else if let Some(item) = id.strip_prefix("desktop-in:") {
         // Saved off the main loop, as the switches are (`act`).
         let (app, item) = (app.clone(), item.to_string());
@@ -426,5 +483,64 @@ mod tests {
             1,
             "not before it blooms"
         );
+    }
+
+    #[test]
+    fn a_right_click_on_the_desktop_offers_five_sizes_with_the_one_it_is_checked() {
+        // The yard's Size row (yard/resize.js) has no native counterpart, so the desktop names its
+        // five steps in a submenu that ends the menu, as the row ends the yard's.
+        let mut miso = create_pet("white", &[]).unwrap();
+        miso.id = "miso".into();
+        miso.on_desktop = true;
+        miso.size = 160.0;
+        let mut garden = Garden::default();
+        for (id, out) in [("bench", true), ("tent", false)] {
+            garden.decor.push(Decor {
+                id: id.into(),
+                kind: id.into(),
+                on_desktop: out,
+                ..Decor::default()
+            });
+        }
+        let pets = vec![miso];
+        let sizes = size_choices(&pets, &garden, "miso");
+        let ids: Vec<&str> = sizes.iter().map(|(id, ..)| id.as_str()).collect();
+        assert_eq!(
+            ids,
+            [
+                "desktop-size:0:miso",
+                "desktop-size:1:miso",
+                "desktop-size:2:miso",
+                "desktop-size:3:miso",
+                "desktop-size:4:miso"
+            ]
+        );
+        let checked: Vec<_> = sizes.iter().map(|(.., on)| *on).collect();
+        assert_eq!(
+            checked,
+            [Some(false), Some(false), Some(false), Some(true), Some(false)]
+        );
+        for ((_, label, _), key) in sizes.iter().zip(["size.xs", "size.s", "size.m", "size.l", "size.xl"]) {
+            assert_eq!(label, &crate::i18n::t(key));
+            assert_ne!(label, key, "{key} has its words");
+        }
+        assert_ne!(crate::i18n::t("desktop.size"), "desktop.size");
+        assert_eq!(size_choices(&pets, &garden, "bench")[2].2, Some(true), "Medium");
+        assert!(
+            size_choices(&pets, &garden, "tent").is_empty(),
+            "only what is out there"
+        );
+        assert!(size_choices(&pets, &garden, "nobody").is_empty());
+
+        assert_eq!(size_choice("desktop-size:3:miso"), Some((3, "miso")));
+        assert_eq!(size_choice("desktop-size:0:gift-1:2"), Some((0, "gift-1:2")));
+        for wrong in [
+            "desktop-size:5:miso",
+            "desktop-size:x:miso",
+            "desktop-size:3:",
+            "desktop-in:miso",
+        ] {
+            assert_eq!(size_choice(wrong), None, "{wrong}");
+        }
     }
 }

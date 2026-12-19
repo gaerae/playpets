@@ -54,3 +54,8 @@ Each person likes some things in the yard larger or smaller. A friend, a gift, a
 - The Size row ends the menu instead of opening it: a menu gives its first row the focus, and a thing's own choices (Talk, Show on desktop) stay first.
 - The ⋯ is one button that comes to the corner of the thing under the pointer or the focus (`yard/thing-more.js`). On a touch screen a tap leaves it there until the next tap lands elsewhere, instead of one on every thing. It takes no Tab stop: the menu key and Shift+F10 already open the menu.
 - The 28 px reach covers gifts and finds (`props.js` `MIN_REACH`), which get the smallest. A flower's pot and shade are placed by shares of its box, and a tree takes the pointer only on what it draws, so both keep their drawn box.
+
+## Follow-up (2026-12-20, the desktop menu)
+
+- The desktop's right-click menu is the system's own (`menu.rs`), which has no − and + row. It ends with a **Size** submenu of the five words, the current one checked, as the yard's row ends its menu.
+- A choice is saved through the same rule as the yard's (`pets::resize`: a friend's pixels, a thing's scale) and shown with `show_and_save`; the overlay keeps the feet as it does for a change made in the yard.
