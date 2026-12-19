@@ -70,10 +70,9 @@ pnpm run shots 0.2.0
 
    - For only the four-companion picture, in all four site languages, use the shorter scene.
    - It shows Daisy, Clover, Pip and Miso.
-   - The capture option keeps its historical name, `adults`.
 
 ```bash
-SHOT_SCENE=adults SHOT_LANGS=ko,en,ja,zh-hans pnpm run shots 0.2.0
+SHOT_SCENE=companions SHOT_LANGS=ko,en,ja,zh-hans pnpm run shots 0.2.0
 ```
 
 4. Mark the version where a feature first arrived with `<Since v="0.2.0" />` at the end of its heading. A first-release badge (`0.1.0`) shows nothing, and no badge appears in the page outline.

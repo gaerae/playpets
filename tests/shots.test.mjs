@@ -59,7 +59,7 @@ test('window capture selects only the child PID and exact requested outer bounds
   assert.equal(shots.captureWindow(windows, 42, rect).id, 3);
 });
 
-test('an always-on-top mini window remains capturable by its PID and bounds', () => {
+test('an always-on-top small window remains capturable by its PID and bounds', () => {
   const bounds = { x: 1100, y: 650, width: 460, height: 320 };
   assert.equal(shots.captureWindow([{ id: 7, pid: 42, layer: 3, bounds }], 42, bounds).id, 7);
   assert.throws(() => shots.captureWindow([{ id: 7, pid: 42, layer: -1, bounds }], 42, bounds), /capture window/i);
@@ -238,7 +238,7 @@ test('ordinary captures start in sunny spring and include the fourth friend', ()
   assert.match(source, /\[p1.id,p2.id,p3.id,p4.id\]/);
 });
 
-test('yard captures finish the first AI connection before photographing the mini window', () => {
+test('yard captures finish the first AI connection before photographing the small window', () => {
   const source = readFileSync('scripts/shots.mjs', 'utf8');
   const connected = source.indexOf("must('attach4'");
   const mini = source.indexOf("shot('mini')");

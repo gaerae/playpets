@@ -8,7 +8,8 @@ const { openPanel, setupTabs } = await import('../src/panel/tabs.js');
 
 // A small window opens one section at a time (compact); a wide one shows the list beside it.
 function page(t, { wide = false } = {}) {
-  const sections = ['general-title', 'agent-link-title', 'updates-title', 'about-title'];
+  // The app's four sections, in their order (index.html).
+  const sections = ['general-title', 'ai-title', 'agent-link-title', 'about-title'];
   const { document, nodes } = installDom(t, {
     ids: [
       'brand',
@@ -77,17 +78,17 @@ test('in a small window Settings starts at a task list and returns there before 
   assert.equal(nodes.get('settings-content').hidden, true);
 });
 
-test('direct agent, update and About routes bypass the task list', t => {
+test('direct agent, AI and About routes bypass the task list', t => {
   const { nodes, bodies } = page(t);
   nodes.get('step-agent').onclick();
   assert.deepEqual(
     bodies.map(body => body.hidden),
-    [true, false, true, true],
+    [true, true, false, true],
   );
-  openPanel('settings', 'updates');
+  openPanel('settings', 'ai');
   assert.deepEqual(
     bodies.map(body => body.hidden),
-    [true, true, false, true],
+    [true, false, true, true],
   );
   assert.equal(document.activeElement, nodes.get('panel-title'));
   openPanel('settings', 'about');
@@ -101,9 +102,9 @@ test('direct agent, update and About routes bypass the task list', t => {
   assert.equal(nodes.get('settings-home').hidden, false, 'reopening starts from explicit tasks');
 });
 
-test('Escape closes the Updates task in one step and clears its inline details', async t => {
+test('Escape closes About in one step and clears its update details', async t => {
   const { nodes } = page(t);
-  openPanel('settings', 'updates');
+  openPanel('settings', 'about');
   nodes.get('update-dialog').hidden = false;
   await document.dispatch('keydown', { key: 'Escape' });
   assert.equal(nodes.get('side-panel').hidden, true);
@@ -178,7 +179,7 @@ test('a wide window shows the list of sections beside the open one, as System Se
 
 test('Settings follows the window between the two layouts without losing its section', async t => {
   const { nodes, links } = page(t);
-  openPanel('settings', 'updates');
+  openPanel('settings', 'agent-link');
   document.body.classList.remove('compact');
   await window.dispatch('resize');
   assert.equal(nodes.get('settings-home').hidden, false, 'widened: the list joins the open section');
@@ -186,13 +187,13 @@ test('Settings follows the window between the two layouts without losing its sec
   document.body.classList.add('compact');
   await window.dispatch('resize');
   assert.equal(nodes.get('settings-home').hidden, true, 'narrowed: the open section alone');
-  assert.equal(nodes.get('updates-title-body').hidden, false);
+  assert.equal(nodes.get('agent-link-title-body').hidden, false);
 });
 
 test('a section that reads outside files reads them when it opens, not on every resize', async t => {
   const { bodies } = page(t);
   let reads = 0;
-  bodies[1].addEventListener('settings-shown', () => reads++);
+  bodies[2].addEventListener('settings-shown', () => reads++);
   openPanel('settings', 'agent-link');
   assert.equal(reads, 1);
   await window.dispatch('resize');

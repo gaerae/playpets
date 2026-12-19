@@ -37,6 +37,8 @@ const page = await browser.newPage({ viewport: { width: 1180, height: 780 } });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const shots = [];
+// The app's own entry is left out (app.js above), so the small layout is set here by window.js fitWindow's rule.
+const fitSmall = () => document.body.classList.toggle('compact', innerWidth <= 640 || innerHeight <= 480);
 const spriteSources = [];
 try {
   await page.route('**/src/app.js', route => route.fulfill({ body: '', contentType: 'text/javascript' }));
@@ -233,24 +235,22 @@ try {
       }
     }
   }
-  for (const [width, height, mini] of [
-    [500, 350, true],
-    [320, 240, true],
-    [1200, 260, true],
-    [520, 650, false],
+  for (const [width, height] of [
+    [500, 350],
+    [320, 240],
+    [1200, 260],
+    [520, 650],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.evaluate(on => document.body.classList.toggle('mini', on), mini);
+    await page.evaluate(fitSmall);
     await page.waitForTimeout(300);
     await page.evaluate(() => window.auditTick());
-    await shot(`workshop-${mini ? 'mini' : 'size'}-${width}-${height}`);
+    await shot(`workshop-${width <= 640 || height <= 480 ? 'small' : 'size'}-${width}-${height}`);
   }
   await page.setViewportSize({ width: 1180, height: 780 });
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.evaluate(() => {
-    document.body.classList.remove('mini');
-    window.auditScene('summer', 'day', 'clear');
-  });
+  await page.evaluate(fitSmall);
+  await page.evaluate(() => window.auditScene('summer', 'day', 'clear'));
   await page.waitForTimeout(300);
   await page.locator('#album-button').click();
   const selectBook = async book => {
@@ -278,23 +278,21 @@ try {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.locator('#close-album').click();
   await page.evaluate(() => window.auditScene('spring', 'day', 'clear'));
-  for (const [width, height, mini] of [
-    [520, 650, false],
-    [500, 350, true],
-    [320, 240, true],
-    [1200, 260, true],
+  for (const [width, height] of [
+    [520, 650],
+    [500, 350],
+    [320, 240],
+    [1200, 260],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.evaluate(on => document.body.classList.toggle('mini', on), mini);
+    await page.evaluate(fitSmall);
     await page.waitForTimeout(300);
     await page.evaluate(() => window.auditTick());
     await shot(`size-${width}-${height}`);
   }
   await page.setViewportSize({ width: 1180, height: 780 });
-  await page.evaluate(() => {
-    document.body.classList.remove('mini');
-    window.auditScene('summer', 'day', 'clear');
-  });
+  await page.evaluate(fitSmall);
+  await page.evaluate(() => window.auditScene('summer', 'day', 'clear'));
   await page.waitForTimeout(300);
   const gameState = () => page.evaluate(() => window.auditGameState());
   const requirePhase = async (matches, description) => {

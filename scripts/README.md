@@ -154,6 +154,12 @@ To refresh only the small-window yard and conversation after a responsive layout
 SHOT_SCENE=small SHOT_LANGS=en,ko,ja,zh-hans pnpm run shots
 ```
 
+To refresh only the four friends (Daisy, Clover, Pip and Miso) in every language:
+
+```sh
+SHOT_SCENE=companions SHOT_LANGS=en,ko,ja,zh-hans pnpm run shots
+```
+
 To refresh only `desktop` (and its store picture) in every language:
 
 ```bash

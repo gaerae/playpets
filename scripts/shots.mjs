@@ -8,9 +8,10 @@
 // Desktop friends are their own overlay window, set on the same backdrop with a small terminal.
 // A second pass starts the app again from a lived-in garden (playGarden) and pictures play: the
 // garden, tag, digging, fishing and the album.
-// SHOT_SCENE=seasons captures only spring, summer and winter; chat refreshes only the two chat pictures;
-// desktop refreshes only the desktop picture; play takes only the second pass; reel films the take the
-// moving pictures are cut from (scripts/reel.mjs).
+// SHOT_SCENE=seasons captures only spring, summer and winter; places, the four places; chat, only the two
+// chat pictures; small, the small window's yard and conversation; desktop, only the desktop picture;
+// companions, only the four friends; play takes only the second pass; reel films the take the moving
+// pictures are cut from (scripts/reel.mjs).
 
 import { spawn, spawnSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
@@ -58,7 +59,7 @@ const WINDOW = { x: 80, y: 170, width: 1180, height: 780 };
 const MARGIN = 28;
 const chatOnly = process.env.SHOT_SCENE === 'chat';
 const smallOnly = process.env.SHOT_SCENE === 'small';
-const adultsOnly = process.env.SHOT_SCENE === 'adults';
+const companionsOnly = process.env.SHOT_SCENE === 'companions';
 const placesOnly = process.env.SHOT_SCENE === 'places';
 const desktopOnly = process.env.SHOT_SCENE === 'desktop';
 const playOnly = process.env.SHOT_SCENE === 'play';
@@ -209,7 +210,7 @@ function scenario(lang) {
       await settledScene();await playPets.openChat(daisy.id);await wait(1200);
       await shot('companions');
     };
-    if(${adultsOnly}){await companionScene();await L('DONE');return;}
+    if(${companionsOnly}){await companionScene();await L('DONE');return;}
     if(!${seasonsOnly || chatOnly || smallOnly}){await tab('invite');await wait(800);await shot('invite');}
     const p1=(await must('addPet',playPets.addPet(coat('Daisy').id))).data,p2=(await must('addPet2',playPets.addPet(coat('Clover').id))).data,p3=(await must('addPet3',playPets.addPet(coat('Pip').id))).data,p4=(await must('addPet4',playPets.addPet(coat('Miso').id))).data;
     // Complete the first connection before any yard-only capture. Otherwise the onboarding task
@@ -315,7 +316,7 @@ function scenario(lang) {
     }else await L('desktop=none');
     await playPets.toggleDesktop();
     await inv('e2eWindow',['main',${JSON.stringify(WINDOW)}]);
-    // Named adult baselines and their ordinary friend settings use the real moving scene.
+    // The four friends and one's settings, in the real moving scene.
     await companionScene();
     await L('DONE');
   }catch(e){await L('FATAL:'+String(e).slice(0,200));}

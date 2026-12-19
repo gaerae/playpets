@@ -1,6 +1,6 @@
-// The decorating view: a press on the Christmas tree opens it; a person picks a find, lights the
-// free hooks and hangs it, three a day; a card names each bauble and takes it down again; the
-// nearest friend says a line (src/yard/decorating.js).
+// The decorating view: Decorate in the Christmas tree's menu opens it; a person picks a find, lights
+// the free hooks and hangs it; a card names each bauble and takes it down again; the nearest friend
+// says a line (src/yard/decorating.js).
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';

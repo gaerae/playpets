@@ -7,7 +7,7 @@ import { measureYard } from '../src/yard/field.js';
 import { scene } from '../src/yard/world.js';
 import { element, installDom, installStorage } from './support/dom.mjs';
 
-test('fishing action works in mini without a water click, guards tasks and follows place capability', context => {
+test('fishing action works in a small window without a water click, guards tasks and follows place capability', context => {
   context.mock.timers.enable({ apis: ['setTimeout'] });
   installStorage(context);
   const { nodes } = installDom(context, {

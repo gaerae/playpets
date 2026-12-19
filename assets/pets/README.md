@@ -23,8 +23,7 @@
   and away from the viewer and their runs are clips in `actions.json`
   (`walk-front`, `walk-back`, `run-right`, `run-left`; Clover has none in
   summer, his summer outfit being his base one). Sources in
-  `../sources/walk-2026-11-26/`. Other archived characters' walks may still
-  shuffle.
+  `../sources/walk-2026-11-26/`.
 - Flowers, bows and bags stay on their own side of the body in every row:
   walking right shows the right side, walking left the left side
   (`../sources/walk-2026-11-26/handed-details.json`).
@@ -158,19 +157,9 @@ Website previews:
   procedure is in the maintainer scripts guide.
 - These exports do not replace or resize the runtime atlases.
 
-## Archived realistic appearance exploration
+## Realistic appearance fields
 
-- The first adult concept was later accepted as a second style direction at the
-  user's request. `../concepts/adult-realistic-companions.png` keeps that
-  reference.
-- This exploration supplied illustrated and semi-realistic adult variants with
-  separate portraits.
-- These characters are no longer part of the bundled cast or public creator
-  kits. Their source directories remain as an archive.
-- Imported compatible artwork may still use the optional appearance fields.
+- An imported pet may bring a second, semi-realistic look.
 - The optional `realisticSpritesheets` map contains `default`, `summer` and
   `winter`; `realisticPortraitPath` names the separate face image.
-- Exact character-specific prompts and rejected-candidate notes: each adult's
-  `REALISTIC-PROMPTS.md`.
-- Realistic production sources and playback proofs are kept under ignored
-  `scratch/realistic-companions/`.
+- No bundled friend uses them.

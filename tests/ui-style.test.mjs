@@ -520,9 +520,9 @@ test("every message's Close is a quiet bare × in its line", async () => {
   assert.match(css.match(/(?:^|\})\.catch-card\{([^}]*)\}/)[1], /padding:10px 6px 10px 12px/);
 });
 
-// Undo is the one button a message offers: a quiet paper chip. A find card offers none (Album's dot
-// leads to the album, card.js newestFind), so no rule styles one.
-test("a message's one button is Undo's paper chip, and a card has none", async () => {
+// A message's worded action (Reset window size) is a quiet paper chip; Undo is a ↶ icon button. A
+// find card offers none (Album's dot leads to the album, card.js newestFind), so no rule styles one.
+test("a message's worded action is a paper chip, and a card has none", async () => {
   const css = await styles();
   // Undo is an icon button like a Close (buttons.test.mjs); the words of another act are the chip.
   const chip = css.match(/(?:^|\})\.toast-action:not\(\.icon-button\)\{([^}]*)\}/)[1];

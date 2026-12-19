@@ -60,3 +60,5 @@ pnpm run companions:pack assets/sources/companion-actions-2026-10-19/clover/dig-
   open paws, delighted smile, paws near cheeks, lower paws, proud smile,
   settle, lower arms, rest. No drawn reward, hearts or particles. The actual
   discovery is displayed separately.
+
+Follow-up — 2026-12-20: `src/content/companion-actions.json` is gone. Each friend's `actionsPath` in its `pet.json` names `assets/pets/<id>/actions.json`, which now owns grouping, contact times and season selection.
