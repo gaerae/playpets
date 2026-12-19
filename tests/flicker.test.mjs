@@ -1,7 +1,8 @@
 // A gift whose drawing burns (catalog.json "flicker", poke.js giftLayers): its frames stand side by side
-// on one sheet, the drawing the album and a still gift show is the first of them, and the flames
-// move by sliding the sheet in steps. In the yard they burn while it is shown; on the desktop, where
-// nothing loops on a timer (docs/standards/performance.md), they burn for a while after a poke.
+// on one sheet, the drawing the album and a still gift show is the first of them, and each frame
+// shows in turn by its opacity alone, which the compositor runs (WebKit runs steps() on the page's
+// thread). In the yard they burn while it is shown; on the desktop, where nothing loops on a timer
+// (docs/standards/performance.md), they burn for a while after a poke.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -10,7 +11,7 @@ import { wrapperCrop } from '../scripts/art-webp-lib.mjs';
 import { decodePng } from '../scripts/png-lossless-lib.mjs';
 
 globalThis.playPets = {};
-const { giftLayers, poke } = await import('../src/yard/poke.js');
+const { FLAME_TURN, giftLayers, poke } = await import('../src/yard/poke.js');
 const { giftKind } = await import('../src/yard/catalog.js');
 const { element } = await import('./support/dom.mjs');
 
@@ -36,12 +37,19 @@ test('the campfire burns in frames cut from one sheet, its still drawing the fir
   }
 });
 
-test('a burning gift lays its frames over its still drawing, sliding in one step per frame', () => {
+test('a burning gift lays its frames over its still drawing, each a window on the sheet that waits its turn', () => {
   const layers = giftLayers('campfire');
   assert.match(layers, /<svg[^>]*><use href="#[^"]+"\/><\/svg>/, 'the still drawing stays for its shape and the album');
-  assert.match(
-    layers,
-    /<span class="flicker"><span class="strip" style="width: ?1000%; ?animation-timing-function: ?steps\(10\)"><img src="art\/decor\/campfire\.webp" alt=""><\/span><\/span>/,
+  const frames = [
+    ...layers.matchAll(
+      /<span class="frame" style="animation-delay: -(\d+)ms"><img src="art\/decor\/campfire\.webp" alt="" style="width: 1000%; left: (-?\d+)%"><\/span>/g,
+    ),
+  ].map(m => [Number(m[1]), Number(m[2])]);
+  assert.match(layers, /<span class="flicker">(<span class="frame"[^]*?<\/span>){10}<\/span>/);
+  // Frame i shows in the i-th tenth of a turn: its animation starts (10 - i) tenths early.
+  assert.deepEqual(
+    frames,
+    Array.from({ length: 10 }, (_, i) => [Math.round(((10 - i) % 10) * FLAME_TURN * 100), i === 0 ? 0 : -i * 100]),
   );
   assert.doesNotMatch(giftLayers('bench'), /flicker/);
 });
@@ -62,18 +70,31 @@ test('poked on the desktop a campfire burns until its flames end, and not with r
   assert.ok(giftKind('campfire').flicker);
 });
 
-// The loop costs the page nothing but the compositor's slide: it moves only `transform`, burns in the
-// yard alone (a shown yard pauses it under data-unseen, base.css), and stops with reduced motion. On
-// the desktop it burns a few times through after a poke and stops.
+// The loop asks nothing of the page: each frame changes only its opacity, held then dropped within a
+// hundredth of a frame, so the compositor runs it without steps(). It burns in the yard alone (a shown
+// yard pauses it under data-unseen, base.css) and stops with reduced motion. On the desktop it burns a
+// few times through after a poke and stops.
 test('the flames loop in the yard and burn a while after a poke on the desktop', () => {
   const garden = read('../src/styles/garden.css'),
     overlay = read('../src/overlay/overlay.css'),
     worn = read('../src/styles/worn.css');
-  const keyframes = worn.match(/@keyframes flicker \{[^}]*\{([^}]*)\}\s*\}/)?.[1] ?? '';
-  assert.match(keyframes, /^\s*transform: translateX\(-100%\);\s*$/);
-  assert.match(garden, /\.yard \.decor \.flicker \.strip \{\s*animation: flicker [\d.]+s infinite;/);
-  assert.doesNotMatch(overlay, /flicker[^}]*infinite/);
-  assert.match(overlay, /#friends \.decor \.flicker\.moving \.strip \{\s*animation: flicker [\d.]+s \d+;/);
+  const keyframes = worn.match(/@keyframes flame \{([^]*?)\n\}/)?.[1] ?? '';
+  assert.doesNotMatch(keyframes, /transform|var\(/, 'opacity only, no variables');
+  // A frame's share of the turn is the sheet's: one tenth for every burning gift.
+  for (const gift of burning) assert.equal(gift.flicker.frames, 10, gift.id);
+  assert.match(keyframes, /0%,\s*9\.9%\s*\{\s*opacity: 1;\s*\}\s*10%,\s*100%\s*\{\s*opacity: 0;\s*\}/);
+  // The delays poke.js writes are parts of the same turn the stylesheets give.
+  assert.match(
+    garden,
+    new RegExp(`\\.yard \\.decor \\.flicker \\.frame \\{\\s*animation: flame ${FLAME_TURN}s infinite;`),
+  );
+  assert.doesNotMatch(overlay, /flame[^}]*infinite/);
+  assert.match(
+    overlay,
+    new RegExp(`#friends \\.decor \\.flicker\\.moving \\.frame \\{\\s*animation: flame ${FLAME_TURN}s \\d+;`),
+  );
+  const declarations = (read('../src/yard/poke.js') + worn).replace(/\/\*[^]*?\*\/|\/\/.*$/gm, '');
+  assert.doesNotMatch(declarations, /steps\(/, 'no steps(): WebKit runs them on the page');
   assert.match(
     garden,
     /@media \(prefers-reduced-motion: reduce\) \{\s*\.yard \.decor \.flicker \{\s*visibility: hidden;/,

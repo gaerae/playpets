@@ -142,7 +142,11 @@
   - the breeze in trees and flowers (`garden.css`);
   - a walking friend's step (`friends.css`);
   - the living layers (`living.js`, `.living-*` in `scenery.css`): glints on the water, cloud shadows, the near tufts, and the room's light and dust;
-  - the lit Christmas tree after it has grown (`.xmas-grand:not(.xmas-rise)` in `garden.css`): the halo and the pool of light breathe over 5 s, three groups of bulbs fade in turn, five gold flecks drift.
+  - the lit Christmas tree after it has grown (`.xmas-grand:not(.xmas-rise)` in `garden.css`): the halo and the pool of light breathe over 5 s, three groups of bulbs fade in turn, five gold flecks drift;
+  - a burning gift's flames (the campfire; `.flicker` in `worn.css` and `garden.css`): ten frames, each a window on one sheet that shows for its tenth of a 1.1 s turn by opacity alone.
+- The campfire's flames, measured 2026-12-20, Apple M-series, e2e build, the yard only with no friends, a campfire or a bench in its place in alternating runs of 24 s:
+  - the sheet slid in `steps(10)`: 5.5–8 points more in four clean pairs, as WebKit runs steps on the page's thread (below); `will-change` did not help;
+  - ten windows changing opacity: median 14.2% with the campfire and 13.9% with the bench, pairs from −0.8 to +1.1 points, inside G3's 1.5 points.
 - The lit tree, measured 2026-11-27, Apple M2 Pro, headless Chrome with software compositing, the yard on Christmas night with the tree grown and settled, five alternating runs:
   - main thread 3.9% before, 4.5% after;
   - every Chrome process together, median 35.6% before, 37.9% after; software compositing exaggerates this, so check it again with `pnpm run measure` in the e2e build.
@@ -300,3 +304,4 @@ Follow these when you can. When you cannot, say why in the PR.
 - 2026-11-15 A page started in a hidden window knows it from `bootstrap`, and the backend's word starts a rest too; the window shows once the yard is drawn; WebView2 is told when the window is hidden; in WebView2 the clouds move in pixel steps
 - 2026-11-15 The overlay's loop wakes when a friend's cell ends and rests with reduced motion; the overlay thread looks at the pointer by its distance from the friends, up to 500ms apart
 - 2026-11-29 The unseen yard looks for a due gift every 15 s and hands it to a friend on the desktop; `brought` goes to the desktop only
+- 2026-12-20 A burning gift's flames change frames by opacity, which the compositor runs, not by a stepped slide

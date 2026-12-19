@@ -466,8 +466,8 @@
   transform-origin: 50% 100%;
   transition: transform 0.2s var(--ease-spring);
 }
-.yard .decor .flicker .strip {
-  animation: flicker 1.1s infinite;
+.yard .decor .flicker .frame {
+  animation: flame 1.1s infinite;
 }
 .yard .decor .flicker img {
   filter: var(--prop-light, none);

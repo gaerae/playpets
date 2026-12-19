@@ -17,17 +17,26 @@ import { findOutEffects, findOutKind, pokeOf } from './find-out.js';
 import { answerOf } from './press-answer.js';
 
 const share = ([x, y]) => `${x * 100}% ${y * 100}%`;
-/** A gift's drawing as the yard and the desktop lay it: its effects' layers (a lit gift's halo and pool, a
- * firefly's, by what a find out `holds`) under its drawing, and a moving part as a second copy
- * of the drawing over the rest. */
-/** A burning gift's frames over its still drawing (the first of them), the sheet slid one frame a
- * step (worn.css .flicker): in the yard all the while it is shown, on the desktop after a poke. */
+// How long the flames take to go through their frames once: the `flame` animation's length in
+// garden.css and overlay.css.
+export const FLAME_TURN = 1.1;
+/** A burning gift's frames over its still drawing (the first of them): each a window on the sheet
+ * that shows in its turn (worn.css .flicker), started early by the part of the turn before it. In
+ * the yard all the while it is shown, on the desktop after a poke. */
 function flickerLayer(flicker) {
   if (!flicker) return '';
   const { sheet, frames } = flicker;
-  return `<span class="flicker"><span class="strip" style="width: ${frames * 100}%; animation-timing-function: steps(${frames})"><img src="art/${sheet}" alt=""></span></span>`;
+  let windows = '';
+  for (let i = 0; i < frames; i++) {
+    const early = Math.round((((frames - i) % frames) * FLAME_TURN * 1000) / frames);
+    windows += `<span class="frame" style="animation-delay: -${early}ms"><img src="art/${sheet}" alt="" style="width: ${frames * 100}%; left: ${-i * 100}%"></span>`;
+  }
+  return `<span class="flicker">${windows}</span>`;
 }
 
+/** A gift's drawing as the yard and the desktop lay it: its effects' layers (a lit gift's halo and pool, a
+ * firefly's, by what a find out `holds`) under its drawing, and a moving part as a second copy
+ * of the drawing over the rest. */
 export function giftLayers(kind, holds = []) {
   const gift = giftKind(kind);
   if (!gift) return '';

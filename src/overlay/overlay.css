@@ -59,8 +59,8 @@ body {
 #friends .decor .flicker.moving {
   visibility: visible;
 }
-#friends .decor .flicker.moving .strip {
-  animation: flicker 1.1s 5;
+#friends .decor .flicker.moving .frame {
+  animation: flame 1.1s 5;
 }
 #friends .decor:has(> .flicker.moving) > svg {
   opacity: 0;
