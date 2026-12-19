@@ -66,10 +66,15 @@ test('a small gift is pressed over at least 28 px without its drawing moving', a
   assert.equal(MIN_REACH, 28);
   const thing = element('button');
   setDown(thing, 100, 200, 14, 14, 3, 1, null, MIN_REACH);
-  assert.deepEqual([thing.style.width, thing.style.height, thing.style.padding], ['28px', '28px', '7px 7px']);
+  // A transparent border, not padding: a find's held layer and a grand tree's are placed by the
+  // padding box, which stays the drawing.
+  assert.deepEqual(
+    [thing.style.width, thing.style.height, thing.style.borderWidth, thing.style.borderStyle, thing.style.borderColor],
+    ['28px', '28px', '7px 7px', 'solid', 'transparent'],
+  );
   assert.equal(thing.style.transform, 'translate(86px,179px)', 'the drawing still spans 93–107 and ends at 200');
   setDown(thing, 100, 200, 40, 60, 3, 1, null, MIN_REACH);
-  assert.deepEqual([thing.style.width, thing.style.height, thing.style.padding], ['40px', '60px', '']);
+  assert.deepEqual([thing.style.width, thing.style.height, thing.style.borderWidth], ['40px', '60px', '']);
   assert.equal(thing.style.transform, 'translate(80px,140px)');
   const decor = await readFile('src/yard/decor.js', 'utf8');
   assert.match(decor, /setDown\(v\.button,[^;]*, MIN_REACH\);/);

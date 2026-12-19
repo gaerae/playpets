@@ -10,6 +10,9 @@ const THINGS = '.yard-pet, .decor, .plant, .planted-tree';
 // How far the button reaches past the thing's right edge and above its top.
 const OUT = 8,
   UP = 4;
+// How long it waits once the pointer leaves the thing: the way to it may cross grass, or a tree's
+// see-through gap, which takes no pointer.
+const LINGER = 400;
 
 let hide = () => {};
 
@@ -24,14 +27,22 @@ export function setupThingMore({ busy = () => aiming || game } = {}) {
     more = $('thing-more');
   if (!yard || !more) return;
   let thing = null,
-    held = false;
+    held = false,
+    linger = 0,
+    reached = false;
   hide = () => {
+    clearTimeout(linger);
     more.hidden = true;
     thing = null;
     held = false;
   };
+  const hideSoon = () => {
+    clearTimeout(linger);
+    linger = setTimeout(() => reached || hide(), LINGER);
+  };
   const show = to => {
     if (busy()) return hide();
+    clearTimeout(linger);
     thing = to;
     more.hidden = false;
     const r = to.getBoundingClientRect(),
@@ -46,14 +57,27 @@ export function setupThingMore({ busy = () => aiming || game } = {}) {
       held = sticky;
       return show(to);
     }
-    if (!held || sticky) hide();
+    if (sticky) hide();
+    else if (!held && !more.hidden) hideSoon();
   };
   yard.addEventListener('pointerover', e => over(e, e.pointerType === 'touch'));
   yard.addEventListener('focusin', e => over(e, false));
-  // A mouse press on the thing is a pat or the start of a drag, which the ⋯ would sit on.
-  yard.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'touch' && e.target !== more) hide();
+  more.addEventListener('pointerenter', () => {
+    reached = true;
+    clearTimeout(linger);
   });
+  more.addEventListener('pointerleave', () => {
+    reached = false;
+  });
+  // A mouse press on the thing is a pat or the start of a drag, which the ⋯ would sit on. Heard on
+  // the way down, as a gift's drag keeps its press to itself.
+  yard.addEventListener(
+    'pointerdown',
+    e => {
+      if (e.pointerType !== 'touch' && e.target !== more) hide();
+    },
+    true,
+  );
   more.addEventListener('click', () => {
     const to = thing;
     hide();

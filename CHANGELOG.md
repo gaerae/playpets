@@ -8,7 +8,6 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - This is the full record. The release pages on the website say what changed for people using the app ([release notes by audience](docs/decisions/2026-10-28-release-notes-by-audience.md)).
 - At release time, `pnpm run release x.y.z` moves this section into a dated `## [x.y.z]`, and pushing the tag turns that section into the GitHub release, after a link to the website's release page.
 
-- The guide explains the **Size** row and the **⋯** on things in the yard, and the desktop snowman's **Dress up**, in every language.
 ## [Unreleased]
 
 ### Added
@@ -64,6 +63,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
 ### Website and docs
 
+- The guide explains the **Size** row and the **⋯** on things in the yard, and the desktop snowman's **Dress up**, in every language.
 - The guide's Christmas night says the ribbon and pastel retro trees grow too.
 - The guide's weather section says each day looks a little different and that friends remember last time's sky, a new friend, a gift and a new find.
 - The guide says when a friend's name tag shows and that it moves over the friend's head at the bottom of the yard.

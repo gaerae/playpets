@@ -1006,10 +1006,11 @@ body.compact .toast > span {
   align-items: center;
   gap: 2px;
   width: max-content;
+  flex-wrap: wrap;
   max-width: calc(100vw - 16px);
   overflow: visible;
   padding: 5px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-garden);
   transform-origin: var(--notch, 50%) calc(100% + 12px);
   animation: thing-bar-in 220ms var(--ease-spring) backwards;
 }
@@ -1065,6 +1066,16 @@ body.compact .toast > span {
 }
 .context-size .icon-button:disabled:hover {
   background: none;
+}
+/* On a thing's bar it is a line of its own under the choices, under a thin rule: it adds no width
+   (width 0), so the bar is as wide as its choices, and then spans it (min-width 100%). */
+.thing-bar > .context-size {
+  width: 0;
+  min-width: 100%;
+  justify-content: center;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--garden-line);
 }
 /* A flower's one bloom and its patch are shown as themselves (controls.js showBloomChoice), drawn in
    their own colours; the one it blooms as now is picked out as a selected tab is. */

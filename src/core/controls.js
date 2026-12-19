@@ -464,6 +464,7 @@ export function setupControls({
           forWhat = sizeFor,
           to = Number(row('size').dataset.index) + Number(step.dataset.sizeStep);
         showSize(forWhat, id, to);
+        if (step.disabled) row('size').querySelector('[data-size-step]:not(:disabled)')?.focus();
         resizeThing(forWhat, id, to).then(saved => {
           if (saved === false && friend === id && !context.hidden) showSize(forWhat, id);
           requestAnimationFrame(place);

@@ -32,9 +32,10 @@ function fixture(t) {
   return { yard, more, gift, sent, grass };
 }
 
-test('pointing at a thing shows the ⋯ at its top corner, and pointing away hides it', async t => {
+test('pointing at a thing shows the ⋯ at its top corner, and pointing away hides it a moment later', async t => {
   const { setupThingMore } = await import('../src/yard/thing-more.js');
   const { yard, more, gift, grass } = fixture(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   setupThingMore();
   yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
   assert.equal(more.hidden, false);
@@ -42,8 +43,21 @@ test('pointing at a thing shows the ⋯ at its top corner, and pointing away hid
   assert.equal(more.style.top, '196px', 'just over the top');
   yard.dispatch('pointerover', { target: more, pointerType: 'mouse' });
   assert.equal(more.hidden, false, 'reaching for it keeps it');
+  // On the way to it the pointer may cross grass, or a tree's see-through gap: it waits a moment.
   yard.dispatch('pointerover', { target: grass, pointerType: 'mouse' });
+  assert.equal(more.hidden, false);
+  more.dispatch('pointerenter');
+  t.mock.timers.tick(1000);
+  assert.equal(more.hidden, false, 'reached in time, it stays');
+  more.dispatch('pointerleave');
+  yard.dispatch('pointerover', { target: grass, pointerType: 'mouse' });
+  t.mock.timers.tick(1000);
   assert.equal(more.hidden, true);
+});
+
+test('a press anywhere in the yard is heard before a gift’s drag keeps it to itself', async () => {
+  const code = await readFile('src/yard/thing-more.js', 'utf8');
+  assert.match(code, /addEventListener\(\s*'pointerdown',[\s\S]*?,\s*true,?\s*\)/);
 });
 
 test('pressing the ⋯ opens the thing’s own menu, as a right-click there would', async t => {
@@ -69,7 +83,7 @@ test('a touch keeps the ⋯ until something else is touched; a press on the thin
   assert.equal(more.hidden, false, 'a tap shows it and leaves it');
   yard.dispatch('pointerover', { target: grass, pointerType: 'touch' });
   yard.dispatch('pointerdown', { target: grass, pointerType: 'touch' });
-  assert.equal(more.hidden, true);
+  assert.equal(more.hidden, true, 'a tap elsewhere hides it at once');
   yard.dispatch('pointerover', { target: gift, pointerType: 'mouse' });
   yard.dispatch('pointerdown', { target: gift, pointerType: 'mouse' });
   assert.equal(more.hidden, true, 'a drag or a pat starts');

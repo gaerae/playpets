@@ -89,3 +89,21 @@ test('the Size words are in every language', async () => {
       assert.match(table, new RegExp(`'${key}':`), `${lang} ${key}`);
   }
 });
+
+// Pressed by key up to Huge or down to Tiny, the button pressed turns off; the focus goes to the
+// other one instead of leaving the menu, so the arrows and Escape still work.
+test('a step that reaches the end hands the focus to the other step', async () => {
+  const controls = await readFile('src/core/controls.js', 'utf8');
+  const at = controls.indexOf("if (action === 'size')");
+  const body = controls.slice(at, controls.indexOf('requestAnimationFrame(place)', at));
+  assert.match(body, /if \(step\.disabled\)[\s\S]*?\[data-size-step\]:not\(:disabled\)[\s\S]*?\.focus\(\)/);
+});
+
+// On a thing's bar the Size row is a line of its own under the choices, so the bar is no wider
+// than its choices (a friend's five were 560 px; with Size beside them, 700).
+test('on a thing’s bar the Size row takes its own line under the choices', async () => {
+  const css = (await readFile('src/styles/shell.css', 'utf8')).replace(/\s+/g, ' ');
+  assert.match(css, /\.yard-context-menu\.thing-bar \{[^}]*flex-wrap: wrap;/);
+  // No width of its own, so the bar is measured by its choices; then as wide as the bar.
+  assert.match(css, /\.thing-bar > \.context-size \{[^}]*width: 0;[^}]*min-width: 100%;[^}]*justify-content: center;/);
+});

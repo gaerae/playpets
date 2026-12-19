@@ -52,13 +52,17 @@ export const propScale = at => propZoom() * (at ? depthScaleAt(at.x, at.y) : 1);
  * `drawn` ({ w, h, foot }) is what it draws, on the same foot, when that is larger than its box: the
  * grand tree inside the little one's button (grand-tree.js), which covers friends by its own size. */
 export function setDown(button, x, y, w, h, z, foot = 1, drawn = null, reach = 0) {
-  // Smaller than `reach`, the box is padded around its drawing to reach it, so a Tiny thing
-  // (resize.js) is still easy to press and is drawn where it was.
+  // Smaller than `reach`, the box gets a see-through border around its drawing to reach it, so a
+  // Tiny thing (resize.js) is still easy to press and is drawn where it was. A border, not padding:
+  // what is laid over the drawing by its box (a find's held layer, a grand tree) fills the padding box.
   const padX = Math.max(0, (reach - w) / 2),
-    padY = Math.max(0, (reach - h) / 2);
+    padY = Math.max(0, (reach - h) / 2),
+    padded = padX || padY;
   button.style.width = `${w + padX * 2}px`;
   button.style.height = `${h + padY * 2}px`;
-  button.style.padding = padX || padY ? `${padY}px ${padX}px` : '';
+  button.style.borderWidth = padded ? `${padY}px ${padX}px` : '';
+  button.style.borderStyle = padded ? 'solid' : '';
+  button.style.borderColor = padded ? 'transparent' : '';
   button.style.transform = `translate(${x - w / 2 - padX}px,${y - h * foot - padY}px)`;
   button.style.zIndex = String(z);
   // What it draws ends at its foot: the box below it is empty.
