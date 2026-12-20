@@ -29,7 +29,7 @@
   - Friends and what stands on the ground keep field places (0 to 1); the picture's water, furniture and stations follow its frame, which scales differently.
 - Keep a place in field or picture units; turn it into yard pixels when it is drawn.
 - Whatever keeps yard pixels follows a new frame through `refit()` in `src/app.js`, the one list run on all three changes:
-  - placed again from the frame as it is now (the glints, the rainbow's end, a card beside its tag);
+  - placed again from the frame as it is now (the room's light and dust, the rainbow's end, a card beside its tag);
   - drawn again with the ground (`redrawGround()`);
   - or, for work a friend was sent to in pixels, cancelled through `cancelYardWork()`, and what it held goes back (a seed to the hand).
 - What is in the hand (a flower, a gift or a tree being dragged) is let go in `refit()` before the ground is drawn: the drag measured the old frame, so it goes back to its place and its drop keeps nothing.

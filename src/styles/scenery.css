@@ -664,9 +664,8 @@
     animation: none;
   }
 }
-/* The yard alive with nobody touching it (living.js): glints on the water, the shadows of clouds
-   passing over the field, tufts of grass swaying in the near corners, and in the room dust drifting
-   in the window's light. Each moves by transform and opacity alone, so the compositor keeps them
+/* The yard alive with nobody touching it (living.js): the shadows of clouds passing over the field,
+   tufts of grass swaying in the near corners, and in the room dust drifting in the window's light. Each moves by transform and opacity alone, so the compositor keeps them
    moving without a repaint; an unseen page pauses them (base.css), and reduced motion leaves only
    the still tufts. */
 .living-layer {
@@ -697,19 +696,6 @@
 }
 .yard:is(.period-night, .period-evening, :not(.weather-clear)) .living-shadows {
   display: none;
-}
-.living-glint {
-  width: 22px;
-  height: 6px;
-  margin: -3px 0 0 -11px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #ffffff 0 22%, #ffffffb3 40%, transparent 72%);
-  opacity: 0;
-  animation: living-glint 5.6s ease-in-out infinite;
-}
-.yard.period-night .living-glint {
-  background: radial-gradient(ellipse, #fff6d2 0 20%, #fff6d299 38%, transparent 70%);
-  animation-duration: 7.4s;
 }
 .living-beam {
   transform: skewX(-14deg);
@@ -764,18 +750,6 @@
 body.compact .living-tuft {
   display: none;
 }
-@keyframes living-glint {
-  0%,
-  62%,
-  100% {
-    opacity: 0;
-    transform: scaleX(0.3);
-  }
-  76% {
-    opacity: 0.95;
-    transform: scaleX(1);
-  }
-}
 @keyframes living-shadow {
   from {
     transform: translateX(-75%);
@@ -808,7 +782,6 @@ body.compact .living-tuft {
 }
 @media (prefers-reduced-motion: reduce) {
   .living-shadows,
-  .living-glint,
   .living-mote {
     display: none;
   }
