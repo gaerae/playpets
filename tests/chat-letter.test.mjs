@@ -97,12 +97,16 @@ test('with an AI, Write back under the letter turns the box to its answer, and E
   assert.equal(get('message').placeholder, t('chat.placeholder'));
   const reply = get('chat-log').querySelector('.letter-reply');
   assert.equal(reply.textContent, t('letter.answer_label'));
+  const chatNote = get('chat-note').textContent;
+  assert.notEqual(chatNote, t('letter.private'));
   reply.onclick();
   assert.equal(get('message').placeholder, t('letter.answer_placeholder'));
   assert.equal(reply.getAttribute('aria-pressed'), 'true');
+  assert.equal(get('chat-note').textContent, t('letter.private'), 'the note says an answer stays here');
   await get('message').dispatch('keydown', { key: 'Escape', preventDefault() {} });
   assert.equal(get('message').placeholder, t('chat.placeholder'));
   assert.equal(reply.getAttribute('aria-pressed'), 'false');
+  assert.equal(get('chat-note').textContent, chatNote, 'and goes back to the chat\u2019s own note');
   reply.onclick();
   get('message').value = 'Camping';
   await submit(get);

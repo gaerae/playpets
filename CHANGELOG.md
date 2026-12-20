@@ -24,6 +24,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Changed
 
+- Glittering snow under the moon shimmers slowly instead of brightening all at once every few seconds, and the end of a rainbow sparkles about every seven seconds instead of every two.
 - The ponds and the lake no longer blink with little white flashes every second or so; the water keeps the shine painted into it. Cloud shadows, swaying grass and the room's light and dust still move.
 - In a friend's settings, the look cards lose their radio dots like the other choice cards, and the relationship and look titles match the other field names.
 - The campfire is drawn anew, one fire rising between its crossed logs, and its flames sway while the yard is shown. On the desktop it burns for a few seconds after a click; with reduced motion it stays still.
@@ -44,6 +45,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Fixed
 
+- Pressing Write back under a year-end letter, or Escape to stop, changes the line under the message box too: it no longer says an answer stays on this computer while you are chatting.
+- A notice that comes up while a friend's sheet, Play, Places or Controls is open shows in the yard beside it instead of over its words, such as the chat box.
 - Send under the pointer shows its arrow on the dark fill; it all but vanished in light and dark.
 - In the album, the card shown on the left page keeps its ring when it is a found rare, and wears the same ring as everything chosen.
 - Connecting an AI from **Settings → Friends & AI** shows the form as the dialog does: names above their fields, notes in the small grey type.

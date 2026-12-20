@@ -1273,6 +1273,15 @@ body.compact .toast > span {
   content: "";
   flex: 1 0 0;
 }
+/* An open panel stands at the yard's right, over the foot of the lane, so notices center in the yard
+   beside it rather than run under its words. A sheet (a friend, Play) is wider than a dock panel
+   (Places, Controls), so its rule comes last and wins when both are open. */
+body:not(.compact):has(:is(#scene-menu, #yard-controls-panel):not([hidden])) .yard-feedback {
+  right: calc(min(var(--dock-panel-width), 100% - 24px) + 24px);
+}
+body:not(.compact):has(:is(#side-panel, #play-panel):not([hidden])) .yard-feedback {
+  right: calc(min(var(--sheet-width), 100% - 24px) + 24px);
+}
 .yard-frame:has(#discovery-target:not([hidden])) .yard-feedback {
   inset: 12px 12px auto;
   /* the sky's share of the yard, so a long lane scrolls before it reaches the ground */

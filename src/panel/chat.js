@@ -138,7 +138,10 @@ function reply(year) {
   replying = year === null || !p ? null : { friend: p.id, year };
   for (const button of $('chat-log').querySelectorAll('.letter-reply'))
     putAttribute(button, 'aria-pressed', String(!!replying && Number(button.dataset.year) === year));
-  if (p) syncSignIn(p);
+  if (!p) return;
+  syncSignIn(p);
+  // The line under the box goes with it: that an answer stays here, or the chat's own.
+  syncNote(p);
 }
 // Without an AI a letter not yet answered is what the box is for: it starts as its answer. Another
 // friend's, or one answered, puts the box back.
