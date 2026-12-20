@@ -56,9 +56,10 @@ const MOST_FISHING = 3;
 const fishers = new Map();
 /** Whether a friend is fishing (or on its way to): nothing else should call it away then. */
 export const fishingNow = () => fishers.size > 0;
-// Floats are kept at least this many friends' widths apart along the lake, so two lines never
-// cross and two friends never stand in each other.
-const APART = 1.25;
+// Places along the lake are kept this many friend sizes apart. A friend's body fills a little over
+// half its picture, so this leaves a body's width between two friends and their lines never cross,
+// and a small window's lake (300 px at 720 by 540) still holds three.
+const APART = 0.9;
 function removeTackle(tackle) {
   tackle?.float?.remove();
   tackle?.line?.remove();
