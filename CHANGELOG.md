@@ -22,8 +22,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - On an evening or a night with a campfire in the yard, friends sometimes come and sit by it for a while, and two by the fire say a word to each other.
 - The yard's wind of the day reaches the desktop: the petals, leaves or snow that fall after you pet a friend on the grass fall straight on a still day and blow aside on a windy one, a few more of them, and flowers and trees on the desktop sway with them for a moment.
 
-- Up to three friends fish at the lake together, each at its own place on the shore with its own float: press **Fish** again, or click more water, and the next friend goes. Each float bites, gets away or is reeled in on its own, and **Fish** goes to a float that is biting.
-- A wedding gown set out from the album sways gently at the skirt in the day's breeze, more on a breezy day and less on a still one, while its bodice and stand keep still. With reduced motion it stays still.
+- Up to three friends fish at the lake together, each at its own place on the shore with its own float: press **Fish** again, or click more water, and the next friend goes. Each float bites, gets away or is reeled in on its own, and **Fish** goes to a float that is biting. With three at the water, or no room left on a small lake, a line says there is no more room to fish.
+- A wedding gown set out from the album sways gently at the skirt in the day's breeze, more on a breezy day and less on a still one, while its bodice and stand keep still; the bridal bouquet's blooms sway above its ribbon the same way. With reduced motion they stay still.
 
 ### Changed
 

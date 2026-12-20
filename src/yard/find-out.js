@@ -81,18 +81,21 @@ const share = n => `${+(n * 100).toFixed(2)}%`;
 // find moves.
 const bits = name => `<span class="${name}" aria-hidden="true"><i></i><i></i><i></i></span>`;
 const AROUND = { fish: bits('bubbles'), bug: bits('glints'), treasure: bits('sparkle'), track: bits('hearts') };
-// A gown's skirt, from its waist to its hem (catalog.json "sway", shares of its painting's height):
-// the painting again over the still one, cut to that band and leant from the waist in the breeze
-// (worn.css .skirt). The still one shows all but the skirt, a hair over the waist so no seam opens.
+// The part of a find that sways in the breeze (catalog.json "sway": where it is held and where its
+// free edge is, as shares of its painting's height): a gown's skirt, held at the waist; the bouquet's
+// blooms, held at the ribbon. It is the painting again over the still one, cut to that band and leant
+// from where it is held (worn.css .sway). The still one shows all but the part, a hair past where it
+// is held so no seam opens there.
 const percent = v => `${Math.round(v * 1000) / 10}%`;
-function skirt(found, art) {
-  const [from, to] = found.sway || [];
-  if (!(to > from)) return artSvg(art);
-  const top = percent(from),
-    hem = percent(to),
-    waist = percent(from + 0.01);
-  const still = `clip-path:polygon(0 0,100% 0,100% ${waist},0 ${waist},0 ${hem},100% ${hem},100% 100%,0 100%)`;
-  return `${artSvg(art, `style="${still}"`)}<span class="skirt" style="clip-path:inset(${top} 0 ${percent(1 - to)} 0);transform-origin:50% ${top}">${artSvg(art)}</span>`;
+function swaying(found, art) {
+  const [held, free] = found.sway || [];
+  if (!(Math.abs(free - held) > 0)) return artSvg(art);
+  const top = Math.min(held, free),
+    bottom = Math.max(held, free),
+    above = percent(held < free ? top + 0.01 : top),
+    below = percent(held > free ? bottom - 0.01 : bottom);
+  const still = `clip-path:polygon(0 0,100% 0,100% ${above},0 ${above},0 ${below},100% ${below},100% 100%,0 100%)`;
+  return `${artSvg(art, `style="${still}"`)}<span class="sway" style="clip-path:inset(${percent(top)} 0 ${percent(1 - bottom)} 0);transform-origin:50% ${percent(held)}">${artSvg(art)}</span>`;
 }
 /** The find a kind out holds, as markup: its full painting in its slot, in proportion and centred,
  * and its book's bits. Nothing for a gift, or for an id its book does not have. */
@@ -106,7 +109,7 @@ export function heldLayers(kind, holds = []) {
         art = drawingOf(out, found);
       if (!art) return '';
       const [x, y, w, h] = out.slots[i];
-      const held = `<span class="held" data-held="${id}" data-book="${out.holds}" style="left:${share(x)};top:${share(y)};width:${share(w)};height:${share(h)}">${skirt(found, art)}</span>`;
+      const held = `<span class="held" data-held="${id}" data-book="${out.holds}" style="left:${share(x)};top:${share(y)};width:${share(w)};height:${share(h)}">${swaying(found, art)}</span>`;
       return held + (AROUND[out.holds] || '');
     })
     .join('');

@@ -101,19 +101,22 @@ function spotApart(x, water) {
 }
 // `friend` goes when it is free, else the nearest free one; the person's rod may also take a friend
 // viewing the blossom (trips.js forPerson). `solo` is a friend fishing on its own (soloFishing),
-// which calls the person when a fish bites: only the person reels it in.
+// which calls the person when a fish bites: only the person reels it in. True when a friend goes;
+// else the line that says why not (the lake has no room left, or no friend is free), or false
+// where the place has no fishing.
 function startFishing(x, friend, solo = false) {
-  if (!worldAllows(scene.world, 'fishing') || fishers.size >= MOST_FISHING) return false;
+  if (!worldAllows(scene.world, 'fishing')) return false;
+  if (fishers.size >= MOST_FISHING) return 'catch.full';
   const l = lakeNow(),
     spot = spotApart(x, l);
-  if (spot === null) return false;
+  if (spot === null) return 'catch.full';
   const shore = l.ridgeAt(spot);
   // A friend already at the lake stays with its own float.
   if (fishers.has(friend)) friend = null;
   const v = solo
     ? (friend && isFree(friend) ? friend : null) || nearestFree(spot, shore)
     : forPerson(spot, shore, friend);
-  if (!v) return false;
+  if (!v) return 'catch.busy';
   if (!solo) {
     remember('fished', '1');
     hint();
@@ -520,10 +523,12 @@ export function setupCatch({ wish = () => {} } = {}) {
       const water = lakeNow();
       const x = (water.ends[0] + water.ends[1]) / 2;
       const y = (water.shoreAt(x) + water.ridgeAt(x)) / 2;
-      if (water.onWater(x, y) && startFishing(x, views.get(selected))) return;
-      // No one else free, or no room left on the lake: back to the floats already out.
-      if (waiting) waiting.float.focus();
-      else if (!fishers.size) toast(t('catch.busy'));
+      if (!water.onWater(x, y)) return;
+      const sent = startFishing(x, views.get(selected));
+      if (sent === true) return;
+      // No room left on the lake, or no one else free: said so, and back to the floats already out.
+      if (sent) toast(t(sent));
+      waiting?.float.focus();
     });
   }
   // A creature in front of a friend, a plant or a gift is caught on the press, before what is under
@@ -573,7 +578,8 @@ export function setupCatch({ wish = () => {} } = {}) {
       const petal = scenery.catchPetal(x, y);
       if (petal) wish(petal);
       else if (onLake(x, y)) {
-        if (!startFishing(x)) toast(t('catch.busy'));
+        const sent = startFishing(x);
+        if (sent && sent !== true) toast(t(sent));
       } else walkHere(x, y);
     }
   });

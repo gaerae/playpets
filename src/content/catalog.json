@@ -3742,6 +3742,7 @@
       "id": "bridal_bouquet",
       "length": 14,
       "stands": 0.76,
+      "sway": [0.62, 0],
       "art": "discovery/bridal_bouquet.svg",
       "rarity": "common",
       "weight": 1,

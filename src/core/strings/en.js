@@ -730,6 +730,7 @@ export const strings = {
   'catch.bug_none': ['No bugs out right now.', 'Hmm, no bugs around.'],
   'catch.bug_away': ['Aw, it flew off!', 'So close… it got away.'],
   'catch.busy': 'Every friend is busy right now',
+  'catch.full': 'There is no more room to fish at the water',
   'hint.menu': 'Right-click a friend or a thing to open its menu',
   'hint.fish': 'Click the water and a friend goes fishing',
   'hint.dig': 'Open Play and press Dig to see what turns up',
