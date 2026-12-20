@@ -154,13 +154,16 @@ function clearOthers(v, among = views.values(), settled = false) {
   }
   // A panel open over it: out to the panel's left, beside its friend's head, or above the panel
   // where the yard's side leaves no room for that. With room for neither (a small window's sheet over
-  // the whole yard) it stays under the panel: raised, it would only show as a strip at the top.
+  // the whole yard) it stays under the panel: raised, it would only show as a strip at the top. A
+  // notice at the yard's foot spans the lane, so only above it does the bubble stay by its friend.
   const under = panelOver(mine.left, mine.right, mine.top - lift, mine.bottom - lift);
   if (under) {
     const slide = under.left - BUBBLE_GAP - mine.right,
       side = (globalThis.document && $('yard'))?.getBoundingClientRect?.().left || 0,
       above = mine.bottom - under.top + BUBBLE_GAP;
-    if (mine.left + slide >= side + BUBBLE_EDGE)
+    if (under.lane) {
+      if (mine.top - above >= top) lift = Math.max(lift, above);
+    } else if (mine.left + slide >= side + BUBBLE_EDGE)
       v.bubble.style?.setProperty('--bubble-shift', `${Math.round((v.bubbleShift || 0) + slide)}px`);
     else if (mine.top - above >= top) lift = Math.max(lift, above);
   }
@@ -184,16 +187,18 @@ export function restackBubbles() {
     stacked.push(v);
   }
 }
-// What can open over the yard and cover a bubble: the dock's panels, the Friends sheet and the
-// startup notices.
-const BUBBLE_COVERS = [...OVER_YARD, 'warnings'];
+// What can open over the yard and cover a bubble: the dock's panels, the Friends sheet, the startup
+// notices, and the notices along the yard's foot (index.html .yard-feedback).
+const LANE = ['game-banner', 'catch-card', 'toast'];
+const BUBBLE_COVERS = [...OVER_YARD, 'warnings', ...LANE];
 function panelOver(left, right, top, bottom) {
   if (!globalThis.document) return null;
   for (const id of BUBBLE_COVERS) {
     const panel = $(id);
     if (!panel || panel.hidden) continue;
     const r = panel.getBoundingClientRect?.();
-    if (r?.width && r.left < right && r.right > left && r.top < bottom && r.bottom > top) return r;
+    if (r?.width && r.left < right && r.right > left && r.top < bottom && r.bottom > top)
+      return { left: r.left, top: r.top, lane: LANE.includes(id) };
   }
   return null;
 }

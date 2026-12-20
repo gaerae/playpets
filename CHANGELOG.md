@@ -55,7 +55,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The message box shows the keyboard with the same ring as every field; its faint halo was hard to see.
 - In the shortest window the friends to pick on first start show whole, from the top of the yard.
 - In a low window the seed count sits on the seed picture, clear of its word.
-- A speech bubble moves out from under the Friends panel and the notices, also when they open after it.
+- A speech bubble moves out from under the Friends panel and the notices, also when they open after it. A season's card, a message with Undo or a game's line at the foot of the yard no longer covers a friend's words near it either: the bubble rises just above them, over its friend.
 - Japanese speech bubbles and place names break between words, not inside one.
 - The album's left page fits its last row of hints in a window about 850 high.
 - A friend's menu says **Settings** in English, as it does in the other languages, and its next closeness step reads "Next: At ease. Greets you when you come back".
