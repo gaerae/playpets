@@ -158,6 +158,7 @@ The reader accepts these optional PlayPets fields; an ordinary import does not n
 | `canvas` | Integers up to 384×416; missing means 192×208 |
 | `anchor` | The feet, inside the canvas |
 | `offset` | Where the canvas sits against the 192×208 cell; missing means [0, 0]; kept as written |
+| `scale` | 0.5 to 1.5; missing means 1. A pose drawn larger than the sheet gives the share that brings it back to the sheet's size, so the pet does not grow or shrink as the pose starts or ends |
 | `frames` | 1 to 64; `rect` is four integers, the canvas's size, inside the image; `duration` 1 to 10000 ms |
 | `tip` | Every `cast`, `wait` and `reel` frame: the rod tip, inside the canvas |
 | `ground` | `dig` and `plant` only: where the tool meets the ground, inside the canvas |

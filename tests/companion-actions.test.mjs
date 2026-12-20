@@ -344,3 +344,19 @@ test('a held action stays on its longest frame until the time asked, and only ev
   assert.equal(clip.frames[1].duration, 450, "the pet's own clip is left as it was");
   assert.equal(beginCompanionAction(view(), 'dig', 0, { hold: 100 }).duration, 750, 'never shorter than drawn');
 });
+
+// The built-in friends' fishing poses are painted a little larger than their sheets: each outfit
+// says by how much (its `scale`), one share for the whole cast, wait and reel, so a friend keeps its
+// size as it starts fishing and as it reels in (docs/standards/pet-files.md).
+test('each built-in outfit draws its fishing poses at one scale that brings them to the sheet', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const id of ['daisy', 'clover', 'pip', 'miso']) {
+    const poses = JSON.parse(await readFile(new URL(`../assets/pets/${id}/actions.json`, import.meta.url), 'utf8'));
+    for (const [outfit, clips] of Object.entries(poses.outfits)) {
+      const scales = new Set(['cast', 'wait', 'reel'].map(name => clips[name]?.scale));
+      assert.equal(scales.size, 1, `${id} ${outfit}: one scale for the whole fishing trip`);
+      const [scale] = scales;
+      assert.ok(scale >= 0.85 && scale < 1, `${id} ${outfit}: ${scale}`);
+    }
+  }
+});

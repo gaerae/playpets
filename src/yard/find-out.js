@@ -81,6 +81,19 @@ const share = n => `${+(n * 100).toFixed(2)}%`;
 // find moves.
 const bits = name => `<span class="${name}" aria-hidden="true"><i></i><i></i><i></i></span>`;
 const AROUND = { fish: bits('bubbles'), bug: bits('glints'), treasure: bits('sparkle'), track: bits('hearts') };
+// A gown's skirt, from its waist to its hem (catalog.json "sway", shares of its painting's height):
+// the painting again over the still one, cut to that band and leant from the waist in the breeze
+// (worn.css .skirt). The still one shows all but the skirt, a hair over the waist so no seam opens.
+const percent = v => `${Math.round(v * 1000) / 10}%`;
+function skirt(found, art) {
+  const [from, to] = found.sway || [];
+  if (!(to > from)) return artSvg(art);
+  const top = percent(from),
+    hem = percent(to),
+    waist = percent(from + 0.01);
+  const still = `clip-path:polygon(0 0,100% 0,100% ${waist},0 ${waist},0 ${hem},100% ${hem},100% 100%,0 100%)`;
+  return `${artSvg(art, `style="${still}"`)}<span class="skirt" style="clip-path:inset(${top} 0 ${percent(1 - to)} 0);transform-origin:50% ${top}">${artSvg(art)}</span>`;
+}
 /** The find a kind out holds, as markup: its full painting in its slot, in proportion and centred,
  * and its book's bits. Nothing for a gift, or for an id its book does not have. */
 export function heldLayers(kind, holds = []) {
@@ -89,10 +102,11 @@ export function heldLayers(kind, holds = []) {
   return holds
     .slice(0, out.slots.length)
     .map((id, i) => {
-      const art = drawingOf(out, heldKind(out.holds, id));
+      const found = heldKind(out.holds, id),
+        art = drawingOf(out, found);
       if (!art) return '';
       const [x, y, w, h] = out.slots[i];
-      const held = `<span class="held" data-held="${id}" data-book="${out.holds}" style="left:${share(x)};top:${share(y)};width:${share(w)};height:${share(h)}">${artSvg(art)}</span>`;
+      const held = `<span class="held" data-held="${id}" data-book="${out.holds}" style="left:${share(x)};top:${share(y)};width:${share(w)};height:${share(h)}">${skirt(found, art)}</span>`;
       return held + (AROUND[out.holds] || '');
     })
     .join('');

@@ -34,6 +34,9 @@ const CLIPS: [&str; 12] = [
 const GAITS: [&str; 4] = ["walk-front", "walk-back", "run-right", "run-left"];
 const GAIT_CELLS: usize = 8;
 const STRIDE: (f64, f64) = (0.5, 1.2);
+/// How much larger or smaller than the pet's sheet a pose may be drawn: its `scale` brings it back
+/// to the sheet's size, so the pet does not grow or shrink as the pose starts or ends.
+const SCALE: (f64, f64) = (0.5, 1.5);
 /// A cast without a reel would leave the rod in the air, so these come and go together.
 const FISHING: [&str; 3] = ["cast", "wait", "reel"];
 
@@ -152,6 +155,13 @@ fn clip(name: &str, given: &Value, atlases: &mut Atlases) -> Option<Value> {
             json!([pair[0], pair[1]])
         }
     };
+    let scale = match given.get("scale") {
+        None => json!(1),
+        Some(value) => {
+            number(value).filter(|s| (SCALE.0..=SCALE.1).contains(s))?;
+            value.clone()
+        }
+    };
     let fishing = FISHING.contains(&name);
     let given_frames = given.get("frames")?.as_array()?;
     if given_frames.is_empty() || given_frames.len() > FRAMES {
@@ -186,7 +196,7 @@ fn clip(name: &str, given: &Value, atlases: &mut Atlases) -> Option<Value> {
     }
     let mut clip = json!({
         "image": image, "canvas": [canvas.0, canvas.1], "anchor": anchor, "offset": offset,
-        "scale": 1, "heldTool": matches!(name, "dig" | "plant") || fishing, "frames": frames,
+        "scale": scale, "heldTool": matches!(name, "dig" | "plant") || fishing, "frames": frames,
     });
     if let Some(ground) = given.get("ground").filter(|_| matches!(name, "dig" | "plant")) {
         clip["ground"] = point(Some(ground), canvas)?;
@@ -328,7 +338,7 @@ mod tests {
 
     #[test]
     fn each_rule_drops_its_clip() {
-        let broken: [(&str, serde_json::Value); 10] = [
+        let broken: [(&str, serde_json::Value); 12] = [
             (
                 "dig",
                 json!({"frames": [{"rect": [1100, 0, 192, 208], "duration": 200}]}),
@@ -347,6 +357,8 @@ mod tests {
             ("dig", json!({"frames": [{"rect": [0, 0, 192, 208], "duration": 0}]})),
             ("dig", json!({"tossAt": 100})),
             ("dig", json!({"anchor": [300, 199]})),
+            ("dig", json!({"scale": 3.0})),
+            ("dig", json!({"scale": 0})),
             (
                 "plant",
                 json!({"frames": [{"rect": [0, 0, 190, 208], "duration": 200}]}),
@@ -390,6 +402,25 @@ mod tests {
         assert_eq!(walk["stride"], json!(0.9));
         assert_eq!(walk["heldTool"], json!(false));
         assert_eq!(walk["loop"], json!(true));
+    }
+
+    // A pose drawn larger or smaller than the pet's sheet says so, and is drawn at the sheet's size.
+    #[test]
+    fn a_clip_keeps_the_scale_it_was_drawn_at() {
+        let mut base = outfit();
+        for name in ["cast", "wait", "reel"] {
+            base[name]["scale"] = json!(0.92);
+        }
+        let (root, path) = folder(&json!({"version": 1, "outfits": {"base": base}}));
+        let poses = read(&root, &path).expect("valid poses");
+        for name in ["cast", "wait", "reel"] {
+            assert_eq!(poses.value["outfits"]["base"][name]["scale"], json!(0.92), "{name}");
+        }
+        assert_eq!(
+            poses.value["outfits"]["base"]["dig"]["scale"],
+            json!(1),
+            "unsaid is the sheet's size"
+        );
     }
 
     #[test]

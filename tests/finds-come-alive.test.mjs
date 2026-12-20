@@ -288,3 +288,28 @@ test('the yard and the desktop draw what a find out holds with the one helper, o
     assert.doesNotMatch(source, /'held-layer'/, `${file} makes no layer of its own`);
   }
 });
+
+// A gown out of the album sways in the yard's breeze like the flowers: only its skirt, from the waist
+// down to its hem, so the bodice on the stand and the stand's foot stay still. The skirt is the same
+// painting drawn again over the still one, cut to that band (worn.css .skirt).
+test('a gown out of the album sways at its skirt, and nothing else sways', () => {
+  for (const id of DRESSES) {
+    const [from, to] = catalog.treasures.find(k => k.id === id).sway;
+    assert.ok(from >= 0.2 && from < to && to <= 0.95, `${id}: waist ${from} above hem ${to}`);
+    const layers = heldLayers('treasure_out', [id]);
+    assert.equal(layers.match(/<svg/g).length, 2, `${id}: the still painting and its skirt`);
+    const share = v => `${Math.round(v * 1000) / 10}%`;
+    assert.ok(
+      layers.includes(
+        `<span class="skirt" style="clip-path:inset(${share(from)} 0 ${share(1 - to)} 0);transform-origin:50% ${share(from)}">`,
+      ),
+      `${id}: its skirt, leant from the waist`,
+    );
+    assert.ok(layers.includes(`,0 ${share(to)},100% ${share(to)},`), `${id}: the still painting leaves the skirt out`);
+  }
+  for (const id of ['wedding_tuxedo', 'heart_locket', 'bridal_bouquet'])
+    assert.doesNotMatch(heldLayers('treasure_out', [id]), /skirt/, id);
+  const worn = readFileSync('src/styles/worn.css', 'utf8');
+  assert.match(worn, /\.decor \.held \.skirt \{[^}]*animation: skirt-sway/, 'it sways on its own, as the flowers do');
+  assert.match(worn, /prefers-reduced-motion: reduce\)[^@]*\.decor \.held \.skirt[^}]*animation: none/s);
+});

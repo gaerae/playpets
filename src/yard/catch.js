@@ -48,61 +48,96 @@ export function onLake(x, y) {
   return x > l.ends[0] + 6 && x < l.ends[1] - 6 && l.onWater(x, y + 2);
 }
 
-// Fishing: one friend at a time, at the place on the shore that was clicked. The walk there is the
-// friend's trip and the fishing its task (views.js), so whatever takes the friend ends the fishing.
-let fishing = null;
+// Fishing: up to MOST_FISHING friends at once, each at its own place on the shore, with its own
+// float, bite and reel. The walk there is the friend's trip and the fishing its task (views.js), so
+// whatever takes the friend ends its fishing, and only its own.
+const MOST_FISHING = 3;
+/** The friends fishing (or on their way to), each with its tackle. */
+const fishers = new Map();
 /** Whether a friend is fishing (or on its way to): nothing else should call it away then. */
-export const fishingNow = () => !!fishing;
-const atLake = { end: () => stopFishing() };
+export const fishingNow = () => fishers.size > 0;
+// Floats are kept at least this many friends' widths apart along the lake, so two lines never
+// cross and two friends never stand in each other.
+const APART = 1.25;
 function removeTackle(tackle) {
   tackle?.float?.remove();
   tackle?.line?.remove();
   tackle?.rod?.remove();
   tackle?.grip?.remove();
 }
-function stopFishing(retainArtwork = false) {
-  if (!fishing) return;
-  const tackle = fishing;
+function stopFishing(tackle, retainArtwork = false) {
+  if (!tackle || fishers.get(tackle.v) !== tackle) return;
   const { v, timer, poseTimer } = tackle;
-  fishing = null;
+  fishers.delete(v);
   clearTimeout(timer);
   clearTimeout(poseTimer);
   clearCompanionAction(v);
   if (!retainArtwork) removeTackle(tackle);
   if (v.trip?.arrive === fishArrived) release(v);
-  if (v.doing === atLake) {
+  if (v.doing === tackle.atLake) {
     v.doing = null;
     rest(v);
   }
   return tackle;
 }
+// The yard's biggest friend sets the gap, so a later, bigger friend still fits between two floats.
+const gap = () => Math.max(56, ...[...views.values()].map(v => sizeOf(v.pet))) * APART;
+/** Where along the lake a new friend fishes, near `x`: there when no other friend fishes within a
+ * gap of it, else the nearest place each way, a gap at a time, where the water shows and no one
+ * fishes. Measured by the places asked for (`spot`), not the floats, which a cast throws a little
+ * out from the friend's paws (castLandingX). Null when the lake has no room left. */
+function spotApart(x, water) {
+  const taken = [...fishers.values()].map(f => f.spot),
+    step = gap(),
+    [left, right] = water.ends;
+  const open = spot =>
+    spot > left + 6 &&
+    spot < right - 6 &&
+    water.onWater(spot, floatY(water, spot)) &&
+    taken.every(at => Math.abs(at - spot) >= step);
+  for (let k = 0; k * step <= right - left; k++)
+    for (const spot of k ? [x - k * step, x + k * step] : [x]) if (open(spot)) return spot;
+  return null;
+}
 // `friend` goes when it is free, else the nearest free one; the person's rod may also take a friend
 // viewing the blossom (trips.js forPerson). `solo` is a friend fishing on its own (soloFishing),
 // which calls the person when a fish bites: only the person reels it in.
 function startFishing(x, friend, solo = false) {
-  if (!worldAllows(scene.world, 'fishing')) return;
-  if (fishing) return;
+  if (!worldAllows(scene.world, 'fishing') || fishers.size >= MOST_FISHING) return false;
   const l = lakeNow(),
-    shore = l.ridgeAt(x),
-    v = solo ? (friend && isFree(friend) ? friend : null) || nearestFree(x, shore) : forPerson(x, shore, friend);
-  if (!v) return toast(t('catch.busy'));
+    spot = spotApart(x, l);
+  if (spot === null) return false;
+  const shore = l.ridgeAt(spot);
+  // A friend already at the lake stays with its own float.
+  if (fishers.has(friend)) friend = null;
+  const v = solo
+    ? (friend && isFree(friend) ? friend : null) || nearestFree(spot, shore)
+    : forPerson(spot, shore, friend);
+  if (!v) return false;
   if (!solo) {
     remember('fished', '1');
     hint();
   }
   for (const name of ['cast', 'wait', 'reel', 'discover']) prepareCompanionAction(v.asset, name);
-  sendTo(v, standAt(v, x), { arrive: fishArrived, cancel: stopFishing, own: solo });
+  // The place's own fishing spot (a dock) is the first friend's; the others stand on the shore.
+  const stance = ![...fishers.values()].some(f => f.stance);
   // `ends`: the lake's ends the spot was measured by (refitFishing).
-  fishing = { v, x, y: floatY(l, x), ends: l.ends, solo, world: scene.world };
+  const tackle = { v, spot, x: spot, y: floatY(l, spot), ends: l.ends, solo, world: scene.world, stance };
+  tackle.atLake = { end: () => stopFishing(tackle) };
+  fishers.set(v, tackle);
+  sendTo(v, standAt(v, spot, stance), { arrive: fishArrived, cancel: () => stopFishing(tackle), own: solo });
   // A wish for a fish shows its tag again while the rod is out (wish.js).
   wakeWish('fish');
+  return true;
 }
 // Where a friend stands to fish at `x` along the lake: an authored stance keeps it on a dock or bank;
 // otherwise it stands beside the visible shore.
-function standAt(v, x) {
+function standAt(v, x, authored = true) {
   const area = field();
   const stance =
-    $('yard').dataset.environment === 'illustrated' ? environmentFishingSpot(area.width, area.height, scene) : null;
+    authored && $('yard').dataset.environment === 'illustrated'
+      ? environmentFishingSpot(area.width, area.height, scene)
+      : null;
   return footTarget(v, stance?.x ?? x - sizeOf(v.pet) * 0.55, stance?.y ?? lakeNow().ridgeAt(x) + 6);
 }
 // Where the float rests for a cast landing at `x`: a little out from the shore.
@@ -119,13 +154,13 @@ function fishingAction(v, name) {
   return null;
 }
 function fishArrived(v) {
-  if (fishing?.v !== v || game) return stopFishing();
-  setDoing(v, atLake);
+  const fishing = fishers.get(v);
+  if (!fishing || game) return stopFishing(fishing);
+  setDoing(v, fishing.atLake);
   const castAction = fishingAction(v, 'cast');
   if (castAction) {
-    const current = fishing;
     fishing.poseTimer = setTimeout(() => {
-      if (fishing === current) fishingAction(v, 'wait');
+      if (fishers.get(v) === fishing) fishingAction(v, 'wait');
     }, castAction.duration);
   } else fishingAction(v, 'wait');
   bubble(v, pick(list('catch.casting')), 2600);
@@ -143,7 +178,7 @@ function fishArrived(v) {
   float.style.top = `${fishing.y}px`;
   float.addEventListener('click', e => {
     e.stopPropagation();
-    reel();
+    reel(fishing);
   });
   rod.setAttribute('class', 'fishing-rod');
   rod.setAttribute('aria-hidden', 'true');
@@ -160,10 +195,11 @@ function fishArrived(v) {
   layer.append(rod, line, grip, float);
   Object.assign(fishing, { float, line, rod, grip });
   syncFishingArtwork(performance.now());
-  fishing.timer = setTimeout(nibble, (castAction?.duration ?? 0) + between(Math.random, BITE_AFTER));
+  fishing.timer = setTimeout(() => nibble(fishing), (castAction?.duration ?? 0) + between(Math.random, BITE_AFTER));
 }
-function nibble() {
-  if (!fishing || fishing.v.drag || game) return stopFishing();
+function nibble(fishing) {
+  if (fishers.get(fishing.v) !== fishing) return;
+  if (fishing.v.drag || game) return stopFishing(fishing);
   fishing.biting = true;
   fishing.float.classList.add('bite');
   cue('plip');
@@ -173,23 +209,23 @@ function nibble() {
   if (fishing.solo) bubble(fishing.v, pick(list('catch.solo_bite')), SOLO_BITE_WINDOW);
   fishing.timer = setTimeout(
     () => {
-      if (!fishing) return;
+      if (fishers.get(fishing.v) !== fishing) return;
       bubble(fishing.v, pick(list('catch.missed')), 2600);
-      stopFishing();
+      stopFishing(fishing);
     },
     fishing.solo ? SOLO_BITE_WINDOW : BITE_WINDOW,
   );
 }
 const reelingFriends = new Set();
 const reelingArtwork = new Map();
-const land = guard(async () => {
-  if (!fishing?.biting) return;
+const land = guard(async fishing => {
+  if (fishers.get(fishing.v) !== fishing || !fishing.biting) return;
   const world = scene.world,
     { v } = fishing,
     { fish, size } = bite(scene.season, scene.period, scene.weather, Math.random, scene.event);
   // The biggest of its kind before this one, read before the catch is kept: a bigger one is a record.
   const best = data.album?.fish?.[fish.id]?.best || 0;
-  const tackle = stopFishing(true);
+  const tackle = stopFishing(fishing, true);
   let reelTimer;
   let finishReel = () => {};
   const reeling = {
@@ -245,9 +281,9 @@ const land = guard(async () => {
 });
 // Too soon, the float only bobs (play.css .early); its label says to wait for the dip.
 const EARLY_MS = 300;
-function reel() {
-  if (!fishing) return;
-  if (fishing.biting) return land();
+function reel(fishing) {
+  if (fishers.get(fishing.v) !== fishing) return;
+  if (fishing.biting) return land(fishing);
   replay(fishing.float, 'early', EARLY_MS);
 }
 
@@ -286,9 +322,9 @@ function paintFishingArtwork(tackle, now) {
 }
 /** Reuses the yard tick: stationary frames keep both SVG paths and the decoded atlas untouched. */
 export function syncFishingArtwork(now) {
-  if (fishing) {
+  for (const fishing of fishers.values()) {
     const v = fishing.v;
-    if (v.drag || game || views.get(v.pet.id) !== v || fishing.world !== scene.world) stopFishing();
+    if (v.drag || game || views.get(v.pet.id) !== v || fishing.world !== scene.world) stopFishing(fishing);
     else paintFishingArtwork(fishing, now);
   }
   for (const [v, tackle] of reelingArtwork) {
@@ -304,7 +340,7 @@ const solo = cadence(() => between(Math.random, SOLO_EVERY));
 /** Called by the frame loop while the yard is seen. */
 export function soloFishing(now) {
   syncFishingArtwork(now);
-  if (!worldAllows(scene.world, 'fishing') || !solo.due(now) || fishing || game || aiming) return;
+  if (!worldAllows(scene.world, 'fishing') || !solo.due(now) || fishers.size || game || aiming) return;
   const keen = [...views.values()].filter(v => isFree(v) && levelOf(v.pet.id) >= 3);
   if (!keen.length) return;
   const l = lakeNow();
@@ -477,18 +513,17 @@ export function setupCatch({ wish = () => {} } = {}) {
     $('world')?.addEventListener('change', syncFishingAction);
     tool.addEventListener('click', () => {
       if (aiming || game || !worldAllows(scene.world, 'fishing')) return;
-      if (fishing) {
-        fishing.float?.focus();
-        return;
-      }
+      const out = [...fishers.values()].filter(f => f.float),
+        // A dipping float first, so the keyboard reaches the bite in time.
+        waiting = out.find(f => f.biting) ?? out[0];
+      if (out.some(f => f.biting)) return waiting.float.focus();
       const water = lakeNow();
       const x = (water.ends[0] + water.ends[1]) / 2;
       const y = (water.shoreAt(x) + water.ridgeAt(x)) / 2;
-      if (water.onWater(x, y)) {
-        remember('fished', '1');
-        hint();
-        startFishing(x, views.get(selected));
-      }
+      if (water.onWater(x, y) && startFishing(x, views.get(selected))) return;
+      // No one else free, or no room left on the lake: back to the floats already out.
+      if (waiting) waiting.float.focus();
+      else if (!fishers.size) toast(t('catch.busy'));
     });
   }
   // A creature in front of a friend, a plant or a gift is caught on the press, before what is under
@@ -537,8 +572,9 @@ export function setupCatch({ wish = () => {} } = {}) {
     else {
       const petal = scenery.catchPetal(x, y);
       if (petal) wish(petal);
-      else if (onLake(x, y)) startFishing(x);
-      else walkHere(x, y);
+      else if (onLake(x, y)) {
+        if (!startFishing(x)) toast(t('catch.busy'));
+      } else walkHere(x, y);
     }
   });
   // Something to catch under the pointer shows as a hand.
@@ -553,7 +589,7 @@ export function setupCatch({ wish = () => {} } = {}) {
 }
 /** Another place, land or season ends a fishing trip: the lake it was at is gone. */
 export function endFishing() {
-  stopFishing();
+  for (const fishing of fishers.values()) stopFishing(fishing);
   for (const v of reelingFriends) release(v);
   for (const net of nets) net.remove();
   $('yard').classList.remove('can-catch');
@@ -566,29 +602,34 @@ export function endFishing() {
 export function refitFishing() {
   for (const v of reelingFriends) release(v);
   $('yard').classList.remove('can-catch');
-  if (!fishing) return;
-  // The same share of the way along the lake: the picture, and its lake, is framed rather than
-  // squeezed (environment.js environmentFrame), so a share of the yard's width is another spot.
-  const water = lakeNow(),
-    [from, to] = fishing.ends,
-    [left, right] = water.ends,
-    middle = (left + right) / 2,
-    along = left + ((fishing.x - from) / (to - from || 1)) * (right - left);
-  const x = [along, middle].find(spot => water.onWater(spot, floatY(water, spot)));
-  if (x === undefined) return stopFishing();
-  const v = fishing.v;
-  fishing.ends = water.ends;
-  if (!fishing.float) {
-    fishing.x = x;
-    fishing.y = floatY(water, x);
-    if (v.trip?.arrive === fishArrived) v.target = standAt(v, x);
-    return;
+  const water = lakeNow();
+  for (const fishing of fishers.values()) {
+    // The same share of the way along the lake: the picture, and its lake, is framed rather than
+    // squeezed (environment.js environmentFrame), so a share of the yard's width is another spot.
+    const [from, to] = fishing.ends,
+      [left, right] = water.ends,
+      middle = (left + right) / 2,
+      along = left + ((fishing.x - from) / (to - from || 1)) * (right - left);
+    const x = [along, middle].find(spot => water.onWater(spot, floatY(water, spot)));
+    if (x === undefined) {
+      stopFishing(fishing);
+      continue;
+    }
+    const v = fishing.v;
+    fishing.ends = water.ends;
+    fishing.spot = x;
+    if (!fishing.float) {
+      fishing.x = x;
+      fishing.y = floatY(water, x);
+      if (v.trip?.arrive === fishArrived) v.target = standAt(v, x, fishing.stance);
+      continue;
+    }
+    Object.assign(v, standAt(v, x, fishing.stance));
+    place(v);
+    fishing.x = castLandingX(gripX(v), x, sizeOf(v.pet), water.ends);
+    fishing.y = floatY(water, fishing.x);
+    fishing.float.style.left = `${fishing.x}px`;
+    fishing.float.style.top = `${fishing.y}px`;
   }
-  Object.assign(v, standAt(v, x));
-  place(v);
-  fishing.x = castLandingX(gripX(v), x, sizeOf(v.pet), water.ends);
-  fishing.y = floatY(water, fishing.x);
-  fishing.float.style.left = `${fishing.x}px`;
-  fishing.float.style.top = `${fishing.y}px`;
   syncFishingArtwork(performance.now());
 }

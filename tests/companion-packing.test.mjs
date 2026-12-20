@@ -289,7 +289,9 @@ test("each friend's poses stay inside canonical transparent atlases", async () =
           clip.anchor[0] >= 0 && clip.anchor[0] <= canvas[0] && clip.anchor[1] >= 0 && clip.anchor[1] <= canvas[1],
           label,
         );
-        assert.equal(clip.scale, undefined, `${label}: one scale, the cell's`);
+        // Only fishing is painted larger than the sheet, and says by how much (companion-actions.test.mjs).
+        if (!['cast', 'wait', 'reel'].includes(name))
+          assert.equal(clip.scale, undefined, `${label}: one scale, the cell's`);
         assert.ok(Array.isArray(clip.frames) && clip.frames.length > 0 && clip.frames.length <= 64, label);
         const bytes = await readFile(png);
         const size = pngSize(bytes);
