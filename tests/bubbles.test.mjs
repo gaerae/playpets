@@ -246,6 +246,48 @@ test('a bubble the Friends sheet or the notices would cover moves out beside the
   assert.match(source, /onPanelToggle\(BUBBLE_COVERS, restackBubbles\)/);
 });
 
+// The notices at the yard's foot (a season's card, a toast, a game's banner) went over a friend's
+// bubble near them: with a toast under it, a card rose into the words. A bubble rises above them,
+// shown before or after; slid along the lane it would leave its friend behind.
+test("a bubble the yard's notices would cover rises above them, shown before or after", async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { document } = installDom(t, { anyId: true });
+  for (const id of [
+    'scene-menu',
+    'yard-controls-panel',
+    'play-panel',
+    'side-panel',
+    'warnings',
+    'game-banner',
+    'toast',
+  ])
+    document.getElementById(id).hidden = true;
+  const card = document.getElementById('catch-card');
+  card.hidden = false;
+  card.getBoundingClientRect = () => ({ left: 300, right: 620, top: 520, bottom: 600, width: 320, height: 80 });
+  const pip = friend('Pip', { left: 520, right: 680, top: 540, bottom: 580 });
+  views.clear();
+  views.set('pip', pip);
+  setData({ pets: [pip.pet], assets: [] });
+  t.after(() => views.clear());
+  bubble(pip, 'Warm cocoa would be perfect.');
+  assert.equal(pip.bubble.style['--bubble-shift'], undefined, 'kept over its friend');
+  assert.equal(pip.bubble.style['--bubble-lift'], '64px', 'its bottom 4px above the card');
+  card.hidden = true;
+  restackBubbles();
+  assert.equal(pip.bubble.style['--bubble-lift'], undefined, 'down again once the card goes');
+  // A toast shown after the bubble lifts it too.
+  const toast = document.getElementById('toast');
+  toast.getBoundingClientRect = () => ({ left: 400, right: 700, top: 560, bottom: 600, width: 300, height: 40 });
+  toast.hidden = false;
+  restackBubbles();
+  assert.equal(pip.bubble.style['--bubble-lift'], '24px');
+  const source = await readFile(new URL('../src/yard/views.js', import.meta.url), 'utf8');
+  // Each of them restacks on its toggle, as a panel does.
+  assert.match(source, /const LANE = \['game-banner', 'catch-card', 'toast'\]/);
+  assert.match(source, /BUBBLE_COVERS = \[[^\]]*\.\.\.LANE\]/);
+});
+
 // A small window's Friends sheet covers nearly the whole yard: with no room beside it or above it, a
 // bubble rose to the window's top and showed there as a strip cut by the sheet. It stays put instead,
 // under the sheet, as when it was covered before.
