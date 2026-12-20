@@ -200,6 +200,25 @@
   --sheet-width: 440px;
   --settings-width: 720px;
   --settings-height: 560px;
+  /* What stands over what in the window, bottom to top: the dim behind Settings, a sheet beside the
+     yard, the strip that drags the window, the yard's messages, the scene menu and dock panels, the
+     dock, what opens over the dock, a menu, and the corner that resizes the window. */
+  --z-scrim: 19;
+  --z-sheet: 20;
+  --z-drag: 21;
+  --z-messages: 25;
+  --z-dock-panel: 30;
+  --z-dock: 31;
+  --z-over-dock: 32;
+  --z-menu: 40;
+  --z-resize: 1000;
+  /* What stands over what inside the yard, which stacks on its own (yard.css isolates it): a press's
+     hearts and the closeness bar over the friends' layers, the snowman's dress tray and the labels
+     over it, and the fishing float over every depth a friend or gift takes (1 to 101, field.js). */
+  --z-yard-effect: 10;
+  --z-yard-tray: 31;
+  --z-yard-tray-labels: 32;
+  --z-yard-float: 120;
   font-family:
     system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR",
     sans-serif;
@@ -588,57 +607,6 @@ button:active:not(:disabled) {
     opacity: 1;
   }
 }
-/* One of a few choices as a card: a label around its radio, outlined and tinted when chosen. The
-   kinds (.ai-type in settings.css, .relation-card in dialog.css, .appearance-card in friend.css)
-   set only their size, spacing and hover. */
-.choice-card {
-  position: relative;
-  display: grid;
-  margin: 0;
-  border: 1px solid var(--field-line);
-  border-radius: var(--radius-card);
-  /* the fields' surface, so on the paper a card is the same cream as the box beside it */
-  background: var(--field-surface);
-  cursor: pointer;
-  transition: var(--control-transition);
-}
-/* Every kind answers the pointer alike: its edge darkens. */
-.choice-card:hover {
-  border-color: var(--line-strong);
-}
-.choice-card:has(input:checked) {
-  background: var(--control-selected);
-  box-shadow: var(--chosen-ring);
-}
-.choice-card:has(input:focus-visible) {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
-}
-/* The radio stays for the keyboard and screen readers; the card shows the choice. */
-.choice-card input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-  width: 1px;
-  min-height: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-}
-/* A Japanese title (the AI kinds) breaks between phrases, and a word wider than the card still may. */
-:lang(ja) .choice-card strong {
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.choice-card small {
-  margin: 0;
-  line-height: 1.5;
-  color: var(--muted);
-}
-/* On the chosen card's tint the muted line falls under 4.5:1; it takes the ink. */
-.choice-card:has(input:checked) small {
-  color: var(--ink);
-}
 /* Good news, one green stamp: Recommended, Connected, Found, a friend's status (the accent's red
    read as a warning beside a name). */
 .badge,
@@ -913,9 +881,11 @@ select {
   }
 }
 
-/* Pointer activation needs no keyboard ring; Tab restores the normal focus treatment. */
+/* Pointer activation needs no keyboard ring; Tab restores the normal focus treatment. Important, so
+   it outranks every component's ring in the later layers (layers.css). */
 html.pointer-input :is(button, a, input, textarea, select, summary):focus {
-  outline: none;
+  /* biome-ignore lint/complexity/noImportantStyles: a click's focus shows no ring, whatever a component's ring says. */
+  outline: none !important;
 }
 
 /* Mouse controls stay compact; a touch device keeps a larger target. */

@@ -41,7 +41,8 @@ for (const [mode, block] of [
 test('fields, choice cards and the chat box draw their edge with the field line', async () => {
   const flat = css.replace(/\s+/g, ' ');
   assert.match(flat, /input, select, textarea \{ border: 1px solid var\(--field-line\)/);
-  assert.match(flat, /\.choice-card \{[^}]*border: 1px solid var\(--field-line\)/);
+  const panel = (await readFile(new URL('../src/styles/panel.css', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
+  assert.match(panel, /\.choice-card \{[^}]*border: 1px solid var\(--field-line\)/);
   assert.match(flat, /--field-line: var\(--garden-field-line\)/, 'a sheet or dialog takes the wooden edge');
   const chat = (await readFile(new URL('../src/styles/chat.css', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
   assert.match(chat, /\.composer \{[^}]*border: 1px solid var\(--field-line\)/);
@@ -192,7 +193,7 @@ test('every chosen thing wears the one chosen ring', async () => {
     ['shell.css', '.tree-menu [role="menuitemradio"][aria-checked="true"]'],
     ['chat.css', '.companion-chips > .detect-chip[aria-pressed="true"]'],
     ['caption.css', '.atmosphere-segments input:checked + span'],
-    ['base.css', '.choice-card:has(input:checked)'],
+    ['panel.css', '.choice-card:has(input:checked)'],
     ['invite.css', '.kind-filter .chip[aria-pressed="true"]'],
     ['dialog.css', '.decorating-kind[aria-pressed="true"]'],
   ];
@@ -240,13 +241,13 @@ test('every filter chip is chosen alike', async () => {
   assert.doesNotMatch(await flat('dialog.css'), /#d9b25e/);
 });
 
-// A choice card is one card (base.css .choice-card): its kinds (an AI, a relationship, a look) set
+// A choice card is one card (panel.css .choice-card): its kinds (an AI, a relationship, a look) set
 // only their size and spacing. The AI kind had a thicker edge and a green hover, the relationship
 // kind a hover of its own in light and another in dark, and the look kind its own corner.
 test('a choice card kind keeps only its size and spacing', async () => {
-  const base = await flat('base');
-  assert.match(base, /\.choice-card \{[^}]*border-radius: var\(--radius-card\);/);
-  assert.match(base, /\.choice-card:hover \{ border-color: var\(--line-strong\); \}/);
+  const panel = await flat('panel');
+  assert.match(panel, /\.choice-card \{[^}]*border-radius: var\(--radius-card\);/);
+  assert.match(panel, /\.choice-card:hover \{ border-color: var\(--line-strong\); \}/);
   const kinds = { settings: '.ai-type', dialog: '.relation-card', friend: '.appearance-picker .appearance-card' };
   for (const [file, kind] of Object.entries(kinds)) {
     const text = await flat(file);

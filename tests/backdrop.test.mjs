@@ -7,6 +7,7 @@ import { paintLand } from '../src/yard/backdrop.js';
 import { color, mix } from '../src/yard/brush.js';
 import { paintSky } from '../src/yard/clouds.js';
 import { lightFor, readPalette } from '../src/yard/palette.js';
+import { yardStylesheets } from './support/stylesheets.mjs';
 
 test('colours are read as the stylesheet writes them, with their opacity', () => {
   assert.deepEqual(color('#fff'), [255, 255, 255, 1]);
@@ -129,12 +130,12 @@ test('every colour the painter reads is set in the stylesheet, and every scenery
     art = (await readdir('src/art', { recursive: true })).filter(f => f.endsWith('.svg')).map(f => `src/art/${f}`),
     // The yard's own stylesheets: the ones the page loads after scenery.css (which sets the
     // colours) and before panel.css. A variable read anywhere else never reaches the yard.
-    links = [...(await readFile('src/index.html', 'utf8')).matchAll(/href="styles\/([\w-]+\.css)"/g)].map(m => m[1]),
+    links = (await yardStylesheets()).map(({ file }) => file),
     styles = links.slice(links.indexOf('scenery.css') + 1, links.indexOf('panel.css')).map(f => `src/styles/${f}`),
     others = (
       await Promise.all(['src/index.html', ...styles, 'src/yard/scene.js', ...art].map(f => readFile(f, 'utf8')))
     ).join('\n');
-  assert.ok(styles.includes('src/styles/garden.css'), 'the yard’s stylesheets are found in index.html');
+  assert.ok(styles.includes('src/styles/garden.css'), 'the yard’s stylesheets are found in the layers file');
   const names = Object.keys(readPalette(() => ''));
   // Read by the painter: pal['name'] or pal.name (crown and maple fall back to leaf, cap to none).
   for (const name of names) {

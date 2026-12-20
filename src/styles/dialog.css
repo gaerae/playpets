@@ -41,9 +41,12 @@ dialog::backdrop {
   overflow-wrap: anywhere;
 }
 :where(dialog, .ai-editor) label {
+  margin: 12px 0 5px;
+}
+/* A switch that is a label keeps its own row and size (shell.css .wander-toggle). */
+:where(dialog, .ai-editor) label:where(:not(.wander-toggle)) {
   display: block;
   font-size: var(--font-sm);
-  margin: 12px 0 5px;
 }
 :where(dialog, .ai-editor) input,
 :where(dialog, .ai-editor) select {
@@ -266,7 +269,7 @@ body.compact .update-compact {
   position: fixed;
   top: 8px;
   right: 8px;
-  z-index: 32;
+  z-index: var(--z-over-dock);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -293,6 +296,15 @@ body.compact .update-compact {
   }
 }
 .update-compact[hidden] {
+  display: none;
+}
+/* A destination already owns the header; the quiet update chip returns with the scenery. */
+body.compact:has(
+    :is(#side-panel, #yard-controls-panel, #scene-menu, #play-panel, #discovery-target, #yard-context-menu):not(
+      [hidden]
+    )
+  )
+  .update-compact {
   display: none;
 }
 .update-compact svg {

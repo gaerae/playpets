@@ -7,9 +7,12 @@
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
-  background: transparent;
   font-size: var(--font-md);
   align-items: center;
+}
+/* Bare at rest; under the pointer it takes a switch row's hover (shell.css .wander-toggle:hover). */
+.auto-chatter:where(:not(:hover)) {
+  background: transparent;
 }
 /* The native checkbox stays focusable without inheriting a full-width field's invisible box. */
 .auto-chatter input[type="checkbox"] {
@@ -242,7 +245,6 @@
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 3px;
-  cursor: pointer;
 }
 .text-link:hover {
   color: var(--ink);
@@ -265,7 +267,6 @@
   font: inherit;
   font-size: var(--font-md);
   text-align: left;
-  cursor: pointer;
 }
 .link-button:hover {
   background: var(--control-hover);
@@ -371,7 +372,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 19;
+  z-index: var(--z-scrim);
   border-radius: 0;
   background: var(--settings-scrim);
 }
@@ -381,7 +382,7 @@
   top: 50%;
   bottom: auto;
   left: 50%;
-  z-index: 20;
+  z-index: var(--z-sheet);
   width: min(var(--settings-width), calc(100% - 48px));
   height: min(var(--settings-height), calc(100% - 96px));
   max-height: calc(100% - 96px);

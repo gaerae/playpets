@@ -1,0 +1,25 @@
+/* The yard page's stylesheets in cascade layers, in the order they load. Between layers what a rule is
+   decides which wins (a panel's rule over the yard's, the small window's over the yard's), not a
+   selector's weight; inside a layer, weight and then order decide as usual. A new file goes in the
+   layer of its area (docs/standards/page-modules.md). */
+@layer base, frame, yard, compact, panels;
+
+@import url("base.css") layer(base);
+@import url("shell.css") layer(frame);
+@import url("scenery.css") layer(yard);
+@import url("yard.css") layer(yard);
+@import url("friends.css") layer(yard);
+@import url("garden.css") layer(yard);
+@import url("answer.css") layer(yard);
+@import url("worn.css") layer(yard);
+@import url("caption.css") layer(yard);
+@import url("tools.css") layer(yard);
+@import url("welcome.css") layer(yard);
+@import url("play.css") layer(yard);
+@import url("compact.css") layer(compact);
+@import url("panel.css") layer(panels);
+@import url("invite.css") layer(panels);
+@import url("friend.css") layer(panels);
+@import url("chat.css") layer(panels);
+@import url("settings.css") layer(panels);
+@import url("dialog.css") layer(panels);

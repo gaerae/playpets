@@ -38,7 +38,7 @@
 - A module that measures the yard and writes a position on the screen is listed in `tests/reframe.test.mjs` with how it follows; a new one fails that test until it is.
 
 ### Styles
-- Style files load in this order, and new rules go in the file for their area:
+- `index.html` links one stylesheet, `layers.css`, which imports the others in this order, and new rules go in the file for their area:
   1. `base.css`
   2. `shell.css`
   3. `scenery.css`: what stands behind the friends: the sky's and land's colours (read by the painter in `src/yard/easel.js`), the sun and moon, clouds, weather
@@ -63,8 +63,22 @@
 - A small window's variant of a rule (`body.compact`) goes beside it, at the end of the same file.
 - `compact.css` holds the small-window variants of the yard, the dock and its menus.
 - Responsive changes to the panel go at the end of the panel file that owns the element, after that file's own rules, not in `compact.css`.
-- This order decides which media rules apply last and which of two equally specific rules wins.
+- `layers.css` puts each file in a cascade layer: `base` (`base.css`), `frame` (`shell.css`), `yard` (`scenery.css` to `play.css`), `compact` (`compact.css`) and `panels` (`panel.css` to `dialog.css`).
+  - Between layers the later layer wins, whatever a selector's weight: a panel's rule beats the yard's, a small window's beats the yard's.
+  - Inside a layer, the order above decides which media rules apply last and which of two equally specific rules wins.
+  - A new file is imported in `layers.css` into its area's layer; `tests/ui-style.test.mjs` lists the files of each layer.
+  - A later layer's rule also wins where it is less specific, so a component leaves alone what `base.css` sets for a state: a resting value it changes is written `:where(:not(:hover))` or `:where(:not(:focus))` (`chat.css` `.composer-select`), not for every state.
+  - A button's cursor comes from `base.css` (`button`, and the default for `button:disabled`); a component on a button sets none, or its disabled buttons would point.
+  - The desktop page (`overlay.html`) links `overlay.css`, `worn.css` and `answer.css` itself, without layers and without `base.css`.
 - Style select boxes completely instead of relying on the engine's default look. One stylesheet has to look the same in WebKit (macOS, Linux) and WebView2 (Windows).
+
+### Stacking
+- What stands over what takes a named step from `base.css`, never a new number:
+  - `--z-*` for the window, bottom to top: the dim behind Settings, a sheet, the drag strip, the yard's messages, the dock panels, the dock, what opens over the dock, a menu, the resize corner.
+  - `--z-yard-*` inside the yard, which stacks on its own (`isolation: isolate` in `yard.css`).
+- Friends, plants and gifts in the yard take depths 1 to 101 from `depthAt` (`yard/field.js`), set by script; `--z-yard-float` stands over all of them.
+- A bare number from −4 to 6 only orders the parts inside one thing (the sky's layers, a dialog's pieces).
+- The desktop page's stylesheets use bare numbers, since it does not load `base.css`.
 
 ### Sizes, surfaces and window tiers
 - The interface takes its colours from tokens in `base.css`, each with a light and a dark value.
@@ -226,6 +240,8 @@ Breaking a rule without recording an exception is a violation, not an exception.
   - a token with only a dark value read by a rule that is not dark
   - a font size off the type scale, and a media query on the window's size off the tiers
   - a colour written into a rule instead of a token, outside the drawn things
+  - a stylesheet the yard page loads outside its layer, or out of order
+  - a z-index that is neither a step of the stacking scales nor a small order inside one thing
 - `tests/reframe.test.mjs` catches:
   - a module that measures the yard and writes a position on the screen without saying how it follows a new frame
   - a new size, land or place that does not run the whole `refit()`, or a `refit()` missing what a module says it calls
@@ -266,6 +282,7 @@ All of these run with `pnpm test` and `pnpm run lint`, and CI runs the same comm
 - 2026-11-11 A type scale, one width and shadow per kind of surface, named window-size tiers and colours from light and dark tokens, each checked by `ui-style.test.mjs`; contrast pairs checked by `contrast.test.mjs`
 - 2026-12-04 Yard pixels follow a new frame through one `refit()`, checked by `reframe.test.mjs`
 - 2026-12-19 Borders come in five kinds and every Close is one component, both checked by `ui-style.test.mjs`; one chosen look, one menu row, one stamp, one choice card, one pace; shared helpers for a press outside, the menu key, buttons, icons and pressed groups (`consistency.test.mjs`)
+- 2026-12-21 The yard page's stylesheets load in cascade layers from `layers.css`, and stacking takes named steps from `base.css`, both checked by `ui-style.test.mjs`
 
 ## Quiet yard controls
 
