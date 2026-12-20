@@ -22,6 +22,9 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - On an evening or a night with a campfire in the yard, friends sometimes come and sit by it for a while, and two by the fire say a word to each other.
 - The yard's wind of the day reaches the desktop: the petals, leaves or snow that fall after you pet a friend on the grass fall straight on a still day and blow aside on a windy one, a few more of them, and flowers and trees on the desktop sway with them for a moment.
 
+- Up to three friends fish at the lake together, each at its own place on the shore with its own float: press **Fish** again, or click more water, and the next friend goes. Each float bites, gets away or is reeled in on its own, and **Fish** goes to a float that is biting.
+- A wedding gown set out from the album sways gently at the skirt in the day's breeze, more on a breezy day and less on a still one, while its bodice and stand keep still. With reduced motion it stays still.
+
 ### Changed
 
 - Glittering snow under the moon shimmers slowly instead of brightening all at once every few seconds, and the end of a rainbow sparkles about every seven seconds instead of every two.
@@ -45,6 +48,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Fixed
 
+- A friend no longer turns smaller for a moment when it finishes reeling in a fish, or larger when it casts: its fishing poses are drawn at the size of the rest of its pictures.
 - A friend given an AI while its year-end letter waits, as when Codex is connected from the first steps, has its message box back for chatting; Write back still turns it to the letter's answer.
 - Pressing Write back under a year-end letter, or Escape to stop, changes the line under the message box too: it no longer says an answer stays on this computer while you are chatting.
 - A notice that comes up while a friend's sheet, Play, Places or Controls is open shows in the yard beside it instead of over its words, such as the chat box. A small window does the same for Places and Controls when they leave room beside them.

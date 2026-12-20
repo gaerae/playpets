@@ -273,6 +273,52 @@
 .decor .held[data-book="fish"] svg {
   rotate: -6deg;
 }
+/* A gown's skirt sways in the day's breeze, as the flowers do (garden.css breeze-flower): the same
+   painting again over the still one, cut to its waist-to-hem band and leant from the waist (both
+   set on it by yard/find-out.js skirt), so the bodice on its stand and the stand's foot stay still. */
+.decor .held .skirt {
+  position: absolute;
+  inset: 0;
+  animation: skirt-sway 4.6s ease-in-out infinite alternate;
+}
+.decor.dragging .held .skirt {
+  animation-play-state: paused;
+}
+@keyframes skirt-sway {
+  from {
+    transform: skewX(-1.6deg);
+  }
+  to {
+    transform: skewX(1.4deg);
+  }
+}
+@keyframes skirt-sway-calm {
+  from {
+    transform: skewX(-0.9deg);
+  }
+  to {
+    transform: skewX(0.8deg);
+  }
+}
+@keyframes skirt-sway-breezy {
+  from {
+    transform: skewX(-2.6deg);
+  }
+  to {
+    transform: skewX(2.2deg);
+  }
+}
+.yard.wind-calm .decor .held .skirt {
+  animation-name: skirt-sway-calm;
+}
+.yard.wind-breezy .decor .held .skirt {
+  animation-name: skirt-sway-breezy;
+}
+@media (prefers-reduced-motion: reduce) {
+  .decor .held .skirt {
+    animation: none;
+  }
+}
 .decor .bubbles {
   position: absolute;
   left: 72%;

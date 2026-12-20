@@ -396,6 +396,7 @@
           0,
           -8
         ],
+        "scale": 0.97,
         "loop": false,
         "frames": [
           {
@@ -492,6 +493,7 @@
           0,
           -8
         ],
+        "scale": 0.97,
         "loop": true,
         "frames": [
           {
@@ -536,6 +538,7 @@
           0,
           -8
         ],
+        "scale": 0.97,
         "loop": false,
         "frames": [
           {
@@ -1302,6 +1305,7 @@
           -16,
           -40
         ],
+        "scale": 0.93,
         "loop": false,
         "frames": [
           {
@@ -1346,6 +1350,7 @@
           -16,
           -40
         ],
+        "scale": 0.93,
         "loop": true,
         "frames": [
           {
@@ -1390,6 +1395,7 @@
           -16,
           -40
         ],
+        "scale": 0.93,
         "loop": false,
         "frames": [
           {

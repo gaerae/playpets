@@ -171,6 +171,7 @@
           0,
           -8
         ],
+        "scale": 0.95,
         "loop": false,
         "frames": [
           {
@@ -215,6 +216,7 @@
           0,
           -8
         ],
+        "scale": 0.95,
         "loop": true,
         "frames": [
           {
@@ -259,6 +261,7 @@
           0,
           -8
         ],
+        "scale": 0.95,
         "loop": false,
         "frames": [
           {
@@ -999,6 +1002,7 @@
           0,
           -8
         ],
+        "scale": 0.95,
         "loop": false,
         "frames": [
           {
@@ -1043,6 +1047,7 @@
           0,
           -8
         ],
+        "scale": 0.95,
         "loop": true,
         "frames": [
           {
@@ -1087,6 +1092,7 @@
           0,
           -8
         ],
+        "scale": 0.95,
         "loop": false,
         "frames": [
           {
@@ -1827,6 +1833,7 @@
           0,
           -8
         ],
+        "scale": 0.95,
         "loop": false,
         "frames": [
           {
@@ -1871,6 +1878,7 @@
           0,
           -8
         ],
+        "scale": 0.95,
         "loop": true,
         "frames": [
           {
@@ -1915,6 +1923,7 @@
           0,
           -8
         ],
+        "scale": 0.95,
         "loop": false,
         "frames": [
           {

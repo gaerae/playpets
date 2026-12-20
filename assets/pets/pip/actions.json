@@ -110,6 +110,7 @@
         "canvas": [320, 256],
         "anchor": [128, 239],
         "offset": [-32, -40],
+        "scale": 0.92,
         "loop": false,
         "frames": [
           {
@@ -129,6 +130,7 @@
         "canvas": [320, 256],
         "anchor": [128, 239],
         "offset": [-32, -40],
+        "scale": 0.92,
         "loop": true,
         "frames": [
           {
@@ -148,6 +150,7 @@
         "canvas": [320, 256],
         "anchor": [128, 239],
         "offset": [-32, -40],
+        "scale": 0.92,
         "loop": false,
         "frames": [
           {
@@ -486,6 +489,7 @@
         "canvas": [232, 224],
         "anchor": [96, 207],
         "offset": [0, -8],
+        "scale": 0.93,
         "loop": false,
         "frames": [
           {
@@ -505,6 +509,7 @@
         "canvas": [232, 224],
         "anchor": [96, 207],
         "offset": [0, -8],
+        "scale": 0.93,
         "loop": true,
         "frames": [
           {
@@ -524,6 +529,7 @@
         "canvas": [232, 224],
         "anchor": [96, 207],
         "offset": [0, -8],
+        "scale": 0.93,
         "loop": false,
         "frames": [
           {
@@ -862,6 +868,7 @@
         "canvas": [272, 224],
         "anchor": [96, 207],
         "offset": [0, -8],
+        "scale": 0.93,
         "loop": false,
         "frames": [
           {
@@ -881,6 +888,7 @@
         "canvas": [272, 224],
         "anchor": [96, 207],
         "offset": [0, -8],
+        "scale": 0.93,
         "loop": true,
         "frames": [
           {
@@ -900,6 +908,7 @@
         "canvas": [272, 224],
         "anchor": [96, 207],
         "offset": [0, -8],
+        "scale": 0.93,
         "loop": false,
         "frames": [
           {
