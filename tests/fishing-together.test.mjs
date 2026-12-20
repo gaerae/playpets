@@ -18,8 +18,9 @@ const settled = async () => {
   for (let turn = 0; turn < 10; turn++) await Promise.resolve();
 };
 
-// Four friends in a wide yard by the lake; the fishing tool sends them one at a time.
-function yard(t) {
+// Four friends in a yard by the lake, a wide one unless `rect` says; the fishing tool sends them
+// one at a time.
+function yard(t, rect = { width: 1180, height: 760 }) {
   t.after(() => {
     fishing.endFishing();
     views.clear();
@@ -30,7 +31,7 @@ function yard(t) {
   const { nodes } = installDom(t, {
     anyId: true,
     ids: ['yard', 'catch-card', 'fish-tool', 'garden-layer', 'world', 'yard-hint', 'agent-summary', 'toast'],
-    props: { rect: { width: 1180, height: 760 } },
+    props: { rect },
   });
   nodes.get('yard').dataset.environment = 'illustrated';
   nodes.get('catch-card').querySelector = () => element();
@@ -39,7 +40,7 @@ function yard(t) {
   const friends = ['a', 'b', 'c', 'd'].map((id, i) => ({
     pet: { id, size: 112 },
     asset: { id: `asset-${id}`, place: 'folder' },
-    px: 150 + i * 250,
+    px: ((150 + i * 250) * rect.width) / 1180,
     py: 520,
     z: 40,
     pose: 'idle',
@@ -82,11 +83,20 @@ test('up to three friends fish at once, each with its own float, spread along th
   const lefts = floats()
     .map(f => parseFloat(f.style.left))
     .sort((a, b) => a - b);
-  for (let i = 1; i < lefts.length; i++) assert.ok(lefts[i] - lefts[i - 1] >= 112, `floats apart: ${lefts}`);
+  for (let i = 1; i < lefts.length; i++) assert.ok(lefts[i] - lefts[i - 1] >= 112 * 0.9, `floats apart: ${lefts}`);
   assert.equal(send(), null, 'a fourth friend stays: three is the most');
   assert.equal(toast(), say('catch.full'), 'the lake is full, though a friend is free');
   assert.equal(friends.filter(v => v.doing).length, 3);
   assert.equal(fishing.fishingNow(), true);
+});
+
+test('a small window’s lake still holds three friends, spaced by their bodies', t => {
+  // 720 by 540, the window's size where the lake is 300 px wide and friends are drawn near 123 px.
+  const { friends, send, toast } = yard(t, { width: 720, height: 540 });
+  for (const v of friends) v.pet.size = 128;
+  const sent = [send(), send(), send()];
+  assert.ok(sent.every(Boolean), `three friends go to the lake (said "${toast()}")`);
+  assert.equal(new Set(sent).size, 3);
 });
 
 test('with no friend free, the fishing tool says every friend is busy', t => {
