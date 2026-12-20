@@ -92,6 +92,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - With **Picnic** in hand, the bar along the bottom shows the picnic with its picture, as it shows seeds.
 - An error notice says what went wrong in plain words, without the program's own message; that message still goes into the problem report.
 - After a choice in a thing's right-click menu, the keyboard focus goes back to that thing, or to the yard when it was put away or pulled up, instead of the dock's **Menu** button.
+- On the desktop, the hearts from a pat rise behind what the friend is saying, so its words stay readable.
 
 ### Website and docs
 

@@ -71,8 +71,8 @@ async function desktop(t, { play = async () => ({ ok: true, data: null }) } = {}
     document
       .getElementById('friends')
       .children.find(node => node.className === 'friend-wrap' && node.dataset.id === id);
-  const bubbleOf = id => wrap(id).children[0].children[0];
-  const hearts = id => wrap(id).children.filter(node => node.className === 'heart').length;
+  const bubbleOf = id => wrap(id).children[0].children.find(node => node.className === 'bubble');
+  const hearts = id => wrap(id).children[0].children.filter(node => node.className === 'heart').length;
   return { event: e => event(e), asked, list, wrap, bubbleOf, hearts };
 }
 
@@ -121,6 +121,24 @@ test('a pat on the desktop counts with its day, and a level it reaches is cheere
   page.event({ type: 'play', action: 'pet', petId: 'a' });
   assert.ok(page.list('bond.up_line').includes(page.bubbleOf('a').textContent), page.bubbleOf('a').textContent);
   assert.ok(page.hearts('a') > 0);
+});
+
+// Hearts rise over the friend but under its words, as in the yard (friends.css .particle sits under
+// the label layer): drawn after the bubble, they crossed the line it was saying.
+test("a pat's hearts rise over the friend and under its words", async t => {
+  const page = await desktop(t, { play: async () => ({ ok: true, data: { points: 60, level: 2, up: true } }) });
+  const button = page.wrap('a').children[0];
+  await button.onpointerdown({ button: 0, screenX: 10, screenY: 10, pointerId: 1 });
+  await button.onpointerup({ pointerId: 1 });
+  await flush();
+  page.event({ type: 'play', action: 'pet', petId: 'a' });
+  const kids = button.children,
+    bubble = kids.findIndex(node => node.className === 'bubble'),
+    hearts = kids.flatMap((node, i) => (node.className === 'heart' ? [i] : []));
+  assert.equal(page.bubbleOf('a').hidden, false, 'it says something');
+  assert.ok(hearts.length > 0, 'hearts float up inside the friend');
+  assert.ok(Math.max(...hearts) < bubble, 'every heart comes before the bubble, so the words are drawn over them');
+  assert.equal(page.wrap('a').children.filter(node => node.className === 'heart').length, 0);
 });
 
 // A level reached on the desktop rings as one in the yard does (bond.js celebrate cues 'level').
