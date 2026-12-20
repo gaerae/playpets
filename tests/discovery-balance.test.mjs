@@ -17,7 +17,7 @@ const contexts = ['spring', 'summer', 'autumn', 'winter'].flatMap(season =>
 );
 const tables = contexts.map(context => ({ context, rows: discoveryFindChances(catalog, LIMITS.digOdds, context) }));
 const common = catalog.treasures.filter(item => item.rarity === 'common');
-// Where a dig's roll (0 to 99) turns up a keepsake, and an uncommon one (content.rs DIG_ODDS).
+// Where a dig's roll (0 to 99) turns up a keepsake, and an uncommon one (pets/discovery.rs DIG_ODDS).
 const { empty, seed, sapling, uncommon } = LIMITS.digOdds;
 const KEEPSAKE_FROM = empty + seed + sapling,
   UNCOMMON_FROM = 100 - uncommon;

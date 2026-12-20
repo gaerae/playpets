@@ -556,16 +556,17 @@
   aspect-ratio: 1;
   translate: -50% 0;
   background: url("../art/ambient/spark.svg") center / contain no-repeat;
-  animation: rainbow-end-spark 2.2s ease-in-out infinite;
+  animation: rainbow-end-spark 7s ease-in-out infinite;
 }
+/* one flash of about a second and a half, then quiet for the rest of the turn */
 @keyframes rainbow-end-spark {
   0%,
-  60%,
+  22%,
   100% {
     opacity: 0;
     transform: scale(0.4) rotate(0);
   }
-  30% {
+  11% {
     opacity: 1;
     transform: scale(1) rotate(45deg);
   }
@@ -629,17 +630,18 @@
 .yard.moment-snowlight .moment-layer::before,
 .yard.moment-snowlight .moment-layer::after {
   opacity: 1;
-  animation: moment-glint 2.6s ease-in-out infinite alternate;
 }
-/* glints on the snow (sky/glints.svg), in two layers of different sizes so no pattern shows */
+/* glints on the snow (sky/glints.svg), in two layers of different sizes so no pattern shows; each
+   shimmers slowly over its own time, so the two never brighten together */
 .yard.moment-snowlight .moment-layer::before {
   inset: 62% 0 0;
   background: url("../art/sky/glints.svg") 97px 41px / 168px 105px;
-  animation-delay: -1.3s;
+  animation: moment-glint 7.4s ease-in-out -2.6s infinite alternate;
 }
 .yard.moment-snowlight .moment-layer::after {
   inset: 62% 0 0;
   background: url("../art/sky/glints.svg") 0 0 / 240px 150px;
+  animation: moment-glint 11.2s ease-in-out infinite alternate;
 }
 @keyframes moment-mist {
   from {
@@ -651,10 +653,10 @@
 }
 @keyframes moment-glint {
   from {
-    opacity: 0.1;
+    opacity: 0.35;
   }
   to {
-    opacity: 1;
+    opacity: 0.9;
   }
 }
 @media (prefers-reduced-motion: reduce) {

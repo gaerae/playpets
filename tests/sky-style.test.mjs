@@ -79,7 +79,16 @@ test('snow under the moon glitters in two layers that twinkle in turn, lit most 
     assert.match(layer, /glints\.svg/);
     assert.match(layer, /animation:\s*moment-glint/);
   }
-  assert.match(before, /animation-delay:\s*-/, 'out of step with the other layer');
+  assert.match(before, /animation:\s*moment-glint[^;]*\s-[\d.]+s/, 'out of step with the other layer from the start');
+  // A slow shimmer, not a pulse: the whole field brightening together every couple of seconds read
+  // as a machine. Each layer takes its own long time, so the two never fall into step, and neither
+  // goes nearly dark.
+  const seconds = layer => Number(layer.match(/animation:\s*moment-glint\s+([\d.]+)s/)?.[1]);
+  for (const layer of [before, after]) assert.ok(seconds(layer) >= 6, `a long shimmer: ${seconds(layer)}s`);
+  assert.notEqual(seconds(before), seconds(after), 'the layers take different times');
+  const frames = css.match(/@keyframes moment-glint\s*\{([\s\S]*?\n)\}/)?.[1] ?? '';
+  const low = Math.min(...[...frames.matchAll(/opacity:\s*([\d.]+)/g)].map(m => Number(m[1])));
+  assert.ok(low >= 0.3, `never nearly dark: ${low}`);
   assert.match(
     body('.yard.moment-snowlight .moment-layer'),
     /radial-gradient\(.*var\(--orb-x/,
@@ -97,4 +106,12 @@ test('the harvest moon is a whole disc, not tonight’s phase through the big mo
   );
   assert.ok(rule, 'the harvest moon has its own drawing');
   assert.match(rule[2], /mask:\s*radial-gradient/, 'its mask is a full disc, not the phase in --moon-lit');
+});
+
+// The rainbow's end is found from across the yard by a sparkle now and then, not a beacon.
+test("the rainbow's end sparkles now and then, not every couple of seconds", async () => {
+  const css = (await readFile('src/styles/scenery.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const spark = css.match(/\.rainbow-end::after\s*\{([^}]*)\}/)?.[1] ?? '';
+  const seconds = Number(spark.match(/animation:\s*rainbow-end-spark\s+([\d.]+)s/)?.[1]);
+  assert.ok(seconds >= 6, `a sparkle every ${seconds}s`);
 });
