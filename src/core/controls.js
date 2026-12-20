@@ -25,7 +25,7 @@ const yardFocus = button => (isCompact() ? $('yard') : button);
 // The panels that open over the yard, by what each is for, so a panel added here is known to every
 // module that has to keep clear of it.
 /** The panels the dock opens over the yard. */
-export const DOCK_PANELS = ['play-panel', 'yard-controls-panel', 'scene-menu'];
+const DOCK_PANELS = ['play-panel', 'yard-controls-panel', 'scene-menu'];
 /** Everything a person works in over the yard: the side panel (Settings, a chat) and the dock's. */
 export const OVER_YARD = ['side-panel', ...DOCK_PANELS];
 // The dock's menus closeControls puts away, each with the button it opened from (the scene menu
