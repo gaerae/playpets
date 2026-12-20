@@ -181,6 +181,5 @@
   padding: 2px 6px;
   margin: 2px -6px 0 0;
   font-size: var(--font-xs);
-  color: var(--muted);
   align-self: flex-end;
 }

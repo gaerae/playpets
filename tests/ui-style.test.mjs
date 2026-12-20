@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { LAYERS_FILE, layerOrder, yardStylesheets } from './support/stylesheets.mjs';
 
 // The stylesheet is split by area; the contracts below hold for all of it together. It is read
 // without comments and without the spaces a formatter puts around punctuation, so the checks
@@ -13,9 +14,17 @@ const compact = css =>
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s*([{};:,>()])\s*/g, '$1')
     .replace(/\s+/g, ' ');
+// The layers file holds no rules, only the order the others load in.
 const styles = async () =>
   compact(
-    (await Promise.all((await readdir('src/styles')).sort().map(f => readFile(`src/styles/${f}`, 'utf8')))).join('\n'),
+    (
+      await Promise.all(
+        (await readdir('src/styles'))
+          .filter(f => `src/styles/${f}` !== LAYERS_FILE)
+          .sort()
+          .map(f => readFile(`src/styles/${f}`, 'utf8')),
+      )
+    ).join('\n'),
   );
 
 test('everything the yard says shares one lane just above the dock, clear of the strip and the corner button', async () => {
@@ -805,7 +814,9 @@ test('a short window keeps the message on its own row and the AI readable', asyn
 
 test('all eight resize boundaries are invisible and stay above the window surfaces', async () => {
   const css = await styles();
-  assert.match(css, /\.window-resize\{[^}]*position:fixed;[^}]*z-index:1000;[^}]*touch-action:none/);
+  assert.match(css, /\.window-resize\{[^}]*position:fixed;[^}]*z-index:var\(--z-resize\);[^}]*touch-action:none/);
+  const steps = [...css.matchAll(/--z-(?!yard-)[\w-]+:(\d+);/g)].map(([, value]) => Number(value));
+  assert.equal(css.match(/--z-resize:(\d+);/)?.[1], String(Math.max(...steps)), 'the top step of the window');
   for (const direction of ['North', 'South', 'East', 'West', 'NorthEast', 'NorthWest', 'SouthEast', 'SouthWest'])
     assert.ok(css.includes(`.window-resize[data-resize="${direction}"]{`), direction);
 });
@@ -1069,8 +1080,8 @@ export function replacedDeclarations(rules, refined = new Set()) {
 }
 
 test('no declaration is always replaced by a later rule for the same selector', async () => {
-  const page = await readFile('src/index.html', 'utf8');
-  const files = [...page.matchAll(/href="styles\/([\w-]+\.css)"/g)].map(m => m[1]);
+  // In load order: each layer follows the one before, so a later file's rule wins as it did unlayered.
+  const files = (await yardStylesheets()).map(({ file }) => file);
   const rules = (
     await Promise.all(files.map(async f => parseRules(await readFile(`src/styles/${f}`, 'utf8'), f)))
   ).flat();
@@ -1104,6 +1115,128 @@ test('the replaced-declaration check sees through strings, pseudo-class lists, s
   const nested = `.a{background:url("data:x,%3Cpath fill='url(%23p)'/%3E")}.b{background:url("y.webp")}`;
   assert.equal(found(`${nested}.c{color:red}.c{color:blue}`), 1, 'a url() inside a quoted data URL');
   assert.equal(found('.a{color:red}.a{'), 0, 'an unclosed rule ends the walk');
+});
+
+// The yard page's cascade in layers: what a rule is (the shared base, the window's frame, the yard,
+// the small window, the panels) decides which wins between areas, not a selector's weight. Each layer
+// holds files the page loaded in this order before layers, so the order is the one the page had.
+const LAYERED = {
+  base: ['base.css'],
+  frame: ['shell.css'],
+  yard: [
+    'scenery.css',
+    'yard.css',
+    'friends.css',
+    'garden.css',
+    'answer.css',
+    'worn.css',
+    'caption.css',
+    'tools.css',
+    'welcome.css',
+    'play.css',
+  ],
+  compact: ['compact.css'],
+  panels: ['panel.css', 'invite.css', 'friend.css', 'chat.css', 'settings.css', 'dialog.css'],
+};
+
+test("the yard page loads every stylesheet once, each in its layer, in the layers' order", async () => {
+  const html = await readFile('src/index.html', 'utf8');
+  assert.deepEqual(
+    [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(([, href]) => href),
+    [LAYERS_FILE.replace('src/', '')],
+    'index.html links only the layers file',
+  );
+  assert.deepEqual(await layerOrder(), Object.keys(LAYERED));
+  const loaded = await yardStylesheets();
+  assert.deepEqual(
+    loaded,
+    Object.entries(LAYERED).flatMap(([layer, files]) => files.map(file => ({ file, layer }))),
+  );
+  const own = (await readdir('src/styles')).filter(f => f.endsWith('.css') && `src/styles/${f}` !== LAYERS_FILE);
+  assert.deepEqual(loaded.map(({ file }) => file).toSorted(), own.toSorted(), 'every stylesheet is loaded');
+  // Inside the layers file nothing but the order and the imports.
+  const rest = (await readFile(LAYERS_FILE, 'utf8'))
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/@layer[^;]+;|@import[^;]+;/g, '')
+    .trim();
+  assert.equal(rest, '');
+});
+
+// After a click no control shows the keyboard's ring (base.css html.pointer-input). In the first layer
+// it outranks a component's ring in a later one only as !important, as [hidden] does.
+test('a control focused by the pointer shows no ring in any layer', async () => {
+  const base = compact(await readFile('src/styles/base.css', 'utf8'));
+  const rule = base.match(/html\.pointer-input:is\(button,a,input,textarea,select,summary\):focus\{([^}]*)\}/);
+  assert.ok(rule, 'the pointer rule is in base.css');
+  assert.match(rule[1].replace(/\/\*[^]*?\*\//g, ''), /^outline:none ?!important;?$/);
+});
+
+// A button points, and a disabled one does not, by base.css (button, button:disabled). A component
+// on a button that set its own pointer won in its later layer and pointed while disabled too.
+test('a component on a button leaves its cursor to base.css', async () => {
+  const html = await readFile('src/index.html', 'utf8');
+  const scripts = (await readdir('src', { recursive: true })).filter(f => f.endsWith('.js'));
+  const js = (await Promise.all(scripts.map(f => readFile(`src/${f}`, 'utf8')))).join('\n');
+  const onButton = new Set(),
+    elsewhere = new Set();
+  for (const [, tag, names] of html.matchAll(/<([a-z]+)\b[^>]*\bclass="([^"]+)"/g))
+    for (const name of names.split(/\s+/)) (tag === 'button' ? onButton : elsewhere).add(name);
+  for (const [, names] of js.matchAll(/newButton\('([^']+)'/g))
+    for (const name of names.split(/\s+/)) onButton.add(name);
+  for (const [, names] of js.matchAll(/className = '([^']+)'/g))
+    for (const name of names.split(/\s+/)) elsewhere.add(name);
+  const pointing = [...(await styles()).matchAll(/(?:^|\})\.([\w-]+)\{([^}]*)\}/g)]
+    .filter(([, name, body]) => onButton.has(name) && !elsewhere.has(name) && /cursor:pointer/.test(body))
+    .map(([, name]) => name);
+  assert.ok(onButton.has('scene-button') && onButton.has('discovery-tool'), 'the buttons’ classes are found');
+  assert.deepEqual(pointing, []);
+});
+
+// Surfaces stack by name from two scales in base.css: the window's (panels, dock, menus) and the
+// yard's own (the yard is isolated; friends, plants and gifts take depths 1 to 101 from field.js).
+// A bare number orders the parts inside one thing (a dialog's pieces, the sky's layers) and stays small.
+test('a z-index is a step of the stacking scale, or a small order inside one thing', async () => {
+  const base = await readFile('src/styles/base.css', 'utf8');
+  const scale = new Map([...base.matchAll(/(--z-[\w-]+):\s*(\d+);/g)].map(([, name, value]) => [name, Number(value)]));
+  for (const [kind, inYard] of [
+    ['window', false],
+    ['yard', true],
+  ]) {
+    const values = [...scale].filter(([name]) => name.startsWith('--z-yard-') === inYard).map(([, value]) => value);
+    assert.ok(values.length >= 3, `the ${kind}'s scale is in base.css`);
+    assert.deepEqual(
+      values,
+      values.toSorted((a, b) => a - b),
+      `the ${kind}'s scale is written bottom to top`,
+    );
+    assert.equal(new Set(values).size, values.length, `no two steps of the ${kind}'s scale share a height`);
+  }
+  // The desktop page loads its own sheet and two of the yard's without base.css, so none of them
+  // can read a step.
+  const desktop = [...(await readFile('src/overlay.html', 'utf8')).matchAll(/href="([^"]+\.css)"/g)].map(
+    ([, href]) => `src/${href}`,
+  );
+  assert.ok(desktop.includes('src/styles/worn.css'), 'the desktop page’s stylesheets are found');
+  const used = new Set();
+  for (const file of [...(await readdir('src/styles')).map(f => `src/styles/${f}`), 'src/overlay/overlay.css']) {
+    if (!file.endsWith('.css')) continue;
+    for (const [, value] of (await readFile(file, 'utf8')).matchAll(/z-index:\s*([^;}]+)/g)) {
+      const token = value.trim().match(/^var\((--z-[\w-]+)\)$/)?.[1];
+      if (token) {
+        assert.ok(!desktop.includes(file), `${file} is loaded on the desktop, where ${token} is not set`);
+        assert.ok(scale.has(token), `${file}: ${token} is not a step of the scale`);
+        used.add(token);
+      } else {
+        const n = Number(value.trim());
+        assert.ok(Number.isInteger(n) && n >= -4 && n <= 6, `${file}: z-index ${value.trim()} is a step of the scale`);
+      }
+    }
+  }
+  assert.deepEqual(
+    [...scale.keys()].filter(name => !used.has(name)),
+    [],
+    'every step is used',
+  );
 });
 
 // A custom property defined as itself is invalid, and the cycle silently empties every use of it.

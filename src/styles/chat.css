@@ -225,7 +225,6 @@
   min-height: 0;
   margin: 0;
   padding: 4px 22px 4px 8px;
-  border-color: transparent;
   border-radius: var(--radius-control);
   background-color: transparent;
   background-position: right 6px center;
@@ -233,6 +232,10 @@
   font-weight: 650;
   color: var(--muted);
   text-overflow: ellipsis;
+}
+/* Its edge shows only while it has the focus (base.css select:focus). */
+.composer-select:where(:not(:focus)) {
+  border-color: transparent;
 }
 .composer-select:hover,
 .composer-select:focus {
@@ -257,7 +260,6 @@
   font-size: var(--font-sm);
   font-weight: 650;
   color: var(--muted);
-  cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

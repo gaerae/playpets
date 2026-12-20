@@ -1017,7 +1017,7 @@
 /* The dress-up tray stands above the snowman inside the yard: a toggle for each part, then Done. */
 .dress-tray {
   position: absolute;
-  z-index: 31;
+  z-index: var(--z-yard-tray);
   display: flex;
   align-items: stretch;
   gap: 4px;
@@ -1031,7 +1031,7 @@
 /* While it is open the friends' lines paint above it, so a friend's word on the snowman is read
    whole; their tags then let presses through, to the tray or to the yard (which closes it). */
 .yard:has(> .dress-tray) > .label-layer {
-  z-index: 32;
+  z-index: var(--z-yard-tray-labels);
 }
 .yard:has(> .dress-tray) .pet-tag {
   pointer-events: none;
@@ -1086,7 +1086,7 @@
   position: absolute;
   right: 12px;
   bottom: 12px;
-  z-index: 31;
+  z-index: var(--z-dock);
   width: min(420px, calc(100% - 24px));
   box-sizing: border-box;
   padding: 6px;
@@ -1149,7 +1149,6 @@
   font: inherit;
   font-size: var(--font-sm);
   white-space: nowrap;
-  cursor: pointer;
 }
 .discovery-tool svg {
   width: 15px;
@@ -1190,7 +1189,6 @@
   color: var(--ink);
   font: inherit;
   font-size: var(--font-sm);
-  cursor: pointer;
 }
 .hand-name {
   overflow: hidden;
@@ -1214,7 +1212,6 @@
 }
 /* The drawing of what is in hand, small, standing on the row's line. */
 .hand-picture {
-  display: block;
   width: 22px;
   height: 22px;
   flex: none;
@@ -1222,6 +1219,10 @@
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
+}
+/* A drawn picture is a block; one that is an icon keeps the icons' centring (base.css). */
+.hand-picture:not([data-icon]) {
+  display: block;
 }
 .hand-picture > svg {
   display: block;
@@ -1850,7 +1851,6 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  cursor: pointer;
   pointer-events: auto;
 }
 .trail-follow:focus-visible {

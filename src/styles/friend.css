@@ -19,7 +19,6 @@
   color: var(--pink-ink);
   font: inherit;
   font-weight: 650;
-  cursor: pointer;
 }
 .relation-chip[data-relation="friend"] {
   border-color: var(--line);

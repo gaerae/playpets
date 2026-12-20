@@ -54,7 +54,6 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 8px 4px 9px;
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
@@ -62,7 +61,6 @@
   font: inherit;
   font-size: var(--font-md);
   font-weight: 650;
-  cursor: pointer;
   min-width: 0;
   min-height: var(--button-md);
   width: 100%;
@@ -85,7 +83,7 @@
 }
 .scene-menu {
   position: absolute;
-  z-index: 30;
+  z-index: var(--z-dock-panel);
   right: 12px;
   bottom: 64px;
   width: min(var(--dock-panel-width), calc(100% - 24px));
@@ -149,7 +147,6 @@
   color: var(--ink);
   font-size: var(--font-md);
   font-weight: 600;
-  cursor: pointer;
   justify-content: center;
 }
 .view-button svg,
@@ -161,13 +158,8 @@
 .view-button:hover:not(:disabled) {
   background: var(--control-hover);
 }
-.view-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
 .view-button:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: 1px;
 }
 /* Stable labels and right-aligned switches make desktop modes easy to scan. */
 .view-toggle,
@@ -198,6 +190,13 @@
 .view-wander:has(input:disabled) {
   opacity: 0.45;
   cursor: default;
+}
+/* In the menu's Window section (shell.css) a mode reads as a row: its name on one line, from the left. */
+#management-window .view-button,
+#management-window .view-wander {
+  min-width: 0;
+  white-space: nowrap;
+  justify-content: flex-start;
 }
 .view-wander input {
   position: absolute;
@@ -314,7 +313,6 @@
   background: var(--soft);
   color: var(--ink);
   font: inherit;
-  cursor: pointer;
   text-align: left;
 }
 .background-card img {
@@ -533,7 +531,7 @@ body.compact .scene-menu {
   max-height: calc(100% - 16px);
   height: auto;
   padding: 8px;
-  z-index: 32;
+  z-index: var(--z-over-dock);
   gap: 4px;
 }
 /* A short window may still be wide: the panel need not span the entire scenery. */

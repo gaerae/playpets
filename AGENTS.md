@@ -8,7 +8,7 @@ PlayPets is a Tauri v2 desktop pet app: a yard where pets from Codex pet files s
 | `src/app.js`, `src/overlay/overlay.js` | The two entry points (the yard window, the desktop overlay); the only modules that wire anything up |
 | `src/core/` | Shared page code: state, i18n and the string tables (`strings/<lang>.js`), menus, shortcuts, the ticker |
 | `src/yard/`, `src/panel/` | The yard (scenery, friends, garden, games, fishing) and the side panel's tabs |
-| `src/styles/` | One stylesheet per area, loaded in the order `src/index.html` lists them |
+| `src/styles/` | One stylesheet per area, loaded in cascade layers by `layers.css` in its order |
 | `src/content/`, `src/art/` | What the yard is made of, as data: the catalog, the composition, SVG drawings |
 | `src-tauri/src/` | The backend: `commands.rs` (every command the page calls), `app.rs` (state, saving), `chat/` (AI connections), `agent/` (coding-agent bridge and the CLI mode), `pets/` (friends, garden, closeness), `i18n/` (backend strings) |
 | `tests/` | Node tests (`*.test.mjs`), shared fakes in `tests/support/`, and the real-app e2e (`e2e.mjs`); its README lists the entry points |

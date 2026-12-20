@@ -63,8 +63,12 @@ test('every import names a file that exists and something it exports', async () 
 test('the page loads the entry script and every stylesheet it names exists', async () => {
   const html = await readFile('src/index.html', 'utf8');
   assert.match(html, /<script type="module" src="app\.js">/);
-  for (const [, href] of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g))
-    await readFile(path.join('src', href), 'utf8');
+  for (const [, href] of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)) {
+    const sheet = await readFile(path.join('src', href), 'utf8');
+    // and every stylesheet it imports (styles/layers.css brings in each area's file).
+    for (const [, imported] of sheet.matchAll(/@import\s+url\(["']?([^"')]+)["']?\)/g))
+      await readFile(path.join('src', path.dirname(href), imported), 'utf8');
+  }
 });
 
 const imports = source => [...source.matchAll(/^import\s[^;]*?from\s*'([^']+)'/gm)].map(m => m[1]);

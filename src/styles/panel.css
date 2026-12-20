@@ -1,5 +1,58 @@
-/* The side panel's sheet, head and body. Each tab's contents follow: invite.css, friend.css,
-   chat.css, settings.css. Menu navigation lives in shell.css. */
+/* The side panel's sheet, head and body, and the choice card the panels and dialogs share. Each
+   tab's contents follow: invite.css, friend.css, chat.css, settings.css. Menu navigation lives in
+   shell.css. */
+/* One of a few choices as a card: a label around its radio, outlined and tinted when chosen. The
+   kinds (.ai-type in settings.css, .relation-card in dialog.css, .appearance-card in friend.css)
+   set only their size, spacing and hover. It comes first in the panels' layer, so a dialog's field
+   defaults (dialog.css) never reach into it and each kind still refines it. */
+.choice-card {
+  position: relative;
+  display: grid;
+  margin: 0;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-card);
+  /* the fields' surface, so on the paper a card is the same cream as the box beside it */
+  background: var(--field-surface);
+  cursor: pointer;
+  transition: var(--control-transition);
+}
+/* Every kind answers the pointer alike: its edge darkens. */
+.choice-card:hover {
+  border-color: var(--line-strong);
+}
+.choice-card:has(input:checked) {
+  background: var(--control-selected);
+  box-shadow: var(--chosen-ring);
+}
+.choice-card:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+/* The radio stays for the keyboard and screen readers; the card shows the choice. */
+.choice-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  min-height: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+}
+/* A Japanese title (the AI kinds) breaks between phrases, and a word wider than the card still may. */
+:lang(ja) .choice-card strong {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.choice-card small {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--muted);
+}
+/* On the chosen card's tint the muted line falls under 4.5:1; it takes the ink. */
+.choice-card:has(input:checked) small {
+  color: var(--ink);
+}
 /* Positioned, so Settings can lift it into a sheet over the yard (settings.css). */
 .side-panel {
   /* Its own width decides how compact its rows get (the friend actions), not the window's. */
@@ -29,7 +82,7 @@
   right: 12px;
   bottom: 64px;
   width: min(var(--sheet-width), calc(100% - 24px));
-  z-index: 20;
+  z-index: var(--z-sheet);
   overflow: hidden;
   align-self: stretch;
   box-shadow: var(--shadow-sheet);

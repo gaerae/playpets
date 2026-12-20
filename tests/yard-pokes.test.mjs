@@ -105,7 +105,9 @@ test('the motions and bits are drawn by a stylesheet both pages load', () => {
   const read = file => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'),
     answer = read('styles/answer.css'),
     overlay = read('overlay/overlay.css');
-  for (const page of ['index.html', 'overlay.html']) assert.match(read(page), /styles\/answer\.css/, page);
+  // The yard page imports it into its layers (styles/layers.css); the desktop links it.
+  assert.match(read('styles/layers.css'), /@import url\("?answer\.css"?\) layer\(yard\);/);
+  assert.match(read('overlay.html'), /styles\/answer\.css/);
   const motions = new Set();
   for (const [book, list] of [
     ['fish', catalog.fish],

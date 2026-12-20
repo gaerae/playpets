@@ -693,7 +693,7 @@ body.compact .wish-card-hint {
   font-size: 23px;
   pointer-events: none;
   animation: float-up 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-  z-index: 10;
+  z-index: var(--z-yard-effect);
   --dx: 0px;
   --rot: 0deg;
 }
@@ -733,7 +733,7 @@ body.compact .wish-card-hint {
   background: var(--paper);
   box-shadow: 0 1px 3px var(--ink-20);
   pointer-events: none;
-  z-index: 10;
+  z-index: var(--z-yard-effect);
   transform: translate(-50%, -100%);
   animation: bond-pop 2.4s ease both;
 }

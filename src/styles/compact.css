@@ -18,7 +18,7 @@ body.compact .compact-launcher {
   position: absolute;
   right: 8px;
   bottom: 8px;
-  z-index: 25;
+  z-index: var(--z-messages);
   /* the icon button's centred grid (base.css): a flex row put its dots 6px left of the middle */
   display: grid;
   width: 36px;
@@ -157,6 +157,16 @@ body.compact .play-action > .tool-count {
   padding: 0 3px;
   line-height: 14px;
 }
+/* In a short window Play's tiles lay their name beside the picture (play.css): the seed count is a
+   badge on the seed picture's top-left corner, since the word runs to the tile's edge and ends in an
+   ellipsis there, so a count at that edge sat on it. */
+@media (max-height: 480px) {
+  body.compact .play-board .play-action > .tool-count {
+    top: 0;
+    left: 2px;
+    right: auto;
+  }
+}
 /* A tile in a narrow window is under 90px: the longest names (Flower viewing, the snowman's) take
    the smallest step. */
 @media (max-width: 400px) {
@@ -216,7 +226,7 @@ body.compact .catch-card {
     min-width: 0;
   }
 }
-body.compact .catch-card svg {
+body.compact .catch-specimen svg {
   width: 40px;
   height: 28px;
 }
@@ -343,15 +353,6 @@ body.compact .yard-context-menu > button {
   }
 }
 
-/* A destination already owns the header; the quiet update chip returns with the scenery. */
-body.compact:has(
-    :is(#side-panel, #yard-controls-panel, #scene-menu, #play-panel, #discovery-target, #yard-context-menu):not(
-      [hidden]
-    )
-  )
-  .update-compact {
-  display: none;
-}
 /* The corner button stays only with the scenery and its own menu; an open panel has its Close. */
 body.compact:has(:is(#side-panel, #yard-controls-panel, #scene-menu, #play-panel, #discovery-target):not([hidden]))
   .compact-launcher {
