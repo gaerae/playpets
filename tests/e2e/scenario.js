@@ -347,6 +347,12 @@
     // Earlier steps' saves (a friend added, chatter, a letter) may still be arriving on a slow
     // runner: the turn is watched once the yard has been quiet for a moment. A whole state that
     // comes all the same names the parts that differ, so a failure says where it came from.
+    // The page's minute (core/ticker.js, just after each whole minute) can save the garden on its
+    // own: Santa's sack on its days, trees growing. The watch starts 2 to 45 s into a minute, so the
+    // quiet wait (8 s at most) and the turn (about 3 s) end before the next one.
+    const intoMinute = () => (Date.now() % 60_000) / 1000;
+    if (intoMinute() < 2 || intoMinute() > 45)
+      await new Promise(r => setTimeout(r, ((62 - intoMinute()) % 60) * 1000 + 50));
     let lastChange = performance.now();
     const stopQuiet = playPets.onChange(() => (lastChange = performance.now()));
     await until(() => performance.now() - lastChange > 1000, 8000);
