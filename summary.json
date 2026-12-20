@@ -1,23 +1,23 @@
 {
-  "date": "2026-12-19",
-  "total": 611,
+  "date": "2026-12-20",
+  "total": 612,
   "github": {
     "total": 558,
     "macos": 141,
     "windows": 204,
     "linux": 213,
     "other": 0,
-    "macosUpdates": 79
+    "macosUpdates": 80
   },
   "store": {
-    "total": 53,
-    "through": "2026-12-16"
+    "total": 54,
+    "through": "2026-12-18"
   },
   "last7": 1,
   "last30": 1,
-  "updateChecks": 660,
+  "updateChecks": 671,
   "community": {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "stars": 4,
     "forks": 1,
     "watchers": 0
@@ -27,87 +27,156 @@
       "tag": "v1.10.3",
       "published": "2026-12-07",
       "downloads": 74,
-      "days": 12,
-      "perDay": 6.2
+      "checks": 131,
+      "days": 13,
+      "perDay": 5.7,
+      "checksPerDay": 10.1
     },
     {
       "tag": "v1.10.2",
       "published": "2026-12-01",
       "downloads": 74,
+      "checks": 55,
       "days": 6,
-      "perDay": 12.3
+      "perDay": 12.3,
+      "checksPerDay": 9.2
     },
     {
       "tag": "v1.10.1",
       "published": "2026-11-29",
       "downloads": 32,
+      "checks": 14,
       "days": 2,
-      "perDay": 16
+      "perDay": 16,
+      "checksPerDay": 7
     },
     {
       "tag": "v1.10.0",
       "published": "2026-11-27",
       "downloads": 19,
+      "checks": 15,
       "days": 2,
-      "perDay": 9.5
+      "perDay": 9.5,
+      "checksPerDay": 7.5
     },
     {
       "tag": "v1.9.0",
       "published": "2026-11-20",
       "downloads": 26,
+      "checks": 107,
       "days": 7,
-      "perDay": 3.7
+      "perDay": 3.7,
+      "checksPerDay": 15.3
     },
     {
       "tag": "v1.8.7",
       "published": "2026-11-19",
       "downloads": 16,
+      "checks": 18,
       "days": 1,
-      "perDay": 16
+      "perDay": 16,
+      "checksPerDay": 18
     },
     {
       "tag": "v1.8.6",
       "published": "2026-11-18",
       "downloads": 10,
+      "checks": 9,
       "days": 1,
-      "perDay": 10
+      "perDay": 10,
+      "checksPerDay": 9
     },
     {
       "tag": "v1.8.5",
       "published": "2026-11-16",
       "downloads": 30,
+      "checks": 31,
       "days": 2,
-      "perDay": 15
+      "perDay": 15,
+      "checksPerDay": 15.5
     },
     {
       "tag": "v1.8.4",
       "published": "2026-11-16",
       "downloads": 10,
+      "checks": 5,
       "days": 1,
-      "perDay": 10
+      "perDay": 10,
+      "checksPerDay": 5
     },
     {
       "tag": "v1.8.2",
       "published": "2026-11-16",
       "downloads": 9,
+      "checks": 4,
       "days": 1,
-      "perDay": 9
+      "perDay": 9,
+      "checksPerDay": 4
     },
     {
       "tag": "v1.8.1",
       "published": "2026-11-15",
       "downloads": 10,
+      "checks": 6,
       "days": 1,
-      "perDay": 10
+      "perDay": 10,
+      "checksPerDay": 6
     },
     {
       "tag": "v1.7.2",
       "published": "2026-11-14",
       "downloads": 10,
+      "checks": 11,
       "days": 1,
-      "perDay": 10
+      "perDay": 10,
+      "checksPerDay": 11
     }
   ],
+  "installers": [
+    {
+      "system": "macOS",
+      "arch": "universal",
+      "format": "dmg",
+      "downloads": 141
+    },
+    {
+      "system": "Windows",
+      "arch": "x64",
+      "format": "exe",
+      "downloads": 136
+    },
+    {
+      "system": "Windows",
+      "arch": "arm64",
+      "format": "exe",
+      "downloads": 68
+    },
+    {
+      "system": "Linux",
+      "arch": "x64",
+      "format": "AppImage",
+      "downloads": 84
+    },
+    {
+      "system": "Linux",
+      "arch": "x64",
+      "format": "deb",
+      "downloads": 39
+    },
+    {
+      "system": "Linux",
+      "arch": "arm64",
+      "format": "AppImage",
+      "downloads": 52
+    },
+    {
+      "system": "Linux",
+      "arch": "arm64",
+      "format": "deb",
+      "downloads": 38
+    }
+  ],
+  "traffic": null,
   "markets": [
     {
       "market": "CN",
@@ -118,15 +187,15 @@
       "count": 4
     },
     {
+      "market": "US",
+      "count": 4
+    },
+    {
       "market": "AU",
       "count": 3
     },
     {
       "market": "PH",
-      "count": 3
-    },
-    {
-      "market": "US",
       "count": 3
     },
     {
@@ -233,13 +302,13 @@
   "clients": [
     {
       "client": "Microsoft Store (client)",
-      "count": 53
+      "count": 54
     }
   ],
   "funnel": {
-    "pageViews": 103,
+    "pageViews": 105,
     "acquisitions": 0,
-    "installs": 22,
+    "installs": 24,
     "usage": 11
   },
   "ratings": {
@@ -257,13 +326,13 @@
     "week": null,
     "storeWeek": null,
     "mix": {
-      "github": 91.3,
-      "store": 8.7
+      "github": 91.2,
+      "store": 8.8
     },
-    "checksPerDay": null,
+    "checksPerDay": 10.1,
     "funnel": {
-      "pageViews": 103,
-      "installs": 22,
+      "pageViews": 105,
+      "installs": 24,
       "usage": 11
     },
     "rating": {
@@ -281,9 +350,21 @@
       "tag": "v1.10.2",
       "published": "2026-12-01",
       "downloads": 74,
+      "checks": 55,
       "days": 6,
-      "perDay": 12.3
+      "perDay": 12.3,
+      "checksPerDay": 9.2
     },
+    "copies": {
+      "low": 3,
+      "high": 5
+    },
+    "installers": {
+      "windows": 36.6,
+      "macos": 25.3,
+      "linux": 38.2
+    },
+    "visitors": null,
     "languages": []
   }
 }
