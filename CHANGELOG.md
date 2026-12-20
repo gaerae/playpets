@@ -10,6 +10,8 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ## [Unreleased]
 
+## [1.10.4] - 2026-12-20
+
 ### Added
 
 - Make a friend, a gift, a find, a flower or a tree smaller or larger: **Size** at the end of its menu has **−** and **+** for five steps, from **Tiny** to **Huge**, and stays open between presses. In a small window something very large is drawn smaller to fit and grows back in a larger window; on the desktop it keeps the chosen size and where it stands, and a right-click there has the same five sizes under **Size**, above **Take off the desktop**, which stays last. A very small gift stays easy to click.
