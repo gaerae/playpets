@@ -246,6 +246,26 @@ test('a bubble the Friends sheet or the notices would cover moves out beside the
   assert.match(source, /onPanelToggle\(BUBBLE_COVERS, restackBubbles\)/);
 });
 
+// A small window's Friends sheet covers nearly the whole yard: with no room beside it or above it, a
+// bubble rose to the window's top and showed there as a strip cut by the sheet. It stays put instead,
+// under the sheet, as when it was covered before.
+test('a bubble with no room beside or above a panel stays where it is', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { document } = installDom(t, { anyId: true });
+  for (const id of ['scene-menu', 'yard-controls-panel', 'play-panel', 'warnings'])
+    document.getElementById(id).hidden = true;
+  const sheet = document.getElementById('side-panel');
+  sheet.hidden = false;
+  sheet.getBoundingClientRect = () => ({ left: 40, right: 450, top: 20, bottom: 310, width: 410, height: 290 });
+  const pip = friend('Pip', { left: 60, right: 180, top: 150, bottom: 190 });
+  views.clear();
+  views.set('pip', pip);
+  setData({ pets: [pip.pet], assets: [] });
+  t.after(() => views.clear());
+  bubble(pip, 'Over here!');
+  assert.equal(pip.bubble.style['--bubble-lift'], undefined, 'not raised to the window top');
+});
+
 // An answer in a chat brings its friend's name tag with it (friends.css `.named`), so the person sees
 // whom to answer; an everyday line leaves the tag hidden, the bubble being over the friend already.
 test('a chat answer is a named bubble, an everyday line is not', t => {

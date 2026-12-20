@@ -105,7 +105,16 @@ export function clearCaptureFocus(doc) {
  * album and every tool on the ground. Kept in the capture's own webview, so the pictures show the
  * yard as it is played, with no painted hand pointing at a friend, the water or the grass. */
 export function learnYard(storage) {
-  for (const key of ['patted', 'fished', 'shown-album', 'shown-dig', 'shown-tree', 'shown-seed', 'shown-treat'])
+  for (const key of [
+    'patted',
+    'fished',
+    'shown-album',
+    'shown-dig',
+    'shown-menu',
+    'shown-tree',
+    'shown-seed',
+    'shown-treat',
+  ])
     storage.setItem(key, '1');
 }
 

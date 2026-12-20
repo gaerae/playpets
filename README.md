@@ -33,7 +33,7 @@ Free and open source. No account. An AI is optional.
 
 | Friends talk among themselves | Out on your desktop while you code | A friend for each coding agent |
 |---|---|---|
-| ![Four friends in the yard, chatting in speech bubbles](website/public/shots/1.10.3/en/yard-talk.webp) | ![Four friends on the desktop below a terminal running tests](website/public/shots/1.10.3/en/desktop.webp) | ![Coding tools settings with a reacting friend chosen for each agent](website/public/shots/1.10.3/en/settings-agents.webp) |
+| ![Four friends in the yard, chatting in speech bubbles](website/public/shots/1.10.4/en/yard-talk.webp) | ![Four friends on the desktop below a terminal running tests](website/public/shots/1.10.4/en/desktop.webp) | ![Coding tools settings with a reacting friend chosen for each agent](website/public/shots/1.10.4/en/settings-agents.webp) |
 
 ## Works with
 

@@ -99,6 +99,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - The guide covers the shorter tray menu, the year-end letter and notes on days together in a friend's conversation, evenings by the campfire, and the wind on the desktop, in every language.
 - The landing says the Christmas tree is decorated from its right-click menu, and the album guide gives the current gift pace: seed packets and saplings once every gift has come, and one event gift each day of play during its event.
 - The desktop guide has the same grass section in every language: Korean gains the grass row and its winter snow, Chinese loses a heading the others lacked.
+- The site's pictures and film, the README's pictures and film, and the Store and Linux listing pictures show the current app in every language.
 
 ## [1.10.3] - 2026-12-07
 

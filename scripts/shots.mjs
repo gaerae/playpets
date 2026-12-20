@@ -168,7 +168,13 @@ function scenario(lang) {
   const settledScene=async()=>{await wait(300);for(let i=0;i<50;i++){if($('yard').dataset.environment==='illustrated'&&document.querySelectorAll('.paint-land canvas').length===1)return;await wait(100);}throw new Error('Background did not finish loading and fading');};
   const clearFocus=${clearCaptureFocus.toString()};
   const checkChat=${assertChatCast.toString()};
-  const shot=async(name,rect)=>{if(${desktopOnly}&&name!=='desktop')return;if(${smallOnly}&&!['mini','mini-chat'].includes(name))return;if(${chatOnly}&&!['friend-chat','companions'].includes(name))return;const card=$('catch-card');if(card&&!card.hidden){card.click();await wait(700);}clearFocus(document);await wait(350);if(['friend-chat','companions'].includes(name)){const {views}=await import('./core/state.js');const bounds=r=>({left:r.left,top:r.top,right:r.right,bottom:r.bottom});const bodies=[...views.values()].map(v=>({id:v.pet.id,...bounds(v.canvas.getBoundingClientRect())}));const panel=bounds($('side-panel').getBoundingClientRect());const yard=bounds($('yard').getBoundingClientRect());await L('chat-bounds '+JSON.stringify({bodies,panel,yard}));checkChat(bodies,panel,yard);}const r=rect||(await inv('e2eWindow',['main'])).data;await L('shot '+name+' '+JSON.stringify(r));await wait(1800);};
+  // Cards come on their own, one after another and at any moment (a season's events, Santa's sack, a
+  // find): the stills never show one, so the card is kept out of sight for the whole pass and an open
+  // one is closed before each picture. (The reel shows a find's card: its own scenario.)
+  const hideCards=()=>document.head.append(Object.assign(document.createElement('style'),{textContent:'#catch-card{visibility:hidden!important}'}));
+  const settleCards=async()=>{const card=$('catch-card');if(card&&!card.hidden){card.click();await wait(700);}};
+  const shot=async(name,rect)=>{if(${desktopOnly}&&name!=='desktop')return;if(${smallOnly}&&!['mini','mini-chat'].includes(name))return;if(${chatOnly}&&!['friend-chat','companions'].includes(name))return;await settleCards();clearFocus(document);await wait(350);if(['friend-chat','companions'].includes(name)){const {views}=await import('./core/state.js');const bounds=r=>({left:r.left,top:r.top,right:r.right,bottom:r.bottom});const bodies=[...views.values()].map(v=>({id:v.pet.id,...bounds(v.canvas.getBoundingClientRect())}));const panel=bounds($('side-panel').getBoundingClientRect());const yard=bounds($('yard').getBoundingClientRect());await L('chat-bounds '+JSON.stringify({bodies,panel,yard}));checkChat(bodies,panel,yard);}const r=rect||(await inv('e2eWindow',['main'])).data;await L('shot '+name+' '+JSON.stringify(r));await wait(1800);};
+  hideCards();
   try{
     if(document.documentElement.lang!=='${lang}'){localStorage.setItem('lang','${lang}');await L('RELANG');await playPets.quitApp();return;}
     (${learnYard.toString()})(localStorage);
@@ -335,8 +341,14 @@ function playScenario(lang) {
   const must=async(label,p)=>{const r=await p;if(!r||r.ok===false)await L(label+'=err:'+(r&&r.error));return r;};
   const settledScene=async()=>{await wait(300);for(let i=0;i<50;i++){if($('yard').dataset.environment==='illustrated'&&document.querySelectorAll('.paint-land canvas').length===1)return;await wait(100);}throw new Error('Background did not finish loading and fading');};
   const clearFocus=${clearCaptureFocus.toString()};
-  const shot=async name=>{const card=$('catch-card');if(card&&!card.hidden){card.click();await wait(700);}clearFocus(document);await wait(350);const r=(await inv('e2eWindow',['main'])).data;await L('shot '+name+' '+JSON.stringify(r));await wait(1800);};
+  // Cards come on their own, one after another and at any moment (a season's events, Santa's sack, a
+  // find): the stills never show one, so the card is kept out of sight for the whole pass and an open
+  // one is closed before each picture. (The reel shows a find's card: its own scenario.)
+  const hideCards=()=>document.head.append(Object.assign(document.createElement('style'),{textContent:'#catch-card{visibility:hidden!important}'}));
+  const settleCards=async()=>{const card=$('catch-card');if(card&&!card.hidden){card.click();await wait(700);}};
+  const shot=async name=>{await settleCards();clearFocus(document);await wait(350);const r=(await inv('e2eWindow',['main'])).data;await L('shot '+name+' '+JSON.stringify(r));await wait(1800);};
   const scene=async(world,season='spring')=>{for(const [id,value] of [['world',world],['scene-season',season],['period','day'],['weather','clear']]){$(id).value=value;$(id).dispatchEvent(new Event('change'));}await settledScene();};
+  if(!${reelOnly})hideCards();
   try{
     if(document.documentElement.lang!=='${lang}'){localStorage.setItem('lang','${lang}');await L('RELANG');await playPets.quitApp();return;}
     (${learnYard.toString()})(localStorage);
@@ -367,7 +379,12 @@ function playScenario(lang) {
     if(${reelOnly}){
       const mark=m=>L('video-mark '+m);
       const bite=async()=>{if(!await until(()=>document.querySelector('.bobber.bite'),16000))throw new Error('No bite');await mark('bite');await wait(500);document.querySelector('.bobber').click();};
-      const card=async name=>{if(!await until(()=>!$('catch-card').hidden,10000))throw new Error('No catch card');await mark(name);await wait(2600);await until(()=>$('catch-card').hidden,12000);};
+      // Santa's sack brings its card at any moment in December and keeps it up: it is closed whenever
+      // it shows, so the only card filmed is a find's.
+      const sack=(await import('./core/i18n.js')).t('decor.sack_title');
+      const sleighCard=()=>!$('catch-card').hidden&&$('catch-card').textContent.includes(sack);
+      const sweep=setInterval(()=>{if(sleighCard())$('catch-card').click();},100);
+      const card=async name=>{if(!await until(()=>!$('catch-card').hidden&&!sleighCard(),10000))throw new Error('No catch card');await mark(name);await wait(2600);await until(()=>$('catch-card').hidden,12000);};
       // A seasonal event's card shows once, a moment after the yard opens: closed before filming.
       if(await until(()=>!$('catch-card').hidden,3500)){$('catch-card').click();await wait(600);}
       clearFocus(document);await wait(350);
@@ -410,7 +427,7 @@ function playScenario(lang) {
       await mark('show');
       for(const code of ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'])document.dispatchEvent(new KeyboardEvent('keydown',{code}));
       await wait(12500);
-      await mark('end');await L('video-end');await wait(2500);
+      await mark('end');clearInterval(sweep);await L('video-end');await wait(2500);
       await L('DONE');return;
     }
     await hold();await wait(1800);await shot('play-garden');

@@ -153,14 +153,16 @@ function clearOthers(v, among = views.values(), settled = false) {
     lift = 0;
   }
   // A panel open over it: out to the panel's left, beside its friend's head, or above the panel
-  // where the yard's side leaves no room for that.
+  // where the yard's side leaves no room for that. With room for neither (a small window's sheet over
+  // the whole yard) it stays under the panel: raised, it would only show as a strip at the top.
   const under = panelOver(mine.left, mine.right, mine.top - lift, mine.bottom - lift);
   if (under) {
     const slide = under.left - BUBBLE_GAP - mine.right,
-      side = (globalThis.document && $('yard'))?.getBoundingClientRect?.().left || 0;
+      side = (globalThis.document && $('yard'))?.getBoundingClientRect?.().left || 0,
+      above = mine.bottom - under.top + BUBBLE_GAP;
     if (mine.left + slide >= side + BUBBLE_EDGE)
       v.bubble.style?.setProperty('--bubble-shift', `${Math.round((v.bubbleShift || 0) + slide)}px`);
-    else lift = Math.max(lift, mine.bottom - under.top + BUBBLE_GAP);
+    else if (mine.top - above >= top) lift = Math.max(lift, above);
   }
   if (mine.top - lift < top) lift = mine.top - top;
   if (lift) v.bubble.style?.setProperty('--bubble-lift', `${Math.round(lift)}px`);
