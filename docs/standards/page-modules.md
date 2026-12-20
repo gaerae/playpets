@@ -21,6 +21,9 @@
 - When a lower layer (a drawing module such as `yard/views.js`) needs behavior from a higher layer (play, opening a panel), it receives the function as a `setup` argument instead of importing it.
 - The `import` paths and names in a new module match what the imported file actually exports.
 - Do not write sentences shown on the page in code; use keys from the strings table ([i18n standard](i18n.md)).
+- Markup written as a string (`innerHTML`, `outerHTML`, `insertAdjacentHTML`) carries only the app's own art and fixed tags.
+  - Words go in afterwards with `textContent`, a friend's above all ([SECURITY.md](../../SECURITY.md): replies are drawn as plain text).
+  - Each module that writes markup is listed, with how many times, in `tests/markup.test.mjs`; a new write is added there by hand.
 - Loops and animations that redraw the page follow the [performance standard](performance.md).
 
 ### Yard pixels
@@ -249,6 +252,9 @@ Breaking a rule without recording an exception is a violation, not an exception.
 - `tests/contrast.test.mjs` catches words that fall under 4.5:1 on their surface in either scheme.
   - It does not check whether two different selectors compete for one element after rules are reordered; review that when you move rules between files.
 - `tests/i18n.test.mjs` catches Korean left in page code and markup, and keys missing from the table.
+- `tests/markup.test.mjs` catches:
+  - markup written as a string in a module not on its list, or more often than listed
+  - a sentence, a name or someone's words put into such markup
 - Oxlint in `pnpm run lint:oxlint`:
   - Correctness checks for JavaScript, TypeScript and Vue script blocks; warnings fail the command.
   - Beyond correctness: `eqeqeq`, `no-undef`, `prefer-const` and the other JavaScript checks of Biome's recommended set, which the repository used before.
@@ -283,6 +289,7 @@ All of these run with `pnpm test` and `pnpm run lint`, and CI runs the same comm
 - 2026-12-04 Yard pixels follow a new frame through one `refit()`, checked by `reframe.test.mjs`
 - 2026-12-19 Borders come in five kinds and every Close is one component, both checked by `ui-style.test.mjs`; one chosen look, one menu row, one stamp, one choice card, one pace; shared helpers for a press outside, the menu key, buttons, icons and pressed groups (`consistency.test.mjs`)
 - 2026-12-21 The yard page's stylesheets load in cascade layers from `layers.css`, and stacking takes named steps from `base.css`, both checked by `ui-style.test.mjs`
+- 2026-12-21 Markup written as a string carries only art and fixed tags, from listed modules (`markup.test.mjs`)
 
 ## Quiet yard controls
 
