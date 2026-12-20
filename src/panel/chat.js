@@ -144,11 +144,13 @@ function reply(year) {
   syncNote(p);
 }
 // Without an AI a letter not yet answered is what the box is for: it starts as its answer. Another
-// friend's, or one answered, puts the box back.
+// friend's, or one answered, puts the box back, and so does an AI given meanwhile, unless the
+// person turned the box with Write back themselves.
 function syncReply(p) {
   const letter = unanswered(p);
   if (replying && (replying.friend !== p.id || replying.year !== letter?.year)) replying = null;
-  if (!replying && letter && !p.providerId) replying = { friend: p.id, year: letter.year };
+  if (replying?.untilAI && p.providerId) replying = null;
+  if (!replying && letter && !p.providerId) replying = { friend: p.id, year: letter.year, untilAI: true };
 }
 /** Moves the composer from one friend to another, called just before `selected` changes. */
 export function swapDraft(from, to) {

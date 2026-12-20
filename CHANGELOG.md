@@ -45,8 +45,9 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Fixed
 
+- A friend given an AI while its year-end letter waits, as when Codex is connected from the first steps, has its message box back for chatting; Write back still turns it to the letter's answer.
 - Pressing Write back under a year-end letter, or Escape to stop, changes the line under the message box too: it no longer says an answer stays on this computer while you are chatting.
-- A notice that comes up while a friend's sheet, Play, Places or Controls is open shows in the yard beside it instead of over its words, such as the chat box.
+- A notice that comes up while a friend's sheet, Play, Places or Controls is open shows in the yard beside it instead of over its words, such as the chat box. A small window does the same for Places and Controls when they leave room beside them.
 - Send under the pointer shows its arrow on the dark fill; it all but vanished in light and dark.
 - In the album, the card shown on the left page keeps its ring when it is a found rare, and wears the same ring as everything chosen.
 - Connecting an AI from **Settings → Friends & AI** shows the form as the dialog does: names above their fields, notes in the small grey type.

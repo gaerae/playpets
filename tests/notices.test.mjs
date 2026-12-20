@@ -212,3 +212,16 @@ test('notices center in the yard beside an open panel, not over it', async () =>
   const at = id => rules.indexOf(clearing(id));
   assert.ok(at('#side-panel') > at('#scene-menu'));
 });
+
+// A small window's Places and Controls stand at its right from the top or bottom edge (caption.css,
+// compact.css), over the foot of its lane. From 480px wide, where they stop spanning the window,
+// notices center in the yard beside them; a friend's sheet and Play leave the foot clear there.
+test('in a small window notices step aside from Places and Controls once there is room beside them', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile('src/styles/shell.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const media = css.match(/@media \(min-width: 480px\)\s*\{([\s\S]*?\})\s*\}/g) ?? [];
+  const rule = media.map(block => block.match(/(body\.compact[^{]*\.yard-feedback)\s*\{([^}]*)\}/)).find(Boolean);
+  assert.ok(rule, 'a small window wide enough has its own rule');
+  for (const id of ['#scene-menu', '#yard-controls-panel']) assert.ok(rule[1].includes(id), `it steps aside for ${id}`);
+  assert.match(rule[2], /right:\s*calc\(min\(var\(--dock-panel-width\), 100% - 16px\) \+ 16px\)/);
+});

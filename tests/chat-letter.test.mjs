@@ -143,3 +143,23 @@ test('a letter that comes to the friend already selected asks for its conversati
   state.data.notes.push({ friend: 'b', days: 200, years: 0, at: 10 });
   assert.equal(messagesChanged(), false, 'another friend\u2019s note');
 });
+
+// Connecting an AI from the first steps opens the friend's conversation with the letter waiting:
+// the box it started as an answer only for want of an AI turns back into the chat's, while one the
+// person turned with Write back stays an answer.
+test('a friend given an AI while its letter waits gets the chat box back, unless Write back was pressed', async ctx => {
+  const get = page(ctx, { letters: [{ ...LETTER, year: 2027, at: 7 }] });
+  await refreshChat();
+  assert.equal(get('message').placeholder, t('letter.answer_placeholder'));
+  const friend = state.data.pets[0];
+  friend.providerId = 'local';
+  renderChat(friend);
+  assert.equal(get('message').placeholder, t('chat.placeholder'));
+  assert.equal(get('message').maxLength, 4000);
+  assert.notEqual(get('chat-note').textContent, t('letter.private'));
+  await refreshChat();
+  get('chat-log').querySelector('.letter-reply').onclick();
+  renderChat(friend);
+  assert.equal(get('message').placeholder, t('letter.answer_placeholder'), 'pressed: it stays an answer');
+  await get('message').dispatch('keydown', { key: 'Escape', preventDefault() {} });
+});

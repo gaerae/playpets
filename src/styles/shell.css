@@ -1291,6 +1291,13 @@ body.compact .yard-feedback {
   inset: auto 52px 8px 8px;
   max-height: calc(100% - 16px);
 }
+/* A small window's Places and Controls stand at its right over the lane's foot (caption.css,
+   compact.css); from where they stop spanning the window, notices center in the yard beside them. */
+@media (min-width: 480px) {
+  body.compact:has(:is(#scene-menu, #yard-controls-panel):not([hidden])) .yard-feedback {
+    right: calc(min(var(--dock-panel-width), 100% - 16px) + 16px);
+  }
+}
 /* A small window's strip is up in the sky (compact.css), so the lane stays at the foot, below the
    ground, where the corner button was. */
 body.compact .yard-frame:has(#discovery-target:not([hidden])) .yard-feedback {
