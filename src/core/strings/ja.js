@@ -1143,7 +1143,6 @@ export const strings = {
   'invite.kind_person': '人',
   'invite.kind_animal': '動物',
   'invite.kind_other': 'その他',
-  'error.with_detail': '{sentence}（{detail}）',
   'steps.ai_detected': '{tool} がこのパソコンにあります。キーなしですぐつなげます',
   'steps.go_connect': 'すぐつなぐ',
   'steps.ai_login': '{tool} がこのパソコンにあります。ブラウザでログインするとすぐつながります',

@@ -1104,7 +1104,6 @@ export const strings = {
   'invite.kind_person': '사람',
   'invite.kind_animal': '동물',
   'invite.kind_other': '기타',
-  'error.with_detail': '{sentence} ({detail})',
   'steps.ai_detected': '{tool:이/가} 이 컴퓨터에 있어요. 키 없이 바로 연결해요',
   'steps.go_connect': '바로 연결',
   'steps.ai_login': '{tool:이/가} 이 컴퓨터에 있어요. 브라우저로 로그인하면 바로 연결돼요',

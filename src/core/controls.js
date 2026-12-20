@@ -19,6 +19,7 @@ let showGrowingMenu = null;
 // the bar's ends.
 const BAR_GAP = 12,
   BAR_NOTCH = 18;
+const TAKES_AWAY = ['put-away', 'pull-plant', 'remove-tree'];
 const yardFocus = button => (isCompact() ? $('yard') : button);
 
 // The panels that open over the yard, by what each is for, so a panel added here is known to every
@@ -309,6 +310,8 @@ export function setupControls({
     };
     // The Size row (yard/resize.js): the word for the size it is, and no step past Tiny or Huge.
     let sizeFor = null;
+    // A choice that takes its thing out of the yard (closing the menu gives the focus elsewhere).
+    let taking = false;
     const showSize = (forWhat, id, at = sizeIndex(forWhat, id)) => {
       const size = row('size');
       if (!size) return;
@@ -396,6 +399,12 @@ export function setupControls({
       },
       () => {
         $('compact-launcher')?.setAttribute('aria-expanded', 'false');
+        // A thing's menu goes back to the thing, and to the yard it stood in when the choice took
+        // it away; the scenery's goes back to the dock.
+        const from = [point.from].flat()[0],
+          gone = taking;
+        taking = false;
+        if (from) return gone || !from.isConnected ? $('yard') : from;
         return yardFocus($('yard-controls-toggle'));
       },
       { toggleOnClick: false },
@@ -485,6 +494,7 @@ export function setupControls({
         });
         return;
       }
+      taking = TAKES_AWAY.includes(action);
       closeControls();
       if (action === 'scene') {
         $('scene-button').click();

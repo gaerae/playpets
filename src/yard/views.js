@@ -207,6 +207,7 @@ function heldFor(v) {
 function hush(v) {
   clearTimeout(v.bubbleTimer);
   v.bubble.hidden = true;
+  stackLabel(v);
   v.bubble.style?.removeProperty('--bubble-lift');
   v.bubble.style?.removeProperty('--bubble-shift');
   v.bubbleShift = 0;
@@ -300,6 +301,7 @@ function show(v, message, duration, onPress, named) {
   v.bubbleShown = Date.now();
   v.bubbleFor = Math.max(duration, readingTime(words));
   v.bubbleTimer = setTimeout(() => hush(v), v.bubbleFor);
+  stackLabel(v);
   return 0;
 }
 /** A friend's reaction to something it did: a pose, a mark above it (effect: spark, heart or none)
@@ -436,9 +438,11 @@ function unglide(v) {
   halt(v.button);
   halt(v.label);
 }
-// Labels are a layer above everything on the field, in the same order, the selected friend's first.
+// Labels are a layer above everything on the field, in the same order, the selected friend's first
+// and a friend speaking before both: a name tag never covers another friend's words.
 function stackLabel(v) {
-  const lz = v.z + (v.button.classList.contains('selected') ? 200 : 0);
+  if (v.z === undefined || !v.label) return;
+  const lz = v.z + (v.button.classList.contains('selected') ? 200 : 0) + (v.bubble?.hidden === false ? 400 : 0);
   if (v.lz !== lz) {
     v.lz = lz;
     v.label.style.zIndex = String(lz);
@@ -461,7 +465,7 @@ function mirror(v) {
   const marks = v.button.className.replace('yard-pet', '').trim();
   v.label.className = `pet-label${marks ? ` ${marks}` : ''}`;
   // A friend picked from the Friend tab's list stands still: its label comes first here, not in place().
-  if (v.z !== undefined) stackLabel(v);
+  stackLabel(v);
 }
 // The friend whose letter or note waits to be read (messages.js syncMessages): its tag shows, with an
 // envelope, until its conversation opens.

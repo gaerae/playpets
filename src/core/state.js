@@ -212,12 +212,15 @@ export const guard =
       showError(e);
     }
   };
-/** Says a failure along the bottom of the yard: the backend's own sentence, or `fallback`'s. A
- * page's own error also goes into the problem report; the backend's are there already
- * (problems.rs). */
-export function showError(e, fallback = 'error.generic', say = '') {
+/** A failure as the person reads it, the backend's own sentence or `fallback`'s; a page's own
+ * error goes into the problem report, as the backend's are already (problems.rs). */
+export function failure(e, fallback = 'error.generic') {
   if (!e?.spoken) noteProblem(e);
-  const error = spoken(e, t(fallback));
+  return spoken(e, t(fallback));
+}
+/** Says a failure (failure() above) along the bottom of the yard. */
+export function showError(e, fallback = 'error.generic', say = '') {
+  const error = failure(e, fallback);
   // `say` sets it inside a sentence of its own ({error} in the string).
   toast(say ? t(say, { error }) : error, { error: true });
 }

@@ -11,6 +11,7 @@ import {
   $,
   call,
   data,
+  failure,
   guard,
   name,
   recall,
@@ -21,7 +22,6 @@ import {
   toast,
   views,
 } from '../core/state.js';
-import { spoken } from '../core/text.js';
 import { bubble, pose } from '../yard/views.js';
 import { swapDraft } from './chat.js';
 import { sharedConnection } from './connection.js';
@@ -374,7 +374,7 @@ export function setupInvite(hooks) {
       const id = await call(command);
       if (id) await arrived(id);
     } catch (error) {
-      showFormError('import-error', spoken(error, t('error.generic')));
+      showFormError('import-error', failure(error));
     } finally {
       setImporting(false);
     }
@@ -395,7 +395,7 @@ export function setupInvite(hooks) {
     try {
       await arrived(await call('importUrl', $('import-url').value));
     } catch (error) {
-      if (!calledOff) showFormError('import-error', spoken(error, t('error.generic')));
+      if (!calledOff) showFormError('import-error', failure(error));
     } finally {
       setImporting(false);
     }

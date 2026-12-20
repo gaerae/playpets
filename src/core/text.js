@@ -89,8 +89,9 @@ export function clip(text, max) {
 }
 export function spoken(error, fallback) {
   const raw = (typeof error === 'string' ? error : error?.message || '').trim();
-  if (raw && (error?.spoken || SENTENCES[language()]?.test(raw))) return raw;
-  return raw ? t('error.with_detail', { sentence: fallback, detail: raw }) : fallback;
+  // An engine message ("x is not iterable") is for a developer: the problem report keeps it
+  // (state.js showError), and the person reads `fallback`.
+  return raw && (error?.spoken || SENTENCES[language()]?.test(raw)) ? raw : fallback;
 }
 export function waitingLine(seconds) {
   if (seconds < 6) return t('wait.short');

@@ -311,3 +311,34 @@ test('a Japanese bubble breaks only between phrases', async t => {
   const css = (await readFile(new URL('../src/styles/friends.css', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
   assert.match(css, /\.yard-bubble\.phrased \{ word-break: keep-all; \}/);
 });
+
+// The selected friend's label came first in the label layer, so after a drag its name tag sat over
+// another friend's line. Words come first: a friend who is speaking is drawn over every friend who
+// is not, the selected one included, and goes back to its own depth once quiet.
+test('a friend who is speaking is drawn over the selected friend, so a name tag never covers its words', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  installDom(t, { anyId: true });
+  const daisy = friend('Daisy', { left: 100, right: 220, top: 400, bottom: 440 });
+  const miso = friend('Miso', { left: 300, right: 420, top: 400, bottom: 440 });
+  const button = selected => {
+    const b = element('button');
+    b.classList.add('yard-pet');
+    if (selected) b.classList.add('selected');
+    return b;
+  };
+  Object.assign(daisy, { z: 40, label: element('div'), button: button(true) });
+  Object.assign(miso, { z: 30, label: element('div'), button: button(false) });
+  views.clear();
+  views.set('daisy', daisy);
+  views.set('miso', miso);
+  setData({ pets: [daisy.pet, miso.pet], assets: [] });
+  t.after(() => views.clear());
+  bubble(miso, 'Christmas is coming!');
+  assert.ok(
+    Number(miso.label.style.zIndex) > 40 + 200,
+    `speaking Miso (${miso.label.style.zIndex}) is over selected Daisy`,
+  );
+  t.mock.timers.tick(5000);
+  assert.equal(miso.bubble.hidden, true);
+  assert.equal(miso.label.style.zIndex, '30', 'quiet again, Miso goes back to its depth');
+});
