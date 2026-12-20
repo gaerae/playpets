@@ -330,3 +330,23 @@ test('the marked spot shrinks with the yard for every ground tool', t => {
     assert.ok(small < large * 0.75, `${tool} keeps its size in a small yard (${large} → ${small})`);
   }
 });
+
+// With the picnic in hand the strip showed the three ground tools, none chosen, and its line was
+// only read aloud: once the hand had taught it, nothing in sight said what was in hand. It shows in
+// the hand row as the seeds do: its picture and its name, the button's own word.
+test('the picnic in hand shows in the hand row with its picture and name, and goes when put away', t => {
+  const { $ } = yard(t, { seeds: 3 });
+  setAimingMode('treat');
+  assert.equal($('discovery-target').hidden, false);
+  assert.equal($('discovery-treat-hand').hidden, false, 'the picnic is in the hand row');
+  assert.match(page, /id="discovery-treat-hand"[^]*?data-icon="treat"[^]*?data-i18n="controls.picnic"/);
+  assert.equal($('discovery-seed-hand').hidden, true);
+  setAimingMode('seed');
+  assert.equal($('discovery-treat-hand').hidden, true, 'the seeds take its place');
+  assert.equal($('discovery-seed-hand').hidden, false);
+  setAimingMode('treat');
+  setAimingMode(false);
+  assert.equal($('discovery-treat-hand').hidden, true);
+  beginDiscovery('dig');
+  assert.equal($('discovery-treat-hand').hidden, true);
+});

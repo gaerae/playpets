@@ -1069,7 +1069,6 @@ export const strings = {
   'invite.kind_person': '人物',
   'invite.kind_animal': '动物',
   'invite.kind_other': '其他',
-  'error.with_detail': '{sentence}（{detail}）',
   'steps.ai_detected': '本机已有 {tool}。无需密钥，立即连接',
   'steps.go_connect': '立即连接',
   'steps.ai_login': '本机已有 {tool}。用浏览器登录后即可连接',

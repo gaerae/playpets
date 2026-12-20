@@ -195,3 +195,19 @@ test("a flower's one bloom or patch tick goes back when the choice is not saved"
   await flush();
   assert.equal(find('one-bloom').getAttribute('aria-checked'), 'true', 'saved, and the state is on its way');
 });
+
+// Closing a thing's menu put the focus on the dock's Menu button, at the other end of the window. It
+// goes back to the thing the menu was about, and to the yard when the choice took the thing away.
+test("a thing's menu gives the focus back to the thing, or to the yard when it went away", async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { context, find } = menu(t, { decor: [{ id: 'g1', kind: 'bench', x: 0.5, y: 0.5 }] });
+  setupControls({ putAway: () => {} });
+  const bench = Object.assign(element('button'), { isConnected: true });
+  openDecorMenu('g1', { x: 40, y: 40, from: bench });
+  await context.dispatch('click', { target: find('desktop-decor') });
+  await flush();
+  assert.equal(document.activeElement, bench, 'a choice that keeps it here goes back to it');
+  openDecorMenu('g1', { x: 40, y: 40, from: bench });
+  await context.dispatch('click', { target: find('put-away') });
+  assert.equal(document.activeElement, document.getElementById('yard'), 'put away: the yard');
+});

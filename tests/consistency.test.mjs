@@ -238,6 +238,24 @@ test('showError can set the failure inside a sentence', async t => {
   assert.ok(shown.includes('invite.link_failed') || /link/i.test(shown), shown);
 });
 
+// A form's error line says the failure as a notice does: the sentence for the person, the page's
+// own error to the problem report, and a backend sentence (reported already) as it is.
+test('a form error says the sentence and reports the page error behind it', async t => {
+  const { installDom } = await import('./support/dom.mjs');
+  const { window } = installDom(t, { anyId: true });
+  const sent = [];
+  window.playPets = { noteProblem: text => sent.push(text) };
+  t.after(() => delete window.playPets);
+  const { failure } = await import('../src/core/state.js');
+  const { t: say } = await import('../src/core/i18n.js');
+  assert.equal(failure(new TypeError('entry is undefined')), say('error.generic'));
+  assert.equal(sent.length, 1);
+  assert.match(sent[0], /entry is undefined/);
+  const backend = Object.assign(new Error('That address is not a pet page.'), { spoken: true });
+  assert.equal(failure(backend), 'That address is not a pet page.');
+  assert.equal(sent.length, 1, 'the backend reported its own');
+});
+
 // A button made in code is made by dom.js newButton, which always says its type, as every button in
 // index.html does: six had none (in a form one would submit), and the type was written 28 times over.
 test('a button made in code says its type', async t => {

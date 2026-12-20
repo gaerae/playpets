@@ -5,8 +5,7 @@ import { confirmAction, keepEdits, showFormError } from '../core/confirm.js';
 import { t } from '../core/i18n.js';
 import { limit } from '../core/limits.js';
 import { drawStill } from '../core/sprites.js';
-import { $, asset, call, data, guard, name, pet, temporaryMessages, toast } from '../core/state.js';
-import { spoken } from '../core/text.js';
+import { $, asset, call, data, failure, guard, name, pet, temporaryMessages, toast } from '../core/state.js';
 
 // The relationship is picked from cards, each saying the voice it brings (a radio group).
 const relation = () => $('pet-form').elements.relation;
@@ -28,7 +27,7 @@ let saving = false;
 let editEpoch = 0;
 const edited = () => data.pets.find(p => p.id === editing) || null;
 // Keep failures beside the fields that can correct them.
-const petError = e => showFormError('pet-error', spoken(e, t('error.generic')));
+const petError = e => showFormError('pet-error', failure(e));
 const SIZE_NAMES = [t('size.xs'), t('size.s'), t('size.m'), t('size.l'), t('size.xl')];
 function showSize(size) {
   $('size-range').value = size;

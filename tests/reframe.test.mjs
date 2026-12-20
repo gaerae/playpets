@@ -1,6 +1,6 @@
 // The yard is framed anew when its size changes (the window, the side panel, small and full), when
 // its land is drawn the other way, and when another place shows. What a module keeps in yard pixels
-// was worked out for the old frame: unless something places it again, a glint floats in the sky, a
+// was worked out for the old frame: unless something places it again, the rainbow's end floats in the sky, a
 // friend stands on a table or a card drifts from its friend. app.js refit() is the one list of what
 // follows a new frame, and each of the three changes runs all of it. Every module that measures the
 // yard and writes a position on the screen says here how it keeps up, so a new one cannot be

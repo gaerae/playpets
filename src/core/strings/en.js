@@ -1152,7 +1152,6 @@ export const strings = {
   'invite.kind_person': 'People',
   'invite.kind_animal': 'Animals',
   'invite.kind_other': 'Other',
-  'error.with_detail': '{sentence} ({detail})',
   'steps.ai_detected': '{tool} is on this computer. Connect with no key',
   'steps.go_connect': 'Connect now',
   'steps.ai_login': '{tool} is on this computer. Sign in with your browser to connect',

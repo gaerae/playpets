@@ -17,9 +17,9 @@ test('a missing sentence falls back to English, then to the key', () => {
   setLanguageForTests('ja');
   assert.equal(t('no.such.key'), 'no.such.key');
   assert.deepEqual(list('no.such.key'), []);
-  assert.equal(t('error.with_detail', { sentence: 'A', detail: 'B' }), 'A（B）');
+  assert.equal(t('garden.seeds_in_hand', { count: 3 }), '種、3粒');
   setLanguageForTests('en');
-  assert.equal(t('error.with_detail', { sentence: 'A', detail: 'B' }), 'A (B)');
+  assert.equal(t('garden.seeds_in_hand', { count: 3 }), 'Seeds, 3');
 });
 
 test('lists are joined the way the language writes them', () => {

@@ -6,12 +6,15 @@ import { setLanguageForTests } from '../src/core/i18n.js';
 import { STRINGS } from '../src/core/strings.js';
 import { blocks, clip, inline, phrases, plain, spoken, waitingLine } from '../src/core/text.js';
 
-test('an error reaches the person in plain words; a raw engine message is kept, but behind them', () => {
+// A page's own error once showed its engine message after the sentence ("(undefined is not an
+// object (evaluating 'entry.count'))"): words for a developer, in English, in a notice for a person.
+// The person reads the sentence; the message goes to the problem report (state.js showError).
+test('an error reaches the person in plain words; a raw engine message stays out of them', () => {
   const fallback = STRINGS.en['error.history'];
   assert.equal(spoken(new Error('Couldn’t find that pet.'), fallback), 'Couldn’t find that pet.');
-  assert.equal(spoken(new TypeError('history is not iterable'), fallback), `${fallback} (history is not iterable)`);
+  assert.equal(spoken(new TypeError('history is not iterable'), fallback), fallback);
   assert.equal(spoken(new Error(''), fallback), fallback);
-  assert.equal(spoken('no message object', fallback), `${fallback} (no message object)`);
+  assert.equal(spoken('no message object', fallback), fallback);
   const backend = Object.assign(new Error('Claude CLI error: exit 1'), { spoken: true });
   assert.equal(
     spoken(backend, fallback),
@@ -26,7 +29,7 @@ test('in Korean and Japanese a sentence shows by its script, with or without a f
     assert.equal(spoken(new Error('펫을 찾을 수 없어요'), STRINGS.ko['error.history']), '펫을 찾을 수 없어요');
     assert.equal(
       spoken(new TypeError('history is not iterable'), STRINGS.ko['error.history']),
-      `${STRINGS.ko['error.history']} (history is not iterable)`,
+      STRINGS.ko['error.history'],
     );
     setLanguageForTests('ja');
     assert.equal(spoken(new Error('ペットが見つかりません'), STRINGS.ja['error.history']), 'ペットが見つかりません');

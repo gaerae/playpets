@@ -502,7 +502,8 @@ function hearts(v) {
     heart.style.left = `${50 + (i - 1) * 12}%`;
     heart.style.setProperty('--dx', `${(Math.random() - 0.5) * 30}px`);
     heart.style.animationDelay = `${i * 90}ms`;
-    v.wrap.append(heart);
+    // Over the body but under the bubble, as in the yard: the words stay readable as they rise.
+    v.button.insertBefore(heart, v.bubble);
     setTimeout(() => heart.remove(), 1300 + i * 90);
   }
 }

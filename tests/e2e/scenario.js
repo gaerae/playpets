@@ -2847,22 +2847,14 @@
                 return reframeWork.blocked(f.x, f.y);
               })
               .map(v => v.pet.id),
-            lake = world === 'lakeside' ? yardField.lakeNow() : null,
-            glints = [...document.querySelectorAll('.living-glint')].map(g => [
-              parseFloat(g.style.left),
-              parseFloat(g.style.top),
-            ]),
-            offWater = lake ? glints.filter(([x, y]) => !lake.onWater(x, y)) : [],
-            ok = !onFurniture.length && !offWater.length && (world !== 'lakeside' || glints.length > 0);
+            ok = !onFurniture.length;
           reframed &&= ok;
-          if (!ok) reframeTrace.push([world, innerWidth, innerHeight, onFurniture, offWater, glints.length]);
+          if (!ok) reframeTrace.push([world, innerWidth, innerHeight, onFurniture]);
         }
       }
       $('world').value = worldWas;
       $('world').dispatchEvent(new Event('change'));
-      await L(
-        'reframe=' + (reframed ? 'friends-off-furniture-glints-on-water' : 'err:' + JSON.stringify(reframeTrace)),
-      );
+      await L('reframe=' + (reframed ? 'friends-off-furniture' : 'err:' + JSON.stringify(reframeTrace)));
     }
     await inView('smallPanel');
     let panelFlow = true;

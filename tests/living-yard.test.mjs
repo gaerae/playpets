@@ -7,7 +7,6 @@ import test from 'node:test';
 import './support/content.mjs';
 
 const { livingPlan } = await import('../src/yard/living.js');
-const { environmentLake } = await import('../src/yard/environment.js');
 const { worlds } = await import('../src/yard/worlds.js');
 
 test('every place has at least three kinds of motion, outdoors and in', () => {
@@ -18,15 +17,18 @@ test('every place has at least three kinds of motion, outdoors and in', () => {
   }
 });
 
-test('glints sit on the water, in the same place for the same yard', () => {
-  for (const world of ['woodland', 'courtyard', 'lakeside']) {
-    const plan = livingPlan(world, 1180, 850),
-      lake = environmentLake(1180, 850, { world });
-    assert.ok(plan.glints.length >= 4, `${world} has glints`);
-    for (const g of plan.glints) assert.ok(lake.onWater(g.x, g.y), `${world} glint at ${g.x},${g.y} is on the water`);
-    assert.deepEqual(livingPlan(world, 1180, 850).glints, plan.glints, 'no glint jumps on a repaint');
+// The water keeps the shine painted into it: blinking glints over it, eight on a small pond, read as
+// a machine at work rather than as water.
+test('nothing blinks on the water: it keeps the shine painted into it', async () => {
+  for (const world of worlds.map(w => w.id)) {
+    const plan = livingPlan(world, 1180, 850);
+    assert.equal('glints' in plan, false, world);
+    assert.equal('glints' in plan.kinds, false, world);
   }
-  assert.deepEqual(livingPlan('workshop', 1180, 850).glints, [], 'the room has no water');
+  const css = await readFile('src/styles/scenery.css', 'utf8'),
+    source = await readFile('src/yard/living.js', 'utf8');
+  assert.doesNotMatch(css, /living-glint/);
+  assert.doesNotMatch(source, /glint/i);
 });
 
 test("the room's dust drifts in its window light", () => {
@@ -40,7 +42,7 @@ test("the room's dust drifts in its window light", () => {
 
 test('the living layers move by transform and opacity only, and rest with reduced motion', async () => {
   const css = (await readFile('src/styles/scenery.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const name of ['living-glint', 'living-shadow', 'living-mote', 'living-beam']) {
+  for (const name of ['living-shadow', 'living-mote', 'living-beam']) {
     const frames = css.match(new RegExp(`@keyframes ${name}\\s*\\{([\\s\\S]*?\\n)\\}`))?.[1];
     assert.ok(frames, `${name} is defined`);
     const properties = [...frames.matchAll(/([\w-]+)\s*:/g)].map(m => m[1]);
@@ -62,34 +64,16 @@ test('the living layers move by transform and opacity only, and rest with reduce
   );
 });
 
-// The glints are yard pixels: placed for the old size, a larger window left them over the roof of
-// the lakeside cottage until the next minute's repaint.
-test('a resized window and a land drawn anew place the glints again', async () => {
+// The room's light and dust are yard pixels: placed for the old size, a larger window left them
+// where the window used to be until the next repaint.
+test("a resized window places the room's light and dust again", async () => {
   // Every new frame runs the whole refit (tests/reframe.test.mjs).
   const app = await readFile('src/app.js', 'utf8'),
     from = app.indexOf('function refit()');
   assert.ok(app.slice(from, app.indexOf('\n}\n', from)).includes('renderLiving();'));
-  const lakeside = livingPlan('lakeside', 1180, 850).glints,
-    larger = livingPlan('lakeside', 1800, 1100);
-  const lake = environmentLake(1800, 1100, { world: 'lakeside' });
-  assert.ok(
-    lakeside.some(g => !lake.onWater(g.x, g.y)),
-    'the old places are off the water at the new size',
-  );
-  for (const g of larger.glints) assert.ok(lake.onWater(g.x, g.y));
-});
-
-test('on the painted land the glints sparkle on its own water, and a land drawn anew places them again', async () => {
-  const water = {
-    ends: [300, 700],
-    shoreAt: () => 400,
-    ridgeAt: () => 470,
-    onWater: (x, y) => x > 300 && x < 700 && y > 400 && y < 470,
-  };
-  const { glints } = livingPlan('lakeside', 1180, 850, water);
-  assert.ok(glints.length > 0);
-  for (const g of glints) assert.ok(water.onWater(g.x, g.y), JSON.stringify(g));
-  const source = await readFile('src/yard/living.js', 'utf8');
-  assert.match(source, /lakeNow\(\)/, 'the lake as drawn now (field.js), picture or painted');
-  assert.match(source, /dataset\??\.environment/, 'the land drawn anew is a new plan');
+  const small = livingPlan('workshop', 1180, 850),
+    large = livingPlan('workshop', 1800, 1100);
+  assert.notDeepEqual(large.beams, small.beams, 'the light follows the window');
+  for (const m of large.motes) assert.ok(m.x >= 0 && m.x <= 1800 && m.y >= 0 && m.y <= 1100);
+  assert.deepEqual(livingPlan('workshop', 1800, 1100), large, 'the same yard always gets the same');
 });

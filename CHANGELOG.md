@@ -24,6 +24,7 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 
 ### Changed
 
+- The ponds and the lake no longer blink with little white flashes every second or so; the water keeps the shine painted into it. Cloud shadows, swaying grass and the room's light and dust still move.
 - In a friend's settings, the look cards lose their radio dots like the other choice cards, and the relationship and look titles match the other field names.
 - The campfire is drawn anew, one fire rising between its crossed logs, and its flames sway while the yard is shown. On the desktop it burns for a few seconds after a click; with reduced motion it stays still.
 - The year-end letter comes as a message at the top of the writer's conversation, and its name tag shows an envelope until you read it. **Write back** under the letter answers it, with or without an AI connection; the dock's Letter chip, the letter card and the yard menu's Letter row are gone. A letter stays with the conversation instead of losing its text after January 15, and **Clear chat** clears it.
@@ -88,6 +89,11 @@ Changes people can see in PlayPets, release by release. The format follows [Keep
 - Every panel, dialog and card has the same thin wooden rim as the messages and the dock: Play, Settings, a friend's panel and the first-run steps no longer wear a thick frame.
 - A snowman out on the desktop has **Dress up** in its right-click menu, which opens its dressing tray in the yard, as the yard's own right-click menu does.
 - **Next steps**' buttons and **Hide this** are as tall as the other small buttons, and the small window's update button gives when pressed like the corner button beside it.
+- A friend who is speaking is drawn over the chosen friend's name tag, so the tag no longer covers its words.
+- With **Picnic** in hand, the bar along the bottom shows the picnic with its picture, as it shows seeds.
+- An error notice says what went wrong in plain words, without the program's own message; that message still goes into the problem report.
+- After a choice in a thing's right-click menu, the keyboard focus goes back to that thing, or to the yard when it was put away or pulled up, instead of the dock's **Menu** button.
+- On the desktop, the hearts from a pat rise behind what the friend is saying, so its words stay readable.
 
 ### Website and docs
 

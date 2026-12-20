@@ -480,6 +480,8 @@ function syncTools(kind = aiming) {
   if (!strip) return;
   pressOnly(strip.children, button => button.dataset.tool === kind);
   if (kind !== 'seed') $('discovery-seed-hand').hidden = true;
+  // The picnic is in hand as the seeds are: its picture and the button's word, in the same row.
+  $('discovery-treat-hand').hidden = kind !== 'treat';
   if (kind === 'seed' || kind === 'treat') {
     treeMenu?.close();
     $('discovery-tree-picker').hidden = true;

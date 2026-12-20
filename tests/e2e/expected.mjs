@@ -171,8 +171,8 @@ export const EXPECTED = [
     'in a small window the album asks for room, opens once the window is bigger and closes when it is small again',
   ],
   [
-    /^reframe=friends-off-furniture-glints-on-water$/,
-    'at each window size, once it settles, no friend stands on the workshop furniture and every glint is on the lake',
+    /^reframe=friends-off-furniture$/,
+    'at each window size, once it settles, no friend stands on the workshop furniture',
   ],
   [/^windowResize=one-responsive-window$/, 'one resizable window keeps its controls and native drag boundaries'],
   [/^windowFit=limited-and-reset$/, 'a window is limited to its screen and Reset window size brings it back'],

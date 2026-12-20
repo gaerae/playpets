@@ -141,7 +141,7 @@
   - the clouds' drift;
   - the breeze in trees and flowers (`garden.css`);
   - a walking friend's step (`friends.css`);
-  - the living layers (`living.js`, `.living-*` in `scenery.css`): glints on the water, cloud shadows, the near tufts, and the room's light and dust;
+  - the living layers (`living.js`, `.living-*` in `scenery.css`): cloud shadows, the near tufts, and the room's light and dust;
   - the lit Christmas tree after it has grown (`.xmas-grand:not(.xmas-rise)` in `garden.css`): the halo and the pool of light breathe over 5 s, three groups of bulbs fade in turn, five gold flecks drift;
   - a burning gift's flames (the campfire; `.flicker` in `worn.css` and `garden.css`): ten frames, each a window on one sheet that shows for its tenth of a 1.1 s turn by opacity alone.
 - The campfire's flames, measured 2026-12-20, Apple M-series, e2e build, the yard only with no friends, a campfire or a bench in its place in alternating runs of 24 s:
