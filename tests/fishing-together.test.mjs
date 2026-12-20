@@ -13,6 +13,7 @@ const { setData, setSelected, views } = await import('../src/core/state.js');
 const { measureYard } = await import('../src/yard/field.js');
 const { place } = await import('../src/yard/views.js');
 const { scene } = await import('../src/yard/world.js');
+const { t: say } = await import('../src/core/i18n.js');
 const settled = async () => {
   for (let turn = 0; turn < 10; turn++) await Promise.resolve();
 };
@@ -69,11 +70,11 @@ function yard(t) {
     return sent;
   };
   const floats = () => nodes.get('garden-layer').children.filter(n => n.classList.contains('bobber') && !n.removed);
-  return { friends, send, floats, tool };
+  return { friends, send, floats, tool, toast: () => nodes.get('toast').textContent };
 }
 
 test('up to three friends fish at once, each with its own float, spread along the shore', t => {
-  const { friends, send, floats } = yard(t);
+  const { friends, send, floats, toast } = yard(t);
   const sent = [send(), send(), send()];
   assert.ok(sent.every(Boolean), 'three friends go to the lake');
   assert.equal(new Set(sent).size, 3);
@@ -83,8 +84,17 @@ test('up to three friends fish at once, each with its own float, spread along th
     .sort((a, b) => a - b);
   for (let i = 1; i < lefts.length; i++) assert.ok(lefts[i] - lefts[i - 1] >= 112, `floats apart: ${lefts}`);
   assert.equal(send(), null, 'a fourth friend stays: three is the most');
+  assert.equal(toast(), say('catch.full'), 'the lake is full, though a friend is free');
   assert.equal(friends.filter(v => v.doing).length, 3);
   assert.equal(fishing.fishingNow(), true);
+});
+
+test('with no friend free, the fishing tool says every friend is busy', t => {
+  const { friends, send, toast } = yard(t);
+  for (const v of friends) v.doing = { end() {} };
+  assert.equal(send(), null);
+  assert.equal(toast(), say('catch.busy'));
+  assert.notEqual(say('catch.full'), say('catch.busy'));
 });
 
 test('reeling one float lands only its own fish, and the others keep fishing', async t => {

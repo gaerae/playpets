@@ -659,6 +659,7 @@ export const strings = {
   'catch.bug_none': ['现在没有虫子呢。', '嗯，附近一只虫子也没有。'],
   'catch.bug_away': ['啊，飞走了！', '差一点……让它跑了。'],
   'catch.busy': '伙伴们现在都在忙',
+  'catch.full': '水边已经没有钓鱼的位置了',
   'hint.menu': '右键点伙伴或物品，就会打开菜单',
   'hint.fish': '点一下水面，伙伴就会去钓鱼',
   'hint.dig': '打开“玩耍”，点“挖土”，看看能挖出什么',

@@ -273,18 +273,20 @@
 .decor .held[data-book="fish"] svg {
   rotate: -6deg;
 }
-/* A gown's skirt sways in the day's breeze, as the flowers do (garden.css breeze-flower): the same
-   painting again over the still one, cut to its waist-to-hem band and leant from the waist (both
-   set on it by yard/find-out.js skirt), so the bodice on its stand and the stand's foot stay still. */
-.decor .held .skirt {
+/* The part of a find that sways in the day's breeze, as the flowers do (garden.css breeze-flower):
+   a gown's skirt, leant from the waist so the bodice on its stand and the stand's foot stay still,
+   and the bouquet's blooms, leant from the ribbon so the ribbon and the stems stay still. It is the
+   same painting again over the still one, cut to that part and leant from where it is held (both set
+   on it by yard/find-out.js swaying). */
+.decor .held .sway {
   position: absolute;
   inset: 0;
-  animation: skirt-sway 4.6s ease-in-out infinite alternate;
+  animation: held-breeze 4.6s ease-in-out infinite alternate;
 }
-.decor.dragging .held .skirt {
+.decor.dragging .held .sway {
   animation-play-state: paused;
 }
-@keyframes skirt-sway {
+@keyframes held-breeze {
   from {
     transform: skewX(-1.6deg);
   }
@@ -292,7 +294,7 @@
     transform: skewX(1.4deg);
   }
 }
-@keyframes skirt-sway-calm {
+@keyframes held-breeze-calm {
   from {
     transform: skewX(-0.9deg);
   }
@@ -300,7 +302,7 @@
     transform: skewX(0.8deg);
   }
 }
-@keyframes skirt-sway-breezy {
+@keyframes held-breeze-breezy {
   from {
     transform: skewX(-2.6deg);
   }
@@ -308,14 +310,14 @@
     transform: skewX(2.2deg);
   }
 }
-.yard.wind-calm .decor .held .skirt {
-  animation-name: skirt-sway-calm;
+.yard.wind-calm .decor .held .sway {
+  animation-name: held-breeze-calm;
 }
-.yard.wind-breezy .decor .held .skirt {
-  animation-name: skirt-sway-breezy;
+.yard.wind-breezy .decor .held .sway {
+  animation-name: held-breeze-breezy;
 }
 @media (prefers-reduced-motion: reduce) {
-  .decor .held .skirt {
+  .decor .held .sway {
     animation: none;
   }
 }
