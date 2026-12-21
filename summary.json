@@ -1,71 +1,80 @@
 {
-  "date": "2026-12-20",
-  "total": 612,
+  "date": "2026-12-21",
+  "total": 669,
   "github": {
-    "total": 558,
-    "macos": 141,
-    "windows": 204,
-    "linux": 213,
+    "total": 615,
+    "macos": 151,
+    "windows": 226,
+    "linux": 238,
     "other": 0,
-    "macosUpdates": 80
+    "macosUpdates": 87
   },
   "store": {
     "total": 54,
     "through": "2026-12-18"
   },
-  "last7": 1,
-  "last30": 1,
-  "updateChecks": 671,
+  "last7": 58,
+  "last30": 58,
+  "updateChecks": 688,
   "community": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "stars": 4,
     "forks": 1,
     "watchers": 0
   },
   "releases": [
     {
+      "tag": "v1.10.4",
+      "published": "2026-12-20",
+      "downloads": 21,
+      "checks": 6,
+      "days": 1,
+      "perDay": 21,
+      "checksPerDay": 6
+    },
+    {
       "tag": "v1.10.3",
       "published": "2026-12-07",
-      "downloads": 74,
-      "checks": 131,
+      "downloads": 82,
+      "checks": 142,
       "days": 13,
-      "perDay": 5.7,
-      "checksPerDay": 10.1
+      "perDay": 6.3,
+      "checksPerDay": 10.9
     },
     {
       "tag": "v1.10.2",
       "published": "2026-12-01",
-      "downloads": 74,
+      "downloads": 81,
       "checks": 55,
       "days": 6,
-      "perDay": 12.3,
+      "perDay": 13.5,
       "checksPerDay": 9.2
     },
     {
       "tag": "v1.10.1",
       "published": "2026-11-29",
-      "downloads": 32,
+      "downloads": 39,
       "checks": 14,
       "days": 2,
-      "perDay": 16,
+      "perDay": 19.5,
       "checksPerDay": 7
     },
     {
       "tag": "v1.10.0",
       "published": "2026-11-27",
-      "downloads": 19,
+      "downloads": 26,
       "checks": 15,
       "days": 2,
-      "perDay": 9.5,
+      "perDay": 13,
       "checksPerDay": 7.5
     },
     {
       "tag": "v1.9.0",
       "published": "2026-11-20",
-      "downloads": 26,
+      "downloads": 33,
       "checks": 107,
       "days": 7,
-      "perDay": 3.7,
+      "perDay": 4.7,
       "checksPerDay": 15.3
     },
     {
@@ -121,15 +130,6 @@
       "days": 1,
       "perDay": 10,
       "checksPerDay": 6
-    },
-    {
-      "tag": "v1.7.2",
-      "published": "2026-11-14",
-      "downloads": 10,
-      "checks": 11,
-      "days": 1,
-      "perDay": 10,
-      "checksPerDay": 11
     }
   ],
   "installers": [
@@ -137,43 +137,43 @@
       "system": "macOS",
       "arch": "universal",
       "format": "dmg",
-      "downloads": 141
+      "downloads": 151
     },
     {
       "system": "Windows",
       "arch": "x64",
       "format": "exe",
-      "downloads": 136
+      "downloads": 148
     },
     {
       "system": "Windows",
       "arch": "arm64",
       "format": "exe",
-      "downloads": 68
+      "downloads": 78
     },
     {
       "system": "Linux",
       "arch": "x64",
       "format": "AppImage",
-      "downloads": 84
+      "downloads": 91
     },
     {
       "system": "Linux",
       "arch": "x64",
       "format": "deb",
-      "downloads": 39
+      "downloads": 45
     },
     {
       "system": "Linux",
       "arch": "arm64",
       "format": "AppImage",
-      "downloads": 52
+      "downloads": 58
     },
     {
       "system": "Linux",
       "arch": "arm64",
       "format": "deb",
-      "downloads": 38
+      "downloads": 44
     }
   ],
   "traffic": null,
@@ -326,10 +326,10 @@
     "week": null,
     "storeWeek": null,
     "mix": {
-      "github": 91.2,
-      "store": 8.8
+      "github": 91.9,
+      "store": 8.1
     },
-    "checksPerDay": 10.1,
+    "checksPerDay": 10.9,
     "funnel": {
       "pageViews": 105,
       "installs": 24,
@@ -349,10 +349,10 @@
     "bestRelease": {
       "tag": "v1.10.2",
       "published": "2026-12-01",
-      "downloads": 74,
+      "downloads": 81,
       "checks": 55,
       "days": 6,
-      "perDay": 12.3,
+      "perDay": 13.5,
       "checksPerDay": 9.2
     },
     "copies": {
@@ -360,9 +360,9 @@
       "high": 5
     },
     "installers": {
-      "windows": 36.6,
-      "macos": 25.3,
-      "linux": 38.2
+      "windows": 36.7,
+      "macos": 24.6,
+      "linux": 38.7
     },
     "visitors": null,
     "languages": []

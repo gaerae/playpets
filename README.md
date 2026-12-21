@@ -4,14 +4,14 @@ Downloads of PlayPets from its GitHub releases and the Microsoft Store, counted 
 
 ![PlayPets downloads over time from GitHub releases and the Microsoft Store](downloads.svg)
 
-Latest snapshot: 2026-12-20 (UTC).
+Latest snapshot: 2026-12-21 (UTC).
 
 ## What the numbers say
 
-- **Where from:** 91.2% from GitHub releases, 8.8% from the Microsoft Store.
-- **Installers by system:** Windows 36.6%, macOS 25.3%, Linux 38.2% of GitHub's installer downloads. These are download events, not people: Windows and Linux in-app updates download the installer again, and every Store install is Windows too.
-- **In use (estimate):** about 10.1 update checks a day from the GitHub builds, so about 3 to 5 copies open on a day. A copy checks 20 seconds after it starts and every six hours; Store copies and copies with updates off are not in it.
-- **Fastest release:** v1.10.2, 12.3 installer downloads a day while it was the newest.
+- **Where from:** 91.9% from GitHub releases, 8.1% from the Microsoft Store.
+- **Installers by system:** Windows 36.7%, macOS 24.6%, Linux 38.7% of GitHub's installer downloads. These are download events, not people: Windows and Linux in-app updates download the installer again, and every Store install is Windows too.
+- **In use (estimate):** about 10.9 update checks a day from the GitHub builds, so about 3 to 5 copies open on a day. A copy checks 20 seconds after it starts and every six hours; Store copies and copies with updates off are not in it.
+- **Fastest release:** v1.10.2, 13.5 installer downloads a day while it was the newest.
 - **Store listing:** 105 Store page views, 24 installs and 11 people using it, by the Store's funnel report.
 - **Store rating:** 1 from 1 rating. Low: read the review in Partner Center and answer it there.
 - **Stars:** 4; homebrew/cask takes a cask at 75, so 71 more stars.
@@ -19,29 +19,29 @@ Latest snapshot: 2026-12-20 (UTC).
 
 | | Downloads | Note |
 | --- | ---: | --- |
-| Total | 612 | GitHub on 2026-12-20, the Store through 2026-12-18 |
-| GitHub releases | 558 | on 2026-12-20 |
+| Total | 669 | GitHub on 2026-12-21, the Store through 2026-12-18 |
+| GitHub releases | 615 | on 2026-12-21 |
 | Microsoft Store | 54 | through 2026-12-18 |
 
 | | Downloads | Counted from |
 | --- | ---: | --- |
-| Last 7 days | 1 | 2026-12-18, the first snapshot |
-| Last 30 days | 1 | 2026-12-18, the first snapshot |
+| Last 7 days | 58 | 2026-12-18, the first snapshot |
+| Last 30 days | 58 | 2026-12-18, the first snapshot |
 
 Each file is its own way of installing, counted as GitHub counts it.
 
 | Installer | Downloads |
 | --- | ---: |
-| macOS .dmg | 141 |
-| Windows x64 .exe | 136 |
-| Windows arm64 .exe | 68 |
-| Linux x64 .AppImage | 84 |
-| Linux x64 .deb | 39 |
-| Linux arm64 .AppImage | 52 |
-| Linux arm64 .deb | 38 |
+| macOS .dmg | 151 |
+| Windows x64 .exe | 148 |
+| Windows arm64 .exe | 78 |
+| Linux x64 .AppImage | 91 |
+| Linux x64 .deb | 45 |
+| Linux arm64 .AppImage | 58 |
+| Linux arm64 .deb | 44 |
 | Microsoft Store (Windows) | 54 |
-| macOS in-app updates (not in the total) | 80 |
-| Update checks by the GitHub builds (not in the total) | 671 |
+| macOS in-app updates (not in the total) | 87 |
+| Update checks by the GitHub builds (not in the total) | 688 |
 
 ## Recent days
 
@@ -49,6 +49,7 @@ A day with no GitHub snapshot shows the one before it.
 
 | Date | Total | GitHub | Store | GitHub added | Store added |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| 2026-12-21 | 669 | 615 | 54 | 57 | 0 |
 | 2026-12-20 | 612 | 558 | 54 | 0 | 0 |
 | 2026-12-19 | 612 | 558 | 54 | 1 | 0 |
 | 2026-12-18 | 611 | 557 | 54 | — | 1 |
@@ -62,7 +63,6 @@ A day with no GitHub snapshot shows the one before it.
 | 2026-12-02 | — | — | 40 | — | 1 |
 | 2026-11-30 | — | — | 39 | — | 1 |
 | 2026-11-29 | — | — | 38 | — | 1 |
-| 2026-11-28 | — | — | 37 | — | 1 |
 
 ## Releases
 
@@ -70,18 +70,18 @@ Installer downloads of each release, how many a day while it was the newest, and
 
 | Release | Published | Installer downloads | Days as the newest | A day | Update checks a day |
 | --- | --- | ---: | ---: | ---: | ---: |
-| v1.10.3 | 2026-12-07 | 74 | 13 | 5.7 | 10.1 |
-| v1.10.2 | 2026-12-01 | 74 | 6 | 12.3 | 9.2 |
-| v1.10.1 | 2026-11-29 | 32 | 2 | 16 | 7 |
-| v1.10.0 | 2026-11-27 | 19 | 2 | 9.5 | 7.5 |
-| v1.9.0 | 2026-11-20 | 26 | 7 | 3.7 | 15.3 |
+| v1.10.4 | 2026-12-20 | 21 | 1 | 21 | 6 |
+| v1.10.3 | 2026-12-07 | 82 | 13 | 6.3 | 10.9 |
+| v1.10.2 | 2026-12-01 | 81 | 6 | 13.5 | 9.2 |
+| v1.10.1 | 2026-11-29 | 39 | 2 | 19.5 | 7 |
+| v1.10.0 | 2026-11-27 | 26 | 2 | 13 | 7.5 |
+| v1.9.0 | 2026-11-20 | 33 | 7 | 4.7 | 15.3 |
 | v1.8.7 | 2026-11-19 | 16 | 1 | 16 | 18 |
 | v1.8.6 | 2026-11-18 | 10 | 1 | 10 | 9 |
 | v1.8.5 | 2026-11-16 | 30 | 2 | 15 | 15.5 |
 | v1.8.4 | 2026-11-16 | 10 | 1 | 10 | 5 |
 | v1.8.2 | 2026-11-16 | 9 | 1 | 9 | 4 |
 | v1.8.1 | 2026-11-15 | 10 | 1 | 10 | 6 |
-| v1.7.2 | 2026-11-14 | 10 | 1 | 10 | 11 |
 
 ## Microsoft Store markets
 
