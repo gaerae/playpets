@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-23",
-  "total": 675,
+  "date": "2026-12-24",
+  "total": 699,
   "github": {
-    "total": 620,
+    "total": 644,
     "macos": 152,
-    "windows": 228,
+    "windows": 252,
     "linux": 240,
     "other": 0,
     "macosUpdates": 88
@@ -13,11 +13,11 @@
     "total": 55,
     "through": "2026-12-21"
   },
-  "last7": 64,
-  "last30": 64,
-  "updateChecks": 703,
+  "last7": 88,
+  "last30": 88,
+  "updateChecks": 718,
   "community": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "stars": 4,
     "forks": 1,
     "watchers": 0
@@ -26,11 +26,11 @@
     {
       "tag": "v1.10.4",
       "published": "2026-12-20",
-      "downloads": 26,
-      "checks": 21,
-      "days": 3,
-      "perDay": 8.7,
-      "checksPerDay": 7
+      "downloads": 50,
+      "checks": 36,
+      "days": 4,
+      "perDay": 12.5,
+      "checksPerDay": 9
     },
     {
       "tag": "v1.10.3",
@@ -143,13 +143,13 @@
       "system": "Windows",
       "arch": "x64",
       "format": "exe",
-      "downloads": 150
+      "downloads": 167
     },
     {
       "system": "Windows",
       "arch": "arm64",
       "format": "exe",
-      "downloads": 78
+      "downloads": 85
     },
     {
       "system": "Linux",
@@ -306,7 +306,7 @@
     }
   ],
   "funnel": {
-    "pageViews": 109,
+    "pageViews": 112,
     "acquisitions": 0,
     "installs": 24,
     "usage": 13
@@ -326,12 +326,12 @@
     "week": null,
     "storeWeek": null,
     "mix": {
-      "github": 91.9,
-      "store": 8.1
+      "github": 92.1,
+      "store": 7.9
     },
-    "checksPerDay": 7,
+    "checksPerDay": 9,
     "funnel": {
-      "pageViews": 109,
+      "pageViews": 112,
       "installs": 24,
       "usage": 13
     },
@@ -357,12 +357,12 @@
     },
     "copies": {
       "low": 2,
-      "high": 4
+      "high": 5
     },
     "installers": {
-      "windows": 36.8,
-      "macos": 24.5,
-      "linux": 38.7
+      "windows": 39.1,
+      "macos": 23.6,
+      "linux": 37.3
     },
     "visitors": null,
     "languages": []

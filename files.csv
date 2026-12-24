@@ -348,3 +348,6 @@ date,release,file,total
 2026-12-23,v1.10.4,PlayPets_1.10.4_linux-x64.AppImage,3
 2026-12-23,v1.10.4,PlayPets_1.10.4_macos-universal.app.tar.gz,3
 2026-12-23,v1.10.4,PlayPets_1.10.4_macos-universal.dmg,5
+2026-12-24,v1.10.4,latest.json,36
+2026-12-24,v1.10.4,PlayPets_1.10.4_windows-arm64-setup.exe,12
+2026-12-24,v1.10.4,PlayPets_1.10.4_windows-x64-setup.exe,26
