@@ -351,3 +351,11 @@ date,release,file,total
 2026-12-24,v1.10.4,latest.json,36
 2026-12-24,v1.10.4,PlayPets_1.10.4_windows-arm64-setup.exe,12
 2026-12-24,v1.10.4,PlayPets_1.10.4_windows-x64-setup.exe,26
+2026-12-25,v1.10.4,latest.json,48
+2026-12-25,v1.10.4,PlayPets_1.10.4_linux-x64.AppImage,4
+2026-12-25,v1.10.4,PlayPets_1.10.4_linux-x64.deb,3
+2026-12-25,v1.10.4,PlayPets_1.10.4_macos-universal.dmg,6
+2026-12-25,v1.10.4,PlayPets_1.10.4_windows-arm64-setup.exe,19
+2026-12-25,v1.10.4,PlayPets_1.10.4_windows-x64-setup.exe,48
+2026-12-25,v1.10.4,SHA256SUMS.txt,5
+2026-12-25,v1.9.0,PlayPets_1.9.0_windows-x64-setup.exe,9
