@@ -4,45 +4,45 @@ Downloads of PlayPets from its GitHub releases and the Microsoft Store, counted 
 
 ![PlayPets downloads over time from GitHub releases and the Microsoft Store](downloads.svg)
 
-Latest snapshot: 2026-12-25 (UTC).
+Latest snapshot: 2026-12-26 (UTC).
 
 ## What the numbers say
 
-- **This week:** 123 new downloads; the Store brought 2 of them, as far as it has reported.
-- **Where from:** 92.4% from GitHub releases, 7.6% from the Microsoft Store.
-- **Installers by system:** Windows 41.6%, macOS 22.6%, Linux 35.8% of GitHub's installer downloads. These are download events, not people: Windows and Linux in-app updates download the installer again, and every Store install is Windows too.
-- **In use (estimate):** about 11 update checks a day from the GitHub builds, so about 3 to 6 copies open on a day. A copy checks 20 seconds after it starts and every six hours; Store copies and copies with updates off are not in it.
-- **Fastest release:** v1.10.4, 16.6 installer downloads a day while it was the newest.
-- **Store listing:** 115 Store page views, 25 installs and 13 people using it, by the Store's funnel report.
+- **This week:** 158 new downloads; the Store brought 1 of them, as far as it has reported.
+- **Where from:** 92.9% from GitHub releases, 7.1% from the Microsoft Store.
+- **Installers by system:** Windows 43.8%, macOS 21.5%, Linux 34.7% of GitHub's installer downloads. These are download events, not people: Windows and Linux in-app updates download the installer again, and every Store install is Windows too.
+- **In use (estimate):** about 12 update checks a day from the GitHub builds, so about 3 to 6 copies open on a day. A copy checks 20 seconds after it starts and every six hours; Store copies and copies with updates off are not in it.
+- **Fastest release:** v1.10.4, 20 installer downloads a day while it was the newest.
+- **Store listing:** 116 Store page views, 25 installs and 13 people using it, by the Store's funnel report.
 - **Store rating:** 1 from 1 rating. Low: read the review in Partner Center and answer it there.
 - **Stars:** 4 (0 this week); homebrew/cask takes a cask at 75, so 71 more stars.
-- The Store reports about two days late; its numbers run through 2026-12-25.
+- The Store reports about two days late; its numbers run through 2026-12-21.
 
 | | Downloads | Note |
 | --- | ---: | --- |
-| Total | 734 | GitHub on 2026-12-25, the Store through 2026-12-25 |
-| GitHub releases | 678 | on 2026-12-25 |
-| Microsoft Store | 56 | through 2026-12-25 |
+| Total | 770 | GitHub on 2026-12-26, the Store through 2026-12-21 |
+| GitHub releases | 715 | on 2026-12-26 |
+| Microsoft Store | 55 | through 2026-12-21 |
 
 | | Downloads | Counted from |
 | --- | ---: | --- |
-| Last 7 days | 123 | 2026-12-18 |
-| Last 30 days | 123 | 2026-12-18, the first snapshot |
+| Last 7 days | 158 | 2026-12-19 |
+| Last 30 days | 159 | 2026-12-18, the first snapshot |
 
 Each file is its own way of installing, counted as GitHub counts it.
 
 | Installer | Downloads |
 | --- | ---: |
-| macOS .dmg | 153 |
-| Windows x64 .exe | 190 |
-| Windows arm64 .exe | 92 |
-| Linux x64 .AppImage | 93 |
-| Linux x64 .deb | 47 |
-| Linux arm64 .AppImage | 59 |
-| Linux arm64 .deb | 44 |
-| Microsoft Store (Windows) | 56 |
-| macOS in-app updates (not in the total) | 88 |
-| Update checks by the GitHub builds (not in the total) | 730 |
+| macOS .dmg | 154 |
+| Windows x64 .exe | 208 |
+| Windows arm64 .exe | 105 |
+| Linux x64 .AppImage | 94 |
+| Linux x64 .deb | 49 |
+| Linux arm64 .AppImage | 60 |
+| Linux arm64 .deb | 45 |
+| Microsoft Store (Windows) | 55 |
+| macOS in-app updates (not in the total) | 89 |
+| Update checks by the GitHub builds (not in the total) | 743 |
 
 ## Recent days
 
@@ -50,7 +50,8 @@ A day with no GitHub snapshot shows the one before it.
 
 | Date | Total | GitHub | Store | GitHub added | Store added |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 2026-12-25 | 734 | 678 | 56 | 34 | 1 |
+| 2026-12-26 | 770 | 715 | 55 | 37 | 0 |
+| 2026-12-25 | 733 | 678 | 55 | 34 | 0 |
 | 2026-12-24 | 699 | 644 | 55 | 24 | 0 |
 | 2026-12-23 | 675 | 620 | 55 | 3 | 0 |
 | 2026-12-22 | 672 | 617 | 55 | 2 | 0 |
@@ -63,7 +64,6 @@ A day with no GitHub snapshot shows the one before it.
 | 2026-12-11 | — | — | 50 | — | 1 |
 | 2026-12-10 | — | — | 49 | — | 3 |
 | 2026-12-06 | — | — | 46 | — | 2 |
-| 2026-12-05 | — | — | 44 | — | 1 |
 
 ## Releases
 
@@ -71,7 +71,7 @@ Installer downloads of each release, how many a day while it was the newest, and
 
 | Release | Published | Installer downloads | Days as the newest | A day | Update checks a day |
 | --- | --- | ---: | ---: | ---: | ---: |
-| v1.10.4 | 2026-12-20 | 83 | 5 | 16.6 | 9.6 |
+| v1.10.4 | 2026-12-20 | 120 | 6 | 20 | 10.2 |
 | v1.10.3 | 2026-12-07 | 82 | 13 | 6.3 | 10.9 |
 | v1.10.2 | 2026-12-01 | 81 | 6 | 13.5 | 9.2 |
 | v1.10.1 | 2026-11-29 | 39 | 2 | 19.5 | 7 |
@@ -110,14 +110,13 @@ Acquisitions by market since the listing went up. A language reaching 5% that th
 
 | Way | Acquisitions | Share |
 | --- | ---: | ---: |
-| Microsoft Store (client) | 55 | 98% |
-| Other | 1 | 2% |
+| Microsoft Store (client) | 55 | 100% |
 
 ## Store listing
 
 | Page views | Installs | Used |
 | ---: | ---: | ---: |
-| 115 | 25 | 13 |
+| 116 | 25 | 13 |
 
 ## What counts
 
