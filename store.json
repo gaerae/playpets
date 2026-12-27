@@ -1,5 +1,5 @@
 {
-  "through": "2026-12-21",
+  "through": "2026-12-25",
   "markets": [
     {
       "market": "CN",
@@ -18,7 +18,15 @@
       "count": 3
     },
     {
+      "market": "NG",
+      "count": 3
+    },
+    {
       "market": "PH",
+      "count": 3
+    },
+    {
+      "market": "PL",
       "count": 3
     },
     {
@@ -47,14 +55,6 @@
     },
     {
       "market": "IN",
-      "count": 2
-    },
-    {
-      "market": "NG",
-      "count": 2
-    },
-    {
-      "market": "PL",
       "count": 2
     },
     {
@@ -102,6 +102,10 @@
       "count": 1
     },
     {
+      "market": "MY",
+      "count": 1
+    },
+    {
       "market": "NA",
       "count": 1
     },
@@ -125,11 +129,11 @@
   "clients": [
     {
       "client": "Microsoft Store (client)",
-      "count": 55
+      "count": 58
     }
   ],
   "funnel": {
-    "pageViews": 116,
+    "pageViews": 120,
     "acquisitions": 0,
     "installs": 25,
     "usage": 13
