@@ -1,5 +1,5 @@
 {
-  "through": "2026-12-25",
+  "through": "2026-12-26",
   "markets": [
     {
       "market": "CN",
@@ -27,6 +27,10 @@
     },
     {
       "market": "PL",
+      "count": 3
+    },
+    {
+      "market": "VN",
       "count": 3
     },
     {
@@ -63,10 +67,6 @@
     },
     {
       "market": "SE",
-      "count": 2
-    },
-    {
-      "market": "VN",
       "count": 2
     },
     {
@@ -129,11 +129,11 @@
   "clients": [
     {
       "client": "Microsoft Store (client)",
-      "count": 58
+      "count": 59
     }
   ],
   "funnel": {
-    "pageViews": 120,
+    "pageViews": 123,
     "acquisitions": 0,
     "installs": 25,
     "usage": 13
