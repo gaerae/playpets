@@ -4,45 +4,45 @@ Downloads of PlayPets from its GitHub releases and the Microsoft Store, counted 
 
 ![PlayPets downloads over time from GitHub releases and the Microsoft Store](downloads.svg)
 
-Latest snapshot: 2026-12-28 (UTC).
+Latest snapshot: 2026-12-29 (UTC).
 
 ## What the numbers say
 
-- **This week:** 146 new downloads; the Store brought 4 of them, as far as it has reported.
-- **Where from:** 92.8% from GitHub releases, 7.2% from the Microsoft Store.
-- **Installers by system:** Windows 46.6%, macOS 20.5%, Linux 32.9% of GitHub's installer downloads. These are download events, not people: Windows and Linux in-app updates download the installer again, and every Store install is Windows too.
-- **In use (estimate):** about 11 update checks a day from the GitHub builds, so about 3 to 6 copies open on a day. A copy checks 20 seconds after it starts and every six hours; Store copies and copies with updates off are not in it.
-- **Fastest release:** v1.10.4, 20.1 installer downloads a day while it was the newest.
-- **Store listing:** 123 Store page views, 25 installs and 13 people using it, by the Store's funnel report.
+- **This week:** 173 new downloads; the Store brought 4 of them, as far as it has reported.
+- **Where from:** 93% from GitHub releases, 7% from the Microsoft Store.
+- **Installers by system:** Windows 47.5%, macOS 20.9%, Linux 31.7% of GitHub's installer downloads. These are download events, not people: Windows and Linux in-app updates download the installer again, and every Store install is Windows too.
+- **In use (estimate):** about 12 update checks a day from the GitHub builds, so about 3 to 6 copies open on a day. A copy checks 20 seconds after it starts and every six hours; Store copies and copies with updates off are not in it.
+- **Fastest release:** v1.10.4, 21.1 installer downloads a day while it was the newest.
+- **Store listing:** 126 Store page views, 26 installs and 14 people using it, by the Store's funnel report.
 - **Store rating:** 1 from 1 rating. Low: read the review in Partner Center and answer it there.
 - **Stars:** 4 (0 this week); homebrew/cask takes a cask at 75, so 71 more stars.
 - The Store reports about two days late; its numbers run through 2026-12-26.
 
 | | Downloads | Note |
 | --- | ---: | --- |
-| Total | 816 | GitHub on 2026-12-28, the Store through 2026-12-26 |
-| GitHub releases | 757 | on 2026-12-28 |
+| Total | 845 | GitHub on 2026-12-29, the Store through 2026-12-26 |
+| GitHub releases | 786 | on 2026-12-29 |
 | Microsoft Store | 59 | through 2026-12-26 |
 
 | | Downloads | Counted from |
 | --- | ---: | --- |
-| Last 7 days | 146 | 2026-12-21 |
-| Last 30 days | 205 | 2026-12-18, the first snapshot |
+| Last 7 days | 173 | 2026-12-22 |
+| Last 30 days | 234 | 2026-12-18, the first snapshot |
 
 Each file is its own way of installing, counted as GitHub counts it.
 
 | Installer | Downloads |
 | --- | ---: |
-| macOS .dmg | 155 |
-| Windows x64 .exe | 235 |
-| Windows arm64 .exe | 118 |
+| macOS .dmg | 164 |
+| Windows x64 .exe | 249 |
+| Windows arm64 .exe | 124 |
 | Linux x64 .AppImage | 94 |
 | Linux x64 .deb | 50 |
 | Linux arm64 .AppImage | 60 |
 | Linux arm64 .deb | 45 |
 | Microsoft Store (Windows) | 59 |
-| macOS in-app updates (not in the total) | 89 |
-| Update checks by the GitHub builds (not in the total) | 763 |
+| macOS in-app updates (not in the total) | 90 |
+| Update checks by the GitHub builds (not in the total) | 774 |
 
 ## Recent days
 
@@ -50,6 +50,7 @@ A day with no GitHub snapshot shows the one before it.
 
 | Date | Total | GitHub | Store | GitHub added | Store added |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| 2026-12-29 | 845 | 786 | 59 | 29 | 0 |
 | 2026-12-28 | 816 | 757 | 59 | 30 | 0 |
 | 2026-12-27 | 786 | 727 | 59 | 12 | 0 |
 | 2026-12-26 | 774 | 715 | 59 | 37 | 1 |
@@ -63,7 +64,6 @@ A day with no GitHub snapshot shows the one before it.
 | 2026-12-18 | 611 | 557 | 54 | — | 1 |
 | 2026-12-16 | — | — | 53 | — | 2 |
 | 2026-12-15 | — | — | 51 | — | 1 |
-| 2026-12-11 | — | — | 50 | — | 1 |
 
 ## Releases
 
@@ -71,7 +71,7 @@ Installer downloads of each release, how many a day while it was the newest, and
 
 | Release | Published | Installer downloads | Days as the newest | A day | Update checks a day |
 | --- | --- | ---: | ---: | ---: | ---: |
-| v1.10.4 | 2026-12-20 | 161 | 8 | 20.1 | 10.1 |
+| v1.10.4 | 2026-12-20 | 190 | 9 | 21.1 | 10.2 |
 | v1.10.3 | 2026-12-07 | 82 | 13 | 6.3 | 10.9 |
 | v1.10.2 | 2026-12-01 | 81 | 6 | 13.5 | 9.2 |
 | v1.10.1 | 2026-11-29 | 40 | 2 | 20 | 7 |
@@ -116,7 +116,7 @@ Acquisitions by market since the listing went up. A language reaching 5% that th
 
 | Page views | Installs | Used |
 | ---: | ---: | ---: |
-| 123 | 25 | 13 |
+| 126 | 26 | 14 |
 
 ## What counts
 

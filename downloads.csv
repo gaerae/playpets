@@ -91,3 +91,8 @@ date,source,platform,kind,total
 2026-12-28,github,macos,app,155
 2026-12-28,github,macos,update,89
 2026-12-28,github,windows,app,353
+2026-12-29,github,all,check,774
+2026-12-29,github,linux,app,249
+2026-12-29,github,macos,app,164
+2026-12-29,github,macos,update,90
+2026-12-29,github,windows,app,373

@@ -1,23 +1,23 @@
 {
-  "date": "2026-12-28",
-  "total": 816,
+  "date": "2026-12-29",
+  "total": 845,
   "github": {
-    "total": 757,
-    "macos": 155,
-    "windows": 353,
+    "total": 786,
+    "macos": 164,
+    "windows": 373,
     "linux": 249,
     "other": 0,
-    "macosUpdates": 89
+    "macosUpdates": 90
   },
   "store": {
     "total": 59,
     "through": "2026-12-26"
   },
-  "last7": 146,
-  "last30": 205,
-  "updateChecks": 763,
+  "last7": 173,
+  "last30": 234,
+  "updateChecks": 774,
   "community": {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "stars": 4,
     "forks": 1,
     "watchers": 0
@@ -26,11 +26,11 @@
     {
       "tag": "v1.10.4",
       "published": "2026-12-20",
-      "downloads": 161,
-      "checks": 81,
-      "days": 8,
-      "perDay": 20.1,
-      "checksPerDay": 10.1
+      "downloads": 190,
+      "checks": 92,
+      "days": 9,
+      "perDay": 21.1,
+      "checksPerDay": 10.2
     },
     {
       "tag": "v1.10.3",
@@ -137,19 +137,19 @@
       "system": "macOS",
       "arch": "universal",
       "format": "dmg",
-      "downloads": 155
+      "downloads": 164
     },
     {
       "system": "Windows",
       "arch": "x64",
       "format": "exe",
-      "downloads": 235
+      "downloads": 249
     },
     {
       "system": "Windows",
       "arch": "arm64",
       "format": "exe",
-      "downloads": 118
+      "downloads": 124
     },
     {
       "system": "Linux",
@@ -310,10 +310,10 @@
     }
   ],
   "funnel": {
-    "pageViews": 123,
+    "pageViews": 126,
     "acquisitions": 0,
-    "installs": 25,
-    "usage": 13
+    "installs": 26,
+    "usage": 14
   },
   "ratings": {
     "count": 1,
@@ -328,7 +328,7 @@
   },
   "insights": {
     "week": {
-      "last": 146,
+      "last": 173,
       "before": null,
       "change": null
     },
@@ -337,14 +337,14 @@
       "before": null
     },
     "mix": {
-      "github": 92.8,
-      "store": 7.2
+      "github": 93,
+      "store": 7
     },
-    "checksPerDay": 11,
+    "checksPerDay": 12,
     "funnel": {
-      "pageViews": 123,
-      "installs": 25,
-      "usage": 13
+      "pageViews": 126,
+      "installs": 26,
+      "usage": 14
     },
     "rating": {
       "count": 1,
@@ -360,20 +360,20 @@
     "bestRelease": {
       "tag": "v1.10.4",
       "published": "2026-12-20",
-      "downloads": 161,
-      "checks": 81,
-      "days": 8,
-      "perDay": 20.1,
-      "checksPerDay": 10.1
+      "downloads": 190,
+      "checks": 92,
+      "days": 9,
+      "perDay": 21.1,
+      "checksPerDay": 10.2
     },
     "copies": {
       "low": 3,
       "high": 6
     },
     "installers": {
-      "windows": 46.6,
-      "macos": 20.5,
-      "linux": 32.9
+      "windows": 47.5,
+      "macos": 20.9,
+      "linux": 31.7
     },
     "visitors": null,
     "languages": []
