@@ -4,15 +4,15 @@ Downloads of PlayPets from its GitHub releases and the Microsoft Store, counted 
 
 ![PlayPets downloads over time from GitHub releases and the Microsoft Store](downloads.svg)
 
-Latest snapshot: 2026-12-29 (UTC).
+Latest snapshot: 2026-12-30 (UTC).
 
 ## What the numbers say
 
-- **This week:** 173 new downloads; the Store brought 4 of them, as far as it has reported.
-- **Where from:** 93% from GitHub releases, 7% from the Microsoft Store.
-- **Installers by system:** Windows 47.5%, macOS 20.9%, Linux 31.7% of GitHub's installer downloads. These are download events, not people: Windows and Linux in-app updates download the installer again, and every Store install is Windows too.
+- **This week:** 207 new downloads; the Store brought 4 of them, as far as it has reported.
+- **Where from:** 93.3% from GitHub releases, 6.7% from the Microsoft Store.
+- **Installers by system:** Windows 49.6%, macOS 20.2%, Linux 30.3% of GitHub's installer downloads. These are download events, not people: Windows and Linux in-app updates download the installer again, and every Store install is Windows too.
 - **In use (estimate):** about 12 update checks a day from the GitHub builds, so about 3 to 6 copies open on a day. A copy checks 20 seconds after it starts and every six hours; Store copies and copies with updates off are not in it.
-- **Fastest release:** v1.10.4, 21.1 installer downloads a day while it was the newest.
+- **Fastest release:** v1.10.4, 22.5 installer downloads a day while it was the newest.
 - **Store listing:** 126 Store page views, 26 installs and 14 people using it, by the Store's funnel report.
 - **Store rating:** 1 from 1 rating. Low: read the review in Partner Center and answer it there.
 - **Stars:** 4 (0 this week); homebrew/cask takes a cask at 75, so 71 more stars.
@@ -20,29 +20,29 @@ Latest snapshot: 2026-12-29 (UTC).
 
 | | Downloads | Note |
 | --- | ---: | --- |
-| Total | 845 | GitHub on 2026-12-29, the Store through 2026-12-26 |
-| GitHub releases | 786 | on 2026-12-29 |
+| Total | 882 | GitHub on 2026-12-30, the Store through 2026-12-26 |
+| GitHub releases | 823 | on 2026-12-30 |
 | Microsoft Store | 59 | through 2026-12-26 |
 
 | | Downloads | Counted from |
 | --- | ---: | --- |
-| Last 7 days | 173 | 2026-12-22 |
-| Last 30 days | 234 | 2026-12-18, the first snapshot |
+| Last 7 days | 207 | 2026-12-23 |
+| Last 30 days | 271 | 2026-12-18, the first snapshot |
 
 Each file is its own way of installing, counted as GitHub counts it.
 
 | Installer | Downloads |
 | --- | ---: |
-| macOS .dmg | 164 |
-| Windows x64 .exe | 249 |
-| Windows arm64 .exe | 124 |
+| macOS .dmg | 166 |
+| Windows x64 .exe | 268 |
+| Windows arm64 .exe | 140 |
 | Linux x64 .AppImage | 94 |
 | Linux x64 .deb | 50 |
 | Linux arm64 .AppImage | 60 |
 | Linux arm64 .deb | 45 |
 | Microsoft Store (Windows) | 59 |
 | macOS in-app updates (not in the total) | 90 |
-| Update checks by the GitHub builds (not in the total) | 774 |
+| Update checks by the GitHub builds (not in the total) | 786 |
 
 ## Recent days
 
@@ -50,6 +50,7 @@ A day with no GitHub snapshot shows the one before it.
 
 | Date | Total | GitHub | Store | GitHub added | Store added |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| 2026-12-30 | 882 | 823 | 59 | 37 | 0 |
 | 2026-12-29 | 845 | 786 | 59 | 29 | 0 |
 | 2026-12-28 | 816 | 757 | 59 | 30 | 0 |
 | 2026-12-27 | 786 | 727 | 59 | 12 | 0 |
@@ -63,7 +64,6 @@ A day with no GitHub snapshot shows the one before it.
 | 2026-12-19 | 612 | 558 | 54 | 1 | 0 |
 | 2026-12-18 | 611 | 557 | 54 | — | 1 |
 | 2026-12-16 | — | — | 53 | — | 2 |
-| 2026-12-15 | — | — | 51 | — | 1 |
 
 ## Releases
 
@@ -71,7 +71,7 @@ Installer downloads of each release, how many a day while it was the newest, and
 
 | Release | Published | Installer downloads | Days as the newest | A day | Update checks a day |
 | --- | --- | ---: | ---: | ---: | ---: |
-| v1.10.4 | 2026-12-20 | 190 | 9 | 21.1 | 10.2 |
+| v1.10.4 | 2026-12-20 | 225 | 10 | 22.5 | 10.4 |
 | v1.10.3 | 2026-12-07 | 82 | 13 | 6.3 | 10.9 |
 | v1.10.2 | 2026-12-01 | 81 | 6 | 13.5 | 9.2 |
 | v1.10.1 | 2026-11-29 | 40 | 2 | 20 | 7 |
