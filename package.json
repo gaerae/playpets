@@ -68,15 +68,15 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
-    "@tauri-apps/cli": "^2.13.0",
-    "@vue/compiler-sfc": "3.5.46",
+    "@tauri-apps/cli": "^2.13.1",
+    "@vue/compiler-sfc": "3.5.48",
     "esbuild": "0.25.12",
     "mermaid": "^12.3.0",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
-    "playwright-core": "^1.65.1",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "playwright-core": "^1.66.1",
     "vitepress": "^1.6.4",
-    "vue": "3.5.46"
+    "vue": "3.5.48"
   },
   "license": "MIT",
   "engines": {
