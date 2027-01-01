@@ -391,3 +391,12 @@ date,release,file,total
 2026-12-31,v1.10.4,PlayPets_1.10.4_macos-universal.dmg,23
 2026-12-31,v1.10.4,PlayPets_1.10.4_windows-arm64-setup.exe,78
 2026-12-31,v1.10.4,PlayPets_1.10.4_windows-x64-setup.exe,150
+2027-01-01,v1.10.4,latest.json,123
+2027-01-01,v1.10.4,PlayPets_1.10.4_linux-arm64.AppImage,4
+2027-01-01,v1.10.4,PlayPets_1.10.4_linux-arm64.deb,3
+2027-01-01,v1.10.4,PlayPets_1.10.4_linux-x64.AppImage,6
+2027-01-01,v1.10.4,PlayPets_1.10.4_linux-x64.deb,6
+2027-01-01,v1.10.4,PlayPets_1.10.4_macos-universal.app.tar.gz,6
+2027-01-01,v1.10.4,PlayPets_1.10.4_macos-universal.dmg,24
+2027-01-01,v1.10.4,PlayPets_1.10.4_windows-arm64-setup.exe,85
+2027-01-01,v1.10.4,PlayPets_1.10.4_windows-x64-setup.exe,164

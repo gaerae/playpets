@@ -1,16 +1,16 @@
 {
-  "through": "2026-12-26",
+  "through": "2027-01-01",
   "markets": [
+    {
+      "market": "US",
+      "count": 5
+    },
     {
       "market": "CN",
       "count": 4
     },
     {
       "market": "KR",
-      "count": 4
-    },
-    {
-      "market": "US",
       "count": 4
     },
     {
@@ -130,6 +130,10 @@
     {
       "client": "Microsoft Store (client)",
       "count": 59
+    },
+    {
+      "client": "Other",
+      "count": 1
     }
   ],
   "funnel": {
