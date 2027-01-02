@@ -400,3 +400,7 @@ date,release,file,total
 2027-01-01,v1.10.4,PlayPets_1.10.4_macos-universal.dmg,24
 2027-01-01,v1.10.4,PlayPets_1.10.4_windows-arm64-setup.exe,85
 2027-01-01,v1.10.4,PlayPets_1.10.4_windows-x64-setup.exe,164
+2027-01-02,v1.10.4,latest.json,129
+2027-01-02,v1.10.4,PlayPets_1.10.4_macos-universal.dmg,27
+2027-01-02,v1.10.4,PlayPets_1.10.4_windows-arm64-setup.exe,92
+2027-01-02,v1.10.4,PlayPets_1.10.4_windows-x64-setup.exe,173

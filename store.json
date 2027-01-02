@@ -1,16 +1,20 @@
 {
-  "through": "2027-01-01",
+  "through": "2027-01-02",
   "markets": [
-    {
-      "market": "US",
-      "count": 5
-    },
     {
       "market": "CN",
       "count": 4
     },
     {
       "market": "KR",
+      "count": 4
+    },
+    {
+      "market": "PL",
+      "count": 4
+    },
+    {
+      "market": "US",
       "count": 4
     },
     {
@@ -23,10 +27,6 @@
     },
     {
       "market": "PH",
-      "count": 3
-    },
-    {
-      "market": "PL",
       "count": 3
     },
     {
@@ -137,7 +137,7 @@
     }
   ],
   "funnel": {
-    "pageViews": 127,
+    "pageViews": 130,
     "acquisitions": 0,
     "installs": 26,
     "usage": 14
